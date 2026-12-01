@@ -1,0 +1,71 @@
+{
+  "id": "arxiv:2611.40830",
+  "slug": "proteus-a-scalable-data-engine-for-template-aligned-clothed-humans-2611-40830",
+  "title": "Proteus: A Scalable Data Engine for Template-Aligned Clothed Humans",
+  "authors": [
+    "Anton Zubekhin",
+    "Heming Zhu",
+    "Briac Toussaint",
+    "Adam Kortylewski",
+    "Hugo Bertiche",
+    "Thabo Beeler",
+    "Marc Habermann",
+    "Christian Theobalt"
+  ],
+  "publishedAt": "2026-11-30",
+  "updatedAt": "2026-11-30",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.40830"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "topicIds": [
+    "3d-generation",
+    "3d-segmentation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "synthetic data",
+    "SMPL-X-D",
+    "dense correspondence",
+    "3D segmentation"
+  ],
+  "abstract": "Template-aligned clothed human geometry shares the topology and skeletal rig of a parametric body model, establishing dense surface correspondence across identities and making assets directly animatable. This unified representation is well suited for learning clothed human reconstruction, registration, and body estimation models, yet obtaining such data at scale requires tedious and expensive human scanning followed by accurate non-rigid registration. Recent image and 3D generative models can synthesize diverse clothed humans in large numbers, but their outputs have arbitrary topology and lack correspondence to an underlying body. We show that, when carefully annotated and registered to a common body template, generated humans provide strong supervision for a wide range of downstream tasks. To this end, we introduce Proteus, a scalable data engine that converts text descriptions into clothed human assets in a shared, high-resolution SMPL-X topology (SMPL-X-D). Proteus generates full-body images from structured prompts, lifts them to textured 3D assets, annotates their outer surfaces with multi-view semantic labels and 3D body landmarks, and deforms the body template to each surface via coarse-to-fine non-rigid registration. The resulting dataset pairs text, images, textured 3D assets, semantic annotations, and template-aligned clothed surfaces. To validate this supervision, we train downstream models exclusively on Proteus and evaluate them on real-world scans: they generate SMPL-X-D meshes from images and from partial point clouds, acting as feed-forward registration, segment clothed point clouds, and estimate the SMPL-X body from point clouds and from dense template correspondences in images. Across these tasks, models trained only on Proteus perform on par with, and in several settings outperform, existing task-specific methods.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.40830v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.40830v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.40830v1 的 54 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "Proteus 的价值在把现有图像/3D generators 的无结构人体输出变成共享 SMPL-X-D topology、语义和稠密对应的监督数据，再用 synthetic-only 训练落到真实 scan。可直接借鉴其多视角 teacher 标注、质量过滤与 3D segmentation 蒸馏；作者报告 4D-DRESS mIoU 为 0.877。它只覆盖随身体拓扑的单层衣物，A-pose 加 skinning 没有真实 cloth dynamics，不能当作任意服装或可制造 garment 模型。",
+    "motivationZh": "无结构生成的人体网格缺少共享topology、稠密对应和语义，限制下游重建与part segmentation训练。",
+    "methodZh": "结构化人物/衣物 prompts → full-body images 与三类 3D lifting backends。抽取可见 outer surface，多视角 keypoints/semantic logits 回投为 3D annotation。拟合 SMPL-X body，在 10K/41K/167K template 上分阶段优化 offsets。联合几何、rendering 与 deformation regularizers，按十种统计筛除异常。共享 topology/UV/semantic supervision 训练 generation、registration 和 point-cloud parsing。synthetic-only 模型在真实 scans 上作 zero-shot 验证。",
+    "methodFlow": [
+      "结构化人物/衣物 prompts → full-body images 与三类 3D lifting backends",
+      "抽取可见 outer surface，多视角 keypoints/semantic logits 回投为 3D annotation",
+      "拟合 SMPL-X body，在 10K/41K/167K template 上分阶段优化 offsets",
+      "联合几何、rendering 与 deformation regularizers，按十种统计筛除异常",
+      "共享 topology/UV/semantic supervision 训练 generation、registration 和 point-cloud parsing",
+      "synthetic-only 模型在真实 scans 上作 zero-shot 验证"
+    ],
+    "experimentsZh": "290 个真实 scans 来自 4D-DRESS、THuman2.1、CloSe-Di、2K2K 和 ProbeSDF captures；分开评估 lifting、registration 和 body initialization。segmentation 测 397 个 4D-DRESS frames、146 个 CloSe-Di scans、58 个 MGN scans；同数据比较包括 regression/CVAE/GAN/flow。 结果（作者报告）： 4D-DRESS grouped mIoU 为 0.877，多视角 Sapiens2 teacher 为 0.910；CloSe-Di 为 0.892 对 0.891。 (Table 5, p. 12)；同数据 flow 的平均 CD 为 73.6、SCULPT 为 89.5（表中 ×10⁴ 标度）；SCULPT 的 FID 21.6 优于 flow 的 23.9。 (Table 4, p. 10)； monocular fit 的全 benchmark MPJPE 为 47.1 mm，NLF-L 为 37.1 mm；其 2D reprojection error 更低。 (Table 22, p. 50; App. E.10, p. 53) 对照范围：包括 registration、外部人重建、同数据 template architectures、真实 scan segmentation 与 body fitting。AvaImg 为作者重实现，主图像模型有 body fit 和 best-of-16 条件，不能把全部结果归为无条件单图领先。 消融与诊断：分路拆分 lifting/registration/initialization errors；比较三个 lifting backends 和同数据架构，分析过滤统计与输入点密度。数据生成器与 teacher 的偏差、过滤策略对最终下游指标的因果贡献尚未完整消融。",
+    "insightZh": "不是新的基础 3D generator；核心是将已有无结构 generative priors 变成大规模 template-aligned、带语义和 correspondence 的数据，以及可规模化的 coarse-to-fine registration。明确的主线迁移是多视角 2D teacher 到单次 3D point transformer 的监督和真实 scan 测试，超出人体头像的孤立应用。",
+    "evidenceZh": "外表面清理、语义/关键点回投及统一 template registration 把异构生成 mesh 变成稠密对齐数据。 (Secs. 3.3-3.6, pp. 4-6; Fig. 2, p. 3)；作者报告 synthetic-only 3D segmentation 在 4D-DRESS/CloSe-Di/MGN 的 grouped mIoU 为 0.877/0.892/0.936。 (Sec. 5.4, Table 5, p. 12)；生成 reconstruction 的主表采用每 scan 最低 CD 的 best-of-16，而非单次预测。 (Table 3, p. 9; App. E.5, p. 41)；单层人体 template 不支持裙装等拓扑，skin-dressed offsets 不捕获 pose-dependent cloth dynamics。 (Sec. 6, p. 13; App. F, pp. 53-54)",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "用生成 mesh 上的多视角语义和 canonical correspondence 监督单次 3D segmentation，且在真实 scans 验证，提供具体、已实测的 synthetic-to-real part/semantic supervision 路线。",
+    "caveatZh": "单层 SMPL-X topology 排除 skirts、dresses、long open coats 等离体拓扑。；A-pose 注册通过 linear blend skinning 扩充姿态，canonical clothing offsets 没有动态褶皱。；feed-forward registration 会损失最高频细节，textured/text-conditioned generation 仍是未来扩展。；多视角标签来自 Sapiens2，学习结果可能继承 teacher 和 3D generators 的偏差；prompt distribution 不等同于输出公平覆盖。；每 chunk 拒绝最差 5% 是相对统计质量控制，不能保证留下样本均正确。；segmentation 指标合并语义类并忽略部分不支持 garment labels，不能宣称完整 fine-grained garment parsing。；body estimation 参考使用本方法 Route 2 fits，部分精度优势可能受 reference 选择影响。；没有 PDF 印出的本项目公开实现 URL，当前不提供 Code link。"
+  }
+}

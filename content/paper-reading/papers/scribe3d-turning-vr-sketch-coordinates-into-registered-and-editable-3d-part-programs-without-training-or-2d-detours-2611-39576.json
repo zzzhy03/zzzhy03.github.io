@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2611.39576",
+  "slug": "scribe3d-turning-vr-sketch-coordinates-into-registered-and-editable-3d-part-programs-without-training-or-2d-detours-2611-39576",
+  "title": "Scribe3D: Turning VR Sketch Coordinates into Registered and Editable 3D Part Programs without Training or 2D Detours",
+  "authors": [
+    "Yichen Yu",
+    "Qiao Jin"
+  ],
+  "publishedAt": "2026-11-29",
+  "updatedAt": "2026-11-29",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.39576"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR",
+    "cs.HC"
+  ],
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "VR sketch",
+    "3D coordinates",
+    "part programs",
+    "editable reconstruction"
+  ],
+  "abstract": "A VR sketch is drawn in 3D and placed where its object should be, yet training-free routes from a VR sketch to a 3D model pass through 2D, rendering the sketch to images and lifting the result back, and lose both depth and placement. We show that a minimal representation suffices instead: written down as coordinates in a normalized metric frame, the strokes let a general-purpose large language model (LLM) write a Blender program that builds the object as named parts in that same frame. The result is registered to the sketch, can be checked against it without ground truth, and can be edited one part at a time. On all 400 hand-drawn sketches of the VRSketch2Shape benchmark, our pipeline, Scribe3D, matches the trained state of the art without training (F-score 71.3 vs. 69.8, p = 0.005; no significant difference in the official Chamfer distance or in aligned F-score; worse in aligned Chamfer distance and normal consistency), and asking the LLM to follow the strokes strictly, a variant we tested after the fact, gives 74.1 vs. 69.5 on the 320 sketches not used to develop it. The representation, more than our prompt or pipeline, carries this: an LL3M-style multi-agent pipeline given the same coordinates reaches a comparable level and two other frontier LLMs reach the trained model's level, whereas line drawings of the strokes instead of the coordinates cost 7.8 points and a 2D detour through an image generator and an image-to-3D model reaches only 43.3. Because output and sketch share a frame, the strokes lie a median 0.54% of the sketch size from the surface without registration, and a 45-degree rotation costs 4.9 points against 25.2 for the trained model. Because the program has named parts, all 499 untouched parts were rebuilt bit-identically across 59 single-part text edits, whereas re-sketching with the trained model ignores the edit or moves the rest of the shape.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.39576v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.39576v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.39576v1 的 37 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "Scribe3D 把 VR strokes 的3D坐标直接交给通用LLM，在同一坐标frame输出命名part的Blender程序，避免先渲染成2D再猜回3D；这是对可编辑生成表示很有用的简单baseline。作者报告400 sketches的F-score为71.3对69.8，59次编辑中499个未改parts全部bit-identical；但aligned F-score无显著差异，aligned CD和normal consistency更差，局部性也未由程序强制保证。",
+    "motivationZh": "VR草图已有3D位置和深度，先转2D再重建会丢失这些信息，也难保留可独立编辑的parts。",
+    "methodZh": "将VR sketch规范到共享frame，subsample/quantize strokes并序列化3D coordinates。将coordinates与可选views交给通用LLM，生成同frame的named-part Blender程序。headless Blender执行；build error最多反馈修复一次，导出独立parts。比较stroke coverage与part surface support，按几何证据请求局部repair并用GT-free score筛选。按part name进行text edit，执行后以triangle sets实测未编辑部分是否保持一致。",
+    "methodFlow": [
+      "将VR sketch规范到共享frame，subsample/quantize strokes并序列化3D coordinates。",
+      "将coordinates与可选views交给通用LLM，生成同frame的named-part Blender程序。",
+      "headless Blender执行；build error最多反馈修复一次，导出独立parts。",
+      "比较stroke coverage与part surface support，按几何证据请求局部repair并用GT-free score筛选。",
+      "按part name进行text edit，执行后以triangle sets实测未编辑部分是否保持一致。"
+    ],
+    "experimentsZh": "VRSketch2Shape400手绘test sketches，airplane/cabinet/chair/table各100；官方per-shape bbox normalization、4096 surface points和F@0.04，并补充aligned metrics/NC。GPT-6 Astra生成、Blender3.6执行；56个额外synthetic sketches、59 single-part edits及10条三步链。 结果（作者报告）：balanced全400 F-score=71.3，trained=69.8；aligned F为73.7对75.3，aligned CD为4.48对4.07，NC为84.2对88.6。 (Tables 2-3, p. 6)；59次单part编辑的499/499 untouched parts及三步链249/249 untouched comparisons均bit-identical；44/59和45/59被跨vendor VLM判为完成。 (Tables 10-11, p. 14)；strokes-to-surface median距离为sketch size的0.54%，不需registration；strict变体在另320 sketches上F为74.1对trained69.5，但strict是在看到balanced后决定测试。 (Table 9, p. 12; Table 20, p. 25) 对照范围：主要trained baseline复现F=69.8；CD均值与原发表值不同。LL3M为缺少完整公开服务后的简化重实现；2D detour用SD1.5+Hunyuan3D2，不代表最强商业路线。带完美part segmentation的mesh scale baseline也能保持locality。 消融与诊断：包括coordinates/views/label、minimal prompt、多LLM、strict fidelity、GT-free acceptance scores、rotation/dropout与local editing。新类别只合成sketch，strict/exposed-surface部分分析为post hoc，均明确标记。",
+    "insightZh": "named-part program和LLM写Blender均有前例；主要贡献是输入3D coordinates与输出program共享frame，并系统测量注册、几何checking及edit locality。重实现的LL3M loop在同coordinates下达到相近水平，说明不是独有agent orchestration带来效果。",
+    "evidenceZh": "作者在同LLM/prompt的受控输入消融中发现coordinates-only与coordinates+views相近，views-only损失7.8 F-score points。 (Sec. 5.4, Table 4, pp. 8-10)；作者报告balanced F-score 71.3对69.8，paired Wilcoxon p=0.005；mean difference的bootstrap区间含零，aligned F-score不显著且aligned CD更差。 (Tables 2-3 and Secs. 5.1-5.2, pp. 6-7)；59个单part edits保留499/499 untouched parts的bit-identical triangles，但两位VLM仅判断44/45个edit完成；detail edits常太细微。 (Tables 10-11, Sec. 5.9, p. 14)；几何检查不需GT；具体score不是关键，evidence主要限制修改范围而非提高平均repair gain。 (Sec. 5.6, pp. 11-12; Table 21 and Appendix C, p. 27)",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "对3D Generation的直接迁移是用可校验的几何coordinates约束生成程序、天然得到named parts和可度量的局部修改，适合part-aware/editable asset方法设计；若用于LEGO或Fabrication仍需加入具体连接与工艺约束。",
+    "caveatZh": "main依赖可变化的proprietary API；尝试的open-weight模型明显较弱，无法仅用open models复现同水平。；编辑由模板生成并由VLM评估，缺少user study；反复改同part及需多part协调编辑未测。；只含四类实验室手绘和56个自生成synthetic sketches，无复杂scene或其他真实绘画条件。；cabinet内部surface与solid GT不匹配，但形态误差仍存在；更好F-score不等于更好所有geometry metrics。；共享frame只免显式registration，不保证生成part位置正确或真实物理尺度；dataset长度先被规范化。；prompt要求untouched code不变但没有强制scope编辑机制，当前499个成功样本不能作为普遍局部性保证。；named parts并未对照语义GT分割验证，也没有fabrication connectivity、结构强度或制造可行性实验。"
+  }
+}

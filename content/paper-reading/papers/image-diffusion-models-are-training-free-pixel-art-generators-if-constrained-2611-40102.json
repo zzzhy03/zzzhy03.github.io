@@ -1,0 +1,62 @@
+{
+  "id": "arxiv:2611.40102",
+  "slug": "image-diffusion-models-are-training-free-pixel-art-generators-if-constrained-2611-40102",
+  "title": "Image Diffusion Models Are Training-Free Pixel Art Generators If Constrained",
+  "authors": [
+    "Arthus de Senneville",
+    "Adhemar de Senneville"
+  ],
+  "publishedAt": "2026-11-29",
+  "updatedAt": "2026-11-29",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.40102"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "image-generation"
+  ],
+  "primaryTopicId": "image-generation",
+  "keywords": [
+    "pixel art",
+    "grid constraints",
+    "palette projection",
+    "training-free sampling"
+  ],
+  "abstract": "Pixel art uses a coarse grid and a limited color palette to depict recognizable objects with very few pixels. It remains widely used in video games, digital icons, embroidery, and bead mosaics. General-purpose diffusion models are, on the surface, good pixel art generators. They can reproduce pixel art conventions such as crisp outlines, simplified shading, and dithering. Also, unlike specialized models trained on narrow pixel art datasets, they can follow a wide range of prompt instructions. However, upon closer inspection, the generated pixel art fails to meet the basic requirements for grid alignment, grid size, and color palette that downstream applications depend on. In this work, we propose PAPify, a training-free method that constrains a diffusion model at inference time to meet these requirements. PAPify projects intermediate image predictions onto a fixed grid and palette during denoising, allowing the model to adapt the image to those constraints. Despite being simple, fast, and computationally efficient, PAPify achieves state-of-the-art performance compared with previous specialized pixelization and generation methods.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.40102v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.40102v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.40102v1 的 22 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "PAPify 在 denoising 中反复把预测图投影到指定网格与有限 palette，再整体替换 clean component，让通用 diffusion 主动适应离散图案。可借鉴到网格刺绣/拼豆的图案约束，但不生成 stitch paths。作者报告的审美胜率来自单一 MLLM judge；约 140× 提速混用了不同 GPU 和既有论文耗时，不能当统一硬件实测。",
+    "motivationZh": "像素风图像常不满足固定网格和有限palette；生成后量化虽满足约束，却可能破坏像素图案的可读性。",
+    "methodZh": "用通用 diffusion 生成参考图，选定网格和固定/提取 palette。将参考图 PAP 投影、编码，并部分加噪启动第二阶段。周期性 decode 预测 clean image，做 block averaging 和 palette matching，再 encode。Full PAP Update 整体替换 clean component 并复用初始 noise，按 block size 调整 flow shift。最终 PAP 投影，输出满足网格与颜色预算的 pixel art。",
+    "methodFlow": [
+      "用通用 diffusion 生成参考图，选定网格和固定/提取 palette",
+      "将参考图 PAP 投影、编码，并部分加噪启动第二阶段",
+      "周期性 decode 预测 clean image，做 block averaging 和 palette matching，再 encode",
+      "Full PAP Update 整体替换 clean component 并复用初始 noise，按 block size 调整 flow shift",
+      "最终 PAP 投影，输出满足网格与颜色预算的 pixel art"
+    ],
+    "experimentsZh": "SD3.5 Medium 主实验：100 GenAI-Bench prompts，48/64/128 网格、10/16/32 色；SDXL 对比150 PartiPrompts、32/48/64网格、八色。生成/像素化分开评价；GPT-6.1 Sol 随机A/B、每pair一次、无tie自动审美判断。 结果（作者报告）： full method 对去掉 Full PAP Update / flow shift 的自动审美平均胜率为 87.3% / 83.3%；去掉 first inference 仅 53.3%。 (Table 4, PDF p. 8)； SDXL/T4 的64²生成平均39.05±0.28 s、reserved memory5.24 GiB；该profiling与preference实验的canvas/block设置不同。 (Appendix A.3, Tables A4–A5, PDF p. 12; Appendix E.2, Table E2, p. 18) 对照范围：基线输出统一后投影到相同网格与颜色预算，SDXL组控制底座；API质量/分辨率与计时协议不同。未给人类评测、语义一致性定量或刺绣制造指标。 消融与诊断：分别去掉 first inference、Full PAP Update、flow shift，另比较最终projection误差、palette与block width；固定seed且单次judge，未量化seed/judge不确定性。",
+    "insightZh": "把硬投影引入采样轨迹，而非生成后才量化，并用 Full PAP Update 增强其影响；flow-shift 按 block size 调整有像素噪声平均分析与有限经验核验。不是新的 foundation model，其价值是能直接迁移的离散约束推理机制。",
+    "evidenceZh": "周期投影 clean prediction 后，用同一初始 noise 整体重建下一 latent；最后投影提供严格网格/palette 约束。 (Sec. 4.1–4.2, Eqs. 5–7, Figure 3, PDF p. 4)；作者报告相同 SDXL backbone 的自动审美 pairwise preference 对 SD-πXL 为 62%，对 VectorFusion 为 90%。 (Sec. 5.5–5.6, Table 3, PDF p. 7)；作者报告主模型生成对 prompted SD3.5+PAP 的平均审美胜率为 93.3%，但 128² pixelization 对 GPTImage 只为 45%。 (Table 2, PDF p. 7)；约 140× 是 PAPify T4 39.05 s 与 SD-πXL 文献 RTX4090 5400 s 相除；memory 对比也是 measured peak 与建议显存容量混合。 (Appendix E.2–E.4, Tables E2–E3, PDF p. 18)；粗网格或低对比 palette 会擦除小物体和区域边界，精炼可能无法恢复。 (Appendix G, Figure G1, PDF p. 22)",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "PAP 在采样过程中施加网格和有限palette，能直接为网格刺绣、拼豆等图案设计提供颜色与单元约束。迁移只到图案表示，不包含 stitch/path generation，故不归为 embroidery 核心贡献。",
+    "caveatZh": "初次 PAP 可能抹去小物体或合并低对比区域，refinement 无法恢复。；小 blocks 的 VAE 保真不足，noise-scaling 近似在较小block上偏离。；定量主证据为单一自动审美judge，并明确不评 text alignment；不能推导人类偏好或语义更忠实。；140×与约半显存不是统一硬件测量；T4 48/64生成旧profile计时范围还被作者标注不明确。；固定离散颜色/网格可作为图案输入，但没有针迹连接、底布、线材、装配稳定性约束；图2实物展示不是制造方法验证。；SDXL审美实验与runtime profiling采用不同canvas和block配置，不能把速度与胜率组合成同设置结论。"
+  }
+}

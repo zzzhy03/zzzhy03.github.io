@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2611.40798",
+  "slug": "agentassemble-self-improving-agents-for-articulated-3d-asset-assembly-2611-40798",
+  "title": "AgentAssemble: Self-Improving Agents for Articulated 3D Asset Assembly",
+  "authors": [
+    "Lian Fu",
+    "Fengbi Lan",
+    "Ruihan Yu",
+    "Kaipeng Zhang",
+    "Zhixiang Wang"
+  ],
+  "publishedAt": "2026-11-30",
+  "updatedAt": "2026-11-30",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.40798"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "URDF",
+    "articulated assembly",
+    "Skill evolution",
+    "runtime validation"
+  ],
+  "abstract": "Articulated 3D assets, doors, drawers, faucets, appliances, are essential ingredients for physical simulation, embodied AI training, and interactive content, yet authoring them remains expensive, because every part must be placed at the right pose and scale and every joint must be given the right pivot and axis. Feed-forward models are trained on a fixed set of categories and struggle with out-of-distribution objects, and procedural scripts must be written by hand for every new category. LLM agents that operate 3D tools generalize further, but they follow a procedure that a human writes once, so the same mistakes recur on every object. We instead let this procedure, the agent's Skill, improve from its own experience. An LLM-driven agent is given separate part meshes, a reference image, and a kinematic template, and must produce a valid description file. We present AgentAssemble, a self-improvement framework with two nested loops. In the inner Runtime Assembly Loop, an Executor agent assembles the parts under the current Skill, while a Runtime Validator script checks intermediate results without ground truth. In the outer Self-Improvement Loop, a GT-based Evaluator script scores each predicted URDF kinematically, invariant to naming, axis sign, and offset placement, and a Skill Evolver agent rewrites the Skill, including its checks and helper tools, from the resulting diagnostics. Both loops run on a lightweight, agent-native simulation and rendering engine on which many agents assemble in parallel. We also introduce ArtiAssembly, a benchmark of 300 articulated objects with ground-truth URDFs and sanitized part meshes. Experiments show that, through self-improvement alone and without any human edit, AgentAssemble raises the fitness on objects of held-out categories from 0.474 to 0.681, and that the improved Skill transfers to other Executor models.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.40798v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.40798v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.40798v1 的 32 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：promised。",
+    "ideaZh": "AgentAssemble 把具有关节的零件装配拆成无 GT 的运行时验证闭环，以及借助 GT 诊断修改 Skill 的外层自改进；双层回归门禁只保留在独立验证物体上有提升的规则和工具。作者报告测试 fitness 从 0.474 到 0.681、严格 Pass Rate 从 30.0% 到 52.5%；值得借鉴的是失败聚类与修改验收，而不是把它视为无监督、任意3D资产生成。",
+    "motivationZh": "关节装配需要准确的part pose、scale和joint参数，固定人工Skill会在不同对象上重复犯错。",
+    "methodZh": "输入打乱方向与尺度的零件、参考渲染和部分填空的 URDF template。Executor 加载当前 Skill，调用固定 SDK 装配、驱动关节、渲染并接受无 GT 检查。GT Evaluator 对导出 URDF 做结构、轴、pivot、rest pose 和运动等价性评估，形成逐关节诊断。按失败模式聚类，Skill Evolver 为主要错误提出小规则或 helper 修改，并在训练实例试验。独立验证集多次运行，只有成对 fitness 增益超过门槛的 Skill 才替换 champion。冻结最终 Skill，测试未见类别及不同 Executor 模型。",
+    "methodFlow": [
+      "输入打乱方向与尺度的零件、参考渲染和部分填空的 URDF template。",
+      "Executor 加载当前 Skill，调用固定 SDK 装配、驱动关节、渲染并接受无 GT 检查。",
+      "GT Evaluator 对导出 URDF 做结构、轴、pivot、rest pose 和运动等价性评估，形成逐关节诊断。",
+      "按失败模式聚类，Skill Evolver 为主要错误提出小规则或 helper 修改，并在训练实例试验。",
+      "独立验证集多次运行，只有成对 fitness 增益超过门槛的 Skill 才替换 champion。",
+      "冻结最终 Skill，测试未见类别及不同 Executor 模型。"
+    ],
+    "experimentsZh": "300程序生成物体中筛选120个，train/validation/test各40个类别；Executor与Evolver使用固定GPT-6.1 Sol，十二轮演化，验证/测试每物体三次运行。 结果（作者报告）：测试 fitness 从0.474到0.681，成对增益0.207±0.041；严格Pass Rate从30.0%到52.5%。 (Sec. 4.2, p. 8; Table 3, p. 10)；换用Opus和Terra Executor后，S9相对seed的fitness分别增加0.165±0.034与0.256±0.039。 (Fig. 5, Sec. 4.3, p. 9; Table 9, p. 29) 对照范围：含human-curated Skill、无回归门禁、无逐关节诊断及多模型迁移；Particulate/USDCraft仅是输入条件不同的参考，不应将92.5%对象关节正确率混为严格Pass Rate。 消融与诊断：无regression的后期修改会抹去早期增益；无diagnostics仍可改善但与完整方法差距仅属小样本提示，并且失败聚类/每轮修改次数随之变化，不能纯归因某一个信号。",
+    "insightZh": "贡献是面向3D关节装配的 skill-level self-improvement、运动学编码不变诊断与双层回归筛选的结合；固定模型和 runtime，持续修改的仅是 Skill 文档与工具。相较固定harness代理，它确实给出了可审计规则演化与消融。",
+    "evidenceZh": "运行时检查不使用 GT，但外层 Skill 优化需要训练/验证 URDF GT，且 agent 只收到去除真值参数的诊断。 (Sec. 3.3–3.4, pp. 5–6; Appendix B.4, p. 22)；作者报告完整方法 fitness 0.681、Pass Rate 52.5%；去掉regression strategy后为0.475与30.0%。 (Table 3, Sec. 4.5, p. 10)；作者报告 improved Skill 能提升其他 Executor，但对USDCraft的比较输入不对等。 (Sec. 4.3–4.4, p. 9; Appendix E.5, pp. 30–31)；测试只覆盖按 seed 表现筛选的40个物体，不代表全部300对象上的无条件成功率。 (Sec. 4.1, p. 7; Appendix C, Table 5, pp. 24–25)",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "与部件级3D生成、可动资产和设计代理的自动验证直接相关；失败模式聚类、小修改与验证集门禁也可迁移到 LEGO 或制造装配任务，但这些任务尚未在文中验证。",
+    "caveatZh": "单次装配约两分钟，受底层LLM能力限制；外层训练和验证需要GT URDF（Sec. 5, p. 10）。；与既有方法的输入条件不同，比较只作同物体上的参考（Sec. 4.4, p. 9）。；synthetic渲染、平色零件、已知pivot原点与已知拓扑缩小了真实任意零件装配难度，尚未验证真实扫描噪声或制造公差。；反复使用同一验证集挑选Skill仍有选择偏差，且只有单次演化谱系；跨对象标准误不能替代多次完整演化复现。；已验证的是运动学约束，未验证质量、摩擦、动力学和实际可制造装配。"
+  }
+}

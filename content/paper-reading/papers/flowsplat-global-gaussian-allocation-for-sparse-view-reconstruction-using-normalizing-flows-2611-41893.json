@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2611.41893",
+  "slug": "flowsplat-global-gaussian-allocation-for-sparse-view-reconstruction-using-normalizing-flows-2611-41893",
+  "title": "FlowSplat: Global Gaussian Allocation for Sparse-View Reconstruction Using Normalizing Flows",
+  "authors": [
+    "Guy Levy",
+    "Dana Cohen-Bar",
+    "Dor Verbin",
+    "Or Patashnik",
+    "Daniel Cohen-Or"
+  ],
+  "publishedAt": "2026-11-30",
+  "updatedAt": "2026-11-30",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.41893"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR",
+    "cs.LG"
+  ],
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "normalizing flow",
+    "Gaussian allocation",
+    "sparse-view reconstruction"
+  ],
+  "abstract": "Gaussian Splatting has become a widely adopted 3D scene representation, combining high visual fidelity with fast rendering. Although the local appearance of primitives is relatively straightforward to optimize, allocating a finite set of primitives across an entire scene is a challenging global optimization problem. Per-scene optimization techniques typically address this through heuristics for initialization, densification, and pruning. In feed-forward reconstruction, where these heuristics are difficult to apply, primitive allocation often relies on pixel-aligned prediction or decoders with learned queries that have fixed budgets. We introduce FlowSplat, a feed-forward scene reconstruction model that learns to predict a global primitive allocation by modeling a scene-conditioned continuous distribution over 3D space. We represent this distribution using normalizing flows, trained end-to-end from rendering losses without direct 3D supervision. By sampling primitive positions from a continuous distribution, FlowSplat decouples the primitive count from the model architecture, allowing a single model to operate across a wide range of inference-time sampling budgets. FlowSplat achieves state-of-the-art reconstruction quality with fewer primitives than prior methods, and further improves with larger primitive counts at inference time, without additional training.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.41893v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.41893v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.41893v1 的 18 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "FlowSplat 把 Gaussian 位置建模为 scene-conditioned 连续概率分布，用可逆 normalizing flow 采样位置、再用 point Transformer 补属性，因而推理预算不再绑死在像素或 query 数量上。值得关注的是可变 primitive 预算与局部增密接口；作者报告同预算下较多基线有更好渲染质量，但稀疏两视图继续加点会过拟合输入，而且计算并不更省。",
+    "motivationZh": "像素绑定或固定query数量限制Gaussian的空间分配和推理预算，稀疏输入需要更灵活的primitive allocation。",
+    "methodZh": "稀疏 posed images → 冻结 VGGT 几何与 FLUX.2 VAE 外观特征。scene-conditioned spline flow 将基分布样本映射为 Gaussian 位置。serialized point Transformer 聚合图像与邻域特征预测其余属性。rendering loss 与 clamped score-function estimator 联合学习分布和属性。推理时任意预算采样；选中区域可反演到 latent 后局部增密。",
+    "methodFlow": [
+      "稀疏 posed images → 冻结 VGGT 几何与 FLUX.2 VAE 外观特征",
+      "scene-conditioned spline flow 将基分布样本映射为 Gaussian 位置",
+      "serialized point Transformer 聚合图像与邻域特征预测其余属性",
+      "rendering loss 与 clamped score-function estimator 联合学习分布和属性",
+      "推理时任意预算采样；选中区域可反演到 latent 后局部增密"
+    ],
+    "experimentsZh": "DL3DV-10K 训练，32K-262K 可变预算；DL3DV interpolation/extrapolation 测 2/4/12 views，附录测试 RealEstate10K 与 ACID zero-shot，以及 B200 runtime。 结果（作者报告）：四视图 262K Gaussians 的 PSNR/SSIM/LPIPS 为 26.31/0.840/0.157。 (Table 1, p. 6)；移除 reward clamping 后 110K ablation PSNR 从 24.87 降至 21.11。 (Table 10, p. 16)； B200 上 262K generation 为 105 ms、峰值 11.0 GB；TokenGS 为 12 ms、1.4 GB，另有编码成本。 (Table 12, p. 17) 对照范围：涵盖 pixel-aligned、query-based 和附录 adaptive 方法；ReSplat 只用初始 feed-forward 输出，部分未发布 checkpoint 方法采用原作者结果。QuerySplat square-frame 比较在相机来源上不同。 消融与诊断：分离 learned allocation、spline/affine、VAE features、可变预算、flow/attribute 深度与 clamping，附录用梯度 SNR 解释 biased clamping 的稳定性收益。",
+    "insightZh": "把 EGS 的渲染驱动概率分配扩展到条件化 feed-forward 场景，并用连续 spline flow 和 prefix quantization 支撑采样与精确 likelihood；并非首个概率 Gaussian 分配或 3D flow。对 3D Generation 的具体价值是可变预算空间解码器及局部 refinement，论文没有验证新资产生成任务。",
+    "evidenceZh": "primitive 数量 N 是采样预算，不进入固定模型架构。 (Sec. 3.1-3.2, Eqs. (1)-(5), p. 3)；作者报告四视图 66K Gaussians 的 PSNR 为 25.38，LocusGS 262K 为 23.65。 (Table 1, p. 6)；局部 refinement 保留选区外属性，仅新增并重估选区 primitives。 (Sec. 4.3, Fig. 9, p. 8; App. A.4, p. 13)；两视图增大预算时 novel-view quality 最终下降，输入质量仍上升。 (Sec. 4.3, Fig. 6, p. 7)",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "连续可逆分布提供可变预算的 Gaussian 空间解码与区域增密，具体可作为 3D Generation 的表示和编辑机制参考。",
+    "caveatZh": "比多数 query-based 方法更耗算力，attribute prediction 在大预算下主导时间与显存。；当前是静态场景，space-time continuous allocation 尚待扩展。；几何参照为全视角 Gaussian Wrapping 的 pseudo ground truth；更好渲染不等于更高局部几何精度。；两视图预算扩展存在过拟合，不能宣称 Gaussian 越多越好。；向新资产生成迁移仅在表示/解码器机制上成立，尚未做生成任务验证；不能当作现成生成系统。"
+  }
+}

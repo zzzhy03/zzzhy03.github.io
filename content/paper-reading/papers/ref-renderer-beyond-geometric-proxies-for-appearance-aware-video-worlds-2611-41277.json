@@ -1,0 +1,71 @@
+{
+  "id": "arxiv:2611.41277",
+  "slug": "ref-renderer-beyond-geometric-proxies-for-appearance-aware-video-worlds-2611-41277",
+  "title": "Ref-Renderer: Beyond Geometric Proxies for Appearance-Aware Video Worlds",
+  "authors": [
+    "Anbang Wang",
+    "Jiahao Lu",
+    "Yongsen Mao",
+    "Hongli Xu",
+    "Weilong Yan",
+    "Chunyu Zou",
+    "Siyu Hong",
+    "Zhiyuan Zhang",
+    "Jingwei Huang",
+    "Yuan Liu"
+  ],
+  "publishedAt": "2026-11-30",
+  "updatedAt": "2026-11-30",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.41277"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation",
+    "visual-design-agents"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "appearance bank",
+    "geometry flow",
+    "3D RoPE",
+    "generative rendering"
+  ],
+  "abstract": "Code world models, where coding agents or 3D programs construct a scene and explore it along a camera path, require specifying both how a world evolves across views and what each instance looks like. Existing renderers guide layout and camera motion with geometric proxies (such as depth maps, 3D boxes, or coarse meshes), assuming that the opening frame and text suffice to define appearance. This assumption breaks once exploration uncovers regions outside the initial view: newly emerging objects are absent from the opening frame, and neither coarse geometry nor text can specify exact visual identities, especially across multiple same-category instances. We present Ref-Renderer, which unifies time-varying structural proxies into a geometry flow and couples it with an independent bank of cached appearance assets. Because the continuous geometry flow already governs cross-frame motion and occlusion, we avoid warping references into a per-frame video canvas that ties encoding to one trajectory, scales tokens with duration, and limits viewpoint adaptation. Instead, each asset claims its proxy via a single-frame anchor, mapping continuous coordinates into the target box in the backbone's native 3D RoPE space via unmodified joint self-attention. Decoupling appearance tokens from clip length enables modular asset editing and elastic latent readout across inference-time token budgets. On 266 real clips, Ref-Renderer matches a dense per-frame canvas in reference fidelity with $38\\times$ fewer appearance tokens, while achieving accurate camera control from coarse geometry alone. Project Page: https://aawangas.github.io/ref-renderer/.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.41277v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.41277v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.41277v1 的 16 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "Ref-Renderer 将几何轨迹和独立 appearance asset bank 分开，在一个 anchor frame 用连续 3D RoPE 把 reference 绑定到对象，再由 geometry flow 传播身份。它为 scene-code 设计流程提供可单独替换资产的 renderer 接口；作者报告 appearance tokens 减少 38 倍，但总序列仅缩短 1.74 倍、生成约快 2 倍，不能把两种节省混为一谈。",
+    "motivationZh": "几何proxy和首帧不足以指定未见对象的外观，多个同类实例还容易在长镜头中混淆身份。",
+    "methodZh": "scene program 或视频 parser 提供 geometry flow、首帧、文本和对象 references。每个 reference 编码一次，缓存独立 asset latent。在单个可见 anchor frame 将 reference 坐标映射到目标 box 的 native 3D RoPE。joint self-attention 融合 asset、geometry 与 noisy video，沿轨迹生成。修改设计时仅重编码对应资产；推理可降低 asset latent token 密度。",
+    "methodFlow": [
+      "scene program 或视频 parser 提供 geometry flow、首帧、文本和对象 references",
+      "每个 reference 编码一次，缓存独立 asset latent",
+      "在单个可见 anchor frame 将 reference 坐标映射到目标 box 的 native 3D RoPE",
+      "joint self-attention 融合 asset、geometry 与 noisy video，沿轨迹生成",
+      "修改设计时仅重编码对应资产；推理可降低 asset latent token 密度"
+    ],
+    "experimentsZh": "42,482 training clips、3,535 source videos；266 held-out clips 来自 RealEstate10K/Sekai，与训练 source-video 级别隔离。matched Canvas 和 Ref-Renderer 同 H3 backbone、同 3,000-step LoRA schedule；测试 107-frame 输出。 结果（作者报告）： appearance tokens 从 32,256 到平均 852；总视觉序列从 73,584 到 42,180，107-frame generation 约快 2 倍。 (Sec. 5.3, p. 7; App. A, p. 12)； 100%/25% reference grid 的 Tracked Ref-DINO 为 0.759/0.736，camera rotation error 为 1.173°/1.232°。 (Table 2, p. 8) 对照范围：跨方法比较的输入条件和分辨率不同：Lyra2 无 reference、Cosmos 有 dense depth 而无首帧/reference；最直接证据是同 backbone、同训练条件的 Canvas 对照。 消融与诊断：matched Canvas 与 asset bank 比较，以及同 checkpoint 的 100%/50%/25% LoD；覆盖阈值敏感性附录保留排名。没有真实长时 interactive authoring 或大资产数压力测试。",
+    "insightZh": "贡献是 single-frame identity handoff 与连续 geometry-driven propagation 的分解，避免逐帧 reference canvas，且单 checkpoint 支持资产 LoD。不是新的 3D 几何生成器；对 design agents 的迁移是可模块替换的 rendering interface，并已有具体 reference-swap 示范。",
+    "evidenceZh": "单帧 RoPE 绑定后由 geometry flow 控制跨帧位置、遮挡与身份传播。 (Sec. 3.1-3.3, Eqs. (1)-(4), pp. 3-4; Fig. 2)；作者报告 266 clips 上 Canvas 与完整 Ref-Renderer 的 Tracked Ref-DINO 为 0.765 与 0.759。 (Table 2, p. 8)；固定 geometry、首帧、prompt 和 seed 后，只交换 references 即交换两个同类对象外观。 (Sec. 5.4, Fig. 7, p. 8)",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "geometry 与 asset identity 的分离允许设计 agent 改一个 reference 或相机程序并复用其他缓存，具体关联可编辑 scene-code workflow。",
+    "caveatZh": "低 asset LoD 会损失高频纹理和颜色饱和度。；仅从稀疏 geometry flow 隐式推断相机，在 proxy 稀疏或运动快速时弱于显式相机或 dense-depth 控制。；定量主要用真实视频裁出的 reference 和解析 proxy，人工 authoring transfer 主要为定性。；Tracked Ref-DINO 会排除跟踪失败帧，应同时看 Fixed 和 Coverage。；appearance-token reduction 不等于同倍总算力/显存减少，已分别记录。"
+  }
+}

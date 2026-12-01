@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2611.41178",
+  "slug": "iggloop-instance-grounded-gaussian-looped-transformer-for-feed-forward-4d-driving-scene-reconstruction-2611-41178",
+  "title": "IGGLoop: Instance-Grounded Gaussian Looped Transformer for Feed-Forward 4D Driving Scene Reconstruction",
+  "authors": [
+    "Guanfeng Tang",
+    "Renkai Luo",
+    "Cheng Dai",
+    "Siming Li",
+    "Hao Zhao"
+  ],
+  "publishedAt": "2026-11-30",
+  "updatedAt": "2026-11-30",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.41178"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "instance queries",
+    "4D reconstruction",
+    "Gaussian assets",
+    "object editing"
+  ],
+  "abstract": "Reconstructing dynamic driving scenes for controllable re-simulation requires accurate reconstruction of individual traffic participants and their motion, together with the ability to manipulate them independently. Existing feed-forward approaches primarily target scene-level visual fidelity, while instance-level modeling and control often rely on auxiliary models or 3D annotations. Our key observation is that persistent instance associations allow complementary visual cues to be aggregated across frames for joint Gaussian reconstruction and motion estimation. Therefore, we present IGGLoop, an instance-grounded framework for feed-forward 4D driving scene reconstruction that unifies instance segmentation, tracking, Gaussian reconstruction, and motion estimation. Instance queries predict object masks and maintain identities across frames, enabling Gaussian and motion queries to aggregate complementary observations of each instance. A shared-weight Looped Transformer iteratively refines multi-frame geometric features for camera pose and depth estimation. Experiments on Waymo, nuScenes, and Argoverse 2 demonstrate competitive reconstruction quality, with a 2.57% PSNR gain over the state-of-the-art pose-free baseline on Waymo, only 6.4% of its parameters, and a 3.45x speedup. Using the predicted instance identities and motion, we further aggregate cross-frame observations and recover complete Gaussian assets while preserving their scene poses. These assets support independent instance insertion, removal, and repositioning for controllable re-simulation.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.41178v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.41178v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.41178v1 的 18 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "IGGLoop 用持久 instance queries 把跨帧观测组织成 Gaussian 与 motion context，再对齐并提取对象，接外部 TRELLIS completion prior 后可独立移除、旋转和复制。可借鉴的是对象身份贯通重建与编辑的接口；作者报告 Waymo PSNR 为 27.94 dB，但训练主要监督车辆/行人，编辑仅定性展示，不能据此认定通用资产或 part generation 已解决。",
+    "motivationZh": "跨帧4D重建需要持续对象身份和运动上下文，否则难以提取并独立编辑对象。",
+    "methodZh": "unposed driving images → 冻结语义与 looped 几何特征。持久 instance queries 预测 masks 并跨帧关联身份。对象级 Gaussian/motion queries 聚合跨帧观测，预测属性与位移。按目标时刻 motion 和 bandwidth fusion 合并并渲染。提取并对齐对象 Gaussian，调用外部 completion prior。保持场景 pose/scale，以 rigid transform 或增删 Gaussian 做编辑。",
+    "methodFlow": [
+      "unposed driving images → 冻结语义与 looped 几何特征",
+      "持久 instance queries 预测 masks 并跨帧关联身份",
+      "对象级 Gaussian/motion queries 聚合跨帧观测，预测属性与位移",
+      "按目标时刻 motion 和 bandwidth fusion 合并并渲染",
+      "提取并对齐对象 Gaussian，调用外部 completion prior",
+      "保持场景 pose/scale，以 rigid transform 或增删 Gaussian 做编辑"
+    ],
+    "experimentsZh": "Waymo 798 train/202 validation scenes；验证每场景前两个 10-frame sequences，输入 0/3/6/9 帧、三路前向相机，测全部十帧。另测 nuScenes/Argoverse 2 zero-shot 与 target-domain training。 结果（作者报告）： Waymo 176.52M parameters，相对 DGGT 2752.94M；27.94 对 27.24 dB，0.40 对 1.38 s。 (Table 1, p. 6)；加入 Gaussian 与 motion context 后 instance PSNR 为 25.07，去掉两者为 23.26；EPE3D 为 0.44 对 0.69 m。 (Table 4, p. 8) 对照范围：比较静态/动态、pose-free/posed、优化与 feed-forward 方法；主要定量为短序列重建和插帧。没有与专门 asset completion/editing 系统比较。 消融与诊断：loop 次数、Gaussian/motion context、depth-validity loss 与 adaptive bandwidth 分开检验，支持身份聚合与对齐。未消融 completion prior 或量化长序列与跨类资产编辑。",
+    "insightZh": "贡献是可微实例身份与几何、运动联合建模，使对象观测能贯通重建到资产提取；共享 looped backbone 与 completion prior 均有来源。与主线相关的是对象级编辑接口，非新的通用生成器或新分割基础模型。",
+    "evidenceZh": "soft instance assignments 让 Gaussian 与 motion queries 从同一对象的跨帧特征聚合信息。 (Sec. 3.2, Eqs. (4)-(8), pp. 4-5)；完整资产通过外部 TRELLIS-based prior 补全，再保持场景位置和尺度。 (Sec. 3.3, p. 6)；作者报告 Waymo PSNR 为 27.94 dB、inference 0.40 s，DGGT 为 27.24 dB、1.38 s。 (Table 1, p. 6)；车辆旋转、翻转、移除和复制有定性示例。 (Sec. 4.3, Fig. 5, p. 8)",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "将持久对象身份用于跨帧 Gaussian 聚合，再以独立资产支持 rigid scene composition/editing；这是一条具体可借鉴的对象级接口，当前证据限于驾驶对象。",
+    "caveatZh": "全文无独立 limitations 小节；训练主要用车辆与行人官方 instance annotations，不能假设泛化到一般 object/part。；完整资产和朝向编辑依赖外部 completion prior，未观测表面是生成假设。；Fig. 5 仅定性展示，缺少资产几何、编辑保持性、碰撞和物理可信度评测。；短序列含输入帧的整体重建指标不能单独证明长时动态或任意新视角质量。"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "arxiv:2611.40472",
+  "slug": "ecovid-efficient-code-to-video-with-a-token-saving-and-geometry-aware-agent-harness-2611-40472",
+  "title": "EcoVid: Efficient Code to Video with a Token-Saving and Geometry-Aware Agent Harness",
+  "authors": [
+    "Zexuan Yan",
+    "Zhikai Wang",
+    "Zhenkun Gao",
+    "Yizhuo Jia",
+    "Juncheng Zhou",
+    "Xinyu Wang",
+    "Yuzhou Wu",
+    "Jinghong Liu",
+    "Yuanhuiyi Lyu",
+    "Yue Ma",
+    "Linfeng Zhang"
+  ],
+  "publishedAt": "2026-11-30",
+  "updatedAt": "2026-11-30",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.40472"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "2d-design"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "code animation",
+    "TTS timing",
+    "geometry feedback",
+    "context caching"
+  ],
+  "abstract": "Generating narrated explainer videos by writing executable animation code yields sharp typography, crisp vector diagrams, and exact mathematical visuals, yet existing declarative pipelines and native VLM agents remain slow, costly, and prone to spatial layout collisions and audio-visual drift. Analyzing multi-turn agent trajectories reveals that over two-thirds of model turns and token expenditure are consumed by mechanical bookkeeping---manual frame-offset arithmetic, pixel-level screenshot inspection, and uncached history replay---rather than high-level visual design. We propose EcoVid (Efficient code-to-Video), a carrier-agnostic, token-saving, and geometry-aware agent harness that offloads this mechanical bookkeeping to three deterministic runtime mechanisms. First, Symbolic TTS Timing Binding schedules visual transitions against symbolic sentence anchors in code and binds them to measured speech intervals at runtime, eliminating cumulative timing drift across variable speaking rates. Second, Geometry-Aware Feedback inspects the structured scene layout to deterministically flag bounding-box overlaps, shape occlusions, canvas overflows, and low contrast at zero vision-token cost, routing spatial residuals into a fast text-only repair loop before rendering video pixels. Third, Cache-Aware Context Management compacts multi-turn repair history only at discrete epoch boundaries, keeping the leading prompt prefix byte-identical across consecutive turns to maximize prefix KV-cache reuse while bounding context growth. Evaluated across a 60-topic bilingual benchmark spanning Remotion, HyperFrames, and Manim, EcoVid cuts token usage by 84% and API cost by 57%, reduces layout defects to 2.8%, and keeps animations tightly synchronized with spoken narration.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.40472v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.40472v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/yuriYanZeXuan/EcoVid"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.40472v1 的 26 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：available。",
+    "ideaZh": "EcoVid 把解说动画的时间和几何核验移进确定性runtime：句子anchor绑定实测TTS，8 Hz读取DOM/scene graph坐标给出文本修复残差，再按epoch压缩历史以保留缓存前缀。作者在三种动画后端报告更少token和布局缺陷；最值得借鉴的是“结构化可测量反馈”而非反复截图批评，但缺陷率仅计rest frames，AES与M-KC也不是人类学习效果。",
+    "motivationZh": "代码动画agent把大量调用花在时间算术、截图找布局错误和重复上下文上，需要runtime层面的确定性反馈。",
+    "methodZh": "先生成逐句带符号anchor的讲解文本，经syntax gate后执行TTS并提取实测时间。LLM写动画程序，用sentence anchor与局部progress指定事件，runtime绑定实际音频时间。在8 Hz采样结构scene layout，计算bbox overlap、overflow及可读性问题。将缺陷映射回句子与元素，返回紧凑文本残差，agent批量修改并重验。零检测缺陷后渲染成片，使用九帧contact sheet做至多一次全局修订。每四turn重压缩旧历史并保留最近两turn，epoch内锁定前缀以保留KV-cache复用。",
+    "methodFlow": [
+      "先生成逐句带符号anchor的讲解文本，经syntax gate后执行TTS并提取实测时间。",
+      "LLM写动画程序，用sentence anchor与局部progress指定事件，runtime绑定实际音频时间。",
+      "在8 Hz采样结构scene layout，计算bbox overlap、overflow及可读性问题。",
+      "将缺陷映射回句子与元素，返回紧凑文本残差，agent批量修改并重验。",
+      "零检测缺陷后渲染成片，使用九帧contact sheet做至多一次全局修订。",
+      "每四turn重压缩旧历史并保留最近两turn，epoch内锁定前缀以保留KV-cache复用。"
+    ],
+    "experimentsZh": "Bench60含30英文/30中文主题，另有40个held-out数学主题；主实验同Qwen3.8-Max-Medium、相同TTS，跨Remotion/HyperFrames/Manim，报告三random seeds均值；附录对其他backbones检查迁移。 结果（作者报告）：Remotion token806K→243K、API0.39→0.28美元、rest-frame缺陷28.7%→5.8%，而非84%与57%的最大降幅。 (Table 2, p. 6)；8 Hz几何检查相对15 Hz参考检出94.1%缺陷、86.0%瞬态问题，用时2.1秒；15 Hz仍能检出更多问题。 (Table 4, p. 7)；每四turn压缩的费用0.28美元，对比每turn压缩0.32、无压缩0.31；前缀hit率并非越高总费用越低。 (Table 5, p. 8) 对照范围：含native screenshot-agent、DataMagic、TheoremExplainAgent、Code2Video及community skills；统一backbone/TTS支持harness比较，但prompt/runtime能力与预算结构不同，未做人类学习随机试验。 消融与诊断：对时间绑定、geometry feedback、压缩stride/tail、采样Hz、固定layout模板和authoring粒度做控制；部分geometry去除行与native baseline重合，组合prompt和runtime差异可能仍混杂，未给逐指标方差。",
+    "insightZh": "贡献是符号TTS时间绑定、跨后端的结构化几何反馈与cache-aware agent历史管理的协同harness。它不是新视频foundation model，geometry checks已有先例；这里的新意在可执行协议、跨carrier实现与成本/质量消融。",
+    "evidenceZh": "符号进度经实测句子音频区间线性映射到时间，避免让LLM手算frame；空间反馈在渲染像素前直接读取scene layout。 (Sec. 4.1–4.2, Eqs. 2–4, Fig. 3, pp. 4–5)；作者报告Bench60 Manim总token1135K→183K、费用0.49→0.21美元、rest-frame缺陷15.4%→2.8%；Remotion缺陷为5.8%而非2.8%。 (Table 2, p. 6; Table 9, p. 14)；作者报告Remotion去掉symbolic timing后VS0.811→0.667；每turn压缩虽token更少但未缓存token及费用更高。 (Table 3, p. 7; Table 5, p. 8)；Def只计算静止至少0.5秒的rest intervals；AES是几何progress/responsiveness加缺陷惩罚，M-KC包含VLM问答与布局/同步因子。 (Appendix F.4, Eqs. 8–11, p. 25)",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "可直接迁移到SVG/图表/多层2D设计agent：把确定性空间约束交给layout执行器，将可定位残差用于文本修复，再保留少量全局视觉评估。",
+    "caveatZh": "作者用一次九帧post-render检查补充bbox检查无法覆盖的global visual balance与color grouping（Appendix A.1, p. 12）。；作者显式将Def限定为stationary rest frames，并在15 Hz下评估，避免把短crossfade一律当错误（Appendix F.4, p. 25）。；8 Hz离散采样不能保证任意高速运动中无碰撞，bbox重叠也不能完全解释有意遮挡、曲线路径与感知可读性。；叙述/公式正确性、AES和M-KC部分依赖自动judge或内建代理指标，没有证据证明对真实学习者的教学收益。；缓存节省依赖provider前缀策略与作者所用价格，迁移到其他API时需重测，不能承诺固定省费比例。"
+  }
+}

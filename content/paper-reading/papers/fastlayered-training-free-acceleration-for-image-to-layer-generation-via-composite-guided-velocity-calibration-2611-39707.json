@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2611.39707",
+  "slug": "fastlayered-training-free-acceleration-for-image-to-layer-generation-via-composite-guided-velocity-calibration-2611-39707",
+  "title": "FastLayered: Training-Free Acceleration for Image-to-Layer Generation via Composite-Guided Velocity Calibration",
+  "authors": [
+    "Changwang Mei",
+    "Peisong Wang",
+    "Meng Li",
+    "Zekun Li",
+    "Zehua Wang",
+    "Zhihui Wei",
+    "Jian Cheng"
+  ],
+  "publishedAt": "2026-11-29",
+  "updatedAt": "2026-11-29",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.39707"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "2d-design"
+  ],
+  "primaryTopicId": "2d-design",
+  "keywords": [
+    "RGBA layers",
+    "velocity calibration",
+    "Flow Matching",
+    "I2L acceleration"
+  ],
+  "abstract": "Recent advances in image-to-layer (I2L) generation enable editable image decomposition by jointly denoising multiple RGBA layers. However, the inference cost increases significantly with the number of output layers. Existing training-free velocity forecasting methods use historical velocities to accelerate Flow Matching inference. Surprisingly, when applied directly to I2L, they perform worse than simple velocity reuse. We further find that consecutive velocity increments in I2L are predominantly negatively correlated in direction. This makes velocity prediction difficult when simply extending historical trends. To address this challenge, we propose \\textbf{FastLayered}, a training-free acceleration method based on Composite-Guided Velocity Calibration (CGVC). Specifically, we use the input-image latent as an approximate endpoint reference to predict the composite velocity. For each output layer, we combine velocities from the two most recent full model evaluations to predict its velocity direction. We then use the relative magnitude change of the composite velocity to predict its velocity magnitude. Experiments on Crello and Figma show that FastLayered achieves a \\textbf{5.44$\\times$} inference speedup on Qwen-Image-Layered while maintaining competitive generation quality. Under identical sampling schedules, FastLayered outperforms the compared velocity forecasting methods in both layer decomposition accuracy and global reconstruction fidelity. It reduces LPIPS by \\textbf{up to 14.68\\%} and improves PSNR by \\textbf{up to 1.95 dB}.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.39707v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.39707v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.39707v1 的 10 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "FastLayered 利用输入图像 latent 近似 composite 的终点，再用其速度变化校准各 RGBA layer 的幅度，配合两次历史速度合成方向，减少 Qwen-Image-Layered 的完整计算。作者报告 50-step 基线约 128.6 s 降到 23.6 s；它是特定分层生成器的实用加速，完整编辑示例只加速约 1.6×，不能把 5.44× 泛化到整个设计流程。",
+    "motivationZh": "联合去噪多个RGBA layers推理昂贵，通用速度外推在I2L中又受负相关增量影响，需要利用composite结构。",
+    "methodZh": "编码输入图像并初始化 composite 与多个 RGBA layer latents。完整模型评估时缓存最近两次 composite 和各层速度。用当前 composite latent 到输入 latent 的剩余噪声距离估计速度。融合两次历史层速度作为方向，用 composite 相对幅度变化校准层速度。跳过部分模型评估并执行 Euler 更新，最终解码可编辑 layers。",
+    "methodFlow": [
+      "编码输入图像并初始化 composite 与多个 RGBA layer latents",
+      "完整模型评估时缓存最近两次 composite 和各层速度",
+      "用当前 composite latent 到输入 latent 的剩余噪声距离估计速度",
+      "融合两次历史层速度作为方向，用 composite 相对幅度变化校准层速度",
+      "跳过部分模型评估并执行 Euler 更新，最终解码可编辑 layers"
+    ],
+    "experimentsZh": "Qwen-Image-Layered；Crello 1954 张、Figma 909 张测试图，resolution parameter 640、单 A800、主实验四层，另测二/三层；比较 reduced-step vanilla、TeaCache、DiCache、VDE、MeanCache。 结果（作者报告）： Crello 128.59→23.66 s，PSNR 27.57→27.70、LPIPS 0.0712→0.0707；Figma 128.66→23.62 s，PSNR 25.60→25.48、LPIPS 0.1135→0.1145。 (Table 1, PDF p. 6)；同 VDE-fast schedule 的 Crello PSNR 25.79→27.74，说明匹配调度后预测方式仍有作用。 (Table 2, PDF p. 7) 对照范围：使用基线官方实现的作者适配版本与默认设置，另做同 schedule 比较，部分抑制单纯 schedule 差异；未展示跨其他 I2L 底座或训练式加速的全面比较。 消融与诊断：分别加入 composite prediction、layer direction、layer magnitude、完整 CGVC；幅度校准在该设置中贡献较大。没有跨多 seed 不确定性分析。",
+    "insightZh": "把 I2L 中可用的 composite 终点参照转化为跨 layer 幅度校准，与方向估计分开；不同于直接照搬通用 velocity forecasting。贡献范围是推理算法，不是新的层表示或底座模型。",
+    "evidenceZh": "CGVC 用输入 latent 作为 composite 近似终点，并把层速度拆成历史方向与共享比例校准的幅度。 (Sec. 3.2–3.3, Eqs. 5–9, Figure 4, PDF pp. 5–6)；作者报告 9 次完整模型评估相对 50-step baseline 获得 5.44× 速度，Crello/Figma 耗时 23.66/23.62 s。 (Table 1, Sec. 4.1–4.2, PDF pp. 6–7)；作者报告 Crello 消融中 velocity reuse 的平均 Alpha soft IoU 0.7784，组合 CGVC 后 0.7873。 (Table 4, Sec. 4.3, PDF pp. 7–8)；作者报告两个分层后编辑示例总加速为 1.60×/1.62×。 (Figure 6, Sec. 4.4, PDF p. 8)",
+    "relevance": "high",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接加速可编辑 RGBA layers 的取得，属于 structured 2D design 实用模块；不把海报里的 LEGO demo 当作 LEGO 研究，也不声称验证 embroidery。",
+    "caveatZh": "只在一个底座和二至四输出层验证，不能保证可泛化至不生成 composite 分支的架构或高分辨率大层数。；输入 latent 只是终点近似，跨层幅度同步是经验现象，非每一步精确成立。；Figma global fidelity 相比完整 50 步略差；图像编辑整体的收益约 1.6×，不要宣传整个流程 5.44×。；所取得 exact PDF 为 10 页，提到的 supplementary pseudocode 并未随这份 PDF 附上；未据此假造额外实验。"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2611.39628",
+  "slug": "fact-feedback-attribution-with-controlled-trajectories-for-long-horizon-artifact-agents-2611-39628",
+  "title": "FACT: Feedback Attribution with Controlled Trajectories for Long-Horizon Artifact Agents",
+  "authors": [
+    "Lecheng Yan",
+    "Jianze Lin",
+    "Ben Pan",
+    "Ruizhe Li",
+    "Longyue Wang",
+    "Wenxi Li",
+    "Binwu Wang",
+    "Chenyang Lyu",
+    "Guanhua Chen"
+  ],
+  "publishedAt": "2026-11-29",
+  "updatedAt": "2026-11-29",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.39628"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.LG"
+  ],
+  "topicIds": [
+    "visual-design-agents"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "counterfactual credit",
+    "workspace intervention",
+    "PPO",
+    "long-horizon editing"
+  ],
+  "abstract": "Long-horizon artifact agents transform persistent environments through many interdependent tool actions before receiving feedback on the completed artifact. This delayed and often subjective feedback makes it difficult to determine which earlier decisions improved the outcome and to turn that evidence into reliable policy updates. PPO and group-relative policy optimization methods such as GRPO assign rollout-level or group-relative advantages to sampled sequences; delayed terminal feedback and stochastic tool execution leave action-level credit unresolved. We therefore introduce FACT, a critic-based PPO formulation that defines action credit by the expected effect of a committed action on terminal preference. FACT executes alternative actions from the same restored workspace and continues each branch under a shared policy, yielding matched long-horizon comparisons. These comparisons supervise an action-conditioned transition critic for ordinary rollouts, while held-out interventions calibrate the resulting updates. We further introduce LongEditBench, a source-grounded benchmark for long-horizon video editing and contextual revision under follow-up user feedback. Experiments show that FACT improves completion-adjusted artifact quality and contextual revision, while controlled evaluations demonstrate more faithful action attribution. Consistent gains across transfer benchmarks further validate its effectiveness across persistent artifact environments.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.39628v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.39628v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.39628v1 的 26 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "FACT 从同一可恢复编辑 workspace 分叉执行替代动作，再固定 continuation policy 走到终点，把动作的期望贡献与执行随机性分开；学习 transition critic 并校准 PPO credit。方法对设计 agent 的长程训练有直接价值，但作者报告的 9B 编辑质量仍仅 2.210/5、revision joint success 4.8%，不能把归因改善说成已获得可靠编辑能力。",
+    "motivationZh": "长程视觉编辑的终点奖励无法清晰区分早期动作贡献与执行随机性，需要可恢复workspace上的局部反事实归因。",
+    "methodZh": "保存 pre-action workspace，冻结 behavior/continuation policy 与 evaluator。从相同状态执行三个 schema-valid 替代动作，并分别续跑到共同终点。重复执行与终点评分，分离 Agency 对比和 execution/evaluator residual。训练预测 receipt、post-state 和 value 的 transition critic，以 held-out intervention 校准 credit。用校准 Agency 替换 PPO advantage，仅对 committed action token span 更新；随后刷新估计器。",
+    "methodFlow": [
+      "保存 pre-action workspace，冻结 behavior/continuation policy 与 evaluator。",
+      "从相同状态执行三个 schema-valid 替代动作，并分别续跑到共同终点。",
+      "重复执行与终点评分，分离 Agency 对比和 execution/evaluator residual。",
+      "训练预测 receipt、post-state 和 value 的 transition critic，以 held-out intervention 校准 credit。",
+      "用校准 Agency 替换 PPO advantage，仅对 committed action token span 更新；随后刷新估计器。"
+    ],
+    "experimentsZh": "Qwen3.5 2B/4B/9B，主要预算100 updates，long-horizon最大50 turns；LongEditBench 21 sources/337 requests、84 pairs，AgenticVBench 100 tasks，SpreadsheetBench 2722 tasks和另61-task workflow test。一般每prefix三个候选，训练/校准动作重复2/4次；另有nested execution/continuation。 结果（作者报告）：9B FACT Sadj=2.210，GSPO=2.129，Base=2.091；revision new-request=1.283/5、Joint=4.8%。 (Table 1, p. 7)；冻结9B effect MSE为0.090 vs Direct-Q 0.109，direction为92.3% vs76.9%；selection gain两者同为0.529。 (Table E.2, p. 20)；AgenticVBench平均15.2%，GRPB为14.3%；任务能力仍有限。 (Table 3, p. 8) 对照范围：比较terminal/process/rank PPO、GRPO、GSPO、GRPB及Direct-Q；共享预算与数据。只有单seed训练及少量独立source的归因audit，不能外推广泛显著性。 消融与诊断：Table 2分离transition estimator和calibration；去校准MAE反而更低，但direction/utility更差，说明点误差不是唯一指标。补充tabular机制实验检验预算与policy drift，不能代替真实编辑环境的全面复现。",
+    "insightZh": "不是新PPO clipping，而是将可执行restored-workspace干预、transition-conditioned value与可靠性校准连接为长期artifact action credit。可检验的局部counterfactual比单纯对整条trajectory排序更具体，但其保证不超出固定continuation与候选动作支持。",
+    "evidenceZh": "Agency由共同workspace和固定continuation下的终点动作对比定义；Revelation只用于校准与诊断。 (Secs. 3.1-3.3, Eqs. (2)-(5), pp. 3-6)；作者报告9B FACT的completion-adjusted quality为2.210/5，revision Joint为4.8%。 (Table 1, p. 7)；held-out 9B audit中FACT effect MSE较低，但与Direct-Q选择相同top sibling，selection gain一致。 (Table E.2, p. 20)；只有5个独立source时paired 95% intervals包含零；human评分一致性也有限。 (Appendix E.1, p. 20; Table G.5, p. 26)",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接支持可持续修改视觉产物的设计agent训练，尤其是早期编辑决策与最终视觉质量之间的延迟credit问题；restored-workspace对比可用于诊断SVG/3D/视频设计操作。",
+    "caveatZh": "归因效果依赖continuation horizon；截断分支只估计该cutoff，若以value补终点则引入额外误差。；五source的paired区间包含零；报告effect sizes与source-level稳定性。；human audit范围有限，评分偏好不具有唯一标准。；反事实续跑与可恢复state的成本较高，难直接用于不可逆或无法snapshot的设计工具。；主任务绝对quality和revision成功率仍低；少量自动评分提升不等于用户满意。；模型/evaluator刷新、三类disjoint calibration和candidate support均增加实施复杂度。"
+  }
+}

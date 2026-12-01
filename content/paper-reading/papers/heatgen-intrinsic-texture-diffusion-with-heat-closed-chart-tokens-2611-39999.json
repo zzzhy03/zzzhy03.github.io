@@ -1,0 +1,63 @@
+{
+  "id": "arxiv:2611.39999",
+  "slug": "heatgen-intrinsic-texture-diffusion-with-heat-closed-chart-tokens-2611-39999",
+  "title": "HeatGen: Intrinsic Texture Diffusion with Heat-Closed Chart Tokens",
+  "authors": [
+    "Zhewen He",
+    "Junyi Hu",
+    "Yi Fang"
+  ],
+  "publishedAt": "2026-11-29",
+  "updatedAt": "2026-11-29",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.39999"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "surface texture",
+    "geodesic charts",
+    "Fourier-Bessel tokens",
+    "heat diffusion"
+  ],
+  "abstract": "Meshes from image-to-3D generators and scanners rarely have a usable UV atlas, and they are full of thin shells and touching parts. Multi-view baking must inpaint what the views miss, and native 3D latents use Euclidean neighbourhoods that blend the two sides of a thin shell. We present HeatGen, a texture diffusion model whose state lives on the surface. Its chart tokens are the inner products of the texture with Gaussian-windowed Fourier-Bessel atoms on overlapping geodesic charts. They are local and exactly steerable within each chart, and on flat charts the atoms are closed under heat flow. The tokens of a heat-blurred texture are therefore inner products with analytically blurredatoms. This yields a coarse-to-fine forward process that is consistent with surface heat flow and needs no eigenbasis. A gauge-equivariant transformer denoises the tokens. On image-to-mesh texturing, HeatGen matches or improves on strong baselines on overall metrics and is clearly better in occluded and thin regions, where it roughly halves the colour leaking between separable layers. The gains persist against other surface states trained with the same data and conditioning, and the forward process matches mesh-resolution heat diffusion at a fraction of its sampling cost.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.39999v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.39999v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.39999v1 的 21 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：promised。",
+    "ideaZh": "HeatGen 把纹理 diffusion 状态放到 geodesic charts 上的可旋转 Fourier-Bessel analysis tokens，而非 UV 或 Euclidean 体素；细尺度用解析 blurred atoms、粗尺度用 anchor-graph heat，配合 gauge-equivariant denoiser 减少薄壳两面的串色。作者报告 ThinSet Leak 从最强 baseline 0.07 降到 0.036；优势依赖输入拓扑仍将两面分开，无法修复已融合表面或确定不可见纹理。",
+    "motivationZh": "无可靠UV且薄壳接近的mesh容易在Euclidean latent中串色，需要尊重表面连接性的纹理生成状态。",
+    "methodZh": "在输入 mesh 或 tufted cover 上采样 anchor 并展开重叠 geodesic charts，按连接性与可选 barrier 限制跨层传播。把纹理与 Gaussian-Fourier-Bessel atoms 做内积，得到局部可 steer 的 analysis tokens。细尺度用解析 heat-blurred atoms 计算 forward mean，粗尺度切换 anchor-graph heat；噪声和预测均投影到有效 token 子空间。用图像 DINO 特征条件化 gauge-equivariant DiT，沿 surface 邻域 transport 并预测 clean tokens。以 DDIM 从粗到细采样，固定 canonical dual decoder 在任意表面点读取颜色，可选更密 anchor cascade 补细节。",
+    "methodFlow": [
+      "在输入 mesh 或 tufted cover 上采样 anchor 并展开重叠 geodesic charts，按连接性与可选 barrier 限制跨层传播。",
+      "把纹理与 Gaussian-Fourier-Bessel atoms 做内积，得到局部可 steer 的 analysis tokens。",
+      "细尺度用解析 heat-blurred atoms 计算 forward mean，粗尺度切换 anchor-graph heat；噪声和预测均投影到有效 token 子空间。",
+      "用图像 DINO 特征条件化 gauge-equivariant DiT，沿 surface 邻域 transport 并预测 clean tokens。",
+      "以 DDIM 从粗到细采样，固定 canonical dual decoder 在任意表面点读取颜色，可选更密 anchor cascade 补细节。"
+    ],
+    "experimentsZh": "118K 去重 Objaverse textured assets 训练，半数 marching-cubes 重提取；GSO-Remesh 1030、I2M-Wild 500、ThinSet 300、CLOTH4D 200 outfits。full 模型约420M、16384 anchors，作者报告训练160 H100-days；主结果除用户票外均为三训练 seed。 结果（作者报告）： ThinSet Leak 0.036，对比 GOATex 0.07；joined layers 为0.051、separate 为0.012，14%已融合 pairs 排除 Leak 统计。 (Table 1, p. 6; Table S10 and Appendix F.3, p. 18)； matched-data full-scale 控制中 LPIPS-occ 从 geodesic point latent 0.186 降到0.171，Leak 从0.061降到0.036。 (Table S14, p. 19)；单H100每 asset 总37秒、cascade 78秒；full-scale sampling 29.1秒，对 mesh-heat 86.3秒，采样时间与整管线需区分。 (Appendix G.1, p. 19; Appendix H, Table S15, p. 20) 对照范围：比较 TEXGen、TRELLIS.2、Hunyuan3D-Paint、NaTex 及作者重训 LaFiTe、重实现 GOATex；后两者不是官方 checkpoint。另有 matched-data surface-state 与 forward-process 控制。 消融与诊断：控制 atom 族、state、gauge、geodesic/local/global stream 与 heat schedule；M-scale 表与 full-scale 主表不可直接比较。粗尺度 graph 贡献较多，解析局部 heat 再改善；小 chart 降低 Leak 但牺牲整体 KID。",
+    "insightZh": "贡献是将局部、可 steer 且在平面 heat 下闭合的 analysis coefficients 作为跨 shape 纹理生成状态，并设计无 eigenbasis 的双尺度 forward operator；不同于仅把 heat 用作网络传播或单 mesh latent。数学闭合只在平坦 chart 精确，曲率及 coarse handoff 另有近似误差。",
+    "evidenceZh": "token 来自线性 analysis，frame 旋转对应 order-m 相位变化；固定 decoder 与投影处理冗余无效方向。 (Sec. 3.1-3.3, Eqs. 1-6, Fig. 2, pp. 3-4)；heat closure 在平面上解析成立；曲面 forward 有曲率误差，anchor-graph handoff 丢弃少量高 order 信号。 (Sec. 3.3, p. 4; Appendix D.4-D.9, pp. 16-17; Table S7, p. 18)；作者报告 GSO LPIPS-occ 0.171、LPIPS-thin 0.198，ThinSet Leak 0.036；GOATex 对应为 0.185、0.217、0.07。 (Table 1, p. 6)；作者同数据、budget 与 conditioning 的 geodesic point latent Leak 为 0.061，chart tokens 为 0.036，四倍 latent tokens 仍为 0.058。 (Appendix G.3, Table S14, p. 19)",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接推进3D asset texture generation 的表面表示与 diffusion，对薄壳、分层和接触部件尤其相关；可借鉴到 part-aware 生成的外观建模，但未验证 LEGO 或刺绣任务。",
+    "caveatZh": "输入拓扑融合两层后，surface colour field 无法恢复两套颜色；真实 hem/rim 附近 chart 会跨两侧（Sec. 5, p. 8）。；anchor spacing 限制细字与锐纹理，cascade 增加内存和采样成本（Sec. 5, p. 8）。；失败包括细字模糊、不可见印花幻觉、细 weave 变粗与背面接缝（Fig. S1, p. 20; Sec. I, p. 21）。；只生成 RGB albedo，不能推断完整 PBR、物理材质或几何改良；单个输入 view 外的纹理没有真实唯一答案。；Leak 排除已融合14% pairs；用户 preference 是七选一票份额，不是 pairwise win rate 或所有 generated assets 成功率。；系数冗余和 CG/projection 有开销，barrier 与输入拓扑品质影响结果；尚无公开代码可独立核验实现。"
+  }
+}

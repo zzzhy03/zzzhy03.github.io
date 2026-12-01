@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2611.41909",
+  "slug": "semantic-forcing-unfolding-semantic-evolution-for-streaming-interactive-video-generation-2611-41909",
+  "title": "Semantic Forcing: Unfolding Semantic Evolution for Streaming Interactive Video Generation",
+  "authors": [
+    "Xu He",
+    "Runqi Wang",
+    "Hejia Chen",
+    "Jiaming Zhang",
+    "Haoxian Zhang",
+    "Songlin Tang",
+    "Changyuan Zheng",
+    "Yifan Xu",
+    "Minghong Cai",
+    "Liyang Chen",
+    "Yiran Qiao",
+    "Pengfei Wan",
+    "Zhiyong Wu"
+  ],
+  "publishedAt": "2026-11-30",
+  "updatedAt": "2026-11-30",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.41909"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "semantic planning",
+    "streaming video",
+    "causal DiT",
+    "KV memory"
+  ],
+  "abstract": "Streaming interactive video generation enables users to dynamically guide evolving video narratives through successive text instructions. However, existing causal video diffusion models often struggle with implausible cross-event transitions and repetitive within-event behaviors, lacking explicit semantic reasoning and long-horizon planning. We introduce Semantic Forcing, a streaming framework that integrates high-level semantic evolution modeling into causal video synthesis. An autoregressive language model planner continuously predicts spatiotemporally aligned visual semantic tokens, with context-aware chain-of-thought reasoning to bridge incoming instructions with evolving visual context. In parallel, a causal diffusion transformer renderer synthesizes video chunks from streaming semantics, leveraging semantic-guided memory retrieval for long-range consistency. To support training, we construct EventVid, an event-centric dataset comprising 2.5M single-event and 245K multi-event videos with fine-grained annotations. Experiments demonstrate superior semantic coherence, instruction following, and visual quality over existing streaming approaches.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.41909v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.41909v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.41909v1 的 36 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：promised。",
+    "ideaZh": "Semantic Forcing 把实时多事件视频拆成在线语义规划和 causal DiT 渲染：7B LM 每0.5秒生成81个空间token，换指令时先写状态变化，再按计划语义检索历史KV。作者报告45秒叙事的跨事件/事件内连贯性明显改善，匹配prompt与planner消融仍有增益；但训练context约50秒触顶，planner没有渲染反馈，5B端到端16.53 FPS也低于其24 FPS播放目标。",
+    "motivationZh": "流式视频在用户换指令时常忽略既有状态，同一事件内也容易重复动作，需要显式建模跨事件语义演进。",
+    "methodZh": "用EventVid事件指令、状态变化与每0.5秒语义grid训练自回归planner。新指令到来时，基于历史语义生成event-change reasoning。逐步预测81-token空间语义并解码为continuous features。用下一chunk语义检索历史KV，组合sink、memory与local context。四步causal DiT结合语义与重写文字渲染，异步输出视频并归档KV。",
+    "methodFlow": [
+      "用EventVid事件指令、状态变化与每0.5秒语义grid训练自回归planner",
+      "新指令到来时，基于历史语义生成event-change reasoning",
+      "逐步预测81-token空间语义并解码为continuous features",
+      "用下一chunk语义检索历史KV，组合sink、memory与local context",
+      "四步causal DiT结合语义与重写文字渲染，异步输出视频并归档KV"
+    ],
+    "experimentsZh": "Qwen/Tar7B planner；Wan1.3B/5B renderer；EventVid约2.5M single-event和245K multi-event，另10M预训练视频。NarraStream324条六事件45秒、MemFlow100 scripts、5秒VBench、30秒VBench-Long；30名受试者评20条序列，另30条做metric-human alignment。 结果（作者报告）：1.3B cross-event/within-event78.59/81.68；开放时长模式76.42/78.82，仍较streaming基线高。 (Table 1, PDF p. 7; Table S1, p. 20)；自动连贯性与human pairwise preference的Spearman相关为0.81/0.78，pairwise agreement85.56%/82.78%。 (Appendix F, Table S2, PDF p. 23) 对照范围：比较多种streaming DiT与offline planner系统；主表基线用raw prompt、自带rewriter只用于本方法，但补充共享structured caption和matched7B外部reasoning控制后仍有增益。不同系统硬件/precision/训练数据并非完全等预算。 消融与诊断：planner、CoT、sink、retrieved memory、random/text retrieval、rewriter分别测试；另测开放时长、原生10秒event、context外推和实际双GPU部署。新增数据与架构的完整贡献仍未在等数据等训练成本条件下全面隔离。",
+    "insightZh": "把离线semantic-planner/renderer拆分推进到可持续插入新指令的在线流，并用统一LM context显式建模跨事件变化，较单纯prompt switching或文字推理有独立消融支持。text-aligned tokenizer、planner初始化、causal distillation与memory结构大多已有；主要新能力是流式语义演进，不是新的通用foundation model。",
+    "evidenceZh": "每chunk使用81个空间tokens，换指令先生成CoT，renderer从计划语义检索历史KV。 (Sec. 3.2–3.3, Figure 2, PDF pp. 3–5; Appendix A–B, pp. 15–18)；作者报告1.3B版本在共享重写prompt设置中cross-event78.59/within-event81.68，对比最强基线对应最高61.80/64.19。 (Appendix H, Table S4, PDF p. 25)；作者报告同训练pipeline移除planner后cross-event57.11、within-event63.85，移除CoT后74.06/81.34。 (Table 3, PDF p. 8; Appendix G, Table S3, pp. 23–24)；作者报告双H800部署1.3B端到端16.58FPS、5B16.53FPS，后者native目标为24FPS。 (Appendix K, Table S10, PDF p. 29)；作者报告约50秒触及10K训练context，60秒时即使稀疏保留仍有质量下降。 (Appendix M, Figure S5, PDF pp. 30–31)",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "属于视频生成广域雷达中有较大能力推进的在线多事件控制路线；可关注规划与渲染解耦，但没有证明CAD、SVG或制造迁移，不增加主线topic。",
+    "caveatZh": "10K训练context限制交互时长，长horizon需要压缩/分层memory。；超过50秒会因token采样分布变化、长视频数据稀少和自回归误差累积退化。；planner依赖自己预测的语义而非实际render反馈，渲染未遵循计划时缺少显式纠错闭环。；高语义打分不能证明动态物理正确；新增指标依赖同类VLM评价与小规模human alignment。；双GPU端到端数字与理想pipeline吞吐不能混用；5B没有达到native24FPS实时播放。；代码仓库核验时仅README/.gitignore，数据curation和EventVid仍列TODO，不能提供Code按钮或宣称已可复现。"
+  }
+}

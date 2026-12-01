@@ -1,0 +1,63 @@
+{
+  "id": "arxiv:2611.39800",
+  "slug": "trac3r-pose-grounded-3d-object-generative-reconstruction-via-point-tracing-2611-39800",
+  "title": "Trac3R: Pose-Grounded 3D Object Generative Reconstruction via Point Tracing",
+  "authors": [
+    "Minghan Zhu",
+    "Michael Posa"
+  ],
+  "publishedAt": "2026-11-29",
+  "updatedAt": "2026-11-29",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.39800"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "point tracing",
+    "shape diffusion",
+    "pose estimation",
+    "correspondence"
+  ],
+  "abstract": "Estimating the complete geometry and pose of objects from an image is a fundamental capability for 3D scene understanding. Despite significant progress in generative shape reconstruction, the problem of grounding generation in observation for accurate poses remains challenging. We solve this joint shape-and-pose estimation problem by augmenting an image-to-3D object shape generation model to find correspondences between the complete shape and a partial observation, represented as a point cloud from a depth sensor or a depth-prediction neural network, so that the generated shape can be grounded in the observation frame. We amortize the correspondence-finding task into the shape generation process itself, by injecting the conditional point cloud as tracers to the shape latents, and observe where they end up in the fully generated shape. This leads to a simple architecture that is trained with a single shape generation objective, achieving state-of-the-art accuracy and efficiency. We demonstrate the wide applicability of our method on synthetic and real-world object-level and scene-level reconstruction tasks.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.39800v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.39800v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.39800v1 的 21 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "Trac3R 把观测 point cloud 作为 tracers 注入 shape diffusion，将对应关系随完整形状一起生成，再用 Umeyama 闭式解恢复 pose；值得借鉴的是 generation latent 内显式承载对应，而不是另加 registration 模块。作者报告跨合成和真实物体表现较强，但输入 mask/depth 仍由外部给定，速度优势也部分来自更少 token 与更粗默认 grid。",
+    "motivationZh": "单图物体重建中的形状生成和pose恢复通常分离，缺少在生成latent中持续追踪观测对应的机制。",
+    "methodZh": "RGB、可见 mask 和 depth 反投影为 partial point cloud，FPS 选取 observed anchors。微调 VecSet VAE encoder 与 position head，使 token 保留 surface anchor 坐标。按对应 anchors 构造 target latent，将 tracers 与 DINOv2 pixel features 绑定到 traced tokens，微调 DiT。生成 canonical mesh，读取 traced tokens 对应点。对观测点和生成点做 Umeyama Sim(3) 闭式拟合，输出 shape 与 pose。",
+    "methodFlow": [
+      "RGB、可见 mask 和 depth 反投影为 partial point cloud，FPS 选取 observed anchors。",
+      "微调 VecSet VAE encoder 与 position head，使 token 保留 surface anchor 坐标。",
+      "按对应 anchors 构造 target latent，将 tracers 与 DINOv2 pixel features 绑定到 traced tokens，微调 DiT。",
+      "生成 canonical mesh，读取 traced tokens 对应点。",
+      "对观测点和生成点做 Umeyama Sim(3) 闭式拟合，输出 shape 与 pose。"
+    ],
+    "experimentsZh": "VAE 阶段 10k、DiT 阶段 40k HY3D-Bench objects；评测合成物体、914 HANDAL cases、八个 BOP datasets 与 15 个/88-object BlendSwap scenes。统一给定 image、mask、intrinsics、depth；MoGe-2 depth 先按 reference 做 scale/shift。 结果（作者报告）： HANDAL CD 为 7.10/9.70 mm median/mean；GSO 的 MoGe-2 depth 设置为 3.17/3.79% object size。 (Tables 1-2, p. 6)；默认每物体 2.75 s，pose fit 约 1 ms；hierarchical 385^3 decoding 为 2.43 s median。 (Tables S3 and S5, pp. 15-16) 对照范围：比较 SAM 3D、CUPID、Pixal3D、Mira-Scene、ShapeR、Hunyuan3D-Omni 和 generate-then-register，另有不参与排名的 GT-mesh 参考。速度不是同容量、同 token/grid 的受控比较。 消融与诊断：Table S6 移除 tracer pixel features 后误差上升；仅 GT depth 训练在 sensor depth 上泛化较差。Fig. S4 的 256 tracers 改善合成集但损伤真实 BOP，不能认为越多越好。",
+    "insightZh": "利用 VecSet latent 的 anchor 来源、非唯一性和 permutation equivariance，把 partial-to-complete correspondence 写进生成 target 的结构。Stage 1 确有 position L2 目标；只用原形状目标的说法特指 Stage 2。",
+    "evidenceZh": "tracer 与生成 token 的绑定来自 target anchor 选择和输入 tag；Stage 2 不另加 pose/correspondence loss。 (Secs. 3.2-3.4, Eqs. (3)-(7), Fig. 2, pp. 3-5)；作者报告 HANDAL CD median/mean 为 7.10/9.70 mm，ShapeR 为 7.57/10.42 mm；并非所有 Box AUC 阈值均最佳。 (Table 2, p. 6; Sec. 4.3, p. 8)；速度比较使用 released defaults；本方法 latent 与默认 grid 明显小于其他 VecSet 配置。 (Appendix B, Tables S3-S5, pp. 14-17)；生成中显式对应可用于 scene-grounded asset placement，但尚未验证 LEGO 连接或制造约束。 (Secs. 3.3-3.4, pp. 4-5; Sec. 5, p. 8)",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "对 3D Generation 的具体迁移是将 partial observation 到完整 generated shape 的对应嵌入 latent 生成，适合研究 scene-grounded asset generation 和 part placement 的表示。",
+    "caveatZh": "依赖给定 mask/depth，不修正输入错误；逐物体生成，缺少 scene context。；遮挡侧可能不完整；错误 tracer 对应会带偏整体 pose。；多部件 mask 和 ITODD 灰度金属物体可产生分布外失败。；预测 depth 经 reference 校正，部署的绝对尺度仍需额外来源。；真实数据的 shape-alone 质量未优于 SAM 3D；总体改善来自 shape/placement 平衡。；速度含 token、grid 与默认推理配置差异；本项目未复现。"
+  }
+}

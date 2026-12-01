@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2611.40500",
+  "slug": "rapp3r-reinforcing-object-relationship-for-physically-plausible-3d-reconstruction-2611-40500",
+  "title": "RAPP3R: Reinforcing Object Relationship for Physically Plausible 3D Reconstruction",
+  "authors": [
+    "Seungwoo Yoon",
+    "Jaeyun Jung",
+    "Jaesik Park"
+  ],
+  "publishedAt": "2026-11-30",
+  "updatedAt": "2026-11-30",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.40500"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "object relations",
+    "GRPO",
+    "pose credit",
+    "contact constraints"
+  ],
+  "abstract": "We present RAPP3R, a unified framework that combines architectural enhancements with a reinforcement learning strategy for physically plausible multi-object 3D scene reconstruction from a single image. Building on a pre-trained joint shape-pose generator that processes each object independently, RAPP3R equips the model to reason about interactions across the objects. Gated Inter-Object Attention introduces an inter-object branch while preserving the pre-trained model's behavior at initialization. Volume-RoPE further encodes each object's position and spatial extent, providing explicit spatial context for attention across objects. Building on these architectural changes, we train the model with GDPO to learn physical relationships in a scene, such as collisions and floating. We overcome the limitations of scene-level reinforcement learning through object-wise advantage computation. As a result, our experiments show that RAPP3R outperforms prior methods in both pose accuracy and physical plausibility.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.40500v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.40500v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.40500v1 的 18 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "RAPP3R 的可迁移点是给多物体场景生成做“物体级credit assignment”：借助跨对象attention和含体积的RoPE，把碰撞、接触、depth与GT pose奖励分别归一化，再更新各物体pose。作者报告碰撞率从10.24%到5.01%，但ground误差反而变大，训练也固定GT shape并需要GT contact graph；适合精读训练机制，不能写成无监督物理保证。",
+    "motivationZh": "逐物体重建容易忽视对象间碰撞、接触与支撑，场景级奖励也难给各物体pose分配有效credit。",
+    "methodZh": "输入单图、depth与每个物体mask，使用预训练SAM3D shape-pose模型。以零初始化gate混合intra/inter-object attention，保留预训练初始行为。从mask pointmap估计中心与extent，用sinc调制Volume-RoPE编码空间关系。对采样场景逐物体计算碰撞/接触、ground、depth与GT pose reward。在每个物体及reward内按rollout group归一化advantage，以object-wise GDPO加SFT/KL微调pose。推理生成物体shape与pose，可选额外PICASSO refinement但需单独评估指标权衡。",
+    "methodFlow": [
+      "输入单图、depth与每个物体mask，使用预训练SAM3D shape-pose模型。",
+      "以零初始化gate混合intra/inter-object attention，保留预训练初始行为。",
+      "从mask pointmap估计中心与extent，用sinc调制Volume-RoPE编码空间关系。",
+      "对采样场景逐物体计算碰撞/接触、ground、depth与GT pose reward。",
+      "在每个物体及reward内按rollout group归一化advantage，以object-wise GDPO加SFT/KL微调pose。",
+      "推理生成物体shape与pose，可选额外PICASSO refinement但需单独评估指标权衡。"
+    ],
+    "experimentsZh": "FoundationPose/GSO synthetic数据中的500 scene训练，LoRA rank32、group16、10步SDE采样；在YCB-V12场景各75帧共900输入评估shape/pose、碰撞、浮空、ground及附录simulation stability。 结果（作者报告）：ADD-S@0.1从SAM3D0.8962提高至0.9556，ADD-S从0.0697到0.0685；碰撞5.01%，ground11.20mm。 (Table 1, p. 8)；仿真stable比例从89.60%到91.01%，drift21.57→19.04mm；这是设定阈值下的模拟结果。 (Appendix A.4, Table 6, p. 16)；加PICASSO后pose改善，但RAPP3R的floating从1.50到4.21mm、collision从5.01%到9.34%。 (Tables 1–2, p. 8) 对照范围：比较MIDI、RecGen、SAM3D及PICASSO；区分repo默认scene normalization与更强object-wise normalization，后者非作者新贡献。 消融与诊断：包含attention/position、scene-vs-object advantage及SFT/GT-only/full reward；各指标存在trade-off，缺少多seed和不同对象/大场景分布验证，reward ablation是近似同训练时间而非相同步数。",
+    "insightZh": "核心增量具有明确机制：将scene-level GDPO分解到object-specific pose更新，结合体积感知RoPE改善多物体关系；gate、Flow-GRPO和已有physics reward被整合，不能称为首次物理对齐3D生成。",
+    "evidenceZh": "Volume-RoPE把bbox内相对位置的平均编码分解为sinc(extent)乘中心旋转，训练时用depth pointmap估计。 (Sec. 3.1.2, Eq. 1, p. 4; Appendix A.1, pp. 14–15)；object-wise GDPO为同一场景每个物体计算独立advantage，且只微调pose、训练使用GT shape。 (Sec. 3.2.2, Eqs. 10–14, pp. 5–6)；作者报告相对SAM3D碰撞比例10.24%→5.01%、floating3.35→1.50mm，但ground9.47→11.20mm。 (Table 1, p. 8)；作者报告scene-level与object-wise GDPO碰撞为10.37%与5.01%，但scene-level的mean ADD-S及floating更低。 (Table 4, p. 9)",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "物体级reward分配和尺寸感知关系编码可直接借鉴到3D场景/部件装配生成；对LEGO连接或fabrication约束的延伸是具体可研究机制，但论文未验证这些任务。",
+    "caveatZh": "主要reward覆盖collision与floating，不能保证每例物理可行，更多稳定性等属性仍待研究（Sec. 5, p. 10）。；Volume-RoPE的sinc破坏范数保持，可能与依赖该性质的技术不兼容（Sec. 5, p. 10）。；GT contact graph、ground contact set、GT pose与GT shape训练依赖限制无标签场景应用。；YCB-V只有12个真实场景、900相邻帧，不能按900独立场景解读泛化；未验证摩擦、质量、真实接触稳定性或制造公差。；depth/mask误差及近零场景尺度归一化可能影响Volume-RoPE；当前物理reward可能优化代理而非完整可交互性。"
+  }
+}

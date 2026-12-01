@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2611.39699",
+  "slug": "cinecoder-training-visual-coding-agents-via-agentic-rl-for-consistent-multi-shot-video-generation-2611-39699",
+  "title": "CineCoder: Training Visual Coding Agents via Agentic RL for Consistent Multi-Shot Video Generation",
+  "authors": [
+    "Zexuan Yan",
+    "Yue Ma",
+    "Linfeng Zhang"
+  ],
+  "publishedAt": "2026-11-29",
+  "updatedAt": "2026-11-29",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.39699"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "video-generation",
+    "3d-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "visual coding agent",
+    "Three.js",
+    "multi-shot video",
+    "GRPO"
+  ],
+  "abstract": "Recent advances in video diffusion models and LLM-driven coding agents have enabled promising progress in automated video generation. However, generating coherent multi-shot narrative videos remains challenging: end-to-end diffusion models struggle to preserve object states across cuts and often alter the entire video when a single shot is edited, while existing 3D agents suffer from fragile spatial control and slow environment interaction that bottlenecks interactive coding. To provide a stable world state across cuts, we present CineCoder, a visual coding framework that anchors scenes, stateful objects, and characters in executable code before draft-aligned reference-to-video synthesis. When using draft videos as references, it utilize existing frozen DiT models to generate videos across multiple shots while maintaining consistency in draft scenes and motion. Furthermore, to overcome the slow feedback loop that limits reinforcement learning updates in existing agent environments, we develop CineCoder-Env in Three.js, a versatile agentic environment that combines diverse scenes, character actions, stateful assets, and camera controls with fast execution and visibility feedback. Building on CineCoder-Env, we post-train a 27B multimodal coding agent on real short dramas and synthesized multi-shot scripts, via supervised fine-tuning (SFT) without reasoning traces, followed by Group Relative Policy Optimization (GRPO) with chain-of-thought reasoning to strengthen 3D spatial planning. Finally, we construct DramaBench, a comprehensive multi-shot benchmark spanning diverse scene domains, task types, and difficulty levels, where CineCoder achieves promising performance across narrative faithfulness, visual quality, and local editing consistency.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.39699v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.39699v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.39699v1 的 10 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "CineCoder 先在 Three.js 中写可执行的多镜头场景，以持续物体状态、camera controls 和快速 visibility checks 修正脚本，再用冻结 video model 渲染。可借鉴的是把昂贵生成前的检查做成 RL 环境；作者报告 prompt success 从 SFT 的 83.3% 升至 RL 的 95.8%，但可用环境依赖预设 assets/actions，缺少完整补充细节与公开代码。",
+    "motivationZh": "多镜头视频需要持续对象状态和可见性控制，应在昂贵视频渲染前提供可执行场景检查与训练反馈。",
+    "methodZh": "用户故事转为由 scene、asset、action、camera 组成的多镜头 Three.js 脚本。模拟持续状态，以 syntax、raycast visibility 和 camera-continuity checks 返回诊断并迭代修复。SFT 学习 verified code；GRPO 用模拟验证奖励训练带 CoT 的首次规划。从真实屏幕 framing 和可见动作生成 draft-aligned 文本，将 3D draft 与 identity references 输入冻结 Ref2V 模型。",
+    "methodFlow": [
+      "用户故事转为由 scene、asset、action、camera 组成的多镜头 Three.js 脚本。",
+      "模拟持续状态，以 syntax、raycast visibility 和 camera-continuity checks 返回诊断并迭代修复。",
+      "SFT 学习 verified code；GRPO 用模拟验证奖励训练带 CoT 的首次规划。",
+      "从真实屏幕 framing 和可见动作生成 draft-aligned 文本，将 3D draft 与 identity references 输入冻结 Ref2V 模型。"
+    ],
+    "experimentsZh": "DramaBench含200 tasks，涵盖Drama Script、Real Drama、Continuation和Shot Editing；训练从Qwen3.8-27B、rank-64 LoRA出发，GRPO group size=4，推理最多3 turns。3D-guided对照共享冻结四步H3 renderer。 结果（作者报告）：SFT到RL-CoT的Prompt-SR从83.3%升到95.8%，VBench从0.811升到0.819；Edit-DINOv2从0.859降至0.836。 (Tables 2-3, p. 6)；加入3D preview后Prompt-SR从8.3%升到79.2%；再加camera alignment和scene description为83.3%。 (Table 4, p. 8) 对照范围：包括HoloCine、MultiShotMaster、ShotStream、Seedance、H3 Direct、CozyClay、Video-Coder；跨方法设置差异仍多，正文未给全套hyperparameters，且多处指向未包含于本PDF的supplement。 消融与诊断：训练checkpoint和draft-aligned rendering有消融；CoT RL有更高成功率，但局部编辑一致性没有单调提升。缺少充分隔离preset场景接口本身与agent学习贡献的实验。",
+    "insightZh": "区别于直接 raw Blender code 和仅 latent attention 的多镜头路线，核心是能快速返回结构化视觉诊断的持续3D场景接口，并将其接入agent训练。GRPO本身是已有算法；论文未隔离所有高层API、reward和训练数据各自贡献。",
+    "evidenceZh": "系统维护跨cut的姿态、持物、液位与盖子状态，并用raycast验证动作是否真正可见。 (Sec. 3.1, Fig. 3, p. 4)；SFT移除teacher reasoning；RL重新启用CoT且限制单次draft，避免只学多轮补错。 (Sec. 3.2, Eqs. (1)-(3), pp. 4-5)；作者报告RL版Prompt-SR为95.8%、Causal-VQA为98.3%，但并非全部指标第一。 (Tables 2-3, p. 6)",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接面向visual coding agents，可借鉴先用快速可执行几何/可见性反馈训练设计规划，再调用昂贵生成器的接口设计。也提供了持续对象状态和局部修改的结构化表达。",
+    "caveatZh": "环境的可行动作与物体类别受高层API及预设assets约束，不能直接外推到开放Blender设计。；正文引用的补充benchmark/hyperparameter细节未附在此10页PDF；最终video评估的完整采样协议仍不清楚。；自动VQA/质量评分和固定随机seed下的编辑一致性不等价于真实人类叙事偏好或任意编辑的稳定性。"
+  }
+}

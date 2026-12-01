@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2611.39370",
+  "slug": "panotrek-generating-explorable-3d-worlds-via-camera-controlled-panoramic-video-2611-39370",
+  "title": "PanoTrek: Generating Explorable 3D Worlds via Camera-Controlled Panoramic Video",
+  "authors": [
+    "Jiafu He",
+    "Chunyu Song",
+    "Dingxi Yang",
+    "Wenqi Guo",
+    "Zhijin Qin",
+    "Zhongqing Han"
+  ],
+  "publishedAt": "2026-11-29",
+  "updatedAt": "2026-11-29",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.39370"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation",
+    "video-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "panoramic video",
+    "camera control",
+    "3DCache",
+    "scene generation"
+  ],
+  "abstract": "Creating high-fidelity, explorable 3D worlds from a single panorama offers a promising route to immersive content creation. However, a panorama captures the scene from one position, while reconstruction requires detailed, camera-aligned, geometrically consistent views of unobserved regions. Learning to generate such views is constrained by the scarcity of high-resolution, high-quality panoramic videos spanning diverse scenes. We present PanoTrek, a framework that generates panoramic videos as multi-view observations for explicit 3D reconstruction. We construct PanoTraj, a rendered panoramic video dataset spanning indoor and outdoor environments, with calibrated camera trajectories and resolutions up to $2880 \\times 1440$. Using these data, our two-stage training adapts pretrained video priors to panoramic video generation, then learns camera control from coarse geometric renderings and their confidence maps. To maintain consistency across video chunks, 3DCache retains and reprojects previously generated scene content to guide subsequent synthesis. The generated observations and prescribed camera poses are then used to reconstruct a 3D Gaussian scene for novel-view rendering. Experiments demonstrate state-of-the-art panoramic video fidelity and camera controllability, with reconstructed scenes exhibiting substantially higher rendering quality than those of competing methods.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.39370v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.39370v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.39370v1 的 25 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "PanoTrek 从单幅 panorama 和相机路径生成新视点，用投影可靠度而非二值visibility控制视频，并将历史生成内容写为 textured mesh，经3DCache重投影约束后续chunks。可借鉴到scene generation的核心是区分observed geometry与可信texture、再显式保留已生成内容；作者报告view质量改善，但3D重建量化只测3个scene，未证明物理正确或可编辑asset质量。",
+    "motivationZh": "单幅全景生成可探索3D世界时，后续视角易与既有内容冲突，需要区分可见性、纹理可信度和历史缓存。",
+    "methodZh": "输入panorama估radial depth并lift为textured triangle mesh，按目标camera trajectory渲染粗RGB。计算投影magnification、anisotropy和边界风险，生成连续confidence。PVA适配panoramic prior，GCC学习RGB/confidence控制分支，合成新视点。3DCache存储历史mesh、重投影补缺并用第二次latent-guided sampling保持先前生成内容。将panoramas转换成多方向perspective views，以iterative 3DGS优化输出可浏览scene。",
+    "methodFlow": [
+      "输入panorama估radial depth并lift为textured triangle mesh，按目标camera trajectory渲染粗RGB。",
+      "计算投影magnification、anisotropy和边界风险，生成连续confidence。",
+      "PVA适配panoramic prior，GCC学习RGB/confidence控制分支，合成新视点。",
+      "3DCache存储历史mesh、重投影补缺并用第二次latent-guided sampling保持先前生成内容。",
+      "将panoramas转换成多方向perspective views，以iterative 3DGS优化输出可浏览scene。"
+    ],
+    "experimentsZh": "PanoTraj超过20k clips、1000 scenes，源自InteriorGS、Replica和in-house BlockGS，scene-disjoint划分。Wan2.1 14B输出1440x720/21frames，H3 33B输出2880x1440/22frames；两阶段各2500 iterations/16 A800。video benchmark200 clips，3DGS三scene各30000 iterations。 结果（作者报告）：Wan+LightX2V runtime由718 s降到29 s/clip；标准Wan的camera rotation/normalized translation error为0.01468/0.10034。 (Table 1, p. 7)；三个scene的720p 3DGS PSNR/LPIPS为25.068/0.198，1440p为25.078/0.177；Matrix-3D仍有最高SSIM。 (Table 2, p. 7)；去除PVA后challenging clips的PSNR由15.529降到13.503 dB；continuous confidence比binary visibility降低LPIPS但SSIM略降。 (Table 3, p. 8) 对照范围：比较Matrix-3D、OmniRoam、PanoWorld；Imagine360拿到GT perspective video，明确排除camera-control排名。native resolutions与backbones不一致，不能把改善全归因于resolution或cache。 消融与诊断：PVA和continuous-vs-binary confidence有单独训练消融；3DCache及loop有匹配seeds/起始chunk的定性比较。大规模quantitative cache/geometry consistency仍不足。",
+    "insightZh": "对既有panoramic video-to-3D路线的实质增量是可靠度敏感的几何控制、与VAE时间布局对齐的confidence编码，以及coverage-aware历史mesh与latent约束配合；基础LoRA、ControlNet、video prior及3DGS均为已有组件。",
+    "evidenceZh": "confidence将观测coverage与texture projection reliability分开，保持结构投影同时允许重绘过度拉伸的纹理。 (Secs. 3.2-3.3, Eqs. (3)-(7), pp. 4-5; Appendix A, pp. 13-15)；作者报告720p Wan在200 held-out clips上PSNR=26.877 dB、LPIPS=0.091；same-resolution Matrix-3D为19.278/0.351。 (Table 1, p. 7)；3DGS重建量化只选择三个test scenes，每scene11个fitting/10个held-out panorama positions。 (Sec. 4.3, Table 2, p. 7; Appendix B.4, p. 17)；closed-loop结果不重置最初image，3DCache通过历史surface保留出视野后重现的内容。 (Appendix D.3-D.4, Fig. S8, pp. 20-24)",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "与3D Generation直接相关：从不完全观测生成新增scene内容并合并到共享3D表示。可靠度分解和历史surface约束可供scene-composition方法借鉴，尚未验证part-level编辑或fabrication。",
+    "caveatZh": "补充说明不同native resolution的图同时改变generator/backbone，不能当作resolution单因素证据。；单一panorama的多个方向共享光心，不提供translation baseline；真正多视角约束来自生成camera移动。；训练多为rendered scenes；真实OOD主要展示样例，未给充分量化泛化。；生成geometry和历史depth误差可被cache长期保留，不具有metric fidelity或物理正确性保证。；3D量化仅三scene且Gaussian数量不设同一上限，主要支持view consistency而非asset-ready topology。"
+  }
+}

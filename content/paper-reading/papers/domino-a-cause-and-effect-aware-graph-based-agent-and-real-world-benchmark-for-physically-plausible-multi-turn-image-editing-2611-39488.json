@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2611.39488",
+  "slug": "domino-a-cause-and-effect-aware-graph-based-agent-and-real-world-benchmark-for-physically-plausible-multi-turn-image-editing-2611-39488",
+  "title": "DOMINO: A Cause-and-Effect-Aware Graph-based Agent and Real-World Benchmark for Physically Plausible Multi-Turn Image Editing",
+  "authors": [
+    "Jeahun Sung",
+    "Seungho Choi",
+    "Taekyung Kim",
+    "Jihyong Oh"
+  ],
+  "publishedAt": "2026-11-29",
+  "updatedAt": "2026-11-29",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.39488"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "image-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "physical scene graph",
+    "regional attention",
+    "multi-turn editing",
+    "plan review"
+  ],
+  "abstract": "Instruction-guided image editors can perform requested edits while overlooking their physical consequences. In multi-turn editing, these consequences depend on states established by earlier edits, requiring both physical updates and state preservation. To this end, we propose DOMINO, a training-free, cause-and-effect-aware graph-based agent for physically plausible multi-turn image editing. Our framework consists of two stages: cause-and-effect-aware planning (Stage 1) and physically plausible image editing (Stage 2). In Stage 1, Weaver builds a scene graph of physical states and interactions to support reasoning about physical consequences. Using this graph, Forecaster infers these consequences and constructs an editing plan specifying which attributes to update or preserve. Sentinel reviews the plan for physical plausibility and conflicts between update and preservation requirements, providing feedback for refinement. In Stage 2, Consequence-to-Region Attention (CRA) translates the reviewed plan into spatial guidance for a frozen editor. Each edited image provides the scene state for planning the next turn. We further construct DOMINO-Bench, a real-world benchmark comprising 151 editing sequences with single- and mixed-physics scenarios. It uses photographed outcomes to evaluate physical consequences and cause-and-effect continuity, testing how earlier changes affect later outcomes. Together, the framework and benchmark connect physical reasoning, spatial edit control, and real-world evaluation of state consistency across successive edits.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.39488v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.39488v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.39488v1 的 29 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "DOMINO 将多轮图像编辑拆成 physical scene graph、状态更新/保留计划、独立plan review，再把每条后果绑定到区域，通过 CRA 修改冻结编辑器的attention。值得精读的是可审阅图结构到实际空间控制的桥接；作者报告物理评分改善，但 CRA 的 EditReward 反而下降，planner 也可能带未解决问题继续执行，不能当作物理正确性保证。",
+    "motivationZh": "多轮图像编辑会遗漏物理后果或破坏应保持的属性，需要把可审阅计划落实为局部编辑控制。",
+    "methodZh": "由当前image和instruction提取带物理state、interaction edges及regions的scene graph。推断causal specification，生成target graph与属性级update/preserve clauses。Sentinel审查计划并提供修订反馈；compiler把clauses映射到实体或effect regions。CRA将区域内/外bias施加到对应text keys，指导冻结Qwen-Image-2.1执行编辑。输出成为下一turn输入，重新观察graph而非假定历史计划已正确实现。",
+    "methodFlow": [
+      "由当前image和instruction提取带物理state、interaction edges及regions的scene graph。",
+      "推断causal specification，生成target graph与属性级update/preserve clauses。",
+      "Sentinel审查计划并提供修订反馈；compiler把clauses映射到实体或effect regions。",
+      "CRA将区域内/外bias施加到对应text keys，指导冻结Qwen-Image-2.1执行编辑。",
+      "输出成为下一turn输入，重新观察graph而非假定历史计划已正确实现。"
+    ],
+    "experimentsZh": "冻结Qwen3-VL-8B规划，冻结Qwen-Image-2.1编辑；约1024^2分辨率、40 steps，CRA前16步/32 blocks。DOMINO-Bench 151 sequences包含1/2/3/5/10 turns；另测MagicBrush 266 sequences/528 turns与PICABench 900 inputs。human study为30 cases、41 sessions。 结果（作者报告）：DOMINO-Bench MB=9.6093、KRIS=4.5629、ER=0.5501；表格按成功生成输出的valid scores取平均。 (Table 1, p. 6)；human整体instruction following=4.4146/5、physical plausibility=4.3415/5；仅30 selected cases。 (Table 2, p. 7)；plan review平均128.9 s，image review232.7 s；image review的MB/ER略高、KRIS略低。 (Table 4, p. 8) 对照范围：覆盖image、multi-turn、physics-aware、graph和agent editors；CoCoEdit在外部集部分指标领先。有效输出条件平均未提供统一completion-adjusted主分，须注意失败输出支持。 消融与诊断：拆分planning/CRA、plan-vs-image review与VLM规模；planning改善三类评分，CRA继续提高physics评分但损伤ER。human与auto rankings有偏差，DOMINO-Bench的ER-IF Kendall tau=0。",
+    "insightZh": "相对一般graph prompting，实质方法是将更新与保留的属性约束明确绑定到regions，经过plan review后通过attention输出差分作用于冻结editor。三个subagents共享同一VLM，独立调用并不构成独立物理证据或形式验证。",
+    "evidenceZh": "CRA按clause对应text keys与image-region queries添加inside/outside bias，再以biased/unbiased attention差分校正native output。 (Sec. 2.3, Eq. (1), pp. 4-5; Appendix D.4, Eq. (2), PDF pp. 20-21)；作者报告CRA提高MB/KRIS，但EditReward从无CRA的0.5946降至0.5501。 (Table 3, p. 8)；planner在重复graph或五次尝试后可选最新可执行计划，即使review仍有未解决项；案例中Sentinel漏掉残留support edge。 (Appendix D.3-D.4, PDF pp. 19-20)；真实照片记录一个合理物理结果，而不是唯一正确pixel target。 (Appendix G, PDF p. 28)",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "对Visual Design Agents的直接价值是把可审阅的结构计划落到可执行的空间控制，并区分同一区域应变/不应变的属性；可借鉴到layer/part编辑计划，但迁移到制造物理约束尚未验证。",
+    "caveatZh": "同一instruction允许多个物理合理结果，真实reference只记录其中一个。；补充案例明确展示Sentinel漏检graph残留关系、物体未到达计划destination，以及应保留flashlight消失。；共享VLM的planning/review会相关失误，且fallback可带未解决项执行。；框级空间attention不是精确几何或物理求解，不能用于验证力学/制造约束。；自动结果按valid outputs平均，human样本较小，不能据均值推断开放场景可靠性。"
+  }
+}

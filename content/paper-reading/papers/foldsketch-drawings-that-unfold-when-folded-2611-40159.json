@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2611.40159",
+  "slug": "foldsketch-drawings-that-unfold-when-folded-2611-40159",
+  "title": "FoldSketch: Drawings That Unfold When Folded",
+  "authors": [
+    "Chaitat Utintu",
+    "Arkaprabha Basu",
+    "Anjan Dutta",
+    "Yi-Zhe Song"
+  ],
+  "publishedAt": "2026-11-29",
+  "updatedAt": "2026-11-29",
+  "collectedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2611.40159"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "2d-design"
+  ],
+  "primaryTopicId": "2d-design",
+  "keywords": [
+    "folded SVG",
+    "Bézier strokes",
+    "shared-stroke distillation",
+    "many-to-one mapping"
+  ],
+  "abstract": "Fold the owl in half and it becomes a lighthouse. For half a century the back page of MAD magazine ended this way, with a fold-in that Al Jaffee planned line by line so that the open page and the folded one each made sense. We ask whether a machine can draw one, and in a stricter form than his: Jaffee's fold hides the middle of the page, ours hides nothing, so every stroke stays in view and must earn its place in both pictures. A fold is a reflection about the crease, so the folded drawing is the flat drawing superimposed on its own mirror image. It piles ink up instead of rearranging it: the map is many-to-one, and the inverse-view denoising behind visual anagrams no longer applies. Sparse strokes are what make such illusions legible: the strokes of two layers pass between each other where two folded photographs mix at every pixel. FoldSketch takes a prompt per reading and a set of creases and returns one SVG with the folds that reveal each reading. A composable fold operator maps a set of strokes to strokes, so any sequence of creases is one map applied in turn. Shared-stroke distillation lets every stroke be shaped by each reading it takes part in, reading balance shifts weight towards the weaker reading, and a crease loss keeps the two layers of a fold from drawing over each other. FoldScore rates a sheet by its worst reading, so that a sheet counts only if every reading works. On 50 pairs of concepts, FoldSketch scores higher than every vector sketch method we compare with and level with a raster illusion method that inks 54% of the sheet where FoldSketch inks 6%.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2611.40159v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2611.40159v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2611.40159v1 的 18 页PDF全文及关键图表视觉核验。数字均为作者报告，本项目未独立复现。代码状态：not-found。",
+    "ideaZh": "FoldSketch 让同一组 Bézier strokes 在展开与透视叠折后读成不同概念：以可组合的 many-to-one fold 聚合所有视图梯度，再平衡弱视图并减少重复落墨。作者报告 50 组概念的最佳样本 FoldScore 2.68、墨覆盖 5.7%；值得深读其共享结构优化，但全部 seeds 双视图识别成功率只有 40%，且不适用于普通不透明纸。",
+    "motivationZh": "同一组strokes折叠后要显示另一语义，而折叠累积墨迹且不可逆，不能直接套用inverse-view diffusion。",
+    "methodZh": "给定每个 reading 的 text prompt 与 crease sequence，初始化共享 Bézier strokes。可微渲染一张平面图，再按折叠映射聚合墨迹；stroke operator 可导出各 folded SVG。冻结 diffusion prior，为各 reading 计算 noise-free score-distillation 梯度。用 CLIP margin 给较弱 reading 更高权重，并惩罚 folded layers 的模糊重叠。共同更新控制点，输出一张 SVG 及其展开/折叠 readings。",
+    "methodFlow": [
+      "给定每个 reading 的 text prompt 与 crease sequence，初始化共享 Bézier strokes",
+      "可微渲染一张平面图，再按折叠映射聚合墨迹；stroke operator 可导出各 folded SVG",
+      "冻结 diffusion prior，为各 reading 计算 noise-free score-distillation 梯度",
+      "用 CLIP margin 给较弱 reading 更高权重，并惩罚 folded layers 的模糊重叠",
+      "共同更新控制点，输出一张 SVG 及其展开/折叠 readings"
+    ],
+    "experimentsZh": "50 concept pairs，每 pair 四 seeds；48 cubic Bézier strokes、1024² canvas、SD2.1 prior、2000 Adam steps；一张约 9.1 min/H200、7.5 GB。比较两 raster 与四 vector 方法，采用统一 fold 和最弱 reading 指标；25 位通过注意力检查的受试者提供 1000 票。 结果（作者报告）： pooled 人类偏好 73.9%（95% interval 69.9–77.7%）；但对 raster Diffusion Illusions 的偏好仅 42.9%，其 interval 未建立明显胜负。 (Table 1, PDF p. 7; Table S6, PDF p. 15)；去掉 folded-reading loss 后 FoldScore 下降 3.73，coverage 从 36/50 降到 2/50。 (Table 2, Sec. 4.3, PDF p. 8) 对照范围：baseline 各有不同 prior、stroke budgets、分辨率与 loss，但保留各自 released 设置并适配 fold；与 Diffusion Illusions 匹配 distillation calls。不能把结果归因为唯一组件或声称优于全部 raster 幻觉方法。 消融与诊断：逐项去掉 fold loss、reading balance、crease loss，另测 8–128 strokes 和 512 render；对 pairs 做 bootstrap。三 readings 只有 8/32 张全部被识别，仍属探索。",
+    "insightZh": "将不可逆折叠写成 strokes→strokes 的可组合算子，并让同一参数接受所有 reading 的梯度；比仅在 raster views 中做 inverse denoising 或按时间增加 strokes 更直接处理墨迹累积。Reading balance 的作用有配对消融支持，crease loss 主要降低冗余落墨，未显著提高 FoldScore。",
+    "evidenceZh": "折叠采用各层可见的墨迹 union，stroke clipping/reflection 与 raster fold 在 crease 附近抗锯齿误差外一致。 (Sec. 3.2–3.3, Eqs. 2–5, Figure 2, PDF pp. 3–4)；作者报告 FoldSketch top-1 FoldScore 2.68，最强 vector baseline SketchDreamer 为 1.00，墨覆盖 5.7%。 (Table 1, PDF p. 7)；作者报告全部 200 张中双 reading 识别通过率 40%，50 pairs 至少一个通过的 coverage 72%。 (Sec. 4.3, PDF p. 8; Table S7, Appendix F, PDF p. 15)；作者报告阅读平衡使平均 FoldScore 增加 0.45，95% pair-bootstrap interval 为 0.14–0.76；crease loss 的 score 增益较小。 (Sec. 4.3, Table 2, PDF p. 8)；实物展示仅为透明塑料膜上手工描绘的两个例子。 (Appendix H–I, Figure S2, PDF pp. 17–18)",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接研究可编辑 vector/stroke representation 的多目标共享参数优化；最弱 reading 约束与 many-to-one composition 可启发结构化图案设计，但未验证刺绣针迹或制造指令。",
+    "caveatZh": "假设透明或半透明介质的所有层可见，普通不透明纸的遮挡未建模。；每张约 9.1 分钟优化，不是实时方法。；更长、偏心或斜向 crease sequences 仍属未来工作。；50 组概念按对称 flat 与高窄 folded 目标构造，不代表任意语义组合。；自动识别与 selection 使用 CLIP 等预训练模型，best-of-four coverage 不能当单次成功率。；展示图中部分样本经过挑选或优化至 5000 steps；补充图还加粗/裁切/隐藏孤立短 strokes，不能与定量 2000-step recipe 混淆。；透明膜只有手工重绘 demo，未验证实际印制误差、材料或长期可读性。"
+  }
+}
