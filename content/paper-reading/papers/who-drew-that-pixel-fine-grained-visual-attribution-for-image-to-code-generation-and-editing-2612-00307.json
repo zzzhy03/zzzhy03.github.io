@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.00307",
+  "slug": "who-drew-that-pixel-fine-grained-visual-attribution-for-image-to-code-generation-and-editing-2612-00307",
+  "collectedAt": "2026-12-03",
+  "title": "Who Drew That Pixel? Fine-Grained Visual Attribution for Image-to-Code Generation and Editing",
+  "authors": [
+    "Hexuan Wang",
+    "Zixian Ma",
+    "Ranjay Krishna",
+    "Jaemin Cho"
+  ],
+  "publishedAt": "2026-11-30",
+  "updatedAt": "2026-11-30",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CL",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "2d-design",
+    "visual-design-agents"
+  ],
+  "primaryTopicId": "2d-design",
+  "keywords": [
+    "render attribution",
+    "local credit",
+    "SVG",
+    "GRPO"
+  ],
+  "abstract": "Reinforcement learning for image-to-code generation typically rewards the overall visual similarity between rendered outputs and reference images. However, methods such as GRPO assign the same advantage to every token in a program, giving code that draws an element correctly the same learning signal as code that draws it incorrectly. To address this, we introduce render attribution, which traces rendered elements back to their source code, enabling fine-grained visual feedback. During training, we decompose the reference and rendered images into individual elements, match them one-to-one based on geometric similarity, and assign element-specific advantages to the responsible code tokens, even across shared definitions. Across five benchmarks (VFIG-Bench, VFIG-OOD, SVG-Bench Emoji, DaTikZ-v3, and Design2Code) spanning SVG, TikZ, and HTML with three different starting models, our method outperforms GRPO (e.g., 23% lower LPIPS on VFIG-Bench), improving all 28 benchmark-metric comparisons with at most 1.3% additional training-step time. With an additional code-aware reward and corresponding credit assignment, it also better preserves code structure and improves editability. As an agent tool, render attribution improves LPIPS by 17% at the same turn budget even for a frontier agent (Claude Sonnet 5.5), and lets an open 27B agent surpass its 16-turn result in four turns with 84% fewer tokens. By linking rendered elements to their code, render attribution turns visual feedback into precise guidance for learning and editing.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.00307v1",
+  "identifiers": {
+    "arxiv": "2612.00307"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.00307v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/render-attribution/render-attribution"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.00307v1 的 18 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "Render attribution让renderer回答“哪个code画了这个element”，把局部误差发给负责token而非整段code同奖惩，还给agent提供已重渲染核验的修复建议。作者报告VFIG LPIPS20.6→15.9；但训练需reference source program，HTML收益主要来自少写坏页，纯appearance credit反会损伤group结构，必须配code-aware reward和structure credit。",
+    "motivationZh": "图像到代码的整体视觉奖励难以定位具体元素与负责token，局部修复也容易损坏共享结构。",
+    "methodZh": "为SVG/HTML做unique-color id render、为TikZ插不可见marker，追踪draw unit与shared definitions。训练使用reference source得element mask，Chamfer/Hungarian匹配并以local LPIPS+tolerant Dice评分，局部优势与GRPO混合并保总量。编辑时无reference code，用flat-color/text regions拟合，建议逐项重渲染确认无副作用后交agent执行。",
+    "methodFlow": [
+      "id render追踪pixels到draw units与shared definitions",
+      "reference/render elements按geometry进行一对一匹配",
+      "计算local appearance和tolerant-Dice fidelity",
+      "局部advantage回传负责token并混合global GRPO",
+      "可选structure reward保group与shared styles",
+      "agent工具定位code、拟合数值并重渲染验证修复"
+    ],
+    "experimentsZh": "三种4B起始模型、每language约3K images，一次training run，5 benchmarks；matched GRPO与reimplemented IR4RL；100 VFIG图上的Sonnet/Qwen editing多turn评测。 结果（作者报告）：作者报告RA-GRPO在28项指标全部高于GRPO，VFIG LPIPS15.9对20.6。 (Tables2–4, p.7)；作者报告Sonnet16turn LPIPS4.13→3.41；Qwen4turn带工具25.06已好于16turn无工具25.79，tokens25.2K对160.1K。 (Table15, PDF p.16)；作者报告appearance-only RA-GRPO shared-fill保留26.6低于GRPO37.8；code-aware+structure使group保留53.2、containment80.2。 (Table6, p.9) 对照范围：同reward预算对照强；proprietary仅参考。每language只有一次run，bootstrap是test images而非跨training seeds；HTML共享credit/shuffle差异在一次run noise内。 消融与诊断：对齐vs随机credit、local-score、shared defs、geometry/appearance、λ、structure reward均有对照。1.3%额外成本相对已含id-render/matching reward的GRPO，不能当作任意LPIPS-only系统的端到端开销。",
+    "insightZh": "重要贡献是空间归因而非generation时间轴归因；多language renderer接口和shared-definition credit支持结构化设计。local reward不是自动改善editability，额外结构监督不可省略。",
+    "evidenceZh": "id render将pixels追踪到绘制code与shared definitions，局部advantage混global且保总magnitude。 (Secs.3.3–3.5, Eqs.1, pp.4–5; Fig.2, p.3) 排除了仅改变reward大小的解释。；作者报告同reward/data/steps SVG LPIPS20.6到15.9，结构credit的groups保留率38.4到53.2。 (Table2, p.7; Table6, p.9) appearance与structure是独立实验，不可混为无条件提升。；作者报告SVG全部ink tracing正确率82.2%，text45.7%、line/arrow37.6%，主要错误在1px边缘。 (Table8, Appendix A.3, PDF p.13) 归因并非完美，thin primitives需格外谨慎。；training reference elements来自原source；editing test-time才以像素color regions/text近似。 (Sec.3.1, p.3; Appendix E, PDF p.17) 数据可用性与泛化边界不同。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接命中structured 2D生成、编辑和render反馈credit assignment，可迁移到SVG/stroke显式表示的局部训练与可验证修复。",
+    "caveatZh": "SVG文字和细线的非antialiased id render容易在边缘错归因，较大错位时matching显著下降。；HTML增益主要来自减少unusable pages，双方可render页的Design2Code差异约1点。；训练需原始program以提供reference element与结构，不能直接应用任意照片监督。；agent findings median18s CPU且same-turn工具总token可更高；84%省token是达到不同turn效果的比较，不是所有同预算都省。；没有CAD/3D/slide实验证据，这些只是作者展望。"
+  }
+}

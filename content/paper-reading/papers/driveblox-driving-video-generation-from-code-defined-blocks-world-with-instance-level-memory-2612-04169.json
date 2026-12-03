@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.04169",
+  "slug": "driveblox-driving-video-generation-from-code-defined-blocks-world-with-instance-level-memory-2612-04169",
+  "collectedAt": "2026-12-03",
+  "title": "DriveBlox: Driving Video Generation from Code-Defined Blocks World with Instance-Level Memory",
+  "authors": [
+    "Min-Seop Kwak",
+    "Hyelin Nam",
+    "Yunhao Luo",
+    "Praveen Abbaraju",
+    "Subrata Kumar Kundu",
+    "Seungryong Kim",
+    "Jeong Joon Park"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation",
+    "visual-design-agents"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "blocks world",
+    "instance KV cache",
+    "RoPE reprojection",
+    "code proxy"
+  ],
+  "abstract": "Video generative models promise driving simulators that can render arbitrary traffic scenarios, but this requires both precise control over the scene and consistency across long rollouts. Existing driving generators condition only on traffic participants and road layout, leaving the static world, and with it the ego motion, underspecified, while frame-level memories grow quickly and cannot tell which cached tokens belong to which instance. We present DriveBlox, a driving video diffusion model conditioned on a code-defined blocks world, a controllable abstraction of the world defined in code that a closed-loop coding agent builds from a single image or video. This representation densely specifies both instance motion and the ego trajectory, and enables instance-level KV caching: each instance's tokens are cached from its most complete observations and re-embedded where its block projects when it reappears, attending to far fewer tokens than frame-level caching. DriveBlox achieves the most accurate instance placement and ego-motion control among driving generators with competitive visual quality, faithfully places vehicles performing unseen maneuvers such as spin-outs, and substantially improves the identity consistency of returning vehicles. Project page: https://minseop-kwak.github.io/DriveBlox/.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.04169v1",
+  "identifiers": {
+    "arxiv": "2612.04169"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.04169v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.04169v1 的 44 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "DriveBlox用显式blocks world提供layout/identity，再按instance最完整可见面缓存KV，并把key的RoPE重嵌入当前box投影。值得略读这个“结构ID索引视觉记忆”的接口；作者报告returning-vehicle ReID45.6%，但训练和正式评测blocks来自dataset boxes/HD maps，agent从图构造是独立演示。24倍是memory-attention开销比较，非端到端提速。",
+    "motivationZh": "驾驶video的静态环境与对象身份通常欠约束，frame级KV也难按instance复用历史外观。",
+    "methodZh": "闭环coding agent在persistent kernel里调用DA3、segmentation/detection工具，写并审查blocks程序；video模型的独立训练流程则从dataset annotation构造canvas。Cosmos2B加seven-block ControlNet，跨chunk按显式instance IDs保存post-norm/pre-RoPE KV与box-local coordinates，选择最多四个可见观测并用instance-aware mask读取。",
+    "methodFlow": [
+      "从dataset annotations或独立agent/perception构造有identity/pose的blocks程序",
+      "z-buffer渲染class/instance-colored view-space canvas，ControlNet约束Cosmos视频",
+      "每instance选最多四个高surface-completeness observations，缓存pre-RoPE KV与box-local coordinates",
+      "返回instance按当前box/camera重投影key空间RoPE，并保留相对时间offset",
+      "query只读取所属instance memory，按chunk生成并把末帧传给下一chunk"
+    ],
+    "experimentsZh": "Cosmos-Predict2.5-2B，约27kcontrol训练、8L40S；25frame train/93frame inference，Lyft另用61framefine-tune。111nuScenes clear-day normal scenes、20counterfactual、29nuPlan reappearance，另WalkingTours26clips与CelebV29clips。 结果（作者报告）：作者报告counterfactual R@0.5为98.1%、mIoU0.791，heading轴对称error6.9deg；不保证有向front/back正确或物理可行。 (Table 2, PDF p. 9; Appendix D.4, p. 32)；作者报告cross-backbone Wan-VACE加入memory后personReID38.5%→53.8%、face similarity0.256→0.347。 (Table 4, PDF p. 9)；作者报告agent对Blender的0.98M/1.60M tokens、11.6/23.7min只来自四个image scenes；vehicle position反而1.49m弱于1.31m。 (Table A6, PDF p. 25) 对照范围：主nuScenes比较的initial-frame输入不一致，补充Lyft提供同input控制。Formalmetrics依赖YOLO/DA3/3Ddetector，给real-video ceiling/floor；55s rollout主要定性，reappearance多数viewchange很小。 消融与诊断：stationarycanvas、memory容量/instance选择/warpedRoPE、matched-input backbone/canvas和control injection层均测试。KVvariants各自同预算fine-tune，不是无需训练即插即用cache。",
+    "insightZh": "主要新机制是显式instance geometry/identity同时作为video control和跨chunk memory索引，避免frame-cache无法关联同类对象。coding agent提供可编辑输入接口，但正式generation指标不是完整agent-to-video自动pipeline成绩。",
+    "evidenceZh": "training/evaluation使用dataset3D boxes、trackIDs和HD maps；agent从image/video建world是另一套无annotation输入流程。 (Sec. 3.1, PDF p. 4; Table A7, p. 27; Appendix F, p. 44) 此项基于论文证据；本项目未独立复现。；keys在post-norm/pre-RoPE状态写入，按z-buffer ownership和box surface completeness选观测；读取时每targetframe重算box-local点投影RoPE。 (Sec. 3.3, Eqs. 2-5, PDF pp. 5-6; Appendix C.3, pp. 29-30) 此项基于论文证据；本项目未独立复现。；作者报告29nuPlan场景的returning-vehicle Top1为45.6%，no-memory26.1%、dense-cache27.3%；大视角变化子集仅7scene且memory收益不显著。 (Tables 3,6, PDF pp. 9-10; Appendix E.3, p. 40) 此项基于论文证据；本项目未独立复现。；作者报告localchunk276s，instance memory读取后300s并另有22s write；0.62GiB读缓存对dense14.7GiB，不是24倍端到端。 (Appendix C.3-C.4, PDF p. 30) 此项基于论文证据；本项目未独立复现。；相同initialframe的80Lyft unseen scenes上，block-only ATE4.4%优于带frame8.4%，但visual quality更差，表明control与appearance有权衡。 (Table A20, PDF p. 40) 此项基于论文证据；本项目未独立复现。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "显式可编辑3D状态可为生成renderer提供identity稳定的记忆索引；agent构造与renderer条件分离也是具体主线接口参考。",
+    "caveatZh": "上游tracker改变returning-instance ID时无自动恢复机制。；训练/评测依赖dataset boxes与HD-map curation，精度受该pipeline约束。；保持ID由condition提供，不能宣称model自主识别长期实体。；新view暴露未见surface时memory无法凭空提供其appearance，large-viewchange证据有限。；24倍memory/attention reduction与9%chunk overhead应分开，bank写入还有22s。；agentconstruction只小规模独立演示，不是主表端到端来源。；public code/data/benchmarks在reproducibility statement中仍承诺未来发布。"
+  }
+}

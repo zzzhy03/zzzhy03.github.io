@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.01632",
+  "slug": "re-enact-don-t-reconstruct-compiling-human-videos-into-physically-grounded-humanoid-data-2612-01632",
+  "collectedAt": "2026-12-03",
+  "title": "Re-enact, Don't Reconstruct: Compiling Human Videos into Physically Grounded Humanoid Data",
+  "authors": [
+    "Zhuo Chen",
+    "Yuyu Yang",
+    "Heyang Zhang",
+    "Chengkun Li",
+    "Chenglei Li",
+    "Zhongxing Ren",
+    "Haoyu Lei",
+    "Ling Ding",
+    "Yi Gu",
+    "Peng Su",
+    "Jin Pan"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.RO"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "task specification",
+    "motion compiler",
+    "physics validation",
+    "agent repair"
+  ],
+  "abstract": "Useful demonstrations for humanoid learning span diverse scenes and tasks, satisfy physical constraints, and carry dense per-frame annotations. Human videos are a scalable source, typically used by reconstructing and retargeting human and object motion. However, monocular reconstruction errors often leave the robot penetrating surfaces or losing contact, and the problem becomes ill-posed in egocentric views where most of the body is out of sight. We argue that human video is most valuable for what happens (scene, objects, and actions) rather than how pixels move. We present ReEnact, a data engine that re-enacts human videos at the task level instead of reconstructing them. From a first- or third-person video, a coding agent writes a task specification that a physics-aligned compiler synthesizes and repairs into verified whole-body dexterous motion before rendering. Rendering synchronized multi-view images and multimodal annotations from this single motion ensures exact image-label alignment in simulation. Each demonstration is diversified at two label-preserving levels: re-verified specification edits vary objects, layouts, and timing, while depth-conditioned sim-to-real transfer varies visual appearance. Using RGB alone without 3D scene or object priors, ReEnact produces physically feasible demonstrations across household tasks where 4D reconstruction fails, and supports closed-loop humanoid VLA post-training across unseen scenes without teleoperation.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.01632v1",
+  "identifiers": {
+    "arxiv": "2612.01632"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.01632v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.01632v1 的 21 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "ReEnact让coding agent从视频写task spec，再用确定性whole-body compiler和四级检查生成、修复并渲染带精确labels的3D演示。值得借鉴的是检查失败的结构化反馈与“改spec后重验”机制；作者报告ACE物理通过率87-89%，但这些是rigid-body simulation判定，不是复原人的运动，更没有真实机器人执行验证。",
+    "motivationZh": "直接恢复视频中人体动作不易得到物理可执行的机器人演示，生成过程还需要可定位的失败反馈。",
+    "methodZh": "视频只用于提取场景、对象角色和动作语义，具体motion由11个primitive及asset library合成。load-aware inverse dynamics与IK交替修正balance，失败先局部replan再让agent改spec，仍失败则discard。接受motion生成多视角RGB/depth/masks/states；结构变化在spec中重编译，appearance transfer另做depth/mask一致性过滤。",
+    "methodFlow": [
+      "coding agent从first/third-person RGB写场景和timed action spec",
+      "冻结compiler与skill/asset library生成whole-body motion",
+      "Vspec/Vpre/Vkin/Vdyn逐级检查，local replan或structured report驱动agent修订",
+      "通过后从同一motion渲染任意camera与精确simulation labels",
+      "结构spec edits重新验收；depth-conditioned appearance transfer再过滤几何偏移"
+    ],
+    "experimentsZh": "UnitreeG1/Dex3 43DoF；ACE双view70余clips、GRAIL/V2D native data；80segment compiler ablations；SIMPLE17task policy训练和680simulated episodes。 结果（作者报告）：作者报告load-aware inverse dynamics后dynamic pass37→60/80，完整balance74/80，local replan后78/80。 (Table 3, PDF p. 9)；作者报告500编译轨迹训练的多视角policy在unseen scenes55.0%，ego-only23.5%；这只覆盖五个box-carrying tasks。 (Sec. 4.5, PDF p. 11) 对照范围：GRAIL/V2D以官方untuned代码评估，评价要求完整43DoF和作者自定物理gates，baseline并不完全同输出契约。Policy主要同recipe控制，published multi-task结果存在evaluator版本差异。 消融与诊断：balance四部件、local replan、agent repair、segment chaining与多视角监督分别分析；结构与appearance多样性分开，不把生成纹理当精确labels证明。",
+    "insightZh": "贡献是task-level程序生成与physics-aligned compiler/repair的组合，避免把monocular人体误差直接retarget给robot；用于3D设计agent的启发是spec与验证器协作，任务本身仍为humanoid数据生成。",
+    "evidenceZh": "四级gates检查spec、reachability、kinematics和dynamics；动态失败先local replan再升级到agent。 (Sec. 3.4, Eq. 1, PDF pp. 5-6) 此项基于论文证据；本项目未独立复现。；结构多样性由spec edits后重新compile/verify保证，pixel transfer仅改变appearance且用mask/depth过滤。 (Secs. 3.5-3.6, PDF pp. 6-7) 此项基于论文证据；本项目未独立复现。；作者报告ACE room/head物理通过率88.7%/87.3%，但通过的runs只有88.8%忠实复现human task。 (Table 2 and Sec. 4.2, PDF p. 8) 此项基于论文证据；本项目未独立复现。；作者报告同recipe/seed的680episodes，reenacted data使success从424/680到453/680（62.4%到66.6%）。 (Table 4, PDF p. 11) 此项基于论文证据；本项目未独立复现。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "结构化3D spec、可执行检查和定位失败的反馈是具体的design-agent生成验收接口。",
+    "caveatZh": "牺牲精确human trajectory/contact/speed，动作慢1.5-3倍。；限11primitive与rigid/articulated assets，不支持deformable或fine in-hand。；遮挡、camera motion和unsupported posture导致语义失真。；verification与policy均为simulation，finger friction未校准，real robot需迁移。；平均32分钟session、计失败后51分钟/accepted sequence，不是低成本批量自动生成。；通过physics不等于任务忠实，appearance转移后的labels仅经估计器过滤。；方法接口可迁移，但本文未验证开放式视觉设计或制造任务。"
+  }
+}

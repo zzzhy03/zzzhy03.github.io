@@ -1,0 +1,63 @@
+{
+  "id": "arxiv:2612.03913",
+  "slug": "deal-dense-multi-modal-alignment-of-frozen-unimodal-encoders-2612-03913",
+  "collectedAt": "2026-12-03",
+  "title": "DEAL: Dense Multi-Modal Alignment of Frozen Unimodal Encoders",
+  "authors": [
+    "Krishna Sri Ipsit Mantri",
+    "Huyen Vo",
+    "Isabel Valera",
+    "Zorah Lähner"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-segmentation"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "keywords": [
+    "dense alignment",
+    "Gram anchoring",
+    "presence head",
+    "frozen encoders"
+  ],
+  "abstract": "Self-supervised learning on spatial modalities, such as images and 3D point clouds, produces token features that capture rich spatial structure. However, existing cross-modal alignment methods typically operate on whole inputs, discarding fine-grained spatial information. We propose DEAL, a framework for dense cross-modal alignment that preserves spatial structure while keeping pretrained encoders frozen. DEAL maps tokens from both encoders into a shared space and models their interactions with a transformer, explicitly accounting for the absence of semantic overlap. Trained with dense soft-segmentation supervision, it predicts the degree of overlap between each spatial token and the content described by the other modality. We evaluate DEAL across image, text, and 3D encoders on segmentation, 3D localization, and dense feature quality. Across eight benchmarks, DEAL improves average mIoU from 49.5 to 54.6 over the strongest prior method, while retaining DINOv3's neighborhood purity. Thus, DEAL allows for dense cross-modal alignment and improves localization while preserving spatial structure. Our project page is available at https://ipsitmantri.github.io/deal/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.03913v1",
+  "identifiers": {
+    "arxiv": "2612.03913"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.03913v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.03913v1 的 26 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "DEAL保留frozen image/3D encoder的空间tokens，先做shared-space alignment与Gram anchoring，再用steering transformer分开预测query presence与局部overlap。对3D open-vocabulary segmentation有具体价值；摘要49.5→54.6是2D八设置平均，不能当作3D结果，absence gate也会漏掉整类对象。",
+    "motivationZh": "全局跨模态alignment容易损坏dense空间结构，并将不存在的query强行匹配到区域。",
+    "methodZh": "全局caption alignment容易损坏dense空间结构并把不存在的query也匹配到区域。DEAL用dense soft segmentation监督：region-aware contrastive projection、Gram loss和联合token关系学习，最后以presence概率乘conditional overlap输出soft mask。同一设计连接图像-文字、3D-文字与3D-图像。",
+    "methodFlow": [
+      "冻结两种encoder并将输出tokens投影到shared space",
+      "dense region contrastive loss与Gram anchoring预训练projections",
+      "steering transformer联合空间tokens、query tokens和位置编码",
+      "presence head×conditional overlap head输出soft segmentation/empty map"
+    ],
+    "experimentsZh": "图像用gRefCOCO+SA-Co/Gold，3D-text用562 Multi3DRefer scenes与Sonata/Recap-CLIP。3D tokens为10cm cubes，最多8192/crop，9.5M trainable params，single H200训练约3h43m。 结果（作者报告）：作者报告3D foreground mIoU：ScanNet20 74.4、ScanNet++12.6、Matterport3D10.0、ScanNet20014.7；并非四个benchmark全领先。 (Table2 p.8)；作者报告2D八设置平均mIoU54.6 vs DINOde49.5，不能改写成3D提升。 (Table1 p.7) 对照范围：3D对照是来自Mosaic3D的已发表结果，DEAL用较少场景但更明确dense referring监督，数据质量与训练对象不同，不能简单说同监督公平取胜。 消融与诊断：移除shared alignment、Gram、presence ranking分别影响性能；supplement比较single-stage与无位置编码，dense/caption监督对照说明来源差异。",
+    "insightZh": "方法把absence识别、dense overlap与frozen表征保真组合；不是训练新VLM底座，也不是仅用global text相似度读出分割。",
+    "evidenceZh": "Gram anchoring保持空间token pairwise相似度，steering transformer再联合处理两个模态全部tokens。 (Sec.4.1–4.2, Eq.7–9, Fig.4, pp.4–5) 对保持3D part/scene空间结构有明确机制。；soft segmentation为presence sigmoid与conditional overlap sigmoid乘积，presence另有pairwise ranking以减少只看图像shortcut。 (Sec.4.3, Eq.10–15, pp.5–6) 预测不存在query时可输出空map，但presence误判可能整类清零。；作者报告3D foreground mIoU在ScanNet20为74.4 vs Mosaic3D65.0，ScanNet++反而12.6 vs16.2。 (Table2 p.8; App.B pp.17–18) 均排除wall/floor/ceiling，不能当作完整scene mIoU。；作者报告DINOv3 NP@10约0.952，DEAL steered tokens0.951；dense supervision仍依赖人工区域标注。 (Table3 p.8; Limitations p.9) 空间结构保真有度量支持，数据成本仍未解决。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "给3D open-vocabulary segmentation提供dense cross-modal alignment与空query处理机制，避免损坏既有空间tokens。",
+    "caveatZh": "dense soft-segmentation supervision比image-caption稀缺。；thin objects因token覆盖低而得分低，同义类名和错误presence可能损害召回。；3D主要是indoor scene foreground，不直接证明fine-grained object-part segmentation。；absence gate改善mIoU可能牺牲mean accuracy，不能忽略ScanNet++与mAcc退步。；3D/image alignment需要posed depth visibility构造监督。"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.03900",
+  "slug": "diffusionpond-scalable-and-online-reinforcement-learning-for-few-step-diffusion-models-2612-03900",
+  "collectedAt": "2026-12-03",
+  "title": "DiffusionPOND: Scalable and Online Reinforcement Learning for Few-step Diffusion Models",
+  "authors": [
+    "Zhenglin Cheng",
+    "Peng Sun",
+    "Jun Xie",
+    "Jiacheng Liu",
+    "Jiaming Liu",
+    "Jiaqi Wang",
+    "Tao Lin"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.LG"
+  ],
+  "topicIds": [
+    "video-generation",
+    "image-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "positive-negative matching",
+    "few-step RL",
+    "score critics",
+    "EMA"
+  ],
+  "abstract": "Reinforcement learning (RL) directly on few-step generators reduces rollout cost and avoids the reward degradation incurred when multi-step RL is followed by distillation. However, existing few-step RL methods still rely on pretrained teachers, composite training objectives, reward gradients or learned proxies, or explicit policy likelihoods. To eliminate these dependencies, we introduce DiffusionPOND, an online RL framework for few-step generators based solely on distribution matching over rollouts from the evolving policy. Using black-box rewards, DiffusionPOND ranks rollouts into positive and negative distributions and matches a mixture of the online and negative distributions to the positive target, pulling the generator toward high-reward outputs while pushing it away from low-reward ones. In text-to-image RL at four function evaluations (NFE = 4) on SD3.5-M-Turbo, DiffusionPOND leads few-step baselines on six of seven metrics and ranks among the top two methods on five of seven metrics against 40-step RL baselines. In text-to-video RL at NFE = 4 on Wan2.1, DiffusionPOND outperforms both multi-step and few-step baselines at 1.3B with a VBench score of 84.25, and scales to 14B to improve Gemini-judged test-set video quality by 20.1% over the four-step initialization and 10.9% over the 50-step base model. Scaling further to 33B MiniMax-H3 for joint audio-video RL at NFE = 6, DiffusionPOND effectively reinforces the Pika initialization and achieves competitive performance among open-source few-step H3 models. Beyond bidirectional generators, DiffusionPOND also directly reinforces autoregressive video models, providing a simple and scalable RL framework across few-step generative paradigms. Project page: https://zhenglin-cheng.com/diffusion_pond",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.03900v1",
+  "identifiers": {
+    "arxiv": "2612.03900"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.03900v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/Tencent-TEXCH/DiffusionPOND"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.03900v1 的 49 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "DiffusionPOND按black-box reward排序EMA rollouts，用两个score critics把online-negative混合分布匹配到positive，直接优化few-step生成器。值得深读teacher-free RL目标；仍依赖预训练初始化，image七项成绩来自不同reward checkpoints，实践更新没有单调改进保证。",
+    "motivationZh": "few-step生成器的RL常依赖固定teacher、reward梯度或特定flow约束，先RL再蒸馏还会损失收益。",
+    "methodZh": "positive critic学习高reward noisy score，mixture critic学习online+negative；score差经DMD surrogate更新generator，配合EMA、4:1 critic更新和rollout replay。方法跨image、video、audio-video与AR few-step generator。",
+    "methodFlow": [
+      "EMA reference采样并按black-box reward排序",
+      "构造positive/negative，训练positive和online-negative critics",
+      "冻结critics，用score差更新few-step generator",
+      "EMA更新reference，replay复用online样本"
+    ],
+    "experimentsZh": "SD3.5-M-Turbo四步image；Wan1.3B用50K prompts与1000updates；14B在100 VidProM prompts由Gemini双序评判，H3用60社区prompts×2seeds。 结果（作者报告）：作者报告Wan1.3B四步VBench84.25 vs83.70，held-out VQ0.434 vs0.021。 (Table3 p.9)；作者报告image GenEval0.767低于TDM-R1 0.823，但另六项few-step指标领先；数值来自不同reward checkpoints。 (Table1 p.7; App.B.1 p.28) 对照范围：同基础设施计GPU时并标出baseline更优早期checkpoint；multi/few-step的init、NFE与CFG不同。H3表是system-level，未隔离全部训练差异。 消融与诊断：N、top/bottom-k、rho、EMA与replay分别消融；pure contrast及小EMA decay可不稳；random-step replay同成本有收益，固定teacher anchor较早饱和。",
+    "insightZh": "以随policy变化的正负rollout分布替代固定teacher，统一positive attraction与negative contrast，不需reward梯度或policy likelihood。",
+    "evidenceZh": "两个critic分别拟合positive与online-negative noisy marginals，generator由两者score差更新。 (Sec.3.2 Eq.7–13, Fig.2, pp.4–5) teacher-free指RL阶段外部teacher；仍需few-step预训练初始化与新critics。；作者报告Wan1.3B四步VBench84.25 vs rCM83.70，GPU hours764；不是所有baseline中最低计算量。 (Table3 p.9) ReFL329、Flow-GRPO704小时，且init/NFE/CFG不同。；image七项指标来自各reward优化checkpoint，finite critic和truncated update无monotonic improvement保证。 (Evaluation p.8; App.B.1 p.28; App.D.7–D.8 pp.48–49) 不把多checkpoint或ideal理论结论扩大为单模型保证。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "跨few-step视觉生成的通用RL目标避免先RL后蒸馏的收益损失，构成值得深读的训练范式推进。",
+    "caveatZh": "GenEval大量reward ties削弱排序信号。；较小EMA decay和pure contrast可不稳定，增大N边际收益递减。；ideal theorem不保证finite critic、normalized surrogate和truncated update单调提升。；自动reward和VLM judge不等于人类/物理正确性。；七项image成绩并非单一模型同时达到；AR扩展主要为训练reward曲线。；H3仅60社区prompts，system comparison不能推出所有域泛化。"
+  }
+}

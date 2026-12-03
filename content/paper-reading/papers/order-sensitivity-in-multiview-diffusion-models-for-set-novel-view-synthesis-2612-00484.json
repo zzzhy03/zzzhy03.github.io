@@ -1,0 +1,62 @@
+{
+  "id": "arxiv:2612.00484",
+  "slug": "order-sensitivity-in-multiview-diffusion-models-for-set-novel-view-synthesis-2612-00484",
+  "collectedAt": "2026-12-03",
+  "title": "Order Sensitivity in Multiview Diffusion Models for Set-Novel View Synthesis",
+  "authors": [
+    "Akash Malhotra",
+    "Nacéra Seghouani",
+    "Christophe Blaya"
+  ],
+  "publishedAt": "2026-11-30",
+  "updatedAt": "2026-11-30",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "context ordering",
+    "Cluster-TSP",
+    "multiview diffusion"
+  ],
+  "abstract": "From a few photographs of a scene, generative models can now render views from unobserved viewpoints. In set novel-view synthesis, the input views have no natural order, and the output should, in principle, not depend on the order in which they are presented. Yet the models most widely used for the task process their input views as a sequence. We show that the ordering of the input views and target poses in the model's context alone changes visual fidelity by as much as the differences reported between competing methods. Across different architectures evaluated under a single protocol, this sensitivity appears in models that anchor their camera-pose representation to a designated reference view, and is largely absent in models that do not. Unlike the model or the training dataset, the ordering is a choice available at inference time. A training-free reordering, computed from the camera poses alone, improves the fidelity of the rendered views, and the improvement persists when the views are distilled into a 3D Gaussian Splatting reconstruction. For sequence-based models, a benchmark score therefore reflects both the context ordering and the model itself. In this paper, we characterize this dependence across five architectures, relate it to the representation of camera poses, and show how the choice of ordering can yield a fidelity gain without additional model evaluations.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.00484v1",
+  "identifiers": {
+    "arxiv": "2612.00484"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.00484v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.00484v1 的 21 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "这篇把multiview context顺序当作生成器的显式变量：Cluster-TSP按nearest input分组目标，再兼顾相机路径smoothness。作者报告SEVA输出蒸馏3DGS后Mip-NeRF360三视图增益1.28dB，但RealEstate pans和部分CO3D设置变差；值得借鉴评测控制与低成本排序，不能声称所有多视图模型都怕顺序或都获益。",
+    "motivationZh": "multiview输入常按集合处理，但生成器实际可能依赖context排序，影响相机遵从和后续3D监督。",
+    "methodZh": "固定views、target poses、weights与seed，比较dataset/default、random、TSP和Cluster-TSP。用conditional fidelity、distributional指标和pose-drift诊断区分“好看”与“相机对”；再统一3DGS训练检验多视图监督是否更一致。跨5architecture观察reference-anchor与顺序敏感性关联，并做centroid reference干预。",
+    "methodFlow": [
+      "固定输入views/targets与模型权重",
+      "以Plücker camera距离分配nearest-input clusters",
+      "对input和cluster内部求短路径排context",
+      "单次生成并用held-out相机测fidelity/drift",
+      "同配置3DGS蒸馏核查下游一致性"
+    ],
+    "experimentsZh": "SEVA/MVGenMaster/LVSM用24个相同scene与3/6/9 views，DFoT仅5 RealEstate scenes，EscherNet30 GSO；共1264基础runs，gsplat10K步下游蒸馏。 结果（作者报告）：作者报告SEVA median场景顺序spread6.9dB，DFoT4.5dB；MVGenMaster0.4、EscherNet0.2、LVSM<0.01。 (Table5, p.7)；作者报告Mip-NeRF360三视图3DGS PSNR13.38→14.66，MEt3R0.549→0.410。 (Table3, p.6) 对照范围：跨架构测试不隔离training/scale；SEVA使用CFG4而published默认2，补充校准显示CFG本身改变绝对分数。noise按context位置采样，permutation亦重分配noise，3-seed检验量级较小。 消融与诊断：TSP变体、pose distance、centroid reference、weighting null及anchor-frame protocol；两pass anchor protocol大体消除敏感性但引入额外scene priors。",
+    "insightZh": "技术增量是pose-only reordering，更重要是识别未报告的context顺序混杂。跨架构结果是关联证据，训练分布、scale和architecture一起变化，机制仍未隔离。",
+    "evidenceZh": "Cluster-TSP把每个target放到nearest input cluster并在内外排列短路径，不额外调用generator。 (Algorithm1, Sec.3.3, p.4) 不是检索更有利的views或改变模型。；作者报告SEVA平均PSNR默认18.1、Cluster19.1，RealEstate平均默认26.4优于Cluster25.5。 (Tables1–2, p.6) 明确益处依赖捕获轨迹。；作者报告Mip-NeRF360三视图3DGS paired gain1.28dB，但CO3D六/九视图为-0.78/-0.45dB。 (Table3, p.6; Appendix G, PDF p.18) 支持具体3D资产监督迁移但非普遍改进。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "多视角生成结果作为3D asset重建监督时，input/context排序与camera convention需记录；免费排序在特定模型可改善结构一致性。",
+    "caveatZh": "架构、训练数据和scale同时变化，不能隔离机制；敏感家族只有SEVA和DFoT。；centroid干预只在Mip-NeRF部分支持，orbit近no-op、pan则OOD；DFoT偏好的顺序不同。；结果主要是既有模型及有限场景的评测控制，不代表新的3D底座或所有新模型的规律。；single-pass pipeline与official anchor-frame protocol不同，不应把低PSNR当作原模型官方能力上限。"
+  }
+}

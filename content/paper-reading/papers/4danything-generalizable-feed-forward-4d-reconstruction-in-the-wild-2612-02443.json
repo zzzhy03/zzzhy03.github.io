@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.02443",
+  "slug": "4danything-generalizable-feed-forward-4d-reconstruction-in-the-wild-2612-02443",
+  "collectedAt": "2026-12-03",
+  "title": "4DAnything: Generalizable Feed-Forward 4D Reconstruction In-The-Wild",
+  "authors": [
+    "Nathalie Claire Chang",
+    "Yehonathan Litman",
+    "Xiaoxuan Ma",
+    "Nicolás Ugrinovic",
+    "Fernando De la Torre",
+    "Kris Kitani",
+    "Shubham Tulsiani"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v2",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "canonical Gaussians",
+    "deformation nodes",
+    "pseudo supervision",
+    "flow DPO"
+  ],
+  "abstract": "We present 4DAnything, a feed-forward generative model that reconstructs complete 4D object geometry, appearance, deformation, and camera-space transformation from casually captured monocular videos. While optimization-based methods can reconstruct dynamic objects from real-world videos, they require costly per-sequence optimization; conversely, feed-forward alternatives enable efficient inference, but learn only from synthetic 4D assets and do not recover the object's camera-space motion, limiting their robustness on real videos. To bridge this gap, 4DAnything adapts a pretrained single-image 3D generative model to video by introducing cross-frame information sharing during generation and decoding to reason about the complete object and its motion, and extends data-driven training to real-world videos reconstructed offline by test-time optimization. First, we preserve the pretrained 3D prior knowledge and reuse the model's self-attention to attend across frames, so that per-frame shape, appearance, and camera-space transformation stay coherent over time and regions visible in one frame inform those occluded in others. Second, the pretrained decoder is adapted to aggregate per-frame latents into a single set of canonical Gaussians and deformations, producing one consistent object with geometry and appearance correspondence across the video. Finally, to learn from diverse real-world data, we run test-time optimization offline to obtain large scale 4D pseudo-ground truth from videos in-the-wild, and use online direct preference optimization to score 4DAnything's own samples, reducing errors inherited from the pseudo-ground truth. Our method demonstrates state-of-the-art reconstruction performance on diverse sequences with complex motion, occlusions, and scene clutter, outperforming prior work on both synthetic and in-the-wild benchmarks. We will publicly release our code, model and data.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.02443v2",
+  "identifiers": {
+    "arxiv": "2612.02443"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.02443v2"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/nathalie000/4DAnything"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.02443v2 的 20 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "4DAnything将SAM3D的静态3D prior扩为video-consistent生成器，再由双分支decoder共同推断一套canonical Gaussians和逐帧node deformation，避免每帧独立shape无对应。约8万真实伪标注序列与verifier DPO补generalization。作者报告Syn4D多项领先，但8帧推理仍2.7分钟、real测试仅39视频；DPO和shared-noise并非所有指标都改善。",
+    "motivationZh": "逐frame生成3D shape难以保留动态对象的canonical身份与时间对应，真实视频监督也稀缺。",
+    "methodZh": "输入是视频、外部object masks、point maps与camera estimates。方法复用SS/SLat DiT权重的cross-frame attention和shared noise，decoder让canonical分支读取全部frame latents、deformation分支同时读取目标frame及跨帧状态，1000 sparse nodes以LBS/dual-quaternion混合变形Gaussians。Lift4D离线真实视频重建经LLM筛选形成伪GT，再用verifier偏好做flow-DPO；输出同时含deformation与camera-space rotation/translation/scale，可作为动态3D资产。",
+    "methodFlow": [
+      "video+masks+pointmaps→SAM3D SS/SLat priors",
+      "复用cross-frame attention与shared noise预测时序latents/placement",
+      "canonical branch汇聚所有frame latents→共享Gaussians",
+      "deformation branch→1000 nodes的rotation/translation/strain",
+      "skinning将同一canonical asset变形成各帧并放回camera space",
+      "offline pseudoGT训练+verifier filtering/Flow-DPO提升real-video适应"
+    ],
+    "experimentsZh": "97806 retained sequences/226万frames，real占81.8% sequences；SS/SLat分别64H100训练，decoder另9000updates，DPO75H100/600updates。测试Syn4D40objects、Motion80与39个real videos；synthetic mask/pointmaps来自GT，real来自SAM3/DA3。 结果（作者报告）：作者报告real EPE0.056，对Lift4D0.064；real FVD309.9仍不及Lift4D254.9。 (Table 1, p. 7)；作者报告无shared noise CD0.176优于完整0.184，但FVD780.7差于681.5，存在几何与时序取舍。 (Table 3, p. 8) 对照范围：含优化Lift4D/PAD3R/BANMo/GenIA与feed-forward ActionMesh/Motion3-to4/Mesh4D/SAM3D；object-centric baseline另拟合placement，ActionMesh加纹理模型；不能把不同输出协议忽略。real无GT，CLIP/FVD/CoTracker是proxy。 消融与诊断：去shared noise、4DGS decoder、joint canonical prediction，以及real数据与DPO；并非全部objective metrics同向。25参与者、10real clips共500回答，ties以半票计。",
+    "insightZh": "关键是联合学习全序列canonical asset、dense correspondence与camera-space motion，并让慢优化的真实重建成为feed-forward训练来源；不是仅在framewise3D generator中加temporal attention。",
+    "evidenceZh": "canonical和deformation两个branch均从canonical latent出发，但分别读全部frame与目标frame并交换信息。 (Sec. 3.2, Eq. (4), Fig. 2, pp. 3-5) canonical geometry可利用整段观测，不局限首帧decoder输出。；真实训练序列由Lift4D生成后用LLM过滤，DPO使用自身候选最高/最低verifier score偏好。 (Sec. 3.3, Eqs. (6)-(7), pp. 5-6; App. A.1, PDF p. 12) pseudoGT与verifier都有误差，不是ground-truth4D捕获。；作者报告Syn4D CD0.184/Fscore0.264、FVD681.5，8帧runtime2.7分钟。 (Table 1, p. 7) 在Motion80 tracking L2等指标未全胜，不能写成所有任务全面领先。；作者报告无DPO real FVD304.0低于完整309.9，偏好winrate55.2%含146/250 ties。 (Table 4, p. 8; Table 6, PDF p. 15) DPO更受偏好不等于每个客观指标都改进。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "对动态3D资产生成的canonical表示、跨帧对应和scene placement有明确迁移机制；关注如何把静态3D prior拓展成一致可变形资产。",
+    "caveatZh": "canonical sparse structure来自单帧，大拓扑变化如split难表示。；cross-frame attention内存随视频长度增长。；外部mask/depth/camera质量是前提；synthetic GT输入与real预测输入不能混写。；伪GT来源Lift4D与LLM偏好不构成独立物理/几何真值。；feed-forward指不做per-instance优化，不等于实时或单次网络evaluation。"
+  }
+}

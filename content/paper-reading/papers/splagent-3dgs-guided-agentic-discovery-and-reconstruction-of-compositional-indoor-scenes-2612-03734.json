@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.03734",
+  "slug": "splagent-3dgs-guided-agentic-discovery-and-reconstruction-of-compositional-indoor-scenes-2612-03734",
+  "collectedAt": "2026-12-03",
+  "title": "Splagent: 3DGS-Guided Agentic Discovery and Reconstruction of Compositional Indoor Scenes",
+  "authors": [
+    "Xuqian Ren",
+    "Hao Li",
+    "Yalun Dai",
+    "Fangzhou Hong",
+    "Zhaoxi Chen",
+    "Kim-Hui Yap",
+    "Juho Kannala",
+    "Minye Wu",
+    "Ziwei Liu"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction",
+    "visual-design-agents",
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "3DGS inventory",
+    "multi-view audit",
+    "procedural assets",
+    "verification"
+  ],
+  "abstract": "Object-level reconstruction allows individual objects in an indoor scene to be edited and manipulated independently. Yet existing methods often miss objects that are visible in the input images, particularly small objects that appear in only a few views. We present Splagent, an agentic framework that uses a shared 3D Gaussian Splatting (3DGS) scene to reconstruct indoor environments as collections of compositional assets. Its vision-language agents search calibrated images for objects, using full-resolution close-ups to help identify small instances. They use the scene geometry to associate detections across views and reconcile them with a scene-level layout inventory. The resulting inventory links each object to its supporting observations and a measured 3D bounding box, guiding procedural construction and mesh generation. When a generated asset fails verification against the source observations, the framework can revisit the same Gaussian scene to adjust its placement, remeasure its box, or render alternative views for regeneration. On ScanNet++ and our captured indoor scenes, Splagent outperforms the evaluated multi-view baselines in both overall and small-object recovery. The full pipeline also produces more accurate reconstruction geometry. In transfer experiments, replacing native proposals with the measured inventory improves foreground reconstruction for some backends.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.03734v1",
+  "identifiers": {
+    "arxiv": "2612.03734"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.03734v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.03734v1 的 30 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "Splagent把同一3DGS当作inventory、测量、渲染和重试的公共参照：close-up发现小物体，跨view association与audit生成带观测和bbox的对象条目，再选procedural或mesh generation，并能回头重测或重选view。作者报告ScanNet++小物体F1达34.68%；主价值是少漏对象及可复用生成接口，不是每个mesh更准或全部通过verification，重试上限后仍保留359个未通过mesh。",
+    "motivationZh": "组合场景重建容易漏掉小对象，inventory、测量、资产生成与失败验证也常缺少共享场景参照。",
+    "methodZh": "从calibrated RGB和aligned3DGS恢复独立可编辑assets。layout expert与独立inventory搜索互补，SAM3 masks lift到Gaussian centers协助关联，audit按多view极值点测box；route-aware construction对规则形体程序建模、复杂形体MV-SAM3D生成，按pose/box/mesh错误分别调整、重测或再生成。20ScanNet++/15KReal支持object recovery与foreground重建改善，transfer到ShapeR/Fire3D有效但WorldSculpt反降，budget和pseudoGT限制归因。",
+    "methodFlow": [
+      "calibrated RGB+3DGS→layout inventory与close-up object search",
+      "SAM3 masks lift/跨view grouping→scene-wide audit和metric boxes",
+      "对象按规则形体procedural或MV-SAM3D路线构建",
+      "共享3DGS提供测量、candidate views和placement",
+      "verification区分pose/box/mesh错误→bounded correction或fallback",
+      "bounded geometric repair与appearance transfer→独立Blender/glTF assets"
+    ],
+    "experimentsZh": "20随机ScanNet++ posed iPhone scenes和15自采KReal scenes；GPT6Astra role experts、Gemini3Flash detection/grouping、SAM3/MV-SAM3D/Blender，thresholds在另2KReal开发；references为不完整scan拟合/手工bbox的pseudoGT。 结果（作者报告）：作者报告KReal all/small F1为49.77/16.48%；严格IoU0.5的小物体F1为3.62%，略低WorldSculpt4.04。 (Table 1, p. 6; Table S11, PDF p. 18)；作者报告与WorldSculpt共有434实例的median surface error为0.039m对0.040m，差别很小。 (Table S13, PDF p. 19)；作者报告mask+mesh processing约1.9H200 GPU-hours/scene，不计先前3DGS重建与discovery；部分生成并行。 (Table S3, PDF p. 14) 对照范围：系统按各自required inputs比较，budget不匹配；single-image比较给本作multi-view更多信息，不能视为equal-input。未直接跑SimRecon/ReplicateAnyScene，relative小物体表现仍开放。 消融与诊断：inventory/close-up/verification和autonomous agents仅3scene各单run，预算未匹配。100失败对象view-reselection用相同newseed和blindedVLM shape judges，novelGS view增益modest；3DGS replacement同时改变geometry和rendering，不能单独归因。",
+    "insightZh": "核心是把measured inventory与construction反馈接在共享3DGS参照中，包含小物体检索和失败后的重新观测；没有训练新VLM或mesh generator，主要结果来自更高对象覆盖而非单物体shape普遍突破。",
+    "evidenceZh": "两套inventory互补、audit可合并/拆分/新增并测量多view盒，construction route再消费这些有来源的对象条目。 (Sec. 3.1, Fig. 2, pp. 3-4) 条目含supporting observations和metric bbox，可迁移到组合资产生成。；mesh错误重选views并最多再生成一次，box错误先重测，pose错误只做bounded修正；无候选过检时可留best并flag。 (Sec. 3.2, p. 5; Supp. A.1, pp. 12-13) 不能把最终所有assets称为verified pass。；作者报告ScanNet++ all/small F1为59.35/34.68%，foreground CD0.086m、F5cm71.88%。 (Table 1, p. 6) IoU0.25、20scene均值，小物体最长边<20cm。；作者报告inventory替换改善ShapeR和Fire3D，但WorldSculpt CD0.206→0.225m、F45.06→41.20%；ShapeR共有实例shape基本未变。 (Table 2, p. 7) transfer收益主要来自新增原本漏掉的实例，并非所有backend通用。；作者报告ScanNet++保留1225个MV-SAM3D meshes中359个在retry limit后未通过verification仍留存。 (Table S4, PDF p. 14) 说明最终pipeline质量并不等于全体对象验证成功。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "measured evidence-linked inventory可直接服务组合3D生成与visual-design agents；共享3DGS使缺失对象发现和asset generation验证能反复查同一空间证据。",
+    "caveatZh": "主控制比较样本少、单run且unmatched budgets，难区分workflow与额外计算。；3DGS替换混合了几何和渲染影响，view选择依赖VLM评判。；不完整annotation导致部分unmatched预测真假未知。；透明、反光、thin对象和重复实例仍会漏检、合并、复制或生成错误mesh。；reference是scanned可见面，无法验证生成的未观测背面/内部正确性。；最终有未过verification的best attempts，geometry repair非physics simulation，edit碰撞也只AABB。；surface精度改善主要伴随覆盖度提升，不宜宣传每个重建对象均更准。"
+  }
+}

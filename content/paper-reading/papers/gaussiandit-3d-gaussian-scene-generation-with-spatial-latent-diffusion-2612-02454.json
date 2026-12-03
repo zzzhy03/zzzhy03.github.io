@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.02454",
+  "slug": "gaussiandit-3d-gaussian-scene-generation-with-spatial-latent-diffusion-2612-02454",
+  "collectedAt": "2026-12-03",
+  "title": "GaussianDiT: 3D Gaussian Scene Generation with Spatial Latent Diffusion",
+  "authors": [
+    "Runyi Yang",
+    "Mengjiao Ma",
+    "Letian Shi",
+    "Deheng Zhang",
+    "Kanzhi Wu",
+    "Lei Sun",
+    "Luc Van Gool",
+    "Ajad Chhatkuli",
+    "Danda Pani Paudel"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "spatial latent",
+    "adaptive Gaussian decoder",
+    "rectified flow"
+  ],
+  "abstract": "Structured latent diffusion can now generate high fidelity single 3D object Gaussians, while practical scene-level counterparts remain limited in scope and fidelity. We present GaussianDiT, a framework for fast generation of indoor 3D Gaussian scenes via diffusion. We first learn a compact and structured full scene Gaussian encoder by leveraging a pretrained 3DGS foundation model in our generative architecture. We thus construct the GaussianVAE with a hierarchical adaptive decoder that can produce varying number of Gaussian primitives in hierarchically decoded cells. Consequently, the number of latents remains limited, and generation becomes tractable with a single flow transformer. Despite this simple design, we enable several generative applications with improved performance and a large speedup. On a corpus of more than 7,000 indoor scenes, GaussianDiT improves geometric coverage from 40.6% to 64.1% over the autoregressive baseline and yields better completions. Compared to the state-of-the-art GaussianGPT, sampling a scene takes roughly two seconds, which is 458x faster.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.02454v1",
+  "identifiers": {
+    "arxiv": "2612.02454"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.02454v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/RunyiYang/GaussianDiT"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.02454v1 的 13 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "GaussianDiT把scene generation拆成紧凑空间latent和自适应Gaussian解码：Chorus特征加原始appearance，decoder逐层决定occupancy与每cell图元数，单个flow transformer联合生成latent和support。作者报告H200上2.1秒/scene，比GaussianGPT无条件采样快458倍；几何coverage提高，但FID几乎持平、KID更差，不能写成全面视觉质量领先。",
+    "motivationZh": "native Gaussian scene生成需要兼顾紧凑latent、空间support和不同区域的图元密度。",
+    "methodZh": "native 3DGS scene生成需要同时控制latent长度和细节图元密度。GaussianVAE从冻结foundation encoder多尺度特征与局部Gaussian属性形成32cm空间latents，通过分层adaptive decoder恢复fine cells和可变Gaussian数量；Spatial Rectified Flow同时生成features和support indicators。7314个室内sources上的重建、生成与completion提供证据，editing仅定性展示，仍限固定体积及重建数据质量。",
+    "methodFlow": [
+      "3DGS source→冻结Chorus特征+raw attributes",
+      "Attention Adapter→coarse spatial latents",
+      "decoder→分层occupancy与自适应primitive counts",
+      "单flow transformer联合去噪latent features/support",
+      "known spatial context控制completion/editing",
+      "冻结decoder输出3D Gaussian scene"
+    ],
+    "experimentsZh": "7314室内Gaussian sources，source先划分再tiling：5832 train/548 val/934 test；覆盖ScanNet/++、Matterport、ARKit、Hypersim、Replica和InteriorGS；评价render metrics与Gaussian-center geometry。 结果（作者报告）：作者报告GaussianVAE重建PSNR19.55dB，相比GaussianGPT16.86dB。 (Table 2, p. 6)；作者报告completion PSNR14.87dB、SSIM0.540，baseline11.97dB、0.396。 (Table 4, p. 6) 对照范围：重建比较Can3Tok/DiffGS/GaussianGPT，生成与completion主要比较GaussianGPT；source-Gaussian renders是reference，不是完整真实几何。 消融与诊断：Tables6–8检验count/render/occupancy losses、cell size、预训练、model capacity、clean prediction与context；短预算配方和最终350k训练需区分。",
+    "insightZh": "预训练scene features的appearance补偿与adaptive primitive allocation共同使compact spatial latent适合单阶段flow；不是只用DiT替换AR模型而保留原tokenizer。",
+    "evidenceZh": "decoder细化occupancy并预测fine cell Gaussian数量，geometry和appearance交互恢复属性。 (Sec. 3.2, Figs. 2-3, pp. 3-4) primitive数量由decoder负责，generator保持有限latent数。；features与support indicators联合生成，known tokens轻噪刷新并在积分后恢复clean值。 (Sec. 3.4, Eqs. (5)-(8), p. 5) 定义completion上下文机制，不代表任意规模scene生成。；作者报告unconditional coverage64.1%对baseline40.6%，FID187.9对188.3，而KID99.4对91.9。 (Table 3, p. 6) geometry收益清晰，appearance指标混合；KID按表缩放。；作者报告单H200上无条件/条件均2.1秒，对baseline952/340秒。 (Table 5, p. 7) 8个shared test crops的generation+decoding，不含representation预处理。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接推进3D scene生成的native representation与variable primitive decoding，适合借鉴紧凑表示和保留上下文的编辑；未验证制造约束。",
+    "caveatZh": "仅indoor场景，跨环境未验证。；固定spatial volume，扩展需方法变化。；重建Gaussian训练数据中的错误可能传入输出。；编辑仅qualitative展示，缺少系统编辑约束测试。；KID落后baseline，速度和coverage收益不等同于photorealistic质量。"
+  }
+}

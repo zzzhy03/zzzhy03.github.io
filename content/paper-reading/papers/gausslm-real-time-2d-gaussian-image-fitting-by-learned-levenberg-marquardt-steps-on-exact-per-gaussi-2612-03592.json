@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.03592",
+  "slug": "gausslm-real-time-2d-gaussian-image-fitting-by-learned-levenberg-marquardt-steps-on-exact-per-gaussi-2612-03592",
+  "collectedAt": "2026-12-03",
+  "title": "GaussLM: Real-Time 2D Gaussian Image Fitting by Learned Levenberg-Marquardt Steps on Exact Per-Gaussian Curvature",
+  "authors": [
+    "Šimon Tibenský",
+    "Marek Vančo",
+    "Gregor Rozinaj",
+    "Ivan Minárik",
+    "Ján Fridrich"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "2d-design"
+  ],
+  "primaryTopicId": "2d-design",
+  "keywords": [
+    "2D Gaussian",
+    "Gauss-Newton",
+    "learned LM",
+    "local curvature"
+  ],
+  "abstract": "Explicit 2D Gaussian representations render images at thousands of frames per second, but fitting them to a new image still takes from a second to minutes of first-order optimization, and the fast feed-forward alternatives cannot trade more time for more quality. We present GaussLM, a fitting method that reaches high fidelity within the frame time of live video. With the normalized top-K rasterizer every Gaussian touches only a few hundred pixels, so the 8x8 Gauss-Newton block of each Gaussian can be assembled exactly in a single pass over the image. GaussLM solves a damped system per Gaussian, corrects the overshoot of this block-Jacobi step on overlapping Gaussians by their pixel ownership, and lets a 47.6k-parameter network shared by all Gaussians correct the damping and step length of each of them. Once per fit, the Gaussians that cover the least image are moved to the largest errors. With 30k Gaussians on one RTX 4090, GaussLM fits a 768x512 Kodak image to 31.8 dB in 8.3 ms, 35.6 dB in 16.7 ms, and 38.0 dB in 33.3 ms, 5.3 dB above Adam with the same rasterizer, initialization, and gradient kernel. On three test sets it is 12.4 to 16.6 dB above the strongest iterative baseline in the same 33 ms, and in 17 ms it exceeds that baseline's one-second result by 3.7 to 5.4 dB. Given more steps, it keeps improving and reaches in 0.25 s the quality that Adam reaches in 1.8 s.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.03592v1",
+  "identifiers": {
+    "arxiv": "2612.03592"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.03592v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.03592v1 的 13 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "GaussLM把2D Gaussian图像拟合变成大量8×8局部Gauss–Newton系统：精确曲率负责主要提速，ownership缩放处理重叠过冲，47.6k参数网络只学习阻尼和更新校正。作者报告30k Gaussians在RTX 4090上33.3ms达到Kodak 37.95dB；适合深读显式图元优化，但它仍逐帧独立拟合，尚未验证stroke、文字或刺绣结构约束。",
+    "motivationZh": "2D Gaussian渲染快但逐图拟合仍依赖大量一阶迭代，重叠图元还可能导致局部更新过冲。",
+    "methodZh": "问题是显式2D Gaussian渲染很快、拟合却依赖大量一阶迭代。方法针对normalized top-K rasterizer精确累计每个Gaussian的geometry/color耦合曲率，做block LM和ownership缩放，再以小型共享MLP调节damping、各参数步长及残差修正，并在一次fit中将低覆盖图元重定位到高误差区域。Kodak、Image-GS collection、CLIC上的等时间比较与消融支持曲率和学习校正各有贡献；并未证明这些无语义图元自动形成可编辑设计部件。",
+    "methodFlow": [
+      "目标图像→按梯度/structure tensor初始化2D Gaussians",
+      "normalized top-K rasterizer累计精确8×8局部曲率与residual",
+      "ownership缩放+共享MLP预测damping与步长校正",
+      "并行Cholesky LM更新，并一次重定位弱覆盖图元",
+      "长预算转交analytic LM，输出拟合图元与render"
+    ],
+    "experimentsZh": "训练1358张CLIC/DIV2K图像、512² crops，单RTX4090约2.7小时；测试24张Kodak、44张Image-GS和250张CLIC；采用PSNR/SSIM/LPIPS、等时间与paired bootstrap区间。 结果（作者报告）：作者报告30k Gaussians在Kodak native分辨率8.3/16.7/33.3ms分别达到31.84/35.58/37.95dB。 (Table I, p. 7)；作者报告同33ms下，GaussLM13步在512² Kodak为40.19dB，Fast2DGS为27.83dB。 (Table II, p. 8) 对照范围：含同renderer Adam/analytic LM、GaussianImage/++、Image-GS、Fast2DGS；Gaussifier只引用RTX5090公开数字，未在同环境运行，不能声称完全公平的领先。 消融与诊断：Table IV检验ownership、full vs diagonal block、adaptive damping、MLP各输出和relocation；绝大部分初始收益来自analytic curvature，学习与重定位提供额外收益。",
+    "insightZh": "不是再次把Adam换成二阶全局solver，而是利用2D top-K rasterizer的局部性获得精确小block，以ownership近似跨Gaussian耦合，再把learning限制在信任程度和步长修正。其贡献是可分析曲率与小型learned optimizer的结合。",
+    "evidenceZh": "精确block耦合单个Gaussian的位置、尺度、旋转和颜色，但忽略跨Gaussian耦合。 (Sec. IV-B, Eq. (7), p. 4) 论文明确区分exact per-Gaussian block与block-Jacobi近似。；ownership缩放与共享网络分别处理局部过冲和参数更新。 (Sec. IV-C/D, Eqs. (9)-(10), Fig. 2, pp. 4-5) 网络不直接预测图元或读取原始像素，输入为曲率、residual及局部统计。；作者报告同rasterizer、初始化与gradient kernel下，33.3ms Kodak PSNR为37.95dB，相比Adam32.69dB。 (Table I, p. 7) RTX4090，30k图元，native 768×512；不是跨硬件端到端应用吞吐。；作者报告去掉ownership后analytic LM在33ms只达22.96dB，完整block与学习输出也分别有贡献。 (Table IV, p. 9) 同时间消融比单纯步数比较更有解释力。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接关联显式二维图元表示与优化，可为Gaussian或其他局部设计图元的second-order fitting提供实现思路；迁移到Embroidery仍需另行定义针迹、线材与制造约束。",
+    "caveatZh": "忽略跨Gaussian耦合及top-K集合切换，需damping且不二次收敛。；长horizon learned步可能退化，超过24步转交收敛较慢的analytic LM。；逐图拟合未利用前帧；文字和line art等内容可能需要finetuning。；硬件和rasterizer影响真实延迟，RTX3060比4090慢1.8–2.7倍。；高PSNR证明拟合效率，不证明图元具有semantic editability或满足针迹/制造约束。；Table II baseline计时规则与Table I不同，不能把所有跨表数字混为同一比较。"
+  }
+}

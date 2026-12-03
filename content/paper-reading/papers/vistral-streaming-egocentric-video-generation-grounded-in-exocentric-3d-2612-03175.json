@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.03175",
+  "slug": "vistral-streaming-egocentric-video-generation-grounded-in-exocentric-3d-2612-03175",
+  "collectedAt": "2026-12-03",
+  "title": "Vistral: Streaming Egocentric Video Generation Grounded in Exocentric 3D",
+  "authors": [
+    "Yunyi Chen",
+    "Yang Gao",
+    "Wuyang Li",
+    "Yu-Cheng Chou",
+    "Xingrui Wang",
+    "Jiahao Wang",
+    "Jinghao Zheng",
+    "Shengze Jiang",
+    "Alexandre Alahi"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "exocentric 3D cache",
+    "egocentric video",
+    "warp tokens",
+    "RoPE"
+  ],
+  "abstract": "Video generation models often synthesize visually plausible yet scene-inconsistent content, hallucinating unobserved regions from learned priors. Over long autoregressive roll-outs, these hallucinations compound and cause the generated video to drift away from the actual environment. A simultaneous third-person exocentric video provides an independent observation of the physical scene that can ground first-person egocentric generation in reality. However, bridging the extreme viewpoint gap between third- and first-person cameras while maintaining this grounding over long horizons remains challenging. We present Vistral, a reality-grounded streaming exo-to-ego video generator. Given an initial egocentric frame and a target camera trajectory, Vistral lifts the exocentric video into a cached 3D point cloud once and renders it into each target egocentric view chunk by chunk. These rendered observations are injected into the history pathway of a frozen autoregressive video diffusion model at the temporal positions of the frames being denoised. Because every chunk is re-rendered directly from the observed 3D scene rather than prior generated frames, the grounding signal does not depend on the generated history, reducing long-horizon drift. On Ego-Exo4D, Vistral achieves the best image fidelity (PSNR, SSIM, LPIPS and CLIP-I) on both seen and unseen clips. Over 30-second roll-outs, it reduces FID by 32.4% (from 102.3 to 69.2) relative to autoregressive EgoX and depth error by 31% relative to the strongest baseline, and, compared with the same Helios backbone without exocentric input, it reduces FID by 21% and 3D point-tracking error by 53%. With the exocentric geometry cached, it generates a 30-second clip in 1.7 minutes on a single H100 GPU.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.03175v1",
+  "identifiers": {
+    "arxiv": "2612.03175"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.03175v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.03175v1 的 11 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "Vistral不是把生成历史当场景真相，而是将完整exo视频先升为逐帧3D cache，每个chunk沿已知ego trajectory重新渲染，再把warp tokens放到目标帧的RoPE位置。作者报告30秒rollout FID由EgoX-AR的102.3降至69.2，但object定位与FVD未全面领先，且1.7分钟仅是已有cache的生成时间。适合略读几何证据持续注入接口。",
+    "motivationZh": "长ego视频只依赖自身生成history会累积几何偏差，需要从持续exo观测注入新的场景证据。",
+    "methodZh": "从校准exo视频、ego首帧和GT camera path生成长ego视频。Pi3X深度建立逐帧point clouds，z-buffer warp与validity mask投影到目标相机；valid warp tokens与target共享temporal indices，sink及recent history维持连续性，rank128 LoRA适配Helios。Ego-Exo4D的图像指标、几何和conditioning消融支持持续3D grounding，代价是已知标定与完整exo输入、依赖几何估计且慢于实时。",
+    "methodFlow": [
+      "完整exo视频→Pi3X逐帧depth/point-cloud cache",
+      "GT ego path→逐chunk z-buffer warps与validity",
+      "valid warp tokens对齐目标帧RoPE位置",
+      "merge sink/recent ego history→LoRA Helios采样",
+      "每chunk重新读取真实观测cache并生成ego视频"
+    ],
+    "experimentsZh": "EgoX split4000 curated clips，3600 train/400 seen test，另100 unseen；Helios rank128 LoRA、384×640、33-frame chunks、5000 steps/4H100约6.4h；30秒15chunks。 结果（作者报告）：作者报告30秒rollout FID69.2、depth AbsRel0.158，对EgoX-AR102.3、0.250。 (Table 2, p. 7)；作者报告seen clip LocErr143.30，对EgoX61.81，FVD211.00对184.47；图像保真改善未带来全面对象/视频质量改善。 (Table 1, p. 6) 对照范围：含EgoX、camera-control generators及autoregressive/window rollout适配；各模型size/resolution和条件不同。几何reference来自Pi3，conditioning来自同family Pi3X，Transfer-correct只评分warp-covered区域。 消融与诊断：same-backbone无exo、raw exo、首chunk与Full证明空间对齐及持续注入；sink/history augmentation另有qualitative分析，非完整单因素数值证据。",
+    "insightZh": "将已有Warp-as-History接口扩展为极端exo-to-ego视角的persistent外部观测cache；主要贡献是持续frame-aligned evidence而非新底座或新重建器。",
+    "evidenceZh": "exo视频在生成前完整观测，streaming只指输出生成。 (Sec. 3.1, p. 3) 不能描述成在线感知未来源输入。；warp tokens通过target-time RoPE位置约束当前帧，并以valid patch threshold剔除无观测区域。 (Secs. 3.3, 4.3, Eqs. (2), pp. 3-5; Fig. 2, p. 4) 与raw exo history和只首chunk条件对比。；作者报告Full FID69.2、EPE3D1.259，对无exo87.8、2.683，对首chunk82.8、2.017。 (Table 3, p. 7) 同backbone/training/rollout控制支持持续几何对齐。；作者报告cached生成1.7分钟，含一次Pi3X重建的完整pipeline5.4分钟。 (Fig. 3, p. 5; Sec. 5.5, p. 8) 单H100/30秒片；异模型baseline并非equal compute。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "可为3D资产驱动camera-path预览提供持久外部几何条件接口，避免只对生成历史保持自洽；实际可编辑资产任务仍需迁移验证。",
+    "caveatZh": "依赖稳定warp，快速视角变化和actor body产生遮挡及对象位移。；需要GT ego trajectory与已知camera calibration。；仅Ego-Exo4D，未单独评价hands，仍慢于实时。；Table2最终轨迹FDE最高。；reference和conditioning几何同family，不能当独立metric accuracy证明。；未给editable3D资产生成实测迁移，主线用途限持续几何证据接口。"
+  }
+}

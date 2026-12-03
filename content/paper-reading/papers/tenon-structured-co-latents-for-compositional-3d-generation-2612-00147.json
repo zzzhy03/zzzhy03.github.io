@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.00147",
+  "slug": "tenon-structured-co-latents-for-compositional-3d-generation-2612-00147",
+  "collectedAt": "2026-12-03",
+  "title": "TENON: Structured Co-Latents for Compositional 3D Generation",
+  "authors": [
+    "Weihan Luo",
+    "Xiaoqian Liang",
+    "Sibo Wu",
+    "Huachen Gao",
+    "Anpei Chen"
+  ],
+  "publishedAt": "2026-11-30",
+  "updatedAt": "2026-11-30",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation",
+    "3d-segmentation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "co-latents",
+    "part-aware generation",
+    "O-Voxel",
+    "clustering"
+  ],
+  "abstract": "Modern 3D generative models synthesize high-fidelity shapes but typically produce monolithic meshes without explicit part structure. We present TENON, which generates 3D assets with separate parts from a single image or a partial point cloud. Our method uses a structured co-latent representation that jointly encodes geometry and part membership. The decoder reconstructs geometry and predicts a continuous part embedding at each active voxel. An intra-object contrastive objective supervises the embeddings independently of how the parts are numbered. Conditional flow models learn to generate this co-latent from the input observation. Clustering the embeddings partitions the generated surface into parts, allowing the decomposition granularity to be chosen afterward without regenerating the geometry. On our two main benchmarks, our method achieves higher segmentation accuracy than the class-agnostic segmenters and generates more faithful shapes and parts from a single image than the evaluated 3D part generators.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.00147v1",
+  "identifiers": {
+    "arxiv": "2612.00147"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.00147v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.00147v1 的 18 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "TENON让TRELLIS.2的一个co-latent同时解码geometry与per-voxel part embedding，用编号无关对比目标学习membership，再按K切同一聚类树。作者报告406资产part F1@0.05为0.515对TRELLIS.2+PartField的0.438；核心价值是“生成几何一次、之后选粒度”，但GT part count、人工joints与物理组件标签限制了通用可装配性结论。",
+    "motivationZh": "通用3D生成常把几何与part结构分开预测，改变part数时还可能需要重新生成形状。",
+    "methodZh": "在O-Voxel VAE decoder上加512维part head，按inverse-part-size采样做intra-object supervised contrastive learning，并jointly fine-tune encoder/geometry。用image或canonical-frame partial point cloud condition sparse-structure和shape flows，生成后用spatial-adjacency Ward hierarchy划分表面并清fragment，无需每part独立token或再生成几何。",
+    "methodFlow": [
+      "带part标签的O-Voxel geometry编码",
+      "joint VAE与编号不变part contrastive训练",
+      "image或partial cloud condition两阶段flow",
+      "shared decoder输出geometry与membership embeddings",
+      "建立一次Ward hierarchy并选择K cuts",
+      "读出独立part meshes并可复用不同粒度"
+    ],
+    "experimentsZh": "VAE用248,588 annotated assets，flow289,400，约2,500 GPU-h；segmentation524测试资产、image generation406≤16parts资产，另PartObjaverse-Tiny与4个partial-cloud模拟展示。 结果（作者报告）：作者报告406资产whole-object CD 0.0463对TRELLIS.2+PartField 0.0508，part F1@0.05 0.5150对0.4379。 (Table2, p.7)；作者报告8个K请求累计97s对OmniPart432s/PartCrafter785s，但首次K=2需72s，反而比25s/44s更慢。 (Fig.7, p.8; S5, PDF pp.16–17)；作者报告PartObjaverse-Tiny的whole-object geometry弱于TRELLIS.2+PartField，但part指标略高；其200对象中100在训练数据。 (TablesS9–S10, PDF p.18) 对照范围：覆盖generate-then-segment与3个direct generators，使用同一rendered view；部分方法获GT-K、其他自行估数，需结合unmatched-part与same-mesh补充对照。 消融与诊断：VAE联合fine-tune优于只训head；balanced sampling在4设置中3个更好。补充检查face/voxel clustering、fragment cleanup、area weighting、数据去重与多K时序成本。",
+    "insightZh": "共同latent与continuous membership把geometry generation和part granularity解耦；part-loss并非新型对比学习，贡献是联合编码/生成接口、同geometry分割对照与K复用成本。",
+    "evidenceZh": "contrastive目标依赖同part关系而非编号，geometry与part head共享co-latent；K在生成后选。 (Secs.3.2–3.4, Eqs.2–4, pp.3–4; Fig.3, p.4) 直接支持permutation-invariant membership与multi-granularity。；作者报告GT-K mIoU在PhysX/SimReady为65.48/52.53，强baseline为62.93/36.65。 (Table1, p.5) GT-K需要真实part count；Best-K又是oracle选K，不能当作自动估part数量。；作者报告固定TENON生成mesh再换PartField分割，F1@0.05从0.4440到0.5108，支持part readout贡献。 (TableS4, PDF p.15) 固定geometry控制减少生成质量的混淆。；MuJoCo示例的joints、collision hulls、部分cleanup由simulation setup提供。 (Fig.6, p.8; S2, PDF pp.13–14) 方法不自动预测关节，也不单独证明真实机器人可用。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接连接3D Generation与Segmentation，尤其适合研究part-aware可编辑表示、编号无关监督与后置粒度控制；对LEGO结构可借鉴但没有积木连接约束验证。",
+    "caveatZh": "同voxel只能容纳一个part embedding，难分辨同cell内不同表面。；关节与运动连接仍需单独指定，尚不是articulated object generator。；主要标签代表物理组件，在语义part定义下收益明显缩小；part count依赖用户/GT或oracle sweep。；point-cloud输入在完整mesh的canonical frame且只定性验证；sim还移除碎片、指定mass/joints并对部分资产关闭内部collision。；decontamination移除了benchmark near-duplicates，但补充仍披露少量generic VAE近重复；不能宣称完全零泄漏。"
+  }
+}

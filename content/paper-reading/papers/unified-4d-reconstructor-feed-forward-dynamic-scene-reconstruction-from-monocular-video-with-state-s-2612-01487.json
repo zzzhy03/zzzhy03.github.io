@@ -1,0 +1,63 @@
+{
+  "id": "arxiv:2612.01487",
+  "slug": "unified-4d-reconstructor-feed-forward-dynamic-scene-reconstruction-from-monocular-video-with-state-s-2612-01487",
+  "collectedAt": "2026-12-03",
+  "title": "Unified 4D Reconstructor: Feed-Forward Dynamic Scene Reconstruction from Monocular Video with State Space Models",
+  "authors": [
+    "Masahiro Ogawa",
+    "Qi An",
+    "Atsushi Yamashita"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "ray-depth",
+    "state space model",
+    "4D reconstruction",
+    "fixed memory"
+  ],
+  "abstract": "Reconstructing a dynamic scene from video is usually split across separate systems for camera pose, depth, optical flow and segmentation, whose outputs must then be reconciled. We present the Unified 4D Reconstructor (U4DR), a feed-forward network that reads a video clip and predicts, in one pass and in a shared world frame, everything a 4D reconstruction needs: metric depth, per-pixel viewing rays from which camera intrinsics and poses follow in closed form, semantic segmentation, optical flow and a moving-object mask. All outputs are read from one frozen DINOv3 encoder and one shared decoder, and geometry is a single ray-depth representation, which makes the recovered cameras consistent with the predicted depth by construction. Information is exchanged across frames by state-space layers instead of softmax attention. Because their state has a fixed size, a model trained on short clips runs over an entire video one frame at a time, without windowing or retraining. Because no dataset labels all five tasks, U4DR is trained on an 18-dataset mixture in which each dataset supervises only the labels it has, with the loss weights set automatically by gradient-norm balance. On eight test datasets, against Depth-Anything-3, MoGe-3, Any4D and a public reimplementation of D4RT, U4DR attains the lowest mean absolute relative depth error (0.175, against 0.253 for the strongest competitor) and the most accurate point clouds.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.01487v1",
+  "identifiers": {
+    "arxiv": "2612.01487"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.01487v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.01487v1 的 15 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "U4DR用共享ray-depth表示把depth、camera、flow、semantic segmentation和moving masks连在一个trunk，fixed-size双pool让短clip模型可逐帧读长视频。作者报告八dataset mean AbsRel0.175，但六个dataset只评一条sequence，pose弱于DA3、边界弱于MoGe；4分钟“无增长drift”只比较depth误差，不能当全局camera轨迹无漂移。",
+    "motivationZh": "逐任务或逐窗口预测depth、camera与motion容易产生不一致，长视频还需控制历史状态规模。",
+    "methodZh": "冻结DINOv3，每帧features经state-space mixer及共享decoder进入五个heads。ray directions通过weighted least squares与RQ恢复camera，ray-depth直接给shared-frame points；flow用local correlation并以camera-induced flow consistency训练。18dataset仅启用已有labels，gradient-norm自动平衡。双pool可按frame衰减和旋转更新，以固定state替代窗口。",
+    "methodFlow": [
+      "冻结DINOv3编码frame，frame-aware RoPE区分时序",
+      "双pool state-space mixer与共享decoder交换跨view信息",
+      "五heads输出depth/rays/flow/230class semantics/moving probability",
+      "weighted ray solve与RQ恢复cameras，ray-depth构建point cloud",
+      "逐frame更新decayed fixed-size pool，复用短clip训练weights"
+    ],
+    "experimentsZh": "18dataset partial-label训练，S两帧/L四帧；八depth testdatasets每个12clipsx4frames，共48frames；六个dataset来自一个sequence。另S fine-tune在六条自采sequence后测2573frame iPhone-LiDAR recording。 结果（作者报告）：作者报告S/L pose AUC@3deg0.734/0.733，弱于DA3-S0.859；seg mIoU0.506/0.590，仅一个testmember。 (Table 3, PDF p. 8)；作者报告旧checkpoint短clipstreaming mean AbsRel0.176对window0.177；4分钟recording metric depth0.176对0.167，约+5%。 (Table 4 and Sec. 4.4, PDF p. 8) 对照范围：DA3-S同input size，其余baseline按各自native配置，输入pixels预算跨11倍。所有testdataset有其他sequences参与训练，因此不是dataset-level zero-shot；D4RT用public reimplementation。 消融与诊断：two-pool/Mamba-3及position encoding比较表明位置编码影响较大，operator loss差在波动内；此外共享flow/semantic、training shapes与depth objectives有appendix分析。",
+    "insightZh": "实际价值是共享几何与semantic/motion输出，以及无retrain的window-to-streaming接口；ray-depth来自DA3，two-pool/state-space也有前作。可为geometry-aligned segmentation提供接口，但没有专门3D segmentation能力验证。",
+    "evidenceZh": "cameras由ray map做weighted linear solve和RQ得到，points由ray-depth一乘一加形成。 (Sec. 3.2, Eqs. 2-5, PDF pp. 3-4) 此项基于论文证据；本项目未独立复现。；双pool包含固定size state，以decay/rotary frame offset/normalizer实现streaming。 (Secs. 3.3,3.5, Eqs. 6,9, PDF pp. 4-5) 此项基于论文证据；本项目未独立复现。；作者报告U4DR-L AbsRel0.175对Any4D0.253，但MoGe boundary F1 0.141对0.054，G也更低。 (Table 2, PDF p. 7) 此项基于论文证据；本项目未独立复现。；作者明确每clip独立world frame，尚未评估overlap alignment连接视频；六个testdatasets只取一个sequence。 (Limitations, PDF pp. 8-9) 此项基于论文证据；本项目未独立复现。；segmentation只在一个支持labels的testmember评分，作者不声称flow/seg与specialists竞争。 (Sec. 4.3 and Table 3, PDF pp. 7-8) 此项基于论文证据；本项目未独立复现。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "共享ray-depth和semantic/motion输出给geometry-aligned分割与动态asset前处理提供具体表示接口；推荐略读模块关系与验证边界。",
+    "caveatZh": "pose为per-clip frame，未评估长video world-frame拼接。；streaming只在inference使用，未训练streaming。；六个testdatasets全部testclips来自单sequence。；depth平均误差稳定不是global pose无漂移或4D reconstruction长期一致性证明。；segmentation为2Dsemantic head与motion vote，不是实例/part或3Dsegmentation新基准。；一recording的长序列评估且checkpoint经过同capture其他sequence微调，外推证据有限。"
+  }
+}

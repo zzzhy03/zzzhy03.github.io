@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.00535",
+  "slug": "quadify-extracting-meshes-with-pixel-level-details-and-materials-from-images-2612-00535",
+  "collectedAt": "2026-12-03",
+  "title": "QUADify: Extracting Meshes with Pixel-level Details and Materials from Images",
+  "authors": [
+    "Maximilian Fruehauf",
+    "Hayko Riemenschneider",
+    "Markus Gross",
+    "Christopher Schroers"
+  ],
+  "publishedAt": "2026-11-30",
+  "updatedAt": "2026-11-30",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "quad remeshing",
+    "SDF",
+    "inverse rendering",
+    "displacement"
+  ],
+  "abstract": "Despite exciting progress in automatic 3D reconstruction from images, excessive and irregular triangular faces in the resulting meshes still constitute a significant challenge when it comes to adoption in practical artist workflows. Therefore, we propose a method to extract regular quad-dominant meshes from posed images. More specifically, we generate a high-quality 3D model through decomposition into an easily editable quad-dominant mesh with pixel-level details such as displacement, materials, and lighting. To enable end-to-end learning of shape and quad topology, we QUADify a neural implicit representation using our novel differentiable re-meshing objective. Distinct from previous work, our method exploits artifact-free Catmull-Clark subdivision combined with vertex displacement to extract pixel-level details linked to the base geometry. Finally, we apply differentiable rendering techniques for material and lighting decomposition to optimize for image reconstruction. Our experiments show the benefits of end-to-end re-meshing and that our method yields state-of-the-art geometric accuracy while providing lightweight meshes with displacements and textures that are directly compatible with professional renderers and game engines.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.00535v1",
+  "identifiers": {
+    "arxiv": "2612.00535"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.00535v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.00535v1 的 19 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "QUADify把quad remeshing放进inverse rendering回路：SDF与orientation/position fields共同学习，再以Catmull-Clark与displacement分开低频拓扑和细节。作者报告quad base几乎消除AR>4 slivers，利于后续编辑；但回传跳过field smoothing与离散cluster梯度，复杂凹面/断开薄片仍会卡在sphere初始化，并非无条件可微拓扑求解。",
+    "motivationZh": "inverse rendering得到的高密三角mesh通常缺少可编辑quad结构，几何细节与低频拓扑难以共同优化。",
+    "methodZh": "从有pose和mask的多视图拟合continuous MLP-SDF，每轮MC提surface，用self-learning o/p field平滑并合并quad faces；straight-through式gradient skip避免平滑梯度失稳。逐步启用subdivision/displacement与hash levels，借Nvdiffrec做material/light分解，后期固定topology并烘焙texture供传统软件使用。",
+    "methodFlow": [
+      "posed images与masks监督MLP-SDF",
+      "MC三角surface上预测并平滑o/p fields",
+      "跳过平滑梯度并提取quad-dominant mesh",
+      "渐进Catmull-Clark与displacement提细节",
+      "联合优化PBR/light并转UV textures"
+    ],
+    "experimentsZh": "NeRF Synthetic多视图inverse rendering、NeRD两个real scenes、79个Myles watertight非skinny objects的depth/mask/SDF监督；retrain Nvdiffrec和FlexiCubes。 结果（作者报告）：作者报告NeRF平均vis.CD Quad3.2/Disp3.0×10^-2，对FlexiCubes3.3；PSNR27.96低于Nvdiffrec29.06。 (Table2, p.6)；作者报告79物体Quad AR>4=0%、RR>4=0.24%；Disp.F1=0.70，quad顶点10.66K而displaced42.75K。 (Table3, p.7)；作者报告inverse rendering单物体6K步收敛需14.5h，理想mesh重建1K步19min。 (Supplement Sec.10, PDF p.14) 对照范围：匹配vertex counts但displacement提高最终render顶点；整体CD、visible CD缩放定义不同不能横比；实拍与理想GT-SDF任务应分开。 消融与诊断：去self-learning或gradient skip均难收敛；对比三角/quad displacement与LOD。材料、光照模型主要继承Nvdiffrec。",
+    "insightZh": "主要是self-learning field与image loss耦合及可导subdivision/displacement，而非发明quad remeshing。允许SDF补偿post-hoc remesh误差，但离散face connectivity不求导。",
+    "evidenceZh": "梯度从smoothed field直接复制到预测初值，edge-collapse cluster是离散且不跟踪梯度。 (Sec.4.1, Eqs.10–11, p.5) 明确了所谓可微的近似边界。；quad topology与细节displacement分离，subdivision渐进启用以避免concavity local minima。 (Secs.4.2–4.3, pp.5–6; Fig.3, p.4) 为editable assets提供低频结构接口。；作者报告79物体上Quad的AR>4比例0%，MC为12.02%；Disp.CD为4.63×10^-5。 (Table3, p.7) 对应理想depth/mask与SDF监督，不能当作纯RGB实拍结果。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "可作为3D生成资产转为可编辑低频quad cage与细节贴图的技术参考；没有制造约束，不交叉归Fabrication。",
+    "caveatZh": "continuous MLP-SDF易卡local minima，尤其concave regions及disconnected geometry。；Ficus薄叶合并成blob；Gold Cape孔洞恢复失败，shading与mask误差会影响结果。；需要多视图poses/masks、单未知光照及逐物体长优化，不是feed-forward image-to-3D generator。；游戏/renderer兼容和soft-body演示不是fabrication或通用拓扑质量保证。"
+  }
+}

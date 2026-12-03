@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.01602",
+  "slug": "steerslider-continuous-appearance-editing-of-3d-assets-2612-01602",
+  "collectedAt": "2026-12-03",
+  "title": "SteerSlider: Continuous Appearance Editing of 3D Assets",
+  "authors": [
+    "Yiping Han",
+    "Andrea Rigo",
+    "Tao Wu",
+    "Serkan Sulun",
+    "Muhammad Atif Butt",
+    "Luca Stornaiuolo",
+    "Joost van de Weijer",
+    "Alexandra Gomez-Villa"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.GR"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "semantic slider",
+    "DINO features",
+    "cross-attention",
+    "3D editing"
+  ],
+  "abstract": "Generative models now produce high-quality 3D assets in seconds, but refining them requires fine control over appearance: making a car slightly more rusted, or turning a statue partway to gold. Semantic sliders provide this control: a text prompt names the attribute, and a single scalar sets how far the result moves from its original appearance toward it. Existing methods provide only part of this: 2D sliders lose 3D consistency when lifted to 3D one strength at a time, 3D editing methods return a single result with no strength control, and 3D morphing requires a target asset instead of a text prompt. Steerable visual representations have shown that a text prompt can select what a frozen vision encoder represents among the content already in an image. We show that text can also transform that content: given an image and an attribute prompt, we train a text-conditioned encoder to output the features of that image as if the attribute had been applied, supervised only by a 2D image editor and without any paired 3D data. Because image-to-3D generators are conditioned on exactly these features, a path between the original and the transformed features becomes a slider inside the generator. The result is SteerSlider, to the best of our knowledge the first semantic slider for 3D assets. It outperforms 2D sliders lifted to 3D on all slider and edit metrics, with 2.2x smoother transitions.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.01602v1",
+  "identifiers": {
+    "arxiv": "2612.01602"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.01602v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.01602v1 的 23 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "SteerSlider用2D editor监督一个text-conditioned DINO encoder，再在冻结TRELLIS.2的geometry/material cross-attention里混合原/编辑features，得到连续语义slider。值得深读的是不用paired 3D edits就训练控制接口；作者报告seen concepts上Smooth改善2.2倍，但所有实验固定source mesh的sparse structure，不能改变轮廓，edit指标还按每方法最佳强度选取。",
+    "motivationZh": "3D appearance editing缺少可连续调节的语义控制，又难收集成对3D编辑监督。",
+    "methodZh": "保留SteerViT gated adapters，改为预测图像若具有目标attribute时的DINO features。cosine edit loss之外，用neutral平均edit及attribute-specific residual区分编辑器固有变化。推理以原/变换features分别计算attention并按alpha插值，只作用TRELLIS.2后两stage，共享structure和noise；part编辑另依赖P3-SAM/SAM3。",
+    "methodFlow": [
+      "离线Qwen-Image-Edit构造source/edit pairs，冻结DINO提取targets",
+      "训练text adapters预测edited features，以neutral与residual losses去除shared editor偏差",
+      "固定source sparse structure与noise，分别算original/transformed cross-attention",
+      "在geometry/material stages按alpha混合attention，生成连续mesh/material states",
+      "需要局部slider时以外部分割mask混合edited和unedited latents"
+    ],
+    "experimentsZh": "SteerSet728,512view pairs、1444train concepts、50unseen concepts；400source训练meshes、20additional testobjects；DINO-L/16、CLIP-L/14、58Mtrainable adapters、TRELLIS.2-4B，训练40ksteps/16h A100。 结果（作者报告）：作者报告seen concepts Mono-3D0.560对0.441，ULIP-T0.138对0.125；25人2AFC preference77.8%。 (Table 2 and Sec. 5.2, PDF p. 7)；作者报告unseen concepts仍有更平滑slider，但CLIP-dir0.052与Kontinuous相同，ULIP-dir0.048略低于0.049。 (Table 3, PDF p. 7) 对照范围：text-only两种2D slider同样lift到TRELLIS.2并固定structure；额外MorphAny3D/Nano3D需edited target image，信息预算不同。Reference3D assets由同2Deditor与TRELLIS.2构造，存在teacher/pipeline偏好。 消融与诊断：edit/neutral/residual losses、随机方向、feature与attention interpolation、adapter层数和text encoder比较；attention更平滑mesh而feature更平滑render，非单一选择全面最优。",
+    "insightZh": "新意是把text-conditioned encoder从选择现有内容推进到预测未出现attribute，并将其作为3D generator可连续控制的conditioning接口。3D attention blending、structured generator和part masks均有来源，实验依赖既有source结构。",
+    "evidenceZh": "training只用2D edited image features，neutral与attribute residual losses区分common editor变化。 (Sec. 3.2, Eqs. 4-9, PDF p. 4) 此项基于论文证据；本项目未独立复现。；structure stage不受slider影响，实验从source mesh encode structure；仅geometry/material attention输出插值。 (Sec. 3.4, Eqs. 12-13, PDF p. 5) 此项基于论文证据；本项目未独立复现。；作者报告seen concepts上Smooth0.601对Kontinuous1.328，Smooth-3D0.340对1.111；edit指标取各方法most-voted strength。 (Table 2 and protocol, PDF pp. 6-7) 此项基于论文证据；本项目未独立复现。；unseen concepts的reference LPIPS/DreamSim并非全领先，且轮廓固定、继承2D editor偏差。 (Table 3, PDF p. 7; Limitations, p. 8) 此项基于论文证据；本项目未独立复现。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接关联3D资产appearance编辑与连续语义控制，2D supervision到3D conditioning的桥接值得借鉴。",
+    "caveatZh": "不改第一stage，sparse structure与silhouette固定。；仅2Deditor supervision，无法学习editor不能呈现的concept。；可能改变与attribute无关细节，如facial expression。；同结构上surface relief变化不是任意topology或part结构编辑。；alpha>1是外推，不能保证每强度语义线性或完全单调。；part-local control依赖外部分割，LEGO外观示例不构成可装配积木方法。"
+  }
+}

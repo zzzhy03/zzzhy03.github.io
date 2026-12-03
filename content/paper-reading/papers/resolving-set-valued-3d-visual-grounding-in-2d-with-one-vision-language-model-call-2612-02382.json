@@ -1,0 +1,62 @@
+{
+  "id": "arxiv:2612.02382",
+  "slug": "resolving-set-valued-3d-visual-grounding-in-2d-with-one-vision-language-model-call-2612-02382",
+  "collectedAt": "2026-12-03",
+  "title": "Resolving Set-Valued 3D Visual Grounding in 2D with One Vision-Language Model Call",
+  "authors": [
+    "Yatharth Agarwal",
+    "Vijay Raghunathan"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-segmentation"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "keywords": [
+    "set-valued grounding",
+    "ONE SOME ALL",
+    "2D-to-3D lifting",
+    "mask tracks"
+  ],
+  "abstract": "Name-free 3D visual grounding identifies objects from descriptions of their function, spatial relations, or viewpoint without explicitly naming their categories. Unlike conventional single-object grounding, a description may refer either to all instances of a kind or to specific instances among others of the same kind. Most existing methods predict a single object and rely on scarce 3D-language supervision. We show that set-valued grounding can instead be resolved in 2D, without learning in 3D. Our framework uses a single call to a LoRA-adapted vision-language model to produce a structured grounding record containing free-text object names, a selection mode (one instance, several specific instances, or all instances of the named kinds), and image points identifying the intended instances. The model learns from image-space targets derived from 3D annotations, without a 3D loss or access to the scene's category list. A frozen video segmenter, SAM3, tracks the named objects across views, while fixed multi-view geometry lifts their masks onto the scene mesh. The predicted mode and points then determine the final set of instances. On SURPRISE3D, our framework achieves 36.85 A25, 22.85 A50, and 23.80 mIoU, establishing the highest reported results across all three metrics and exceeding the best published A25 by 12.87 points. It also outperforms an end-to-end baseline using the same two models by 7.98 A25 points. An oracle analysis identifies 2D segmentation as the dominant remaining bottleneck and shows that, given correct upstream predictions and masks, the fixed 3D stage recovers almost every target. Code is available at https://github.com/yathAg/set-valued-3dvg.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.02382v1",
+  "identifiers": {
+    "arxiv": "2612.02382"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.02382v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.02382v1 的 22 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "这篇把set-valued 3D grounding拆成VLM的names/mode/points、SAM3 tracks和固定几何lifting。更值得读的是误差归因：作者报告A25为36.85，但oracle显示2D segmentation是最大瓶颈；显式points总体仅增0.76 A25，不能把全部收益归给pointing。方法要求已校准views和reference mesh，仓库尚只有README。",
+    "motivationZh": "3D语言grounding不仅要选单个对象，还要处理零个、部分或全部实例，且误差来源容易混在一起。",
+    "methodZh": "LoRA-tuned Qwen3-VL-4B从16帧输出free-text类别名、ONE/SOME/ALL及所指实例的2D点。SAM3按name缓存多假设tracks；ray casting将mask投票到mesh vertices，以superpoint exposure归一化并做connected-component cleanup；mode和points再组装目标集合。仅VLM训练，几何无学习参数。",
+    "methodFlow": [
+      "从均匀16context frames与name-free query预测names、ONE/SOME/ALL和points",
+      "SAM3按类别在capture内找seed并双向跟踪多实例",
+      "mask经ray casting投票到mesh并按superpoint exposure归一化",
+      "合并重复tracks，按mode/points选择实例集合",
+      "以官方union-of-targets IoU评估并逐stage做oracle分析"
+    ],
+    "experimentsZh": "SURPRISE3D validation 10,198queries/49scenes；50k training queries、LoRA rank32、1500steps，40训练release scenes独立用作development。 结果（作者报告）：作者报告比最强published A25高12.87points；比相同Qwen/SAM3的Sa2VA高7.98 A25与8.25 A50，paired bootstrap区间高于零。 (Table 1, PDF p. 6)；作者报告换Qwen3.5-4B后38.47/23.99/24.61；只取最大mask单view时31.62 A25/17.09 A50。 (Tables 1,3, PDF pp. 6,8; Sec. 6.4, p. 8) 对照范围：published five methods直接引用官方fine-tuned结果，另同data/models重新训练Sa2VA；不是所有系统重跑等算力。只在SURPRISE3D验证，metric-distance query落后最强方法。 消融与诊断：不同VLM、固定ONE/ALL或忽略points、SAM3换Grounded-SAM2、多view/投票方式/cleanup与ordered/Shapley oracle均有分析。Points总体效果小，cleanup在validation亦非所有metric改善。",
+    "insightZh": "显式set-valued接口与exposure-normalized track lifting是实际贡献；区别于单实例3D-first和全类别union。主体仍依赖既有VLM、SAM3、精确camera/mesh；并非无需3D annotations，训练targets由3D labels投影而来。",
+    "evidenceZh": "VLM仅接收image-space labels，但这些names/mode/point targets由3D instance annotations派生。 (Secs. 3.1-3.2, PDF pp. 3-4) 此项基于论文证据；本项目未独立复现。；lifting按每patch投影进入frame的exposure归一化，接收完整superpoint而非仅逐vertex votes。 (Sec. 3.4, Eq. 2, PDF p. 4) 此项基于论文证据；本项目未独立复现。；作者报告Qwen3-VL-4B整体A25/A50/mIoU为36.85/22.85/23.80；同model Sa2VA为28.87/14.60/17.28。 (Table 1, PDF p. 6) 此项基于论文证据；本项目未独立复现。；oracle sequential decomposition将A25 gap的44.10%归于2D segmentation；这依赖oracle顺序，Shapley分析仍给其最大份额。 (Sec. 5.3, Table 2, PDF p. 7) 此项基于论文证据；本项目未独立复现。；显式points总体增0.76 A25，训练without-points adapter与本方法打平；mode SOME很稀少。 (Sec. 6.2, PDF p. 8; Sec. E.3, appendix) 此项基于论文证据；本项目未独立复现。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接关联open-vocabulary object 3D segmentation；接口和oracle分解有助于区分grounding、mask recovery与3D lift误差。",
+    "caveatZh": "训练vocabulary以外类别召回较差。；SOME罕见且很少被预测。；不接depth或poses的VLM对Absolute Distance较弱。；每个新scene/name tracking耗数分钟。；依赖calibrated camera与reference mesh。；单benchmark提升不能证明一般object/part segmentation泛化。；3D标注用于投影targets，不能称无3D supervision。；仓库核查只有README/assets，不能宣称公开实现已可复现。"
+  }
+}

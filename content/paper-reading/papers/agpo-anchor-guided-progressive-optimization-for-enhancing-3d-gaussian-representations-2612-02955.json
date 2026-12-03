@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.02955",
+  "slug": "agpo-anchor-guided-progressive-optimization-for-enhancing-3d-gaussian-representations-2612-02955",
+  "collectedAt": "2026-12-03",
+  "title": "AGPO: Anchor-guided progressive optimization for enhancing 3D Gaussian representations",
+  "authors": [
+    "Jiaheng Xu",
+    "Rui Zhang",
+    "Xuran Zhao",
+    "Tao Yang",
+    "Yunuo Zou",
+    "Yan Tian",
+    "Xun Wang"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "anchor retention",
+    "depth reprojection",
+    "wavefront refinement",
+    "3D Gaussian"
+  ],
+  "abstract": "Recent advances in 3D generation and reconstruction enable the efficient construction of 3D Gaussian repre?sentations from multi-view observations. Nevertheless, imperfect observations and reconstruction errors often leave degraded details, geometric artifacts, and unstable cross-view appearance in the resulting representations. We propose Anchor-Guided Progressive Optimization (AGPO), a lightweight, training-free framework for enhancing initialized 3D Gaussian representations. Rather than treating supervision from different viewpoints as isolated constraints, AGPO organizes the available observations as anchor-guided supervision and exploits inter-view geometry to extend reliable structural and appearance information toward under-constrained regions. Depth-guided reprojection establishes explicit correspondences between neighboring viewpoints, while deterministic wavefront propagation carries the resulting supervision across the view space. Throughout propagation, an anchor retention constraint preserves fidelity at directly observed viewpoints. Meanwhile,an Uncertainty-Aware Reweighting (UAR) mechanism adaptively adjusts pixel-level supervision based on depth consistency, effectively suppressing artifacts in occluded or uncertain regions. Experiments in both text?conditioned 3D generation and multi-view reconstruction settings demonstrate the effectiveness of AGPO. On the T3Bench Single Object benchmark, AGPO increases the T3Bench Overall score of the initial representation from 46.84 to 52.68 and reduces the reprojection mean squared error. Consistent improvements on FreeSplatter-initialized representations further demonstrate its generalization across different initialization strategies. Project page: https://cola012.github.io/AGPO/.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.02955v1",
+  "identifiers": {
+    "arxiv": "2612.02955"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.02955v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.02955v1 的 35 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "AGPO用已有multi-view anchors后优化3DGS：先对齐anchor，再以detached RGB/depth沿相机路径wavefront传播，depth residual重加权不可靠对应，同时保留anchor fidelity。作者报告T3Bench Overall46.84→52.68、FreeSplatter novel-view PSNR26.36→29.18dB；适合略读不额外调用生成prior的refinement接口，但自渲染一致性不证明绝对几何正确，坏anchor仍会传播。",
+    "motivationZh": "已有3DGS的少量anchor之外容易出现视角不一致，但反复调用生成prior会增加后优化成本。",
+    "methodZh": "对已生成或重建的3D Gaussians，用foreground RGB+LPIPS对齐四个anchor，再把source RGB/depth从当前表示重新渲染并detach，通过depth reprojection、edge/perceptual/depth损失逐层传播。UAR指数衰减depth不一致像素，anchor retention防止直接观测退化。全文包含T3Bench100 prompts、GSO/OmniObject300对象、组件/损失/深度/anchor/超参数消融与user study，结论限于可靠局部几何的对象级后优化。",
+    "methodFlow": [
+      "已有multi-view images/poses与initial3DGS→四anchor对齐",
+      "当前表示重渲染source RGB/depth并detach",
+      "邻view depth reprojection建立对应",
+      "UAR按depth残差权重+edge/perceptual/depth losses",
+      "同距离wavefront共享Adam更新并保留anchor约束",
+      "六轮传播输出refined3DGS"
+    ],
+    "experimentsZh": "T3Bench Single Object100 prompts，由MVDream四view+LGM初始化；reconstruction为GSO/OmniObject300对象、4输入/20heldout views；64view水平轨迹256²，20anchor-align steps+6×32propagation updates，两RTX3090工作站。 结果（作者报告）：作者报告FreeSplatter+AGPO PSNR29.18dB、SSIM0.9064、LPIPS0.1283，初始为26.36/0.8821/0.1427。 (Table 6, p. 24)；作者报告加入anchor retention后Overall52.21→52.68、MV-LPIPS0.0192→0.0193，作用为modest stabilization并非所有指标改善。 (Table 1, p. 18) 对照范围：同LGM初始化比较SuperGaussian与3DEnhancer；未直接比较discussion涉及的DIFIX3D+/FreeFix等全部方法。跨view metrics与优化目标相近，文本生成无GT geometry。 消融与诊断：有累计组件、逐loss去除、anchor数量与K/权重扫描；K>6开始变差，不能把更深传播视为必然更好；平均和std主要跨对象，非多seed训练不确定性。",
+    "insightZh": "贡献是把已有观测组织成deterministic wavefront supervision，并结合anchor retention和depth-aware reliability，而非新增外部diffusion enhancer；属于可迁移的instance refinement策略。",
+    "evidenceZh": "每个传播距离重新渲染并detach reference RGB/depth，同距离多分支共享更新。 (Sec. 3.2, pp. 9-11; Algorithm 1, p. 13) 没有引入额外生成监督，约束仍由当前geometry与原anchor构成。；UAR为exp(-depth residual/tau)，用于RGB reprojection和depth一致性loss。 (Sec. 3.3, Eqs. (6)-(9), pp. 12-13) depth自洽是reliability heuristic，并非独立GT uncertainty。；作者报告同LGM初始资产上T3Bench Overall46.84→52.68，reprojection MSE0.929→0.736×10^-3。 (Table 4, p. 23) reprojection为作者明确的consistency proxy，非absolute3D geometry accuracy。；作者报告50对象/50参与者overall preference53.9%，不是压倒性主观优势。 (Sec. 4.5, Table 7, p. 27) user study仅对初始LGM与AGPO，不覆盖其他enhancer。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接作用于生成后的3D Gaussian资产，可借鉴已确定anchor约束与几何可靠性加权；不能将自洽度提升等同于结构合法或可制造。",
+    "caveatZh": "严重错误/缺失geometry与不一致anchor可能被继续传播，缺少外部几何prior或独立验证。；依赖准确poses、足够view overlap和local correspondence。；大场景非均匀覆盖、深度变化和长传播路径仍困难。；training-free只是无model训练，仍有每资产Adam优化；文中没有足够统一wall-clock比较支持轻量部署优势。；项目仓库只有网页/媒体资产，未确认公开算法实现。"
+  }
+}

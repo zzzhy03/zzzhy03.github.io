@@ -1,0 +1,63 @@
+{
+  "id": "arxiv:2612.01566",
+  "slug": "make-diffusion-models-quasi-autoregressive-for-3d-reconstruction-2612-01566",
+  "collectedAt": "2026-12-03",
+  "title": "Make Diffusion Models Quasi-Autoregressive for 3D Reconstruction",
+  "authors": [
+    "Junjia Han",
+    "Liang Han"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "quasi-autoregressive",
+    "multiview diffusion",
+    "cross-stage features"
+  ],
+  "abstract": "Multi-view diffusion models generate images from a single reference view for 3D reconstruction, yet their one-shot parallel generation paradigm forces extrapolation up to 180$^\\circ$, causing geometric consistency to degrade sharply at large angular distances. Autoregressive methods alleviate this by conditioning on nearby views but introduce unbounded error accumulation. We propose MADAR (MAke Diffusion models quasi-Autoregressive for 3D Reconstruction), a lightweight and general fine-tuning scheme that adapts conventional multi-view diffusion models into a two-stage quasi-autoregressive generation paradigm. Through five transferable components---a four-mode mixed training curriculum, general LoRA architecture adaptation, pixel-level reference pathway expansion, dual camera pose injection (absolute and relative), and a cross-stage feature bridge---MADAR halves the maximum angular extrapolation distance, enabling each generation step to rely on nearby reference frames while suppressing cross-stage error accumulation through feature-space structural priors. Experiments on V3D, Zero123++, and SyncDreamer demonstrate consistent improvements in both 2D multi-view quality and downstream 3D reconstruction, with MEt3R metric analysis confirming substantially enhanced cross-view consistency, particularly at distant angular ranges.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.01566v1",
+  "identifiers": {
+    "arxiv": "2612.01566"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.01566v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.01566v1 的 9 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "MADAR把360度multiview diffusion分成两段，以两端邻近views和cross-stage features降低背面外推难度。最有用的证据是2D精度与3D一致性并不等价：作者报告deployment QAR的V3D-NeuS CD0.0268，优于GT-reference变体0.0306；但两阶段仍会累积误差，不能把覆盖角度的设计保证写成真实几何一致性保证。",
+    "motivationZh": "一次性360度multiview生成的背面外推困难，而长AR链又会累积误差。",
+    "methodZh": "以global reference及左右reference triplet统一center-outward/end-inward四种训练模式，给原UNet加LoRA、三reference输入、absolute/relative pose和CSFB。第一段从front生成半圆，第二段利用生成的边界views补后半圆，feature bridge按noise和angle注入第一段结构；训练与实际QAR推理存在GT/generated reference gap。",
+    "methodFlow": [
+      "将目标views分为带overlap的两个半圆，定义global/left/right三reference",
+      "四种mode-stage组合微调LoRA和reference/pose pathways",
+      "Stage1生成前半圆及两端views",
+      "Stage2以生成边界views和CSFB结构features补全剩余views",
+      "用一致multiview图像训练NeuS，评估完整mesh"
+    ],
+    "experimentsZh": "Objaverse-XL过滤后100k train/2k testobjects；GSO100objects经NeuS做3D评估；V3D、Zero123++、SyncDreamer三backbones，LoRArank16，8kphase1+2kCSFB训练。 结果（作者报告）：作者报告V3D-QAR FID12.97对21.63，GSO normalized CD0.0268对0.0405，F@0.02为20.37%对13.48%。 (Tables 1,3, PDF pp. 6-7)；作者报告V3D-QAR junction/non-junction MEt3R0.0224/0.0219，GT变体0.0325/0.0198。 (Table 2, PDF p. 6) 对照范围：三个既有backbone原版与MADAR、一个MV-AR；没有广泛新feed-forward generator对照。MADAR-GT用额外GT边界references，不能当single-image deployment成绩。 消融与诊断：增量加入QAR、camera pose和CSFB，另GT变体移除bridge。支持representation与consistency作用，但没有多seed区间或对各fivecomponent完整独立拆分。",
+    "insightZh": "贡献是两阶段有限autoregression、对称reference curriculum和feature bridge的可移植组合；不是新3D表示或新的通用foundation model。主要价值是image-to-3D上游view prior的具体改进。",
+    "evidenceZh": "two-stage分解把每target到最近reference的最大角距从180度减至90度；第二段还重新生成overlap views。 (Method, Eq. 1, Figure 3, PDF p. 3) 此项基于论文证据；本项目未独立复现。；CSFB将第一段deep UNet features经FrameMix、noise gating和angle modulation注入第二段。 (Cross-Stage Feature Bridge, Eq. 6, Figure 4, PDF p. 5) 此项基于论文证据；本项目未独立复现。；作者报告V3D-QAR MEt3R0.0219对base0.0394，QAR Far0.0252；GT变体更低但非部署条件。 (Table 1, PDF p. 6) 此项基于论文证据；本项目未独立复现。；作者报告QAR-NeuS CD0.0268与IoU39.82%，GT-reference变体CD0.0306/IoU36.45%。 (Table 3, PDF p. 7) 此项基于论文证据；本项目未独立复现。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "多视角prior可直接迁移到image-to-3D资产生成，重点看局部view accuracy与最终3D consistency不同的实验证据。",
+    "caveatZh": "结论将进一步缓解cross-stage error accumulation及扩展一般scene列为未来工作。；结构上限制autoregressive链长不等于消除生成误差或严格loop closure。；主要是object-centric水平360度，不能推广到任意视角或复杂scene。；多生成overlap frames增加wall-clock，paper未给完整预算对照。；使用较旧backbones与NeuS，100GSOobjects上的绝对F-score仍有限。"
+  }
+}

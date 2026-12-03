@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.02267",
+  "slug": "versogs-editing-the-hidden-side-of-a-3d-gaussian-scene-from-a-single-image-2612-02267",
+  "collectedAt": "2026-12-03",
+  "title": "VersoGS: Editing the Hidden Side of a 3D Gaussian Scene from a Single Image",
+  "authors": [
+    "Boyu Wei",
+    "Chuanzhi Xu",
+    "Xuanhua Yin",
+    "Yiyang Li"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "hidden-side editing",
+    "positive-negative seeds",
+    "Gaussian color",
+    "semantic scope"
+  ],
+  "abstract": "3D Gaussian Splatting (3DGS) scenes render in real time and are now edited as assets, most directly by editing one rendered view in a 2D image editor. However, one edited view shows only part of the edit. The view hides the far side of the object and does not show whether identical objects elsewhere in the scene should change. Most existing single-image editors fit the scene to views derived from the edit and do not reach hidden surfaces, whereas methods that spread the edit by appearance reach hidden surfaces but also recolor the background. Even so, the view also marks where the edit stops, because every pixel that the user saw and kept unchanged shows a surface that the edit does not reach. We present VersoGS, a feed-forward model that compares every Gaussian with the Gaussians under changed and unchanged pixels and predicts its new color in three stages. The edit scope selects the Gaussians of the edited object, including its hidden side. The color transfer carries a local color map from the changed pixels to these Gaussians. An optional instance propagation extends the edit to hidden copies only when no visible copy keeps its color. Once a scene is encoded, an edit from any view takes about two seconds, without optimization or rendering. On VersoBench, a new benchmark with ground truth for hidden surfaces, VersoGS raises the peak signal-to-noise ratio inside the edited region by 3.7 dB over the best of ten baselines that take a single edited view. On repeated objects, the instance propagation lowers the color error on hidden copies by a third and changes only 2% of the background.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.02267v1",
+  "identifiers": {
+    "arxiv": "2612.02267"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.02267v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.02267v1 的 30 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "VersoGS把“用户没改的像素”也当成负证据，用正/负Gaussian seeds共同决定隐藏表面的编辑范围，再以局部color map着色。作者报告VersoBench edited-region PSNR27.97dB，明显优于十个single-view基线；但只改view-independent color，不改geometry/高光，所谓约2秒也不包含每scene约201秒的semantic encoding。",
+    "motivationZh": "单图编辑只能直接观察部分Gaussian表面，隐藏面传播容易越界到用户没有修改的对象。",
+    "methodZh": "先用SceneSplat编码scene语义，再以changed/unchanged pixel下的可见Gaussians作P/N seeds。edit-conditioned world/camera point transformers与identity evidence决定scope，kernel-local affine color maps把前景改色送到hidden Gaussians，support和gate限制背景溢出。可选instance propagation根据可见副本是否保留颜色决定是否延伸到隐藏副本。",
+    "methodFlow": [
+      "一次编码scene语义和voxel table；比较原/编辑view确定P/N seeds",
+      "edit-conditioned几何、语义与identity readout预测每Gaussian scope",
+      "从positive keys拟合局部affine color map，以negative support和gate控制write-back",
+      "可选intent head根据未修改副本决定hidden-copy propagation",
+      "输出相同geometry、更新view-independent colors的标准3DGS"
+    ],
+    "experimentsZh": "VersoBench：70test edits/22objects/9scenes，48novel views；34propagation和15control edits；另IReNe real captures、14photo edits与NeRF Synthetic。训练/validation/test scenes分离，单RTX5090。 结果（作者报告）：作者报告hidden-copy error从无propagation的16.92降至11.40，34propagation edits仅20个实际延伸，15control均未延伸。 (Table S12, PDF p. 28)；作者报告重复对象propagation changed background2.0%，control0.5%；总体edited PSNR28.73/35.94。 (Table 2, PDF p. 7) 对照范围：十个single-view基线含2D传播和3D fitting；四种无公开代码方法被重新实现且有省略/修改。真实照片object edits使用pseudo-GT，不能等同于真实3D hidden-surface真值。 消融与诊断：比较只visible Gaussians、global map、support/gate、changed-only evidence和copy intent；双run中camera/FiLM对hidden error方向可反转，unchanged evidence在跨对象/大范围同色编辑更关键。",
+    "insightZh": "核心是把unchanged evidence用于每edit的selection boundary及hidden-copy intent，并将scope和局部color transfer分开；不是普通scene-level segmentation或全scene一个LUT。只更新已有Gaussians的DC color，未生成不可见新geometry。",
+    "evidenceZh": "scope同时比较positive/negative seeds，并以instance identity防止相触对象串色；color map局部拟合后由support与gate约束。 (Secs. 3.1-3.3, Figure 2, PDF pp. 3-5) 此项基于论文证据；本项目未独立复现。；instance propagation由显式用户开关启用，intent读unchanged share；默认只编辑当前object隐藏面。 (Sec. 3.4, PDF p. 5) 此项基于论文证据；本项目未独立复现。；作者报告70个single-object edits的edited PSNR27.97，best baseline EbSynth24.26；hidden deltaE8.45。 (Table 1, PDF p. 6) 此项基于论文证据；本项目未独立复现。；作者报告一次semantic encoding201s、voxel3.5s；加载后每edit1.2s，加propagation0.6s。 (Table 1 and Sec. 5.1, PDF p. 6) 此项基于论文证据；本项目未独立复现。；仅修改view-independent color，原高光不变，也不增删Gaussians，move/delete等几何编辑不在范围内。 (Conclusion continuation, PDF p. 9) 此项基于论文证据；本项目未独立复现。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接推进可编辑3D资产appearance；把未改区域当negative evidence的机制也值得借鉴到受限区域视觉设计编辑。",
+    "caveatZh": "只改变view-independent color，高光保留原样。；不增删Gaussians，不能完成移动/复制/删除带来的几何补全。；propagation是显式开启功能，不能把不传播的control效果写成任意输入下自动理解意图。；1.2-1.8秒只对已编码已加载scene；fresh process9.1秒仍不含一次性201秒feature encoding。；部分baseline为重实现，real-photo结果为pseudo-GT；public repo当前为空。"
+  }
+}

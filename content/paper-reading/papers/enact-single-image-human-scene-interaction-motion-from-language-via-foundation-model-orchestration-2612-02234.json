@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.02234",
+  "slug": "enact-single-image-human-scene-interaction-motion-from-language-via-foundation-model-orchestration-2612-02234",
+  "collectedAt": "2026-12-03",
+  "title": "ENACT: Single-Image Human-Scene Interaction Motion from Language via Foundation-Model Orchestration",
+  "authors": [
+    "Sreehari Rajan",
+    "Kunal Bhosikar",
+    "Charu Sharma",
+    "Nikos Athanasiou"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v2",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.RO"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "contact keyframes",
+    "affordance snapping",
+    "SMPL-X",
+    "motion infilling"
+  ],
+  "abstract": "Given a single image of a room and a text prompt, producing a 3D motion sequence of a virtual person performing the described action is out of reach for existing methods. Scene-conditioned methods need hours of paired (scene, motion, language) capture. Zero-shot methods need a pre-scanned 3D scene. Image-based methods produce only static poses. We propose a training-free pipeline that synthesizes scene-aware human-scene interaction (HSI) motion from a single RGB image and a free-form text prompt, with no HSI-specific training and no pre-scanned 3D scene. The key observation is that every needed capability already exists as a frozen foundation model: the bottleneck is composition, not capability. Our method, ENACT, uses a vision-language model (VLM) for high-level reasoning. The VLM parses the input image and prompt into one structured keyframe per sentence, listing the action verb, the body part, the target object, a six-bin contact yaw, an image-edit prompt, and a foot-grounding flag. The keyframe then drives seven frozen specialists: a monocular 3D model for the scene point cloud, an open-vocabulary segmenter for object localization, a single-view mesh reconstructor for object geometry, an instruction-following image editor for a synthetic interaction image, an image-conditioned human-mesh recoverer for pose initialization, a 2D-grounded 3D contact predictor for object affordance, and a constraint-conditioned motion diffusion model for motion synthesis. Per-keyframe contact poses are optimized under a whole-body diffusion prior, and the motion diffusion model connects successive keyframes into one continuous motion. ENACT achieves the lowest mean and maximum scene penetration and foot sliding among all baselines on a standard HSI benchmark, despite using the least input. It also generalizes to synthetic dataset and in-the-wild phone images, including chained multi-step interactions.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.02234v2",
+  "identifiers": {
+    "arxiv": "2612.02234"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.02234v2"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.02234v2 的 22 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "ENACT把单图与句子变成contact keyframes：从合成互动图初始化人体，将完整物体上的affordance吸附回实测表面，再优化姿态并分阶段motion infill。可借鉴共享metric接口与contact grounding；只支持静态物体，13个序列及不完全一致的penetration协议不足以证明通用物理正确性。",
+    "motivationZh": "从单张真实场景图合成人体交互motion时，语言意图、metric geometry与contact pose缺少统一约束接口。",
+    "methodZh": "Qwen3-VL输出body part、target、yaw和脚接地keyframe；MoGe/MoGe-2给metric scene，SAM3D提供完整物体prior。FLUX-Kontext、GVHMR与InteractVLM提供初始化和contact线索，nearest-neighbor affordance snapping将其约束回可见MoGe surface，DPoser-X约束人体；A*路径与Kimodo分开walk/interaction/transition阶段。",
+    "methodFlow": [
+      "单图+句子解析稀疏contact keyframes",
+      "恢复metric point cloud、mask与完整物体geometry",
+      "将prior affordance snap到观测surface，优化SMPL-X contact pose",
+      "A*规划walkable path，Kimodo分阶段infilling为连续motion"
+    ],
+    "experimentsZh": "AnyInteraction筛为10个静态场景13序列；消融n=4，单RTX4090 staged offloading；30人对10序列作非比较性user study。 结果（作者报告）：作者报告FS0.058，SAM3D-target exact Pene_mean0.070；由于评价对象不同，不能据此断言整体场景比ZeroHSI更少穿透。 (Table1 pp.6–8)；作者报告n=4移除affordance snapping时Pene%从1.861升到3.901；此为同point-cloud proxy下消融。 (Table2 p.7) 对照范围：TRUMANS/LINGO/ZeroHSI数值来自既有paper且输入geometry更完整；主表distance functions及对象范围不匹配，附GT补测需0.087m registration residual限制。 消融与诊断：分别移除GVHMR、DPoser-X、snapping并展示single-stage motion失败；仅4场景，附paraphrase和重复运行不构成大规模泛化。",
+    "insightZh": "主要贡献是冻结specialists之间的结构接口、affordance snapping与分阶段约束优化，不是新人体或motion foundation model。",
+    "evidenceZh": "affordance在SAM3D完整mesh上推断，但contact target通过最近邻转移到可见MoGe点云。 (Sec.3, Eq.2, Fig.2, pp.4–5) 避免直接把hallucinated mesh当作已观测接触表面。；walk、interaction和transition分别调用Kimodo，防止目标接触pose污染提前行走姿态。 (Sec.3 pp.6–7; Fig.4 p.7) 显式3D路径与pose接口可迁移到场景中动态内容编排。；作者报告13序列FS0.058，但point-cloud approximation和仅target SAM3D mesh的exact检查均不等于baseline的whole-scene GT协议。 (Table1, Sec.4, pp.6–8; App.F.1 Table5 p.19) GT对齐补测residual0.087m，仍限制小penetration数值可靠性。；静态场景假设排除搬运、推物体和抽屉开合；端到端约29分钟/scene。 (Limitations p.10; App.B Table4 p.16) 图中动作语义不代表物体真实动态已生成。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "可供动态3D场景生成借鉴的具体机制是把生成prior接触线索ground到metric scene，再以结构约束编排motion。",
+    "caveatZh": "静态geometry、单人，不支持带动物体的动态交互。；上游FLUX、mask、scale、SAM3D和motion prompt失误可传播，不能自动重做失败组件。；单图没有被遮挡面的测量，接触可能仅视觉满足。；模型装载与计算导致每scene约29分钟。；metric protocol与GT对齐误差使penetration的跨方法排名不可靠。；HSI仅中等主线相关性；接口可借鉴，不是制造或LEGO/Embroidery验证。"
+  }
+}

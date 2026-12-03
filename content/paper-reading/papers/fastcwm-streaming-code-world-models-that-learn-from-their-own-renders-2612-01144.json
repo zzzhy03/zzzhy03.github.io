@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.01144",
+  "slug": "fastcwm-streaming-code-world-models-that-learn-from-their-own-renders-2612-01144",
+  "collectedAt": "2026-12-03",
+  "title": "FastCWM: Streaming Code World Models That Learn from Their Own Renders",
+  "authors": [
+    "Hao Wu",
+    "Fan Zhang",
+    "Yuqi Li",
+    "Yizhou Zhao",
+    "Yingli Tian",
+    "Linsey Pang",
+    "Prakhar Mehrotra",
+    "Qingsong Wen",
+    "Ming-Hsuan Yang"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation",
+    "video-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "World-DSL",
+    "suffix repair",
+    "causal renderer",
+    "GRPO"
+  ],
+  "abstract": "Code world models combine executable scene programs with video diffusion for physically structured simulation, yet existing pipelines compile full scripts before offline rendering. Consequently, mid-stream user edits take minutes and force full prefix recomputation, while open-loop execution prevents the code policy from learning from rendered frames. We introduce FastCWM, a chunk-synchronized code world model that allows users to steer a simulation in seconds without re-rendering prefix history and learns from its own rendered feedback. At each $17$-frame causal chunk, a code agent emits compact state-transition patches $Δc_t$ over explicit $3$D proxies, while a $4$-step streaming renderer synthesizes matching video frames over a sliding key-value cache so edits branch immediately from cached memory. One-to-one chunk alignment further enables render-in-the-loop learning during offline training, where physical and visual verifiers localize errors to individual patches and resample suffixes from cached states before distilling repairs into single-pass inference. Evaluated on our FastCWM-Bench suite across five rigid-body and articulated domains plus a held-out split, FastCWM runs at $0.38\\times$ real-time playback pacing ($1.85$ s per $0.71$ s chunk on five H$100$ GPUs) while keeping interactive edit latency to $3.73$ s ($4.3$ s warm start) and reaching $83.1\\%$ task success. We plan to release the model weights and source code.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.01144v1",
+  "identifiers": {
+    "arxiv": "2612.01144"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.01144v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.01144v1 的 18 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "FastCWM把显式3D状态patch与17-frame causal render chunk对齐，失败后从共享state/KV处分叉suffix，并把修复结果蒸馏回单次code policy。作者报告同预算成功率83.1%对76.4% full-trajectory GRPO；“几秒编辑”需5张H100且只支持未来编辑，整体0.38×播放速度，并非实时视频系统。",
+    "motivationZh": "code world生成若每次重采整段轨迹，局部失败会浪费已正确prefix，也难把修复转成可复用policy。",
+    "methodZh": "World-DSL分开一次性scene init和20–50 token状态增量；冻结Qwen3-Coder MoE并加入attention LoRA与shared kinematic bypass。MiniMax-H3经causal distillation成为四步renderer，使用geometry低高频proxy及rolling KV。离线physical/visual verifier定位失败chunk，复用prefix只重采样suffix并学习，部署时不再多候选搜索。",
+    "methodFlow": [
+      "初始化rigid/articulated World-DSL scene",
+      "code policy按chunk产生state transition patch",
+      "几何engine生成semantic/depth/clay与frequency proxies",
+      "4-step causal renderer复用rolling KV生成17帧",
+      "离线verifier定位失败并缓存处分叉suffix",
+      "以被修复suffix更新policy供单次推理"
+    ],
+    "experimentsZh": "自建2K train、400 ID与200 held-out的五域rigid/articulated任务，3 seeds；1 code GPU+4 render H100，1344×768、24fps、17帧chunk；另评WBench/WM-Bench和PAI-Bench-C。 结果（作者报告）：作者报告83.1±0.9% ID成功率，held-out为74.5%，后者比Stage1 SFT高15pp。 (Tables3–4, p.6)；作者报告warm TTFC 4.3s、first edit 3.73s、steady chunk 1.85s，但每chunk只含0.71s内容，播放速度0.38×。 (Table2, p.5; Sec.5.2, p.6)；作者报告same-stack renderer相对Streaming-CWM提高VBench 2.6、DOVER 0.020，执行时间相同。 (Table5, p.7) 对照范围：同时提供matched training compute、same code/model progressive systems表和same-stack renderer controls；跨系统外部比较不具备相同硬件条件，30-clip/15-rater人工评测规模有限。 消融与诊断：检查kinematic bypass、冻/解冻experts、physics-only/visual-only reward、local/full resampling、KL、RGB init和频率分支；chunk size、KV horizon与init failure未系统覆盖。",
+    "insightZh": "关键是code patch与render chunk的接口和local credit assignment；作者明确不主张新RL算法。必须区分frequency conditioning的质量增益与TP4/FA3/AdaLN等共享serving优化带来的速度。",
+    "evidenceZh": "支持future-only edits而不改prefix；若编辑与已渲染历史矛盾仍需完整reset。 (Sec.3.1–3.2, p.3) 方法显式写明编辑scope，避免把restart-free泛化到任意编辑。；双verifier在chunk失败处从state与KV缓存重采样suffix，再蒸馏进single-pass policy。 (Fig.2, p.2; Sec.3.4, Eqs.5–6, p.4) 物理、视觉reward和local truncation与学习机制有完整定义。；作者报告同384 H100-h预算下，完整方法83.1±0.9%成功率，高于full-trajectory GRPO的76.4±1.5%。 (Table3, p.6) 同预算表和单变量消融支持局部训练机制，未独立复现。；在相同TP4 stack上方法和Streaming-CWM同为1.61s含VAE，质量不同，速度归于共享系统。 (Table5, p.7) 避免把硬件stack优化错记为新conditioning算法加速。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "为visual design agents提供明确的“编辑单位—执行状态—render反馈—修复单位”对齐接口，可用于可执行3D scene编辑后的局部验收和训练。",
+    "caveatZh": "World-DSL限定rigid-body/articulated kinematics，不支持fluid或deformable fracture。；只保留3.54s细节cache，长遮挡和粗proxy会丢细节/产生semantic drift。；5 H100下仍为sub-real-time，single-GPU及更广chunk/KV消融是未来工作。；83.1%使用simulator state；RGB-only init降至78.9%，真实单图建模不能等同GT条件。；physical validity仅对DSL轨迹与代理测量成立，不保证每个生成pixel符合真实物理。"
+  }
+}

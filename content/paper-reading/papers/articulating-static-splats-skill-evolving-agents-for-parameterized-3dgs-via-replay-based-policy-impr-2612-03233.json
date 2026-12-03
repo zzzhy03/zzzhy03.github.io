@@ -1,0 +1,76 @@
+{
+  "id": "arxiv:2612.03233",
+  "slug": "articulating-static-splats-skill-evolving-agents-for-parameterized-3dgs-via-replay-based-policy-impr-2612-03233",
+  "collectedAt": "2026-12-03",
+  "title": "Articulating Static Splats: Skill-Evolving Agents for Parameterized 3DGS via Replay-based Policy Improvement",
+  "authors": [
+    "Ruoyu Wu",
+    "Beier Wang",
+    "Zhongju Wang",
+    "Junyan Wang",
+    "Yawen Chen",
+    "Anton van den Hengel",
+    "Huadong Mo",
+    "Zhenhong Sun"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation",
+    "3d-segmentation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "kinematic tree",
+    "native 3D diagnostics",
+    "skill replay",
+    "policy improvement"
+  ],
+  "abstract": "Articulating a static 3D Gaussian Splatting (3DGS) asset enables controllable interaction with visual reconstructions, supporting interactive digital twins and virtual environments. LLM agents offer a promising route by combining semantic priors of object functionality with programmatic execution. However, plausible reasoning can yield structurally inconsistent edits, and repeated trial and error does not automatically become reusable construction expertise. Skills can turn successful repairs into reusable expertise, but their transferability across objects must be validated. Effective skill selection also requires considering the current structural state and expected recovery benefit. We introduce ARISE-GS (Articulation via Replay-based policy Improvement and Skill Evolution for Gaussian Splatting), skill-evolving agents that transform static Gaussian assets into Parameterized 3DGS of a Part-Joint-Motion Gaussian representation. Evaluator-Guided Gaussian Parameterization combines a Native-3D Structural Evaluator with Skill-Augmented LLM Agents, grounding flexible execution in explicit asset structure and actionable three-dimensional feedback. Replay-Validated Skill Evolution converts local repair experience into validated, reusable procedures, supporting capability accumulation across objects. Description-Conditioned DQN Curator learns context-dependent skill values through replay-based policy improvement, directing skill use according to expected recovery benefit and execution cost. Experiments demonstrate improved articulation recovery and reduced execution costs with parameterized 3DGS representation.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.03233v1",
+  "identifiers": {
+    "arxiv": "2612.03233"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.03233v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/EngineeringAI-LAB/arise-gs"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.03233v1 的 20 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "ARISE-GS保留原始Gaussian，只生成part ownership与kinematic tree：native3D几何和counterfactual motion probes约束agent修复；新skill须通过same-state A/B与跨对象回归，DQN再学习按最终恢复质量和LLM成本选skill。作者报告500对象part mIoU0.627、joint accuracy0.564。最值得深读的是结构反馈与skill晋升机制，但开发reward使用GT标注，静态闭合状态仍无法消除关节歧义。",
+    "motivationZh": "单静态3DGS缺少可编辑part ownership和kinematic结构，agent修复经验还需要可靠验证才能复用。",
+    "methodZh": "输入单closed-state3DGS，无mesh/source images或motion。Planner提出part/joint hypothesis，Executor运行可回退skills，occupancy/contact/对向运动测试产生diagnostics和Receipt；development将失败修复转为经过replay验证的skill，再用同状态alternative-action forks的terminal utility与调用成本训练Qwen0.8B+value head选择策略。五轮开发后skill library与Curator固定，500未见对象测试支持结构生成和分割收益，但资产来自合成mesh的高质量多视图重建。",
+    "methodFlow": [
+      "closed-state3DGS→Planner提出ownership/part-joint hypothesis",
+      "native3D voxel/contact与bi-directional motion probes诊断",
+      "Curator选择skill/no-op→Executor修改结构并verification/rollback",
+      "开发失败触发skill revision→same-state与cross-object replay晋升",
+      "same-state action forks+GT terminal utility训练DQN selection",
+      "固定skills/Curator生成可FK控制的Part-Joint-Motion Gaussian资产"
+    ],
+    "experimentsZh": "ARISE-GS500：108 merged categories，2401 scored movable parts；另5×400开发对象，不共享source model。每资产合成120views/15k优化成65536Gaussians，mean PSNR38.1dB；100对象subset做efficiency与ablation。 结果（作者报告）：作者报告100对象subset中对free-form Opus mIoU0.446→0.636、joint Acc0.357→0.591，LLM calls9.5→2.0，walltime76.4→31.4s。 (Table 2, p. 7)；作者报告固定Round5 skills/Planner时，LoRA-only88 correct joints、DQN C5为344；去3D evidence后344→245。 (Tables 3-4, pp. 7-8) 对照范围：mesh/view-based单状态baselines用其公开实现，无GT part labels；不可见child joint按源mesh可见性规则从评分排除340项。对free-form Opus有同LLM/3DGS比较，但不含开发训练成本。 消融与诊断：fixed final Curator比较skill versions；fixed Round5 library与replayed Planner比较Curator；TD/ranking/fork continuation有消融。C4暂时下降，学习进展非单调；no-TD仍331joints，不能把DQN TD单独视为全部收益。",
+    "insightZh": "把可编辑3DGS结构、native几何反馈、程序skill的回归验证与context-dependent selection组合，并通过固定library/Planner的实验区分若干作用；不是无监督的测试时自动改写工具库。",
+    "evidenceZh": "表示为原始G0加ownership与kinematic tree，只按FK旋转/平移原Gaussian和SH而不替换primitive。 (Sec. 3.1, Eqs. (1)-(2), pp. 3-4; App. D.1, p. 15) 能增加可控关节结构，不能自动补全闭合状态未见内部geometry。；新skill需同时通过保存失败state的matched replay和其他development对象的无可测回归检查。 (Sec. 3.2, p. 4; Table S5, p. 16) 局部成功不等于可复用晋升，测试集不参与version selection。；Curator terminal utility包含GT part mIoU与correct joints，开发时可用、推理时不用。 (Sec. 3.3, Eqs. (5)-(9), p. 5) self-evolution训练有annotation-based reward，不应写成完全无标注。；作者报告500对象mIoU0.627、joint Acc0.564，Particulate original mesh为0.508/0.392。 (Table 1, p. 6) 输入表示不同且各按native输出评分，非同输入纯architecture ablation。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接连接3D part segmentation、可控资产生成和visual design agents；其same-state replay与结构化verification适合借鉴工具和设计修复技能的跨对象复用。",
+    "caveatZh": "单静态状态下occlusion、交互parts和竞争joint hypotheses仍歧义。；只处理rigid-part kinematics，closed-state内部geometry未恢复。；development依赖annotation-based rewards，未来才考虑完全几何/执行学验证信号。；voxel occupancy/contact是Gaussian-center近似，不能当工程级collision或物理合法性证明。；合成mesh多视图重建资产为主要输入分布，真实噪声、透明和严重缺失仍需独立测试。；本作78.9%调用节省是固定部署pipeline对free-form，不含skills发展和Curator训练成本。"
+  }
+}

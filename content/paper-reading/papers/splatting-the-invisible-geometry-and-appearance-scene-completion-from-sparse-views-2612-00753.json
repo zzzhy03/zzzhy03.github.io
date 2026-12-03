@@ -1,0 +1,62 @@
+{
+  "id": "arxiv:2612.00753",
+  "slug": "splatting-the-invisible-geometry-and-appearance-scene-completion-from-sparse-views-2612-00753",
+  "collectedAt": "2026-12-03",
+  "title": "Splatting the Invisible: Geometry and Appearance Scene Completion from Sparse Views",
+  "authors": [
+    "Wesley Khademi",
+    "Li Fuxin"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "scene completion",
+    "point latent",
+    "3D Gaussian",
+    "RGB-D"
+  ],
+  "abstract": "Novel view synthesis methods such as 3D Gaussian Splatting degrade under sparse-view settings, suffering from an inability to extrapolate beyond observed regions. To enable high fidelity reconstruction and rendering from sparse views, inpainting of sparsely observed areas and completion of occluded regions is required. Unlike existing approaches that perform these tasks using 2D inpainting diffusion models or geometric-only 3D completion models, we propose a fully 3D scene completion framework, called InvisiSplat, that performs geometry and appearance completion directly in 3D. Our method consists of a Gaussian Splat VAE which learns a sparse point cloud latent space that predicts Gaussian Splat parameters from the latents, as well as a two-step flow model that learns to generate samples conditioned on the point cloud latents, different from other approaches that use tokens without 3D coordinates. Our flow model utilizes alternating local 3D attention and global attention, balancing the need for precise local geometry and large-scale spatial context. Across several indoor datasets, we demonstrate that our method produces $33\\% - 93\\%$ higher fidelity 3D geometry over prior work while attaining competitive performance on appearance metrics when compared to existing approaches.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.00753v1",
+  "identifiers": {
+    "arxiv": "2612.00753"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.00753v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.00753v1 的 22 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "InvisiSplat直接在带XYZ的point latent上先补geometry、再补appearance，避免2D inpainting跨视角不一致。作者报告3D-FRONT CD由最佳baseline的0.0612降至0.0408；不过是给定posed RGB-D的室内局部completion，2m chunks间没有一致性保证，93%是Replica缺失区one-sided误差收益，不能概括为所有几何质量提升。",
+    "motivationZh": "少视角观测缺失的geometry与appearance若在2D逐view补全，容易产生跨视角不一致。",
+    "methodZh": "Gaussian Splat VAE由dense RGB-D监督，产生2048点latent并解码成16384点2DGS。partial geometry latent与反投影DINOv2共同condition两个local/global交替flow：OT point flow生成完整坐标，普通feature flow生成per-point appearance。foreground/low-density加权提高细部；场景由观测anchor周围2m chunks组合。",
+    "methodFlow": [
+      "posed RGB-D反投影partial point cloud",
+      "geometry encoder与DINOv2提取带XYZ条件",
+      "OT point flow生成完整稀疏坐标",
+      "latent flow生成坐标上的appearance features",
+      "VAE decoder输出2DGS并组合scene chunks"
+    ],
+    "experimentsZh": "训练ScanNet++856 scenes+3D-FRONT595 rooms；评估15+10+4 Replica scenes，每scene3–4 RGB-D input和test views；60步flow。 结果（作者报告）：作者报告ScanNet++ CD0.0089对GenFusion0.0375，Replica M-OCD0.0015对最佳0.0226。 (Tables2–3, p.8)；作者报告平均每scene76 chunks、8m35s，快于GenFusion/G4Splat但慢于GenRC/ViewCrafter。 (Table5, PDF p.20) 对照范围：统一所有baseline的posed RGB-D初始化以排除SfM误差；这改变了部分方法的原始输入设定。渲染指标只部分领先，不能把geometry优势等同全面视觉质量优势。 消融与诊断：逐步加入local attention、DINO、OT和weighted loss，另检查CFG、anchor密度及VGGT noisy inputs；累计消融不能独立估交互。",
+    "insightZh": "贡献是显式空间point latent和两阶段联合几何/appearance completion；依赖已有PointConv/PointTransformer/flow和2DGS，但比纯全局attention、2D补图有清晰表示差异。",
+    "evidenceZh": "先生成完整sparse coordinates再生成features，局部/全局attention共享显式3D条件。 (Sec.3, Fig.1, pp.3–6) 生成的未观察几何是目标本身，属于completion。；作者报告3D-FRONT CD0.0408、M-OCD0.0338，对最佳baseline0.0612/0.0599。 (Table1, p.7) 分别为整体与缺失区域指标，不可混合百分比。；多个2m chunks借助更大重叠condition提高一致性，但作者明确无正式跨chunk保证。 (Appendix B.2, PDF p.18) 全scene并非一次整体联合生成。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "对3D Generation的局部可控completion与空间latent表示直接相关，可研究如何保留观察geometry并对缺失部分建模。",
+    "caveatZh": "只训练室内，不能极端未见视野或无限world generation。；复杂稀有物体会出现noise/incomplete surfaces；VGGT错位输入导致质量退化。；跨scene chunk completion没有正式一致性保证。；M-OCD只测GT缺失点到预测的单向距离，不惩罚全部额外hallucinated geometry，应和CD同时读。；dense RGB-D supervision、instance labels训练加权和metric pose条件限制低成本无深度应用。"
+  }
+}

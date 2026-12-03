@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.02599",
+  "slug": "arc3d-agentic-reconstruction-of-complete-and-decomposable-3d-environments-2612-02599",
+  "collectedAt": "2026-12-03",
+  "title": "ARC3D: Agentic Reconstruction of Complete and Decomposable 3D Environments",
+  "authors": [
+    "Nicolás Ugrinovic",
+    "Xiaoxuan Ma",
+    "Takaaki Shiratori",
+    "Kris Kitani"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation",
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "object specifications",
+    "deterministic builder",
+    "LiDAR audit",
+    "scene repair"
+  ],
+  "abstract": "Reconstructing an outdoor driving scene requires assembling partially observed buildings, vehicles, and street objects into a coherent 3D world. We propose ARC3D, in which an LLM agent reconstructs such scenes from multi-view video and LiDAR as scene models that are complete, with geometry extending beyond the visible surfaces, and decomposable into separate object instances. Our key contribution is an agentic harness (i.e. a controller) that runs an LLM agent in a build-audit-fix loop, using a toolkit of predefined tools and a parametric scene representation, in which each object is described by a specification: a short list of values that determine its shape and placement. To build the scene, the agent measures each object with these tools (e.g. a vehicle's height from LiDAR) and writes the values into its specification, which a deterministic builder converts into a separate mesh. Because each mesh is generated in full from these values rather than fitted to the visible surfaces, it includes unobserved parts (e.g. building's roof and rear). The scene is then audited by explicit checks that detect physical errors, such as floating vehicles, and mismatches with the input frames. Finally, the agent fixes the failing objects by adjusting their specifications, and the loop repeats until all checks are passed or an iteration budget is exhausted. This results in scene models that are complete and decomposable. To evaluate completeness despite the lack of complete geometric ground truth, we augment nuScenes and KITTI-360 with building layouts from open map data. Experiments on these datasets and SS3DM show that ARC3D recovers more complete geometry than existing reconstruction methods and, compared to a general-purpose coding agent, places objects more plausibly and aligns better with the input frames. Project page: https://nicolasugrinovic.github.io/ARC3D/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.02599v1",
+  "identifiers": {
+    "arxiv": "2612.02599"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.02599v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.02599v1 的 26 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "ARC3D让agent编辑版本化object specs而非任意Blender代码，确定性builder生成完整独立mesh，再以LiDAR测量、ground contact和render预览运行build–audit–fix。作者在9个驾驶片段报告更完整布局与更少悬浮/穿地，适合略读可审计场景生成harness；完整几何包含程序prior补全，并非真实隐藏面恢复，map参考误差与2m评分阈值限制精度结论。",
+    "motivationZh": "场景agent直接写任意代码不易追踪几何来源，也难将布局、ground contact与局部资产错误分别修复。",
+    "methodZh": "calibrated front-camera video和LiDAR先形成对象inventory，类别工具测量building/vehicle/street参数，SAM3D生成难参数化的vehicle，road从LiDAR建mesh。agent只改spec/recipe，builder生成并保存Blender场景；hard physical gates和soft mask/image previews分工指导局部修复。受控ablation表明toolkit主要支撑测量、loop主要改善物理放置，但仅3nuScenes片段；更多细节和photorealism仍可能不如观测拟合方法。",
+    "methodFlow": [
+      "calibrated RGB/LiDAR/logs→object inventory",
+      "类别measurement tools→versioned specs/recipe",
+      "deterministic builder+SAM3D assets→独立完整meshes",
+      "hard ground/contact checks+soft masks/previews审计",
+      "agent按问题改spec，重复build-audit-fix最多5轮",
+      "导出可编辑scene与source-camera renders"
+    ],
+    "experimentsZh": "nuScenes、KITTI360、SS3DM各3片段，仅front cameras作为input；主agent同GPT6Astra，Blender5.2、SAM3/SAM3D/MapAnything，最多5loop/200min。真实building reference来自政府footprints与ALS heights。 结果（作者报告）：作者报告去loop后nuScenes object无效contact11.3%、ground penetration7.7%，Full为1.0%和0.3%，layout Fscore无loop48.5略高于Full48.0。 (Table 2, p. 6)；作者报告3scene各重复5次后vehicle contact0.0±0.0、object1.2±0.4%，layout F50.3±2.2。 (Table 7, p. 16) 对照范围：同输入比较StreetSurf/OmniRe/GS-SDF/GVKF与general coding agents，但非instance方法无对应physical/object metrics。真实building布局只评价LiDAR触及且匹配reference的建筑，2m阈值；Boston注册median wall距离1.2–3.3m，不能推断厘米级精度。 消融与诊断：toolkit/loop/physical/align消融在3nuScenes各单run，表明placement改善而非layout所有指标改善；另5round重复量化随机性，但不是大规模场景泛化。",
+    "insightZh": "贡献是将scene authoring约束为measured object specification，并把deterministic builder、hard geometry gates及visual review形成可回退harness；它借助现有perception/generation工具，未训练新模型。",
+    "evidenceZh": "每次edit创建新spec version，recipe每对象选一个版本，agent不用直接写Blender mesh代码。 (Sec. 3.1, Eq. (1), p. 3; Fig. 2, p. 4) 完整背面由参数化模型prior生成，不是观测已确定的真隐藏几何。；audit区分物理hard gate与alignment反馈，数值不能覆盖appearance和遗漏对象，仍需agent看preview。 (Sec. 3.3, p. 5; Supp. A.2, p. 12) pipeline通过不等于每个语义/外观错误都检测。；作者报告nuScenes layout F48.0/CD3.79m，对Codex41.1/5.57m，vehicle无效ground contact54.1%→0%。 (Table 1, p. 6) Veh.是ground-contact proxy，不应泛称所有collision被消除。；作者报告detailed-prompt Codex F55.0高于ARC48.0，但耗时168.2对65.6min、tokens169.6M对48.2M。 (Table 8, p. 16) 本作不是所有布局指标与prompt设置都最好。",
+    "relevance": "high",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "对组合3D generation与visual design agents可借鉴versioned specs和确定性builder，将measurement和verifiable placement从LLM自由代码中拆出。",
+    "caveatZh": "依赖不可控frontier LLM，跨run可变。；程序生成资产简化，fine geometry和appearance可偏离真实scene。；只关注static structures和tracked vehicles，pedestrians等dynamic actors未覆盖。；未观测geometry来自category/template prior，map布局并非完整细节GT。；主定量仅9片段，component消融3片段，不能外推大规模可靠性。；源码仓库仅README/setup占位，未确认算法实现，Code不列为available。"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.04354",
+  "slug": "rover-interaction-preserving-video-reshooting-2612-04354",
+  "collectedAt": "2026-12-03",
+  "title": "Rover: Interaction-Preserving Video Reshooting",
+  "authors": [
+    "Chaoyue Song",
+    "Tianshi Cao",
+    "Kangxue Yin",
+    "Shengyu Huang",
+    "Tianchang Shen",
+    "Zan Gojcic",
+    "Fayao Liu",
+    "Guosheng Lin",
+    "Jiawei Ren"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "ObjAlive",
+    "double reprojection",
+    "interaction reshooting",
+    "geometric attention"
+  ],
+  "abstract": "Extending video reshooting from general scenes to object interactions requires preserving contact, motion, and object state across viewpoints. However, existing synchronized multi-view datasets offer limited coverage of interaction dynamics under diverse camera trajectories. We present Rover for interaction-preserving video reshooting. Our approach distills interaction and dynamics priors from a pretrained video generator through ObjAlive, a collection of 13.5K filtered videos produced via image-to-video generation. The collection covers contact-rich manipulation, fluid motion, deformation, topology changes, articulation, and appearance changes. We combine it with synchronized multi-view and real single-view videos to fine-tune a video diffusion model conditioned on source videos and target-view warps. Blinded four-way human evaluation favors Rover, which receives 71.6% and 63.6% of interaction-fidelity votes on held-out human-object interaction and robotic manipulation videos, respectively. Among the compared methods, Rover also achieves the best source-output consistency (MEt3R) in both domains and the best hand-pose consistency (PA-MPJPE) on human-object videos. These results indicate generalization to robotic manipulation without robot-specific fine-tuning. A controlled, step-matched ablation demonstrates the benefit of ObjAlive for preserving contact and non-rigid dynamics.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.04354v1",
+  "identifiers": {
+    "arxiv": "2612.04354"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.04354v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/nv-tlabs/rover"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.04354v1 的 39 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "Rover把13.5K合成交互视频经double reprojection变成缺失观测重建监督，再联合多视角训练，让换相机时的contact与物体状态更稳定。值得看source/warp分离和数据蒸馏；人类偏好与少量4D示例仍不能证明物理正确性。",
+    "motivationZh": "换视角时的遮挡与深度误差会破坏contact、形变和object state，而同步交互视频覆盖有限。",
+    "methodZh": "Video reshooting在遮挡、深度误差与非刚性变化下容易破坏接触。Rover以原source锚定动态，以target-view warp提供几何对齐，将Plücker rays和UV-depth coordinates注入DiT Q/K。ObjAlive经I2V生成、自动过滤与人工复核扩充覆盖；single-view重建和同步多视角flow matching联合训练。",
+    "methodFlow": [
+      "object-centric image与event prompt生成并过滤ObjAlive",
+      "single-view double reprojection或同步multi-view形成监督",
+      "source tokens与noisy-target+warp tokens联合DiT，几何编码注入Q/K",
+      "生成target-view video；overlap history与静态3D背景memory扩展长序列"
+    ],
+    "experimentsZh": "Wan2.1-I2V-14B，49帧832×480，50步；ObjAlive、真实/合成multi-view与HOI4D混合训练。评估25 HOI+25 robotics clips、21人盲评及有GT的DyCheck。 结果（作者报告）：作者报告HOI/robotics interaction四选一偏好71.6%/63.6%，不是物理任务成功率。 (Table2 p.9)；作者报告DyCheck full-frame PSNR 15.72 vs Vista4D 15.03 dB，SSIM 0.369，LPIPS 0.489。 (Table4 p.12) 对照范围：比较EX-4D、GEN3C、Vista4D、RoboNVS等；backbone、分辨率和计算路径不同，runtime不是端到端公平效率结论。 消融与诊断：step-matched去除ObjAlive保持架构、初始化和其余数据不变，10个HOI视频69.0%偏好加入数据；无明显差别计入分母。背景memory与CFG主要为定性证据。",
+    "insightZh": "新意在于把生成器已有interaction/dynamics prior经重建任务蒸馏给reshooting；source/warp分流与几何attention服务这套监督，不是新的物理底座。",
+    "evidenceZh": "约15K I2V clips经运动、VLM及人工过滤保留13.5K，ObjAlive不含robot manipulation。 (Sec.3.2, Fig.3–4, p.4; Table1 p.7) 合成监督是single-view，不是新采集的真实同步multi-view。；double reprojection产生不完整pseudo-source，camera rays和coordinate maps注入联合attention的Q/K。 (Sec.3.3.1–3.3.2, Eq.1–4, Fig.5, pp.5–6) 给出动态多视角生成可复用的几何对应接口。；作者报告21人、每域25个视频的四选一研究中，HOI与robotics interaction偏好份额为71.6%和63.6%。 (Sec.4.1–4.2, Table2, pp.8–9; App.B.1 p.23) 是偏好份额，不是任务成功率；两域没有同步target-view GT。；作者报告4个4D示例加入生成视角降低contact gap，但surface仍不完整，物理正确性和policy utility未验证。 (App.D.4 Table9 and App.E, pp.37–38) 迁移证据限少量示例与proxy gap，不是通用重建保证。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "合成交互到多视角监督可用于动态3D资产生成，4D示例提供具体但有限的迁移证据。",
+    "caveatZh": "合成事件的真实性受input、prompt和I2V generator限制，过滤后仍可能有伪影。；history误差累积，dynamic mask错误会污染静态背景memory。；多步采样和几何处理耗时；视觉偏好不能证明物理正确性或policy utility。；小文字和重复结构仍可能在新视角失真。；MEt3R只计所有方法rotation error<5度的65%/76%帧，hand指标仅计共同检测成功的手。；4D示例少且proxy contact-gap不等于拓扑和动态几何精度。"
+  }
+}

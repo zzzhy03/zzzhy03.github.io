@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.01686",
+  "slug": "one-4rrow-every-target-unified-4d-reconstruction-and-recognition-2612-01686",
+  "collectedAt": "2026-12-03",
+  "title": "One 4RROW, Every Target: Unified 4D Reconstruction and Recognition",
+  "authors": [
+    "Jasper Uijlings",
+    "Stefano Pellegrini",
+    "Anthony Sherbondy",
+    "Victor Barberteguy",
+    "Guillaume Le Moing",
+    "Sebastian Koch",
+    "Cordelia Schmid",
+    "Mehdi S. M. Sajjadi"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-segmentation",
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "keywords": [
+    "instance tokens",
+    "point queries",
+    "4D geometry",
+    "TimeDINO"
+  ],
+  "abstract": "Feedforward models have recently advanced 4D geometric reconstruction from dynamic video, while separate lines of work incorporate semantics into static 3D scenes. However, unifying dynamic geometry, tracking, and object recognition in a single feedforward network remains unaddressed. We introduce 4RROW, a unified model that jointly performs 4D reconstruction, 3D point tracking, and video instance segmentation from a single monocular video. By tightly coupling dense point trajectories with sequence-level instance masks across variable frame counts, 4RROW isolates dynamic objects and aggregates their visible observations over time into dense, multi-view 3D reconstructions frozen at any chosen timestamp. On joint geometry and instance recognition, 4RROW establishes a dynamic benchmark on the Waymo Open dataset, more than doubling the performance of a prior joint architecture, while also improving 3D mIoU on static ScanNet++. Furthermore, our single unified model improves upon prior state-of-the-art 3D point tracking (TAPVid-3D) while maintaining competitive 4D reconstruction and rivaling specialized 2D video instance segmentation systems across OVIS and YouTube-VIS.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.01686v1",
+  "identifiers": {
+    "arxiv": "2612.01686"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.01686v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.01686v1 的 11 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "4RROW把instance tokens放进TimeDINO，再用content-aware point queries联合读取几何、轨迹和instance masks，可把动态对象跨帧可见面聚合到任意冻结时刻。作者报告ScanNet++ joint 3D mIoU31.5、TAPVid AJ0.225；值得深读的是object identity和point trajectories的兼容接口，但新Waymo DAP只有9.0，Sintel几何也弱于D4RT。",
+    "motivationZh": "4D几何、point trajectories与object identity通常分别建模，难将动态表面聚合到同一时刻。",
+    "methodZh": "DINOv3经temporal RoPE/STRING成为全global-attention视频encoder，末四层加入instance tokens并跨帧平均。Content-Aware Frame Pooling替代D4RT固定时间lookup，让point query指定source/target/camera时刻；两个cross-attention decoders分别输出geometry与instance embedding，CLIP类别embeddings支持混合dataset labels。",
+    "methodFlow": [
+      "视频patch加spatial/temporal RoPE送入TimeDINO",
+      "末四层加入shared instance queries并聚合sequence identity",
+      "以frame-content pooling组成source/target/camera point queries",
+      "分别解码3D position/visibility/motion与instance embeddings",
+      "用mask和trajectory跨帧聚合动态object，冻结到指定时刻"
+    ],
+    "experimentsZh": "24帧384训练clips，约16秒间隔并随机fps；VIS/3Dtrack/geometry混合训练，static ScanNet++与Waymo另有相应训练设置。VIS推理最高292frames，64instance queries。 结果（作者报告）：作者报告Waymo DAP9.0对adapted Pano3D3.8，但仅评Car/Pedestrian并采用每video median scale。 (Table 3 and Eq. 9, PDF p. 7)；作者报告九个稀疏IGGT scenes的mIoU28.1；加入中间帧以48帧推理后在原frames评分34.8。 (Table 2, PDF p. 7) 对照范围：比较D4RT等重建/跟踪模型和SAM3、LOMM、DVIS++；后两者每dataset不同weights。动态joint任务只与重训static Pano3D比较，不能把翻倍等同成熟dynamic SOTA全面领先。 消融与诊断：TimeDINO、CAFP/Fourier、RoPE/STRING和VIS co-training逐步比较；CAFP与VIS训练部分解释Sintel geometry退化，揭示多任务折衷。",
+    "insightZh": "主要是将D4RT pointwise queries与EoMT instance tokens兼容，并以content-aware时间编码支持可变帧数。不是从头新建3D底座；多任务训练改善instance/track同时带来部分geometry权衡。",
+    "evidenceZh": "TimeDINO以temporal RoPE与global attention处理所有frames，末四层加入instance queries。 (Secs. 3.1-3.2, Figure 2, PDF pp. 3-4) 此项基于论文证据；本项目未独立复现。；CAFP用mean frame content替代固定time lookup，point query指定source、target和camera frame。 (Sec. 3.3, Eq. 3, PDF p. 4) 此项基于论文证据；本项目未独立复现。；作者报告TAPVid AJ0.225对D4RT0.212；OVIS AP57.5，Sintel L1为0.962，弱于D4RT0.768。 (Table 1, PDF p. 5) 此项基于论文证据；本项目未独立复现。；作者报告ScanNet++ validation joint3D mIoU31.5对Pano3D20.6，2D mIoU53.7略低于54.9。 (Table 2, PDF p. 7) 此项基于论文证据；本项目未独立复现。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接关联dynamic object/instance segmentation及按identity聚合可编辑资产的表示接口。",
+    "caveatZh": "global attention不是固定memory streaming；可变frame count不等于任意长视频。；static、VIS和Waymo训练配置不同，不应写成一个checkpoint无适配统治所有任务。；Waymo仅两类、20validation videos，joint DAP绝对值仍低。；跨帧只能聚合曾看见表面，不保证真实不可见侧完整几何或part-level segmentation。"
+  }
+}

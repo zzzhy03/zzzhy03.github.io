@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.03899",
+  "slug": "brepfacetgen-reverse-engineering-b-reps-by-generative-face-segmentation-2612-03899",
+  "collectedAt": "2026-12-03",
+  "title": "BRepFacetGen: Reverse Engineering B-Reps By Generative Face Segmentation",
+  "authors": [
+    "Ka-Hei Hui",
+    "Vikas Thamizharasan",
+    "Pradeep Kumar Jayaraman",
+    "Xiang Xu"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-segmentation",
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "keywords": [
+    "label latents",
+    "CAD face segmentation",
+    "TripoSG",
+    "Point2CAD"
+  ],
+  "abstract": "Boundary representations (B-Reps) are fundamental to computer-aided design (CAD), as they encode editable parametric surfaces together with the precise topological structure required by downstream engineering workflows. In contrast, modern 3D generative models produce meshes or implicit fields, leaving a gap between high-quality geometry synthesis and CAD-native representations. Existing reconstruction pipelines treat B-Rep recovery as deterministic segmentation and fitting on discrete samples, despite the inherent ambiguity of CAD-style face decompositions, often resulting in unstable topology recovery. We introduce BRepFacetGen, a generative framework that formulates CAD structure inference as a latent variable problem conditioned on geometry representing continuous surfaces. Our representation couples a pretrained geometry latent set with a geometry-conditioned label latent space that models multiple plausible dense surface segmentations, naturally handling permutation ambiguity and structural non-uniqueness. Joint decoding yields a faceted mesh where each segment maps to a B-Rep face that can be recovered by surface fitting and topology reconstruction. Experiments show improved segmentation and more reliable downstream B-Rep recovery, as well as strong performance in image-conditioned and point-conditioned B-Rep generation.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.03899v1",
+  "identifiers": {
+    "arxiv": "2612.03899"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.03899v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.03899v1 的 19 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "BRepFacetGen把CAD face partition视为geometry-conditioned生成变量：冻结TripoSG几何，另学可采样label latents，再用dense segmented mesh驱动Point2CAD。值得深读part分解如何连接可编辑B-Rep；best-of-10是oracle，图像侧评估主要仍是mesh/segmentation，不能写成工业CAD有效率保证。",
+    "motivationZh": "通用3D几何prior缺少CAD face结构，确定性分割又难表达标签排列和多种有效分解。",
+    "methodZh": "目标是让通用3D几何prior输出可拟合CAD的face结构。label VAE通过随机instance ID permutation学习同一geometry的多种合法分解，flow matching预测compatible label latent；decoder在mesh face中心查询label，dense Poisson samples传给Point2CAD做surface intersection、trimming和connectivity恢复。",
+    "methodFlow": [
+      "TripoSG frozen VAE编码几何latent并解码mesh",
+      "随机label permutation训练geometry-conditioned label VAE",
+      "flow matching从geometry latent采样label latent",
+      "在mesh上dense查询face labels，Point2CAD拟合并组装B-Rep"
+    ],
+    "experimentsZh": "ABC-1M过滤到11–100 faces；common test与ParSeNet交集约700 shapes且至少含一个B-spline patch。label VAE与flow在32 H100分别训练约3/7天。 结果（作者报告）：作者报告single-sample segmentation mIoU0.8046、F1 0.7470；SED-Net mIoU0.8010，mIoU优势有限而point统计改善较大。 (Table1 p.10)；作者报告Point2CAD拓扑FE/EV0.315/0.304，HP-Net+Point2CAD为0.245/0.231。 (Table2 p.11) 对照范围：比较ParSeNet、HP-Net、SED-Net、PrimitiveNet及ComplexGen/Split-and-Fit；图像任务加入同TripoSG几何+HP-Net，避免把几何prior优势都归给label生成。 消融与诊断：capacity-matched deterministic heads仍较差；sparse/dense fitting及HP-Net dense对照分离sampling密度与label一致性，但best-of-10仍用GT oracle。",
+    "insightZh": "将分割多解和标签排列当作条件分布建模，解耦geometry prior与结构生成，并以连续查询支持更密的后续fitting。",
+    "evidenceZh": "冻结TripoSG的geometry encoder/decoder，label VAE接收随机排列face IDs并以geometry cross-attention编码。 (Sec.3.1–3.2, Fig.1, pp.4–6) 不把收益误归因于从头训练新geometry底座。；label flow与geometry anchors通道拼接，解码face labels后从mesh采样100K points给Point2CAD。 (Sec.3.3–3.4, pp.7–8) 可编辑CAD依赖外部fitting与topology assembly，不是网络直接输出exact B-Rep。；作者报告single-sample mIoU0.8046、F1 0.7470；best-of-10 mIoU0.8368是oracle selection。 (Table1 p.10; Table4 p.14) 不把oracle最优结果写成默认推理表现。；作者报告拓扑FE/EV为0.315/0.304；图像到几何仍受冻结prior缺失CAD特定面的限制。 (Table2 p.11; Sec.5 p.15) 结构改善并不等于工业solid validity、参数历史或制造可行性。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接连接3D part segmentation与生成几何到可编辑B-Rep的结构转换；对part-aware representation和生成后结构恢复高度相关。",
+    "caveatZh": "冻结TripoSG可能漏掉遮挡处CAD-specific surfaces。；只覆盖point/image条件，text/sketch需另训geometry generator。；label flow多步推理有成本，Point2CAD fitting质量仍有提升空间。；single-part、11–100 faces与约700模型的受限测试不支持任意assembly或工业CAD泛化。；image-to-B-Rep表主要在mesh与segmentation层评估，没有给工业kernel有效solid率或建模历史保真。；多样采样未给无需GT的自动selection收益。"
+  }
+}

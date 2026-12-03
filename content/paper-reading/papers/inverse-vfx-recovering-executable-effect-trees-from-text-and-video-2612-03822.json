@@ -1,0 +1,82 @@
+{
+  "id": "arxiv:2612.03822",
+  "slug": "inverse-vfx-recovering-executable-effect-trees-from-text-and-video-2612-03822",
+  "collectedAt": "2026-12-03",
+  "title": "Inverse VFX: Recovering Executable Effect Trees from Text and Video",
+  "authors": [
+    "Dongge Yu",
+    "Yuran Wang",
+    "Bohan Zeng",
+    "Kaixin Zhu",
+    "Sheng Zhang",
+    "Yifan Yang",
+    "Zhou Liu",
+    "Daili Hua",
+    "Yifan Dai",
+    "Bozhou Li",
+    "Zihao Wu",
+    "Chengzhuo Tong",
+    "Kai Zeng",
+    "Ruichuan An",
+    "Xinlong Chen",
+    "Yang Shi",
+    "Yue Ding",
+    "Yiyan Ji",
+    "Heng Chang",
+    "Yuanxing Zhang",
+    "Wentao Zhang"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation",
+    "visual-design-agents"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "effect tree",
+    "executable VFX",
+    "grammar decoding",
+    "render supervision"
+  ],
+  "abstract": "Generative models now produce convincing 3D assets and 4D dynamics, yet the real-time visual effects (VFX) used throughout games and film remain challenging. Video generators output pixels that cannot be edited, and large language models (LLMs) that write engine code face a vast interface in which errors often pass silently. To make effect generation executable and learnable, we cast it as an inverse problem: given a text description and, optionally, frames sampled from a reference video, recover an effect tree, a closed-vocabulary program that a deterministic executor compiles into a native effect in Unreal Engine, Unity, or Godot. Because the tree is a supervised target, a render-in-the-loop data engine can recombine a small set of tutorial effects into a large corpus of paired trees, videos, and descriptions, on which we fine-tune an open LLM to write trees under a grammar constraint. We further introduce VFX-Bench, a benchmark that judges only the rendered video against per-prompt checklists, so that tree-writing models, coding agents, and retrieval are compared on the same footing. Every output of our model compiled and rendered in UE, and fine-tuning recovers several times more of the elements in held-out effects than the untuned backbone. Frontier agents that write effect trees match their own native agents or even exceed them, in about a quarter of the model time, and deliver every prompt, while our small model still trails such agents by a wide margin.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.03822v1",
+  "identifiers": {
+    "arxiv": "2612.03822"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.03822v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.03822v1 的 29 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "Inverse VFX把特效写成closed-vocabulary effect tree，经固定executor变为UE/Unity/Godot可编辑内容；render-in-loop数据让小LLM学会结构。最值得看表示与可执行反馈：全部编译不等于效果正确，微调9B的checklist仅0.17，远低于frontier agents约0.75，relation与material参数仍靠模板。",
+    "motivationZh": "开放engine API难稳定生成可编辑VFX，而纯video输出又无法回到引擎中调整和重新渲染。",
+    "methodZh": "从text与可选8帧reference预测紧凑node skeleton，grammar约束语法与词表，screen classifier补少见screen layer，deterministic assembly从训练元素恢复其他字段。384 seed effects经结构recombination、render与quality gate生成14K量级训练目标；VFX-Bench只看rendered video并把未交付计零。",
+    "methodFlow": [
+      "手工seed effect trees结构重组、render与过滤形成paired数据",
+      "LoRA LLM在grammar约束下由text/reference写node skeleton",
+      "screen classifier与training-only assembly补全effect tree",
+      "确定性executor输出native effect、render与degradation report"
+    ],
+    "experimentsZh": "14,064 training trees；23 core seed families与其donor/base衍生树留出；600结构test，315 rendered holdout。VFX-Bench486中文prompts，主对照144 text/143 text+video，Qwen与MiniMax双judge。 结果（作者报告）：作者报告learned model text checklist0.17、Present0.36；frontier tree约0.68–0.75，所有编译并未消除语义遗漏。 (Table4 p.7)；作者报告reference frames将element F1从约0.63增至0.70；错配frames降低0.16，逆序影响很小。 (Table5 and Sec.6.4 p.8) 对照范围：同frontier model对比tree、UEcode和native agent；reference视频由MiniMax生成且并非完美target。tree agents可写受限shader snippet，learned model没有该字段，不能视为完全同expressivity。 消融与诊断：同grammar与assembly下untuned/nearest-tree对照体现fine-tuning收益；label与position影响颜色和placement，结构F1不测timing/material/relations。",
+    "insightZh": "把engine VFX压缩成可学习、可编辑、跨engine的程序表示并暴露unsupported字段；核心价值在表示和监督接口，不是小模型视觉质量超过frontier agent。",
+    "evidenceZh": "effect tree显式编码element role、temporal envelope、spawn、motion和appearance，executor报告未实现字段。 (Sec.3, Fig.2, pp.3–4) 可执行性与visual correctness分别检查。；skeleton projection是有损的，assembly继承训练material/emission参数且丢弃relation edges。 (Sec.5.1–5.3, pp.5–6) 不能把完整tree schema的所有字段都说成模型已学会预测。；作者报告9B微调模型交付率1.00但text checklist0.17，retrieval0.08、untuned0.03、Opus tree0.75。 (Table4 p.7) 100% compile/render并不等于100%任务成功。；作者报告Opus tree median model time3.5min vs UEcode12.2/native13.3，quality差值置信区间含0。 (Sec.6.3 p.8; App.S6 p.25) 是model time，不是包含engine setup/render的端到端加速。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接支持可执行3D/动态视觉内容与design agent的结构接口，闭环render诊断可迁移到生成后验证。",
+    "caveatZh": "learned model是single-pass，尚无render-and-edit loop。；不预测relation edges，material/motion参数继承模板。；词表手工限定、executor有工程成本；测试families少且仅中文。；自动judge只做有限人类校准，render style和LLM descriptions可能引入偏差。；自动judge在单视频可分歧，作者不解释小于0.05差异。；跨engine小检查与Lottie迁移不等于所有复杂引擎或开放词表通用性。；数据混合/质量gate依赖手工seed与资产库，不能当作无人工全自动生成。"
+  }
+}

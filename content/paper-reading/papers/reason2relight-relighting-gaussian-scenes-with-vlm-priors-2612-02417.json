@@ -1,0 +1,63 @@
+{
+  "id": "arxiv:2612.02417",
+  "slug": "reason2relight-relighting-gaussian-scenes-with-vlm-priors-2612-02417",
+  "collectedAt": "2026-12-03",
+  "title": "Reason2Relight: Relighting Gaussian Scenes with VLM Priors",
+  "authors": [
+    "Jonathan Schmidt",
+    "Simon Giebenhain",
+    "Matthias Niessner"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "material parts",
+    "VLM priors",
+    "PBR",
+    "Gaussian relighting"
+  ],
+  "abstract": "We introduce Reason2Relight, a method that converts any existing 3D Gaussian scene into a relightable representation by inferring materials through vision-language reasoning instead of inverse rendering. Recovering PBR materials from images is highly ambiguous. Inverse rendering requires accurate geometry, which real captures rarely provide, while current diffusion priors estimate roughness and metallicity inconsistently and with a systematic bias. Our key observation is that these two properties are largely semantic: they are approximately constant within an object part and follow from the surface's material and finish. We therefore segment rendered views of the scene into material parts and ask a pretrained vision-language model (VLM) to estimate their roughness and metallicity. With its world knowledge, the VLM is far more accurate than diffusion predictors. To obtain these parts, the VLM audits class-agnostic instance proposals and directs a promptable segmenter to split those that mix materials. We fuse the per-part estimates and diffusion-predicted albedo into per-Gaussian PBR attributes on the fixed geometry, without estimating the original scene illumination. Our method outperforms state-of-the-art inverse rendering approaches in material estimation and relighting across synthetic and real-world scenes, turning Gaussian reconstructions into high-quality relightable assets.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.02417v1",
+  "identifiers": {
+    "arxiv": "2612.02417"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.02417v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.02417v1 的 21 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "Reason2Relight先让VLM把混材质mask拆成material parts，再按语义估roughness/metallicity并融合到固定Gaussians。值得深读“先分对部件、再估物性”的接口；作者报告九个synthetic scenes的roughness RMSE0.157、relighting PSNR26.26dB，但每part常数会抹平磨损梯度，normal错误仍进入shading。",
+    "motivationZh": "Gaussian重光照需要可解释material priors，混材质区域的错误分割会污染roughness和metallicity估计。",
+    "methodZh": "现有Gaussian scene经coverage views与planar surfel准备后，VLM审核CropFormer proposals并指导segmenter拆分材料。另一VLM根据全view及part crops估roughness/metallicity，Marigold提供albedo；per-region affine leveling在固定几何上融合PBR，最后以Gaussian path tracing重光照。",
+    "methodFlow": [
+      "coverage选择200视图，准备planar surfels与normals",
+      "VLM审核proposals，prompted grounding拆分mixed-material parts",
+      "全景与part crops估roughness/metallicity；diffusion预测albedo",
+      "固定geometry联合优化PBR与per-part affine leveling",
+      "以Gaussian path tracing和新灯光渲染"
+    ],
+    "experimentsZh": "九个synthetic室内场景，每场景200train/20held-out views与182帧moving bulb；ScanNet++/Echo-3 real qualitative；单RTX A6000，获得VLM priors后约3小时pipeline。 结果（作者报告）：作者报告albedo PSNR23.70、roughness RMSE0.157、metal RMSE0.039；relighting26.26dB，对FIPT25.39dB。 (Tables 1-2, PDF pp. 5, 7)；作者报告VLM audit令region precision75.00%升至80.81%，完整流程82.98%。 (Table 3, PDF p. 7) 对照范围：比较mesh FIPT/IRIS/IIF与Gaussian GS-IR/GI-GS/EAG-PT；多baseline获得共享geometry、albedo或material priors。Real scenes无GT，judge和human study仅评感知真实性。 消融与诊断：分拆审核、crop grounding、roughness hint、high-res和unlabeled pass；GT masks隔离material inference。Open Qwen较closed模型差，尤其metal detection。",
+    "insightZh": "把roughness/metallicity从inverse rendering转成语义识别，并以material-part segmentation及无光照拟合fusion处理视图不一致。VLM、segmenter、albedo prior和path tracer均有来源；仍依赖geometry与normal。",
+    "evidenceZh": "VLM先审核并拆分混材料proposal，再按part估roughness/metallicity；albedo仍来自diffusion。 (Secs. 3.3-3.4, Figure 3, PDF pp. 3-4) 此项基于论文证据；本项目未独立复现。；fusion仅在固定geometry优化material与affine leveling，不估计原照明。 (Sec. 3.5, Eqs. 3-4, PDF p. 4) 此项基于论文证据；本项目未独立复现。；作者报告roughness RMSE0.157、metal IoU0.635；moving-bulb relighting PSNR26.26、LPIPS0.149。 (Tables 1-2, PDF pp. 5, 7) 此项基于论文证据；本项目未独立复现。；每region常数限制local wear，normal错误仍造成shading artifact；四阶段还不是joint agentic loop。 (Sec. 4.5, PDF p. 8) 此项基于论文证据；本项目未独立复现。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接把Gaussian场景变为可重光照视觉资产；material-part接口有助于区域物性控制的3D设计。",
+    "caveatZh": "input geometry和normal限制relighting。；细节不足会影响part与material推断。；每region常数难表达finish渐变和local wear。；四阶段尚未联合闭环。；九个synthetic scenes与opaque PBR简化不代表透明或复杂材质。；默认闭源VLM有API成本；3小时不含priors获取。；albedo逐view/channel对齐，relighting每scene拟合brightness gain，不是绝对辐射恢复。"
+  }
+}

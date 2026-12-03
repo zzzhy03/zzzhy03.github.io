@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.04334",
+  "slug": "native-autoregressive-few-step-video-diffusion-model-2612-04334",
+  "collectedAt": "2026-12-03",
+  "title": "Native Autoregressive Few-step Video Diffusion Model",
+  "authors": [
+    "Haoyu Wu",
+    "Weiyang Jin",
+    "Sijin Chen",
+    "Jun-hao Zhuang",
+    "Yaowei Li",
+    "Zihan Su",
+    "Songchun Zhang",
+    "Yuming Li",
+    "Zeyue Xue",
+    "Xihui Liu"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "native autoregression",
+    "Decoupled Muon",
+    "KV writer",
+    "causal distillation"
+  ],
+  "abstract": "We study whether we can train a native autoregressive video generation model without bidirectional pretraining. Video is a causal visual representation for temporal evolution, yet the common practice of training autoregressive video generators starts from a bidirectional pretrained model, requiring an additional ODE-init stage to bridge the gap between bidirectional and AR models, yielding suboptimal performance. Our method introduces (1) multi-step autoregressive video pretraining with an independent KV writer and Decoupled Muon optimizer for faster convergence and better performance; and (2) Causal Score Distillation (CSD) that removes the need for a bidirectional score model in few-step distillation. For image-to-video generation on UCF-101, our NAR consistently outperforms the bidirectional model by 21.5% and bidirectional-teacher-forcing training by 24.2% in FVD. Evaluated on VBench text-to-video generation, our NAR outperforms Wan2.1-1.3B and MAGI-1-4.5B, and is comparable to Causal Forcing. To the best of our knowledge, we present the first complete native autoregressive video pipeline from pretraining to few-step distillation, achieving high-quality, few-step video generators.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.04334v1",
+  "identifiers": {
+    "arxiv": "2612.04334"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.04334v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.04334v1 的 24 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "NAR把AR video的KV history写入与noisy-frame denoising分开训练，用Decoupled Muon平衡梯度，再由因果teacher做few-step CSD；关键是移除bidirectional video预训练与适配链。值得深读这套训练路线，但仍初始化自T2I，four-step模型总分也低于Causal Forcing，不能概括为全面领先。",
+    "motivationZh": "AR video通常先双向预训练再适配与蒸馏，clean KV写入和noisy denoising共享梯度也会冲突。",
+    "methodZh": "Teacher forcing同时承担clean history encoding和target denoising，作者以各自梯度归一化缓解scale失衡，并用独立小KV writer消除方向冲突。CSD令student用自身history rollout，real/fake scores都在clean GT history下评估，直接蒸馏原生causal teacher。",
+    "methodFlow": [
+      "T2I权重初始化causal video backbone",
+      "clean history经独立小KV writer，noisy目标经reader",
+      "Decoupled Muon分别归一clean/noisy梯度，进行native TF预训练",
+      "student self-rollout，causal real/fake score在clean GT context做CSD"
+    ],
+    "experimentsZh": "1.25M五秒clips、12FPS、384×640；0.6B/2B在64H200预训练，0.6B蒸馏。UCF-101受控300M实验用17×256×256与10K生成clips。 结果（作者报告）：作者报告NAR2B multistep VBench84.70；0.6B四步83.14、44.07FPS与0.04s latency（single H200）。 (Table1 p.7)；作者报告UCF-101 8-NFE CSD FVD185，相同teacher下Self Forcing262、CMD210；50-NFE teacher153。 (Table6 p.10) 对照范围：UCF有相同预算和teacher对照；跨公开T2V模型的training data、参数与native设置不同，Fig1数据规模含estimated/proxy，不作为完全匹配效率排名。 消融与诊断：200K纯TF FVD190 vs纯Bidi195；Muon、Decoupled Muon、writer容量及noise schedule分别消融。75M writer好于较大writer，5B长期曲线为外推。",
+    "insightZh": "是从causal video预训练到few-step蒸馏的连贯路线，KV writer与optimizer处理上游gradient conflict；from scratch仅指temporal video，不是所有视觉权重。",
+    "evidenceZh": "独立writer和reader联合flow loss，writer比reader小；两种梯度单独归一后送Muon。 (Sec.4.1, Eq.2–4, Fig.2, pp.5–6) scale归一和parameter decoupling分别解决两种冲突。；student用generated history，而real/fake score都用clean GT history。 (Sec.4.2, Eq.5–7, pp.6–7) 不能写成teacher同样完全self-rollout或无数据蒸馏。；作者报告2B multistep VBench Total84.70；0.6B四步83.14、44.07 FPS/H200，Causal Forcing Total84.04。 (Table1 p.7) few-step更快但不在所有quality/semantic分数领先。；实际T2V从Cosmos-Predict T2I初始化，5B训练曲线15K以后是外推。 (Sec.5.1 p.8; Fig.3 p.10; Limitations p.11) 5B外推不是已完成大规模scaling实验。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "原生因果预训练与few-step score蒸馏对streaming visual generation训练路线有广泛方法意义，达到重大训练范式候选门槛。",
+    "caveatZh": "仍需预训练T2I初始化。；few-step仍需独立distillation stage，单阶段few-step预训练尚未实现。；单scene orbit研究展示机制，不证明一般3D几何或物理一致性。；few-step Total和Semantic落后Causal Forcing；throughput需保留H200条件。；示例talking head来自training example，不能作为未见身份泛化证据。"
+  }
+}

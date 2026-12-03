@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.04228",
+  "slug": "synchro-learning-a-unified-video-world-model-with-view-time-autoregression-2612-04228",
+  "collectedAt": "2026-12-03",
+  "title": "Synchro: Learning a Unified Video World Model with View-Time Autoregression",
+  "authors": [
+    "Zun Wang",
+    "Yicong Hong",
+    "Chongjian Ge",
+    "Jialu Li",
+    "Sihui Ji",
+    "Yidong Huang",
+    "Hao Tan",
+    "Yang Zhou",
+    "Mohit Bansal"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "view-time AR",
+    "marginal DMD",
+    "shared memory",
+    "sparse retrieval"
+  ],
+  "abstract": "Single-player, multi-player, and source-video-based world exploration share a common challenge in modeling and managing observation context across views and time. We introduce Synchro, a video world model that unifies these settings through view-time autoregression. Synchro generates one video chunk of any view at a time, conditioned on a shared memory of all given and generated observations. This formulation facilitates joint learning of single- and multi-view generation, using shared context to maintain long-term consistency and cross-view synchronization. To support open-domain learning, we construct SyncOpenVid by re-rendering real-world videos into synchronized multi-view groups. We further introduce sparse view-time attention for efficient memory retrieval and marginal distribution matching distillation, which enables learning a many-view student from a two-view teacher. Together, these allow Synchro to generate up to four views in real time from open-domain images or videos over long rollouts, with only a 1.3B backbone. The same model also supports applications such as sparse-view and panorama-based exploration, joint first- and third-person generation, and out-of-sight dynamics. Synchro matches or outperforms recent models in memory consistency, cross-view synchronization, and camera control. Strong length extrapolation also emerges, as Synchro sustains consistent 60-second single-view rollouts despite training on clips of up to 20 seconds.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.04228v1",
+  "identifiers": {
+    "arxiv": "2612.04228"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.04228v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.04228v1 的 32 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "Synchro把view也当作AR轴：每步只生成一个视角的chunk，其余已生成内容成为共享memory，再用两视角teacher的pairwise marginal DMD训练最多四视角student。值得看动态多视角生成的监督和检索接口；同步匹配与revisit一致性不是3D物理正确性，四路实时还需两张B200与轻量decoder。",
+    "motivationZh": "单/多观察者和重拍生成各自建模，难同时维护跨view同步与长时memory，还会扩大attention成本。",
+    "methodZh": "view-time generation order统一single/multiplayer与source-video reshooting。全局camera Q/K与frame-relative modulation连接场景坐标；learned selector保留fixed roots、同时间其它view和前chunk，再检索K帧。SyncOpenVid由4D-guided rerender构造pairwise同步数据；few-step student从随机view pairs获得DMD监督。",
+    "methodFlow": [
+      "单视角视频4D lifting与重拍构造同步pair，混合真实/模拟数据",
+      "view-time AR按合法顺序逐view/chunk更新共享KV memory",
+      "camera-aware selector固定关键frames并检索top-K历史",
+      "两视角teacher marginal DMD蒸馏多视角student，cached few-step生成"
+    ],
+    "experimentsZh": "Wan1.3B、368×640/16FPS、4latent-frame chunks、four-step、K24；124组20s多玩家，100 source-video cases，WorldMemBench与30场景double rotation，另有60s extrapolation probes。 结果（作者报告）：作者报告2→4view Sync45.3→44.8K、cross-memory50.4→49.2K；两视角revisit19.07dB。 (Table1–2 p.11)；作者报告两B200轻量decoder总63FPS，即四view各15.8FPS、约每秒更新一次；light decoder降低revisit PSNR0.25dB。 (Sec.2.5 p.8) 对照范围：Solaris/γ-World以相同backbone和数据重实现，ConsistWorld低分辨率上采样；WorldMemBench部分取官方leaderboard，不是所有方法同训练预算。 消融与诊断：同backbone/data/dense attention比较single、lockstep和view-time；pairwise DMD、camera注入、data、selector和K分别消融，移除早期记忆使revisit PSNR15.6→13.6。",
+    "insightZh": "将多观察者生成统一为单view context-conditioned步骤，以pairwise teacher降低多视角训练成本，并验证view-time顺序与检索记忆的作用。",
+    "evidenceZh": "每步单view chunk可读取任意已生成view/time，保留单view内时间因果顺序。 (Sec.2.1 Eq.1, Fig.2, pp.3–4) 不是同一时刻joint denoising所有views。；Stage1–3最多两view，Stage4 student rollout到四view、随机pair给teacher/critic评分。 (Sec.2.4 Eq.4–5, Fig.4, pp.6–7) pairwise matching对joint consistency是经验近似，不是唯一joint分布保证。；作者报告四view Sync44.8K matched pixels与revisit PSNR18.30；sparse attention 33.82s vs full52.85s/单B200四路20秒rollout。 (Table2 p.11; Table10 p.22) PSNR比较同pose生成内容，不能当作GT geometry精度。；SyncOpenVid未观测内容在各重拍view独立生成而可能冲突；cache随时间和view数线性增长。 (Sec.3 pp.8–9; Limitations p.26) 训练因此只配重拍view与自身source，不把合成group当真同步capture。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "跨view共享memory与两view监督扩展到动态多view生成，为动态3D生成的多视角prior提供具体机制。",
+    "caveatZh": "当前交互控制为camera poses，未验证键盘动作与在线prompt/style改变。；重拍数据继承生成器错误。；KV memory随rollout与view数线性增长，仅1.3B与有限训练预算。；最多四view与60s实验不支持无限时长/观察者扩展。；static memory强但dynamic memory仅中等；一致生成不等于物理或可编辑3D资产正确。；实时吞吐依赖两B200、tensor parallel与轻量decoder，不能推广到消费卡。"
+  }
+}

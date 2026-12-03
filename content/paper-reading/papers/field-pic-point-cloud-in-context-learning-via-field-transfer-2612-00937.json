@@ -1,0 +1,63 @@
+{
+  "id": "arxiv:2612.00937",
+  "slug": "field-pic-point-cloud-in-context-learning-via-field-transfer-2612-00937",
+  "collectedAt": "2026-12-03",
+  "title": "Field-PIC: Point Cloud In-Context Learning via Field Transfer",
+  "authors": [
+    "Chun Xie",
+    "Itaru Kitahara"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-segmentation",
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "keywords": [
+    "field transfer",
+    "point cloud ICL",
+    "part labels",
+    "correspondence"
+  ],
+  "abstract": "Point cloud in-context learning enables a single model to perform multiple tasks from example prompts. However, strong performance on training tasks does not establish whether a model can follow prompts that specify new operations or task combinations. We address this challenge with Field-PIC, which explicitly represents the demonstrated operation as a field specifying each point's displacement, whether it is retained, and its label. Learned point-to-point correspondences transfer the field to the query, providing a common mechanism for geometric changes, point deletion, and labelling. Using this formulation, a single model performs prompt-defined part removal and merging and combines separately learned tasks, pairing segmentation with denoising or reconstruction. We introduce ShapeNet In-Context Rules to evaluate prompt-defined editing and task composition. On this benchmark, Field-PIC outperforms existing in-context models, including variants retrained on the training data used for Field-PIC. It also improves reconstruction, denoising, and registration over prior methods on ShapeNet In-Context and two out-of-domain benchmarks. Code: https://github.com/xiechun298/Field-PIC | Project page: https://xiechun298.github.io/Field-PIC/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.00937v1",
+  "identifiers": {
+    "arxiv": "2612.00937"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.00937v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.00937v1 的 24 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "Field-PIC把示例编辑表示为逐点位移、存在性和label field，再以学到的对应关系迁移到query，使同一模型组合分割、删除和几何修复。作者报告joint denoise+seg mIoU 75.0对同数据PIC-Cat+RC的17.2；但prompt漏掉的part label上准确率仅3.9%，明显弱于DeformPIC的69.5%，规则跟随与类别先验之间有实质取舍。",
+    "motivationZh": "3D in-context任务往往各自建模操作，难把分割、删除和几何修改作为可组合规则迁移。",
+    "methodZh": "将global affine motion与local residual分开，prompt/query共享transformer后用不同geometry/attribute对应heads传递field并加corrections。remove code决定存在性，carriers补点。单任务训练混入25% random-code labelling，使part code不能仅由geometry猜出；冻结rule suite测试未训练删除、合并及joint任务。",
+    "methodFlow": [
+      "由prompt pair构造position/existence/attribute field",
+      "分离可选affine与local displacement",
+      "联合编码prompt/query并学习两类逐点对应",
+      "迁移field并加local corrections",
+      "nearest-code判断保留与label，carriers生成缺失点"
+    ],
+    "experimentsZh": "ShapeNet In-Context四任务，174,404 train/43,050 test pairs；五个rule任务各2K固定episodes，另ModelNet40/ScanObjectNN无训练域外评估。 结果（作者报告）：作者报告per-point segmentation mIoU 82.8，对DeformPIC 73.4；patch-level 85.7仍低于带prompt选择的部分方法。 (Table1, p.6)；作者报告part removal F1 88.3、crop F1 97.1、joint reconstruction+seg mIoU77.0。 (Table3, p.8) 对照范围：PIC-Cat/DeformPIC以同RC数据和原300epoch重训；PIC-Sep+RC不收敛被省略，点/patch评测和prompt优化方法需分开。 消融与诊断：去RC后rule性能大降而benchmark仍相近；去transfer损害denoise和规则；affine主要帮助registration。计算时间不是全面更快。",
+    "insightZh": "明确operation field取代task token和masked target预测；亮点是同一表示同时支持几何与label操作，random-code训练是必要条件，不能把任务组合收益只归给network架构。",
+    "evidenceZh": "geometry与attribute用独立对应，remove code和carrier统一删除/重建/分割输出。 (Sec.3, Eqs.1–5, pp.3–4; Fig.2, p.4) 可组合任务的共同接口有明确公式。；作者报告同随机code数据重训baseline后，joint denoise+seg仍为75.0对17.2 mIoU。 (Table3, p.8) 控制了额外训练数据，且区分benchmark任务与rule tasks。；作者报告19%测试episode含prompt未表示label，该子集Field-PIC为3.9%准确率。 (Appendix H, PDF p.16) 这一失败对开放类别或不完整编辑示例很关键。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接服务part-level promptable editing及segmentation，值得借鉴示例定义操作而不是仅选择预训练任务的表达方式。",
+    "caveatZh": "极稀疏33点输入丢细节，仍有残余噪点。；prompt中没有part label时无法可靠提供该label，需更灵活处理不完整prompt。；rule suite仍依赖共享operation参数、同category prompt/query与固定codebook，不等于任意3D程序推理。；geometric reconstruction/denoise主要为验证共同表示，不能据此声称生成高质量mesh或制造结构。"
+  }
+}

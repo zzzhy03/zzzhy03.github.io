@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.01125",
+  "slug": "anchor4d-geodesic-aware-attention-for-video-driven-mesh-animation-2612-01125",
+  "collectedAt": "2026-12-03",
+  "title": "Anchor4D: Geodesic-Aware Attention for Video-Driven Mesh Animation",
+  "authors": [
+    "Tianhang Cheng",
+    "Shenlong Wang"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "geodesic attention",
+    "surface anchors",
+    "mesh animation",
+    "flow matching"
+  ],
+  "abstract": "We aim to turn a static 3D mesh into a production-ready animated asset. To this end, we present Anchor4D, which animates a given mesh from a monocular video. It keeps the mesh's topology and per-vertex correspondence, and needs no skeleton or template. Existing motion latents can couple parts that merely touch, such as a hand resting on a hip, even with topology-aware vertex features. Yet a surface point moves with its neighbors along the surface. We therefore propose geodesic-aware attention, which uses component-aware surface anchors and biases attention scores by geodesic distance. A motion VAE built on this module compresses an animation into surface-anchored tokens and decodes them into mesh motion, and a flow-matching generator predicts these tokens from video. Anchor4D reduces VAE maximum per-vertex and L1 Chamfer errors by 53% and 17%, and generation trajectory error by 40% against the strongest baselines, taking about 4 s per clip. It also enables text-, image- and 3D-to-4D generation. Project page: https://tianhang-cheng.github.io/Anchor4D/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.01125v1",
+  "identifiers": {
+    "arxiv": "2612.01125"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.01125v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/Tianhang-Cheng/Anchor4D"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.01125v1 的 35 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "Anchor4D用mesh geodesic distance限制anchor attention，让空间上相近但表面上分离的部件独立运动；motion VAE加video-conditioned flow保持原topology与顶点对应。作者报告500 clips EPE5.00对fine-tuned R-DMesh8.39；但40%不是geodesic单项收益，超过Euclidean+connectivity的generation平均增益约3%，真实视频还依赖amodal completion和首帧mesh。",
+    "motivationZh": "Euclidean近邻可能把空间相近但表面不连通的部件耦合，导致video-driven mesh animation错误传递运动。",
+    "methodZh": "component-aware FPS选择512 surface anchors，edge-length shortest paths给attention加learned-bandwidth bias；跨component用带大penalty的Euclidean项。静态与motion两stream编码，decoder以anchor刚性/affine proposal混合成mesh trajectories。冻结Wan2.2特征与AllTracker feedback驱动four-step flow，长片段串接窗口，text/image-to-4D借外部H3先生成视频。",
+    "methodFlow": [
+      "按connected components选surface anchors并计算geodesic",
+      "静态mesh与相对trajectory编码成motion VAE latent",
+      "video特征与projected camera条件驱动flow",
+      "tracker correlation反馈修正后续denoise steps",
+      "geodesic decoder混合anchor motion为顶点轨迹",
+      "按窗口串接并保留input topology"
+    ],
+    "experimentsZh": "204K训练clips、1.17M generator windows；464 VAE与500 video-to-4D clips，8 sources、official Mesh4D/ActionBench、92 per-instance对比、15长序列和real-video集合。 结果（作者报告）：作者报告generation EPE5.00、novel-view IoU76.4%、4.4s/clip（GT首帧mesh），R-DMesh†为8.39/70.0%/9.1s。 (Table1, p.7)；作者报告VAE最大点误差1.96对4.14、CD-L1 0.285对0.342，但Last误差0.659差于baseline0.594。 (Table14, PDF p.21)；作者报告1M vertices需31s preprocessing+35s generation，24GB；4秒headline不适用于该分辨率。 (Appendix D.5, PDF p.28; Fig.24, PDF p.30) 对照范围：同数据fine-tune baseline、同latent规模/去camera-tracker对照较充分；不同family的GT geometry、mask/camera、best alignment及time accounting不同，不能简单总排名。GPT偏好不是human评审。 消融与诊断：geodesic vs Euclidean/connectivity/hop、FPS、loss、latent替换、tracker/camera、mesh误差/retessellation、seeds和steps；loss提升generability但部分损伤VAE重建。",
+    "insightZh": "相对topology feature/hop bias，连续surface distance更稳定地控制anchor-vertex联系及mesh density尺度。generator本身贡献大，latent与geodesic主要改善局部cross-talk和worst-case误差，不应将全系统40%降误差都归给新attention。",
+    "evidenceZh": "attention bias按edge-length geodesic衰减，disconnected parts有learned offset，VAE同时condition首帧mesh。 (Sec.3.1–3.2, Eqs.1–5, pp.2–4; Fig.2, p.3) latent携带motion而非重新生成shape。；作者报告500 clips generation EPE5.00对同数据fine-tuned R-DMesh8.39。 (Table1, p.7) 共享GT首帧mesh；baseline camera/tracker输入不同，补充提供去掉两者对照。；作者报告geodesic相对Euclidean+connectivity只降低generation EPE约3%，主要额外收益在same-component close-but-far pairs。 (Table19, PDF p.24; Tables17–18, PDF pp.22–23) 清楚分离组件连通性与真正surface-distance贡献。；真实DAVIS输入经过VACE amodal completion和image-to-3D mesh重建，文字展示的original video并非直接模型input。 (Fig.6, p.6; Appendix D.6, PDF pp.29–30) 不能把model结果说成不依赖预处理的真实单目恢复。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "对可编辑3D资产动画、分部件局部性与intrinsic geometric attention直接相关；保topology和vertex correspondence比自由Gaussian动态更易接入设计编辑。",
+    "caveatZh": "固定topology不能分裂/改变拓扑，fast motion会lag，串接窗口积累误差。；单视角depth与hidden parts弱约束，首帧mesh和completed video错误会传播。；大多数定量评估给GT首帧mesh；ARCTIC还给amodal mask与parts，不能当作无先验生成。；curated seam cleanup曾检查完整window，作者另给first-frame-only stitching对照；应用需依赖可获得的真实mesh connectivity。；现公开实现含inference/evaluation，training code/data及text-driven完整pipeline仍待发布。"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "arxiv:2612.03216",
+  "slug": "beers-unlocking-pixel-space-generation-in-pretrained-vision-language-model-2612-03216",
+  "collectedAt": "2026-12-03",
+  "title": "Beers: Unlocking Pixel-Space Generation in Pretrained Vision-Language Model",
+  "authors": [
+    "Yiqian Zhang",
+    "Xiangzhao Hao",
+    "Yi Song",
+    "Yichen Zhang",
+    "Zhenyu Zhang",
+    "Shijie Wang",
+    "Jiaxu Miao",
+    "Shuohuan Wang",
+    "Jun Yu",
+    "Junchi Yan"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "vlm-mllm",
+    "image-generation"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "keywords": [
+    "native pixel generation",
+    "detail bottleneck",
+    "masked reconstruction",
+    "unified VLM"
+  ],
+  "abstract": "Pretrained Vision-Language Models (VLMs) have demonstrated remarkable capabilities in visual understanding, yet extending these established foundations to image generation within Unified Multimodal Models (UMMs) remains challenging. Rather than relying on independent diffusion backbones or auxiliary VAE representations, we introduce Beers, an end-to-end UMM that directly preserves the native visual encoder and language backbone of a pretrained VLM, fully sharing multimodal computation across understanding, generation, and editing. To address the challenges of direct RGB prediction, we introduce a Dimension Bottleneck into the gated detail-residual pathway and append three Transformer blocks in the pixel prediction head. Furthermore, we construct a progressive training paradigm by incorporating Masked Image Reconstruction during pretraining and continuously co-training on instruction-based editing, which mitigates task conflicts, enables a smooth transfer from understanding to generation, and unlocks zero-shot generalization to multi-turn image editing. Extensive experiments demonstrate that Beers achieves state-of-the-art generation performance among UMMs of comparable scale while nearly fully preserving the VLM's understanding capabilities.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.03216v1",
+  "identifiers": {
+    "arxiv": "2612.03216"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.03216v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/ernie-research/Beers"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.03216v1 的 13 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "Beers保留Qwen3-VL的vision encoder与language backbone，新增0.5B pixel head直接生成RGB；用64维detail bottleneck抑制浅层shortcut，masked reconstruction缓和理解和生成训练冲突。作者报告10k步消融中理解均分从U+G的0.529恢复至0.615；值得略读native统一建模，但最终理解并非逐项保留，zero-shot多轮编辑只展示少量选例。",
+    "motivationZh": "现有VLM加入pixel generation时易破坏理解表征，浅层细节shortcut也会削弱语义控制。",
+    "methodZh": "针对VLM-native pixel generation，Beers让同一encoder和backbone在每步处理noisy target，pixel head融合semantic features和bottlenecked detail residual，并增加RGB-patch refinement。五阶段310k步联合理解、生成与编辑，后期包含真实multi-turn监督。基准支持文字渲染和生成能力，但编辑成绩未全面领先、跨论文judge不统一，Stage3的zero-shot多轮证据为定性示例。",
+    "methodFlow": [
+      "clean/noisy images→共享vision encoder与VLM backbone",
+      "semantic low-res features+64维bottleneck detail residual→HiGate",
+      "pixel head与3个refinement blocks预测clean RGB patches",
+      "pixel-space flow loss+understanding CE联合训练",
+      "Mask I2I warm-up→single-turn editing→multi-turn expansion/SFT"
+    ],
+    "experimentsZh": "Qwen3-VL-4B-Instruct+0.5B head，禁用DeepStack，五阶段310k updates；理解7个基准，生成Qwen-Image/OneIG/LongText，编辑ImgEdit/GEdit。 结果（作者报告）：作者报告Qwen-Image-Bench中英文Overall48.97/48.58，OneIG中文/英文0.535/0.545。 (Table 3, p. 7)；作者报告ImgEdit Overall3.66，GEdit中文/英文Overall7.18/7.07；多个baseline分数更高。 (Table 4, p. 8) 对照范围：含Janus/Show-o/Bagel/SenseNova及generation-only模型；Table4明确baseline来自论文、project或third-party，judge/inference可能不同，不能当同设置严格排名。 消融与诊断：Mask I2I为10k-step比较；patch refinement为generation-only matched settings；pixel-vs-latent比较同100k步，pixel文字渲染较好、latent alignment较好，存在trade-off。",
+    "insightZh": "核心是保留pretrained VLM-native visual pathway进行直接pixel denoising，用detail bottleneck约束生成shortcut并以masked image reconstruction连接理解与生成；并非单独扩一个diffusion backbone。",
+    "evidenceZh": "共享encoder与backbone处理clean理解输入或noisy生成输入，detail residual由1024降至64再回1024。 (Sec. 3.2, Eqs. (1)-(2), Fig. 2, pp. 3-4) encoder保留架构，但full training阶段参数会更新。；作者报告10k-step U-only/U+G/U+G+M的六基准均分为0.604/0.529/0.615。 (Table 5, p. 8) 支持masked reconstruction缓解task conflict，不等于最终模型全部理解分数无损。；最终Beers的OCRBench82.7、RealWorldQA66.8，对起点88.1、70.9下降。 (Table 2, p. 7) 作者表格同时包含保留与损失，应避免无条件使用nearly full retention。；zero-shot multi-turn结果使用Stage3选定的content-memory和version-backtracking示例。 (Sec. 4.5, Fig. 5, p. 9) Stage4已引入multi-turn数据，最终模型不是全程未见多轮监督。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "统一多模态底座的native visual encoding与generation共享是明确模型路线，值得跟进其对image editing和后续设计agent底座的影响；并非结构化2D设计结果。",
+    "caveatZh": "未单列limitations；最终理解多项下降，不能宣称完全保留backbone能力。；zero-shot多轮只给选定案例，没有系统成功率与失败分布。；编辑跨论文judge和推理设置不统一。；pixel-native路径的部署成本和相对latent模型的匹配算力优势未完整测量。"
+  }
+}

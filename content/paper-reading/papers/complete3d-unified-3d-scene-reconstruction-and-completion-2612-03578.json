@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.03578",
+  "slug": "complete3d-unified-3d-scene-reconstruction-and-completion-2612-03578",
+  "collectedAt": "2026-12-03",
+  "title": "Complete3D: Unified 3D Scene Reconstruction and Completion",
+  "authors": [
+    "Zirui Wang",
+    "Weikai Huang",
+    "Jieyu Zhang",
+    "Xiang Li",
+    "James M. Rehg",
+    "Zhongzheng Ren"
+  ],
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.RO"
+  ],
+  "topicIds": [
+    "3d-generation",
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "observed free unknown",
+    "decoded preservation",
+    "scene completion",
+    "pseudo targets"
+  ],
+  "abstract": "Robot simulation and embodied AI require complete, faithful 3D environments, yet occlusions and limited viewpoint coverage leave real-world captures incomplete. Reconstruction methods recover observed surfaces but offer limited completion, while completion methods risk altering observed geometry. We present Complete3D, a unified framework for reconstruction and completion from captured or image-predicted point clouds, with optional posed images and layout guidance. Complete3D combines three innovations. First, it integrates spatially aligned multimodal evidence to distinguish observed surfaces, observed free space, and unknown regions. Second, decoded-space preservation objectives constrain structure, geometry, and appearance generation in observation-supported regions while allowing learned priors to complete unknown space, without additional inference-time optimization. Third, privileged teacher-student adaptation uses predictions from richer observations to train on sparse real captures without treating incomplete scans as complete ground truth. Using image-predicted point clouds, Complete3D reduces observed-region Chamfer distance relative to GenRecon by 22.6% on ScanNet++ and 44.4% on Replica, while increasing unobserved-region recall by 7.1 and 7.2 percentage points, respectively. By enabling point-goal navigation in completed scenes, Complete3D turns incomplete captures into functional simulation environments for embodied AI.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.03578v1",
+  "identifiers": {
+    "arxiv": "2612.03578"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.03578v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.03578v1 的 16 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "Complete3D把“看见的surface”“确认的free space”和unknown分开：前两者进入decoded-space preservation，只有未知区域由生成prior补全。作者报告8-view ScanNet++上observed CD由GenRecon的0.0730m降到0.0565m、unobserved recall由0.797升到0.868；最值得借鉴的是证据区域与可生成区域的边界，而非把完整场景当成真实房间。",
+    "motivationZh": "场景completion容易把已观察surface、确认free space与unknown混在一起，生成prior可能覆盖真实证据。",
+    "methodZh": "以GenRecon为底座，用point endpoint和ray carving建立surface/free/unknown证据，联合DINO多视图特征与可选layout，在冻结decoder输出空间施加结构、几何与颜色preservation。teacher以更丰富观测生成并筛选伪目标，student从稀疏输入学习。室内ScanNet++与Replica支持保留已见区域并补全未知区域的联合收益；layout为oracle，点先验有理想深度版本，导航只在模拟中验证。",
+    "methodFlow": [
+      "partial points/rays→surface/free/unknown与reliability",
+      "posed RGB DINO features+optional layout→对齐条件grid",
+      "flow transformer预测scene chunk latent",
+      "训练时冻结decoder计算观测区域preservation",
+      "rich-observation teacher筛选伪目标→sparse student适配",
+      "重叠chunks采样并拼成完整textured mesh"
+    ],
+    "experimentsZh": "合成SAGE-10k/HSSD训练，654 ScanNet++ train场景适配；50 ScanNet++ val与17 Replica测试；GenRecon backbone冻结主体+rank8 LoRA，12 steps/stage，L40S约2.6–2.7分钟/scene且不含point estimation。 结果（作者报告）：作者报告8-view overall CD在ScanNet++由0.0916降至0.0754m、Replica由0.1065降至0.0648m。 (Table 1, p. 5)；作者报告120场景6000模拟PointNav episodes中，8/32 views的SR为89.2%/95.4%；同32 views下GenRecon与本作SPL均为91.8%。 (Table 4, p. 8; Table 10, PDF p. 15) 对照范围：比较DA3/VGGT/LingBot-Map/Murre经统一TSDF及GenRecon；PC Prior使用同相机理想无噪深度，layout使用GT实例框，需要与estimated分支区分。 消融与诊断：Table3在固定下游generator和cached structure的条件下分别测试modalities、preservation、teacher adaptation；几何和材质stage实验不全相同，不能将所有差异归单因素。",
+    "insightZh": "重点是将partial evidence同时用于conditioning和decoded-space preservation，并以privileged teacher–student适配避免把不完整实扫误当完整GT；不是仅新增一个多模态输入分支。",
+    "evidenceZh": "unknown区域不承受preservation penalty，surface与free-space由ray证据区分。 (Sec. 3.1-3.2, Eqs. (1)-(4), p. 4) 把观测约束和生成自由度写成不同空间域。；teacher使用32 views、full scan及oracle layouts，筛选后监督更弱输入student。 (Sec. A.2, PDF pp. 12-13) 更丰富的teacher输入不应写成test-time可用条件。；作者报告ScanNet++8-view observed CD 0.0565m、unobserved recall 0.868，对应GenRecon为0.0730m和0.797。 (Table 2, p. 7) 采用estimated points，10cm recall阈值及共同visibility划分。；partial scan可视化保留灰色实扫与仅未知区域的生成补片，不全是raw generator的保真。 (Sec. B.2, PDF p. 15; Fig. 4, p. 7) assembly显式保留输入与剔除邻近/已知free-space生成顶点。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接支持3D Generation中的observed-preserving completion；其证据域划分也适用于编辑时保护已确定几何，但未直接验证LEGO或制造约束。",
+    "caveatZh": "depth/pose误差可能误放surface或carve穿过物体，thin structures尤其敏感。；teacher双层surface可能通过筛选；合理completion未必等于真实未见房间。；roughness/metallicity不由单一照明照片充分约束。；只在ScanNet++适配，导航为frozen depth policy模拟，未验证真机器人迁移。；几何评价先cull到reference15cm envelope，不能视为全部自由空间hallucination都计入CD。；生成场景导航好于带扫描洞的reference不代表真实物理空间更正确。"
+  }
+}

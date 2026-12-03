@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.02684",
+  "slug": "logicdirector-enforcing-temporal-composition-in-text-to-video-generation-2612-02684",
+  "collectedAt": "2026-12-03",
+  "title": "LogicDirector: Enforcing Temporal Composition in Text-to-Video Generation",
+  "authors": [
+    "Yujiang Pu",
+    "Zixu Cheng",
+    "Shaogang Gong",
+    "Handong Zhao",
+    "Yu Kong"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "temporal predicates",
+    "fuzzy logic",
+    "latent search",
+    "attention evidence"
+  ],
+  "abstract": "Accurately rendering temporal composition is fundamental to text-to-video (T2V) generation. While recent efforts incorporate temporal structure for long-horizon coherence, the intrinsic temporal understanding capability of T2V models remains underexplored. We observe that current models still struggle to respect canonical operators such as before and after, usually accompanied by missing entities and incorrect action binding. In this work, we propose LogicDirector, a test-time guidance framework that enforces temporal composition through executable logical specifications. By translating text prompts into first-order logic constraints over attention-derived evidence, LogicDirector constructs a neuro-symbolic verifier to evaluate noisy latent states during diffusion sampling for entity grounding, action binding, and temporal adherence. To enforce these constraints without expensive gradient-based optimization, we introduce a gradient-free Best-of-n latent search strategy, which preserves the model's native diffusion dynamics while steering logical satisfaction. To systematically study operator-level temporal composition, we curate TempBench, a diagnostic benchmark spanning four canonical relations, together with a hierarchical evaluation protocol that disentangles entity existence, event realization, and temporal correctness. Experiments on CogVideoX and Wan 2.1 demonstrate that our method significantly improves temporal composition while maintaining visual fidelity. Code will be released at our project page.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.02684v1",
+  "identifiers": {
+    "arxiv": "2612.02684"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.02684v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/actionlab-cv/LogicDirector"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.02684v1 的 29 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "LogicDirector把prompt解析为entity/action/temporal predicates，用cross-attention近似证据计算fuzzy logic loss，再在早期denoising中比较原latent与re-noised候选。作者报告Wan1.3B严格temporal成功率13.0%→24.5%；这个可执行specification接口值得略读，但attention不是视觉事实保证，prompt enhancement已达24.0%，身份变换和“只画结果不画动作”仍常见。",
+    "motivationZh": "视频生成难遵从before/after等时间关系，单纯prompt增强没有显式可检查的关系目标。",
+    "methodZh": "GPT4.1将二事件prompt转成before/after/until/then及action-entity映射；attention的top-k activation和coactivation作为existence/binding证据，以product fuzzy logic定义时序loss。无需gradient backprop，在前10denoising steps每步做3轮、每轮1个扰动候选加原latent的local search。TempBench200prompts与其他bench支持有限时间顺序改善；多数输出仍不满足严格关系，部分VBench dynamics下降。",
+    "methodFlow": [
+      "prompt→GPT4.1解析entities/actions/temporal spec",
+      "T2V attention聚合→soft存在与绑定证据",
+      "fuzzy logic构造existence/binding/relation loss",
+      "估计clean latent并按原schedule重新加噪采候选",
+      "早期denoising以最低logic loss候选继续采样",
+      "外部hierarchical verifier区分实体/动作/时间成功"
+    ],
+    "experimentsZh": "TempBench200 prompts，每operator50；CogVideoX2B、Wan2.1 1.3B，前10steps n1/K3，六RTX6000 Blackwell；Qwen3-VL32B Thinking外部评分，200videos人工验证。 结果（作者报告）：作者报告人工验证的entity/event/temporal逐项classification agreement93.27%/75.25%/80.50%。 (Table 8, p. 18)；作者报告TC-Bench总体TCR8.667→14.000%，TCscore0.6750→0.6845，但background TCscore略降。 (Table 11, p. 22) 对照范围：10模型benchmark与best-of-seed/LLM prompt enhancement比较；商业系统数据只是本benchmark报告，非所有当前模型排行。judge本身20%左右temporal误差，不能将Srel视为无误human truth。 消融与诊断：累计existence/binding/relation与n/K/T扫描；existence-only可能鼓励静态实体，过强search反而退化。threshold和relation/backbone-specific权重经经验调整，未提供无调参跨模型保证。",
+    "insightZh": "以明确predicate接口连接生成内部attention和可执行关系约束，再用selection代替昂贵latent gradients；贡献是结构化test-time verifier/search，不是形式化保证视频满足逻辑。",
+    "evidenceZh": "existence与binding由attention proxy构造，BEFORE/THEN/UNTIL为不同时间聚合规则。 (Secs. 3.1-3.2, Eqs. (1)-(10), pp. 4-6) 这些soft逻辑只作用模型激活，不是对最终视频真值的证明。；原latent也参加候选，n=1仍有比较；过宽/深search会产生结构shortcut。 (Sec. 3.3, Eqs. (11)-(12), p. 6; App. C, pp. 19-20) best-of-n命名中的n只计新增proposal。；作者报告平均Srel在Cog2B10.5→17.5%、Wan1.3B13.0→24.5%。 (Table 3, p. 8) Srel分母含全部prompt，要求两事件均存在再判关系，绝对成功率仍低。；作者报告Wan prompt enhancement24.0%/124s，LogicDirector24.5%/169s，组合27.5%/174s。 (Table 9, p. 20) 与实用强baseline差距很小，不能只引用相对原模型翻倍。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "可给视频设计agent提供entity/action/order的结构化检查接口，把需求编译成可执行proxy并在生成时搜索；迁移价值在接口，不在保证视频逻辑正确。",
+    "caveatZh": "existence shortcut可把一个对象变成另一个，缺少temporal identity constraint。；event可变成最终状态，未真正展示transition。；关系顺序不等于因果后果，例如浇水后营火未灭。；有限window search与短视频容量限制复杂multi-event任务。；注意力和视觉事实不等价，verifier分数可被shortcut优化。；prompt enhancement已接近本方法，缺少大规模配对不确定性报告来证明0.5pp差异。；可执行规范适合迁移设计agent，但实际agent workflow未直接测试。"
+  }
+}

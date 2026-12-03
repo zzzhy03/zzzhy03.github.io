@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.00794",
+  "slug": "proxycam-extreme-view-video-reshooting-with-proxy-representation-2612-00794",
+  "collectedAt": "2026-12-03",
+  "title": "ProxyCam: Extreme-View Video Reshooting with Proxy Representation",
+  "authors": [
+    "Seonggwan Ko",
+    "Cunjian Chen",
+    "Tien-Tsin Wong"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation",
+    "visual-design-agents"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "proxy program",
+    "video reshooting",
+    "Three.js",
+    "camera control"
+  ],
+  "abstract": "We propose ProxyCam, a proxy-conditioned framework for video reshooting under extreme viewpoint changes. This requires accurately inferring how scene content appears from a new viewpoint and synthesizing previously unseen regions while preserving consistency with the source video. Existing camera-conditioned methods struggle to infer target-view structure from ambiguous geometric cues, while reconstruction-based methods provide insufficient guidance in regions missing from the recovered geometry. We find that coarse proxies composed of basic 3D primitives provide sufficient structural and motion guidance to reposition source content in target views and consistently synthesize previously unseen regions, without requiring detailed scene reconstruction. We use an off-the-shelf multimodal large language model to construct animated proxies from the source video, and render them along the source and target camera trajectories. To support training, we construct a proxy dataset pairing source and target proxy videos with their corresponding videos. We then fine-tune a pretrained video model with LoRA on this dataset to establish associations between source content and target views, even under extreme viewpoint changes. Extensive experiments demonstrate that ProxyCam generates faithful extreme-view videos with significantly more accurate camera control than existing methods. We further analyze how proxy simplification and perturbation affect camera control, and demonstrate how proxy completion controls the content of newly revealed regions.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.00794v1",
+  "identifiers": {
+    "arxiv": "2612.00794"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.00794v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.00794v1 的 10 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "ProxyCam以可编辑primitive program代替不完整point-cloud warp：MLLM对源视频拟合animated proxy，再同时渲染源/目标视角条件给H3-LoRA。作者报告DAVIS/Pexels相机RPE-R为0.446°，低于Holo4D的0.858°；价值在粗结构与新区域语义控制，但不是恢复了真实未见表面，proxy生成时间也未纳入统一端到端比较。",
+    "motivationZh": "极端新视角下point-cloud warp缺少未见区域和完整动态结构，难以提供稳定重拍条件。",
+    "methodZh": "π3先估depth与source cameras，coding agent用Three.js primitives表达scene layout、contact和motion并比较render后修订。source video提供appearance、source proxy建立representation对应、target proxy约束新视角。用11,977组paired video/proxy训练H3 attention LoRA，30步推理仅前20步注入target proxy以减轻粗几何纹理泄漏。",
+    "methodFlow": [
+      "估计source depth与camera trajectory",
+      "MLLM生成并render-refine animated primitive program",
+      "沿source与target相机渲染成对proxy videos",
+      "source video与双proxy共同condition H3-LoRA",
+      "前期proxy引导结构、后期视频prior补细节和未见区域"
+    ],
+    "experimentsZh": "4 H200训练rank32 attention LoRA 2K步；124 DAVIS/Pexels extreme-view pairs与25 Panoptic source-target pairs，49帧、672×384。评估π3 camera errors、VBench、human box/pose与3D一致性。 结果（作者报告）：作者报告DAVIS/Pexels RPE-R 0.446°对Holo4D 0.858°，VBench质量79.27对78.30。 (Table2, p.6)；作者报告Panoptic F-score为0.629，超过90°视角为0.500，对Holo4D分别0.439和0.260。 (Table3, p.7)；作者报告source proxy移除后camera误差上升；单primitive/monochrome版本仍能生成但结构和颜色帮助相机控制。 (Tables4–6, pp.7–8) 对照范围：比较camera-conditioned、point-cloud、track-based多种方法，但不同底座与推理配置的影响不能混为proxy因果收益；source-appearance consistency与未见区域真实正确性不同。 消融与诊断：same-backbone输入、proxy结构/单primitive、颜色、translation/rotation/scale扰动；semantic completion主要是定性meeting-room示例。",
+    "insightZh": "将源/目标同一programmatic proxy作为中间reference连接appearance与geometry；同底座point-cloud替换与移除source proxy消融支持该接口，而非仅靠更强H3底座。",
+    "evidenceZh": "MLLM以depth/camera为空间参考构建Three.js proxy，比较source render后自动修订；闭合primitive可表示未见区域。 (Sec.3.1, Fig.2, pp.3–4) 输出是粗结构与trajectory程序，不是完整真实scene reconstruction。；source和target proxy连同source appearance共同训练H3 attention LoRA，target proxy仅前20/30步使用。 (Secs.3.2–3.4, p.4) 明确模型、输入与注入时间条件。；作者报告同H3底座改为point-cloud条件或移除source proxy后，相机rotation误差由0.643增至1.039/0.943。 (Table6, p.8) 同底座输入消融比跨模型VBench更能支持proxy表示贡献。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "动态3D生成可借鉴primitive program作为可编辑几何控制面，再将纹理/细节交给生成prior；代理scene completion提供具体主线迁移，而非泛泛视频能力。",
+    "caveatZh": "MLLM构建proxy增加preprocessing时间，尚需降低开销。；视频与proxy主要来自有限场景，Panoptic仅5场景25对；相机评测依赖π3估计。；新增区域由先验补全，语义合理不等于真实形状或物理正确；粗proxy也不能证明接触细节。"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.02631",
+  "slug": "vista-cad-vision-informed-structured-text-to-parametric-cad-with-deterministic-verification-2612-02631",
+  "collectedAt": "2026-12-03",
+  "title": "VISTA-CAD: Vision-Informed Structured Text-to-Parametric CAD with Deterministic Verification",
+  "authors": [
+    "Mohammed Musthafa Rafi",
+    "Aditya Balu",
+    "Adarsh Krishnamurthy"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.GR"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "parametric CAD",
+    "symbolic IR",
+    "deterministic verifier",
+    "render residual"
+  ],
+  "abstract": "Large language models (LLMs) can generate parametric CAD programs from text and images, but the generated programs often contain geometric errors. These errors can be made worse by self-correction loops, in which a vision-language model (VLM) inspects a render of the generated part and revises the program. We therefore present VISTA-CAD, a system in which a VLM proposes edits to a CAD program but does not evaluate them. VISTA-CAD first generates an initial program by identifying the components of the reference part, describing the part in an intermediate representation with symbolic dimensions, and compiling it into an editable CAD program. The initial program is then refined in an iterative loop, in which a VLM proposes edits after comparing renders of the generated and reference parts from fixed camera views. The edits are evaluated by a deterministic judge, which computes a per-view score of the agreement in silhouette, edges, and appearance between the edited part and the reference. An edit is accepted only if the average score over the views improves and no view's score decreases by more than a user-defined tolerance. Programs from other generators can also be refined in this loop if their output can be rendered. We test VISTA-CAD on the NopSCADlib and ABC benchmarks in OpenSCAD and on the BenchCAD Vision2Code benchmark in CadQuery. On these benchmarks, VISTA-CAD reaches a higher voxel intersection over union (IoU) with the reference part than one-shot LLM generation, although on ABC the initial programs already reach this higher IoU. Refinement reaches the highest IoU with the average score as the acceptance criterion and the lowest with a VLM verdict, to which the per-view tolerance cannot be applied. On BenchCAD, where programs are generated from four views of a part, the IoU of VISTA-CAD from a single view is not significantly lower than from all four.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.02631v1",
+  "identifiers": {
+    "arxiv": "2612.02631"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.02631v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.02631v1 的 21 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "VISTA-CAD把VLM限定为修改提案者：结构化IR生成CAD后，用固定视角silhouette/edge/appearance的确定性score和逐视图容差决定是否接受编辑。作者报告NopSCADlib refinement IoU由0.4798升到0.5656，但ABC从0.4279变0.4174、增益不显著；最值得深读的是可审计的acceptance test与2D proxy仍可能损伤3D的边界。",
+    "motivationZh": "VLM提出的CAD编辑缺少可重复acceptance test，外观平均分提高也可能掩盖局部视角或3D结构退化。",
+    "methodZh": "系统由CRAFT多阶段symbolic IR编译与可接收任意renderable初始程序的refinement组成。每轮VLM根据reference、candidate、signed residual提出最多两项代码修改，deterministic judge计算固定相机下的加权silhouette/edge/SSIM分数，只有均分增加且每view下降不超容差才更新。OpenSCAD/CadQuery实验支持若干数据集收益；完整21页正文和supp同时记录proxy反例、失败、API cost及小样本ablation不确定性。",
+    "methodFlow": [
+      "text/reference views→component reasoning与symbolic JSON IR",
+      "编译OpenSCAD/CadQuery并执行repair得到初始程序",
+      "固定相机render与signed residual定位缺失/多余材料",
+      "VLM生成best-of-2编辑提案并render",
+      "deterministic mean-score margin+per-view tolerance接受或保留原程序",
+      "独立offline alignment与3D scorer报告结果"
+    ],
+    "experimentsZh": "NopSCADlib485、ABC100、BenchCAD stratified106以及30part single-view/ablation；GPT5.2 reasoning+GPT4o compilation/repair，另same-backbone GPT5.6 Sol比较；最多5轮、2proposals，epsilon0.003/delta0.06。 结果（作者报告）：作者报告NopSCADlib refinement paired gain+0.086 IoU，95%CI[+0.070,+0.102]；ABC refinement无显著收益。 (Sec. 5, p. 8)；作者报告BenchCAD强backbone paired gain+0.182 IoU-score，95%CI[+0.116,+0.247]，同时tokens约48k/part对one-shot3.6k。 (Sec. 5, p. 10; Table C.1, PDF p. 18) 对照范围：OpenSCAD one-shot仅text而系统另有reference images，输入与compute不匹配；BenchCAD同input/same-backbone更有力。external leaderboard不同split仅作背景。single-view官方优势很大部分来自orientation，aligned后显著缩小。 消融与诊断：full-scale acceptance criteria有控制；30part组件去除效应大多小于4次同设置run均IoU的0.044范围，不能把residual/temperature/per-view各自作用写成已统计证实。",
+    "insightZh": "将编辑提议与接受判断解耦，把可执行CAD闭环的更新规则固化为deterministic多视图检验；关键是更新规则与审计，而不是宣称render proxy等同真实几何。",
+    "evidenceZh": "更新需平均score增加至少epsilon且任何view下降不超delta，accepted编辑仅保证2D proxy不退。 (Sec. 3.5, Eq. (2), p. 6) 3D diagnostic gauge只写audit、不参与接受。；作者报告完整NopSCADlib generation/full IoU0.4798/0.5656，ABC0.4279/0.4174。 (Tables 1-2, p. 8) OpenSCAD IoU/CD只均于成功score样本，失败另列success rate。；作者报告同backbone BenchCAD106 parts中one-shot/full IoU-score0.426/0.608。 (Table 5, p. 11) official score失败计零，不能与OpenSCAD成功样本均值混用。；deterministic mean相对VLM comparator的NopSCADlib IoU0.5656对0.5222，但comparator也失去per-view condition。 (Table 3, p. 10; App. D.2, PDF p. 18) judge类型与per-view条件效应无法完全分离。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接关联视觉设计agent的proposal/verification分工、可执行IR与可回退编辑，对CAD或其他可render结构设计闭环有具体启发。",
+    "caveatZh": "只看已知camera的rendered views，隐藏internal void不可判断，photo/sketch须先注册。；依赖初始拓扑，有限轮编辑难修根本错误；OpenSCAD/CadQuery无工业feature history。；2D score增可使3D IoU降；仍有large regressions。；缺少compute-matched best-of-N baseline，组件ablation样本不足。；editability按数值参数数目计，不等于有效工程参数或制造合法性。；PDF data availability指向idealab-isu/VISTA-CAD，但本次公开网页404，未确认公开实现，不提供Code link。"
+  }
+}

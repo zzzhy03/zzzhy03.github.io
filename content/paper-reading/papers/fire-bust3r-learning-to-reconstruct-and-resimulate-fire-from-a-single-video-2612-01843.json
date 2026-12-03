@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.01843",
+  "slug": "fire-bust3r-learning-to-reconstruct-and-resimulate-fire-from-a-single-video-2612-01843",
+  "collectedAt": "2026-12-03",
+  "title": "Fire-Bust3r: Learning to Reconstruct and Resimulate Fire from a Single Video",
+  "authors": [
+    "Tobias Sautter",
+    "Jan-Niklas Dihlmann",
+    "Hendrik P. A. Lensch"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "Pyro fields",
+    "resimulation",
+    "sparse VAE",
+    "source estimation"
+  ],
+  "abstract": "We present Fire-Bust3r, a method that recovers an editable 3D fire from a single video of a real fire. It outputs the fields of a production fire solver (flame, temperature, smoke density, velocity and source region), so the fire can be rendered from novel viewpoints, edited and simulated further. No previous method recovers such a solver state from a single video: single-view methods reconstruct smoke and accurate fire capture so far required several calibrated cameras. Reconstructing fire in 3D is severely underconstrained, because flames are emissive, translucent and turbulent. A single image leaves their depth unobserved. We learn the missing depth from the solver's output fields themselves. We simulated 400 fires (100,000 states) and train a generative model on their compressed fields. Conditioned on image features lifted along the camera rays, it generates the full 3D state of the fire, including the depth that the camera never saw. At test time, a fire-specific differentiable renderer guides the sampler towards the input view while the learned prior fills in the unseen depth. In an inverse simulation step, we drag the flame back along the predicted velocity into the source region to improve the predicted source. We then estimate the solver parameters from the video's motion and shape. Fire-Bust3r outperforms single-view smoke reconstruction and image-to-3D baselines and it resimulates fires from stock footage. The result is either the 3D fields of every frame or a full simulation that is ready to be used and edited.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.01843v1",
+  "identifiers": {
+    "arxiv": "2612.01843"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.01843v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.01843v1 的 24 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "Fire-Bust3r从单视频恢复Houdini Pyro可用的flame、temperature、smoke、velocity与source，再用back-drag和五次analysis-by-synthesis估solver参数。它值得精读的是把重建结果变成能继续仿真和编辑的状态；作者报告17个真实火焰的held-out-view IoU0.634，但深度来自生成prior，resimulation追求相似形状和运动，并非逐帧重播真物理。",
+    "motivationZh": "单视频火焰重建若只输出外观，难以继续仿真、编辑或连接production solver。",
+    "methodZh": "用400个生产火焰模拟训练sparse field VAE和两阶段flow model，图像DINO features沿相机ray lift到3D。十帧共同生成稀疏结构与fields，fire-specific可微renderer在采样中指导输入view，side silhouette supervision约束depth。Back-drag沿预测velocity反向把flame沉积到source，并从video预测参数后五次solver refinement，输出VDB fields或可继续运行的simulation。",
+    "methodFlow": [
+      "400个Houdini Pyro模拟编码为sparse solver fields/latents",
+      "十帧flame/smoke/base masks及DINO tokens沿ray lift为3D条件",
+      "structure DiT与latent U-Net生成fields，renderer和upright prior校正采样",
+      "沿velocity back-drag完善隐藏source，回归并refine solver参数",
+      "导出VDB与production simulation，按新wind/source/shader编辑"
+    ],
+    "experimentsZh": "400fires/100k states，四类fire；GoF17个三camera真实fires、VfxDB129个未见production volumes、stock footage。每十帧window共同恢复；sampling约7.1秒/输出帧，参数refine约5分钟/clip。 结果（作者报告）：作者报告GoF IoU0.634对SmokeSVD0.442，LPIPS0.349对0.501；VfxDB softIoU0.261对0.226。 (Tables 2-3, PDF pp. 6-7)；作者报告前0.5秒resimulation held-out behavior distance1.91，对SmokeSVD mean-velocity3.62；flicker仍只有真实约0.53-0.57。 (Table 6, PDF p. 8) 对照范围：比较SmokeSVD、Franz和opaque image-to-3D baselines；无其他single-view完整fire simulation系统，SmokeSVD resim是作者用其velocity做advection，不是原方法官方fire pipeline。 消融与诊断：去renderer guidance、mask lift、structure stage和image lift均测试；去structure可改善某LPIPS却严重破坏3D overlap，说明单图像指标不足。source/back-drag与solver参数的相关细节见补充实验。",
+    "insightZh": "贡献不是再次生成好看的fire video，而是从单view输出完整production-solver状态及source/参数接口。sparse latent flow和generative prior已有，back-drag把隐藏source恢复与下游simulation连接是关键新增机制。",
+    "evidenceZh": "生成的fields含flame、temperature、density、velocity和signed-distance source，直接对应Houdini Pyro。 (Secs. 3.1-3.2, Figure 3, PDF pp. 3-5) 此项基于论文证据；本项目未独立复现。；Back-drag把flame沿预测velocity反向6solver frames，结合base/voxel confidence恢复source；参数经五次simulation refine。 (Sec. 3.2, Eqs. 2-3, PDF pp. 5-6) 此项基于论文证据；本项目未独立复现。；作者报告17个GoF真实fires，给middle camera并在另外两个camera评分，IoU0.634、LPIPS0.349。 (Table 2, PDF p. 6) 此项基于论文证据；本项目未独立复现。；129个未见VfxDB volumes上softIoU0.261；实际3D恢复仍远离GT，生成depth具有歧义。 (Table 3, PDF p. 7) 此项基于论文证据；本项目未独立复现。；resimulation仅支持static source的rising fire，guidance用固定color ramp，超出训练范围质量下降。 (Sec. 5, PDF p. 8) 此项基于论文证据；本项目未独立复现。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "从观测到可编辑、可执行动态3D资产的具体接口，直接支持3D Generation而非只有NVS；sparse field prior与solver-state约束值得借鉴。",
+    "caveatZh": "fixed color ramp未建模camera curve，颜色亮度不完全匹配。；depth来自prior，错误时呈layered volume。；resimulation为rising/static-source fire，不支持moving gas torches。；只用五次simulation refinement；smoke恢复弱于flame。；训练范围外薄或远火焰在side view可能破碎。；单view无法唯一恢复depth、source和耦合solver参数；可仿真不等于识别真实物理。；受限四类production simulations与fixed-camera假设，不能泛化成任意combustion tomography。；paper首页只给project URL，未确认public实现，暂不提供Code link。"
+  }
+}

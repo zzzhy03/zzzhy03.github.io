@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.01457",
+  "slug": "redraft-don-t-resample-when-test-time-compute-scales-in-generative-3d-reconstruction-2612-01457",
+  "collectedAt": "2026-12-03",
+  "title": "Redraft, Don't Resample: When Test-Time Compute Scales in Generative 3D Reconstruction",
+  "authors": [
+    "Xinrun Li",
+    "Jianyun Xu",
+    "Xingliang Liu",
+    "Xianming Zeng",
+    "Su Wang",
+    "Varun Ojha",
+    "Yang Long"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation",
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "sparse structure editing",
+    "render review",
+    "rollback",
+    "test-time compute"
+  ],
+  "abstract": "Generative 3D reconstruction completes geometry that the input never shows, from a single image of an object to a multi-view capture of a real room. Its structural errors, such as a missing leg or an extra slab, look plausible until the output is laid over the images. Language models reliably improve when they spend more inference compute to check and revise an answer, but this test-time scaling has not been studied systematically in generative 3D reconstruction. We compare resampling with selection, noise search, test-time alignment and VLM judges at matched generator calls against ground-truth geometry, on SAGE objects with SAM 3D and Hunyuan3D-2 and on SAGE and ScanNet++ rooms with GenRecon. On SAM 3D, selecting among samples saturates after a few samples. The generator's prior rarely holds a much better structure, and a VLM judge is near chance between samples, which differ mostly in small errors spread over the surface. We propose Redraft, which spends this compute on edits instead of samples. A VLM edits the generator's sparse structure, the frozen second stage decodes each edit, and the VLM reviews the result against the image before keeping it or rolling back. On 100 SAGE objects at 16 generator calls, Redraft with gpt-6-astra raises full-surface F-score at 5 cm from 60.8 to 73.0, 5.6 points above the strongest method without a VLM. The same VLM choosing among samples scores 10.5 points below Redraft, so the gain comes from the structures Redraft decodes. On 30 test rooms, including six real scans, Redraft is the only method that significantly improves on the room generator's output. The protocol and code of all compared methods will be released; interactive results and session replays are at [xr-lee.github.io/redraft-demo](https://xr-lee.github.io/redraft-demo/).",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.01457v1",
+  "identifiers": {
+    "arxiv": "2612.01457"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.01457v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.01457v1 的 25 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "Redraft让VLM改generator自己的sparse structure，再经冻结decoder生成mesh、对照输入review并rollback。作者报告100个SAGE objects的F5从60.8到73.0，说明改proposal比给相似samples打分更有效；但等generator calls不等总compute，gpt-6-astra平均API约33美元/对象，房间整体只增0.5points，顺序loop在16calls也未显著胜过更便宜的parallel edits。",
+    "motivationZh": "test-time采样扩展常受candidate coverage与selection gap限制，重复打分不一定能生成缺失结构。",
+    "methodZh": "将test-time scaling拆成candidate coverage和selection gap。VLM读取target overlay、free-view render和estimated-depth projection工具，对64^3 structure做移动、缩放、增删primitive等操作；frozen第二stage将粗编辑decode回模型的surface manifold。每次decode后accept/continue/reject/rollback，16iterations结束返回last accepted mesh。",
+    "methodFlow": [
+      "从冻结SAM3D或GenRecon得到initial sparse structure和mesh",
+      "VLM查看input overlay/free views，用depth工具定位结构错误",
+      "对voxel structure做bounded增删、平移或缩放",
+      "冻结第二stage重新decode该structure",
+      "对照输入与已接受mesh审阅，接受/继续/拒绝/rollback，输出last accepted state"
+    ],
+    "experimentsZh": "100SAGE furniture objects/25rooms，前10objects作development后freeze；40object ablation含10development并另报30post-freeze；30rooms含6real scans；100SA-3DAO photographs。16second-stage calls，F5/F2与room-cluster bootstrap。 结果（作者报告）：作者报告same VLM作Best-of-N judge62.5，Redraft73.0；16call coverage79.6，64sample oracle75.8。 (Table 2, Figure 3, PDF pp. 5-6)；作者报告90post-freeze objects上Redraft72.7，比最强非VLM高7.1points[3.0,11.5]。 (Appendix A, PDF p. 12)；作者报告SA-3DAO camera-frame Fscore25.5对17.9，但official aligned F@1%反而降低3.9points。 (Table S6 and Sec. E, PDF p. 19) 对照范围：含depth/agreement sampling、noise search、GenIA、VLM selection、parallel edits和多VLM。Hunyuan3D无可编辑structure仅做resampling；supplement另有TRELLIS.2和VIGA。总GPU/API不等预算。 消融与诊断：edit/review/sequential/decoder、random matched edits、VLM能力、起点与预算分别检验。16callparallel depth-fit edits在40objects与Redraft差1.8points但区间跨零；不能宣称逐步交互不可替代。",
+    "insightZh": "核心是编辑generator内部可解码结构，而非从同prior反复采样或直接脚本改mesh。coverage/selection分解和GT-geometry等calls协议使机制可诊断；render review/rollback本身已有，且sequential loop对parallel的优势有限。",
+    "evidenceZh": "VLM编辑sparse structure，decoder生成surface；每次decode后可accept、continue、reject或rollback，GT从不提供给agent。 (Sec. 4, Figure 2, PDF pp. 4-5) 此项基于论文证据；本项目未独立复现。；作者报告F5 73.0，对最强非VLM67.4高5.6points，95%room-cluster interval[1.9,9.7]；F2差值并不显著。 (Table 2 and Sec. 5.2, PDF pp. 5-6) 此项基于论文证据；本项目未独立复现。；40object ablation中直接mesh编辑为64.2、decoded Redraft71.4；random edits更差，open VLM亦低于initial generator。 (Tables 4-5, PDF p. 8) 此项基于论文证据；本项目未独立复现。；作者报告whole-room F5从67.6到68.1，仅+0.5points；SA-3DAO经pose/scale alignment后shape并未提高。 (Table 3, PDF p. 7; Limitations, p. 8; Table S6, p. 19) 此项基于论文证据；本项目未独立复现。；预算只匹配generator calls，GPU与API另计；gpt-6-astra每对象33美元、room39.9美元，Fable2.48美元且不同prompt。 (Sec. 3, PDF p. 3; Table S3, p. 17) 此项基于论文证据；本项目未独立复现。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接命中3D设计agent的可编辑结构状态、generator约束与视觉反馈；coverage/selection诊断适合借鉴到设计验证。",
+    "caveatZh": "房间收益小，细粒度错误低于VLM分辨率。；closed VLM有效，open Qwen无收益甚至恶化。；需可编辑structure stage；不直接适用vector-set generator。；重复runs平均一致但单object会波动。；parallel one-shot edits在16calls可匹配且更便宜。；matching generator calls不是等成本，33美元/对象不能用Fable2.48美元代替gpt主结果预算。；部分改善来自placement/extent，aligned shape与精细几何未统一提升。；有10development objects，虽然post-freeze复核保持方向，完整main表并非全部严格blind。；代码尚待发布，demo/session replay不能当可运行实现。"
+  }
+}

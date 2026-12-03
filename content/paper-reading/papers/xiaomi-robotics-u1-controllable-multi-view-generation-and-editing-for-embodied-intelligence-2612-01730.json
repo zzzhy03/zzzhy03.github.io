@@ -1,0 +1,92 @@
+{
+  "id": "arxiv:2612.01730",
+  "slug": "xiaomi-robotics-u1-controllable-multi-view-generation-and-editing-for-embodied-intelligence-2612-01730",
+  "collectedAt": "2026-12-03",
+  "title": "Xiaomi-Robotics-U1: Controllable Multi-View Generation and Editing for Embodied Intelligence",
+  "authors": [
+    "Xinghang Li",
+    "Jiahang Cao",
+    "Jun Guo",
+    "Jingen Qu",
+    "Jiaxi Song",
+    "Hang Lai",
+    "Qiwei Li",
+    "Long Qian",
+    "Yingbo Tang",
+    "Hongyu Yan",
+    "Xiaoshen Han",
+    "Xi Chen",
+    "Kangchen Lv",
+    "Yueze Wang",
+    "Zhengshen Zhang",
+    "Nan Sun",
+    "Jiayi Chen",
+    "Futeng Liu",
+    "Mengzhen Liu",
+    "Wanli Peng",
+    "Yunhong Wang",
+    "Caoyu Xia",
+    "Diyun Xiang",
+    "Hangjun Ye",
+    "Heng Qu",
+    "Huaping Liu",
+    "Tao Kong"
+  ],
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-02",
+  "venue": "arXiv v2",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.RO"
+  ],
+  "topicIds": [
+    "image-generation"
+  ],
+  "primaryTopicId": "image-generation",
+  "keywords": [
+    "multi-view editing",
+    "autoregressive tokens",
+    "GRPO",
+    "scanAR"
+  ],
+  "abstract": "Visual diversity is essential for learning robot policies from limited demonstrations, but language-controlled editing must preserve fine details and consistency across robot cameras. We present Xiaomi-Robotics-U1, a 34B-parameter autoregressive model for embodied multi-view editing. To our knowledge, U1 is the first general embodied editor to support shape-preserving transfer, replacement, addition, removal, and spatial movement through a single interface that takes multi-view images and an instruction and returns edited multi-view images. This extends style transfer conditioned on intermediate representations to a broader range of scene edits. We train U1 jointly on editing, state-conditioned multi-view scene generation from robot proprioception and scene descriptions, and general image synthesis. This teaches the model robot arm configurations and cross-camera geometry. We then refine editing control with VLM-rewarded GRPO and self-distillation. On a 336-case benchmark scored by Gemini 4 Argon, U1 achieves the highest scores for instruction following (6.75/10) and multi-view consistency (6.54/10) among nine general editors, including Nano Banana 2.1 and GPT-Image-2.5-Sunburst. Co-training XR-1 policies on edited observations without downstream filtering raises out-of-distribution success from 4.4% to 16.3% across 12 simulated generalization tasks in RoboDojo and from 11.1% to 82.2% across five real-robot tasks, with 1-8 hours of demonstrations per real-robot task. The augmented policies also follow instructions more reliably under visual shifts, selecting target objects while ignoring distractors. Code and checkpoints are available at https://robotics.xiaomi.com/xiaomi-robotics-u1.html.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.01730v2",
+  "identifiers": {
+    "arxiv": "2612.01730"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.01730v2"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-U1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.01730v2 的 43 页PDF主文、相关补充与关键图表核验。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "Xiaomi U1以同一AR token stream联合多相机RGB编辑和state-conditioned scene generation，按head→双wrist顺序解码，并用仿真/自蒸馏和VLM奖励保持同一场景的跨视角改动。作者报告336case一致性6.54/10，OOD机器人成功5/45→37/45；值得略读一致多视角编辑与数据筛选，但单judge分数、少量physical trials和单图scanAR提速不能推广为通用3D资产或时序生成保证。",
+    "motivationZh": "机器人多相机图像的独立编辑容易改变同一场景的跨视角对象身份、布局与动作语义。",
+    "methodZh": "34B Emu3.5底座直接将source triplets、instruction与target visual tokens串联，联合robot state JSON和scene descriptions训练，保留细节胜过仅depth中间表示。模拟样本有physics/visibility检查，teacher/self-distilled编辑经VLM与规则筛选；GRPO按五准则奖励再自蒸馏。scanAR改为首行causal、后续row-parallel预测，减少visual steps。核心证据是robot camera域下的编辑与offline augmentation，不是持续视频或真实mesh编辑。",
+    "methodFlow": [
+      "多view RGB+edit instruction→统一AR prefix",
+      "head→left/right wrist顺序生成一致target tokens",
+      "simulated/teacher/self-distilled数据经physics与VLM规则筛选",
+      "joint state-conditioned scene/T2I/X2I训练+GRPO",
+      "offline edits与原demonstrations混合训练policy",
+      "scanAR以row-parallel factorization降低单图解码延迟"
+    ],
+    "experimentsZh": "170源SFT mixture10k steps/1024 packed8K sequences，GRPO130steps×128prompts×8rollouts；336multi-view edit cases来自7robot datasets；RoboDojo12tasks/每split75rollouts，physical5tasks1–8h demos。 结果（作者报告）：作者报告12task Random success4.4%→16.3%，Clean24.6%→24.4%；保持平均ID不等于每任务均不退化。 (Table 12, p. 31)；作者报告单H20、512²单image scanAR端到端57.17→4.37s，editing Avg6.56→6.28，memory约72GB未减少。 (Table 6, p. 23) 对照范围：general editors以三view拼图输入，U1原生triplets；部分API拒绝样本从该模型均值排除。state-generation对GPT-Image只定性且条件接口不同。downstream没有同设置其他generator augmentation比较。 消融与诊断：最终对SFT有GRPO改善，scanAR质量/效率对比；没有完整去state-co-training或去各数据源的controlled ablation，不能独立归因geometry收益给单一任务。",
+    "insightZh": "主要贡献是统一直接RGB multi-view edit接口、embodiment/state共同训练和数据闭环，避免几何中间图丢细节；scanAR是独立的条件独立因子分解与适配，不证明全部联合训练组件各自贡献。",
+    "evidenceZh": "目标三view按head/left/right顺序解码，后view同时读source与已生成target，以保留source细节和frustum一致性。 (Sec. 2.1, Eq. (1), pp. 3-5) 多视角一致通过模型与数据学得，不是显式3D资产约束。；无需downstream filtering不代表训练数据无筛选，distilled/simulated pairs经过多层VLM、physics、pose和visibility检查。 (Sec. 2.1, Fig. 4, pp. 5-6) 区分构建generator训练数据的筛选与policy augmentation是否再筛选。；作者报告IF6.75/OP6.38/MVC6.54/Avg6.56，Nano Banana对应6.68/6.74/6.15/6.52。 (Table 3, p. 15) 单Gemini judge，overall仅0.04差；OP仍落后。；作者报告五任务OOD成功5/45变37/45，ID10/15变13/15。 (Fig. 17, Table 5, p. 21) 总120physical trials，每任务每policy只有9OOD和3ID。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "具体transfer机制是受控对象增删移动和shape-preserving多view编辑，可为3D资产编辑提供一致视角监督与筛选思路；范围目前是robot camera域。",
+    "caveatZh": "original-content preservation仍是限制。；跨view一致性尚需拓展到时间维度，physical fidelity与更广robot/camera setups留待验证。；训练reward与benchmark共用单Gemini4 judge，缺少独立human与几何误差校验，小分差不可靠。；保留动作标签的augmentation只使用不改task/contact语义的子集，不包括随意move/remove被操纵目标。；scanAR13.1倍只测单图512²，不是整三view editing或robot policy吞吐。；对通用3D资产multi-view监督的迁移尚未直接评测。"
+  }
+}
