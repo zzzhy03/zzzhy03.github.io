@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.05770",
+  "slug": "chance-constrained-flow-optimization-2612-05770",
+  "collectedAt": "2026-12-06",
+  "title": "Chance-Constrained Flow Optimization",
+  "authors": [
+    "Zifan Wang",
+    "Riccardo De Santi",
+    "Michael M. Zavlanos",
+    "Andreas Krause",
+    "Karl H. Johansson"
+  ],
+  "publishedAt": "2026-12-03",
+  "updatedAt": "2026-12-03",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "math.OC"
+  ],
+  "primaryTopicId": "image-generation",
+  "topicIds": [
+    "image-generation"
+  ],
+  "keywords": [
+    "chance constraints",
+    "generative optimization",
+    "dual calibration",
+    "KL regularization"
+  ],
+  "abstract": "Adapting pre-trained diffusion and flow models to optimize downstream utilities is central to their real-world deployment. Existing steering methods typically optimize average rewards or impose constraints on average properties. However, downstream requirements often concern the probability of generating samples that meet particular criteria, which cannot be represented by average rewards or constraints. To address this gap, we propose Chance-Constrained Flow Optimization (CCFO), a distributional steering framework that maximizes expected reward while explicitly controlling the probability of constraint satisfaction. For such a constrained optimization problem, we theoretically derive a closed-form expression for the optimal dual variable, which allows to directly characterize the optimal distribution. This characterization decomposes CCFO into a scalable two-stage procedure: a lightweight dual variable estimation and a single entropy-regularized fine-tuning step via a specific pseudo-reward. By decoupling dual estimation from model fine-tuning, CCFO achieves a computational cost comparable to that of standard expected-reward fine-tuning methods. Experiments on 2D illustrative examples, high-dimensional text-to-image generation, and protein sequence design establish that CCFO achieves better reward feasibility tradeoffs than state-of-the-art baseline methods.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.05770v1",
+  "identifiers": {
+    "arxiv": "2612.05770"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.05770v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.05770v1 的 35 页PDF主文、补充及实际核验图表。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "CCFO利用单个binary chance constraint的闭式dual，先估计可行与不可行的reward-weighted mass，再以feasibility bonus微调生成器，直接控制样本达标概率。作者报告SD3.5-Medium OCR0.789、aesthetic达标90.67%；适合略读并考察制造约束生成，但保证只针对理想分布，实际solver、稀有可行样本与oracle误差均有风险，论文没有fabrication实验。",
+    "motivationZh": "平均reward或signed constraint会让好样本补偿失败样本；该文希望直接约束生成分布落入可行集合的概率，同时保留原reward偏好与pretrained分布的KL正则。",
+    "methodZh": "定义feasible indicator及目标达标概率1-beta；从pretrained model采样，估计可行B与不可行A的指数reward加权质量；以alpha乘非负log odds计算dual multiplier；用原reward加indicator bonus执行一次KL-regularized fine-tuning；实际solver不精确时可校准multiplier或平滑indicator，再以hard event验收",
+    "methodFlow": [
+      "定义feasible indicator及目标达标概率1-beta",
+      "从pretrained model采样，估计可行B与不可行A的指数reward加权质量",
+      "以alpha乘非负log odds计算dual multiplier",
+      "用原reward加indicator bonus执行一次KL-regularized fine-tuning",
+      "实际solver不精确时可校准multiplier或平滑indicator，再以hard event验收"
+    ],
+    "experimentsZh": "2D finite-grid理想分布；SD3.5-Medium+DiffusionNFT，19648训练与1018测试prompts，2GH200、50updates、512平方、10step，64乘16预采样。蛋白TrpB389长度、15可变位点，1000updates/RTX5090。 作者报告T2I OCR0.789、feasibility90.67%；Gated FT为0.617和93.20%，并非所有指标都由CCFO领先。（Table1 p.7; Table5 p.29）；作者报告蛋白predicted fitness0.392、feasibility82.30%、distinct feasible-and-hit142，pLDDT92.34仍低于pretrained92.46。（Table2 p.9） 对照：对照CFO、Gated FT及作者改造的reward-augmented CGM-relax。图像主表称4096样本，附录写1018乘4rounds，计数表述不一致；同training预算不等于完整校准成本相同。 消融：beta/q扫描显示达标与reward折中，kappa/alpha改变训练和多样性；蛋白反馈dual与smooth surrogate缺少完整独立消融。",
+    "insightZh": "chance constraint写为indicator expectation本身不是新贡献；具体创新是利用单个binary event结构推导闭式dual，并给出mixture、采样估计及oracle误差的目标分布界。",
+    "evidenceZh": "闭式解要求alpha>0、beta在0与1之间、指数reward可积以及feasible support B>0。（Theorem1 pp.3-4; App.A pp.13-19）无feasible校准样本时要求继续采样，不保证任意神经solver精确达标。；理论TV界依赖relative mass estimation及reward-weighted oracle disagreement，严格概率要求放大oracle误差。（Propositions2-4, pp.5-6,17-19）有限样本界还要求指数reward有界，未包含solver误差。；作者报告OCR0.789及feasibility90.67%，CFO为0.782与89.26%。（Table1 p.7）单表差距有限，OCR是partial-credit而非exact-match；需同时看Pareto sweep。；蛋白fitness为20个MLP ensemble预测，训练每40步反馈调整dual并平滑indicator。（App.C.3 pp.31-32; Table2 p.9）没有wet-lab验证，该实验也不是完全固定dual的一次性算法。；将可制造性判定作为indicator可形成概率约束目标，但需要可靠oracle与足够可行support。（Theorem1 pp.3-4; limitations p.10）这是fabrication迁移设想，论文没有制造实验。",
+    "whyRelevantZh": "具体迁移是把fabrication-ready生成的硬条件转为概率约束目标，避免平均penalty掩盖失败尾部；属于方法迁移，尚未验证制造应用。",
+    "caveatZh": "闭式结构只适用于单个binary chance constraint，多约束dual会耦合。；理论针对理想target，实际solver可能需要额外校准。；控制联合分布概率，不保证每prompt或每sample可行。；制造迁移未评测，稀有feasible mass会提高校准成本。；蛋白结论为oracle预测，图像依赖自动aesthetic与OCR。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  }
+}

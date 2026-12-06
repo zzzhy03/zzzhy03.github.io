@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.05608",
+  "slug": "prproducer-automated-video-creation-with-a-human-like-creative-workflow-2612-05608",
+  "collectedAt": "2026-12-06",
+  "title": "PRProducer: Automated Video Creation with a Human-Like Creative Workflow",
+  "authors": [
+    "Tingshu Mou",
+    "Jiayu Li",
+    "Xincheng Shuai",
+    "Wei Cheng",
+    "Yixiao Fang",
+    "Xianfang Zeng",
+    "Yuchen Zhang",
+    "Yiying Yang",
+    "Tiehua Zhang",
+    "Gang Yu",
+    "Xingjun Ma"
+  ],
+  "publishedAt": "2026-12-03",
+  "updatedAt": "2026-12-03",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "editable video project",
+    "tool-use supervision",
+    "hierarchical composition",
+    "render feedback"
+  ],
+  "abstract": "Video creation is a creative process central to applications such as advertising, marketing, and digital storytelling. However, building an automated system that faithfully translates user intentions into editable video projects remains challenging. Although recent approaches employ video generation models and multimodal large language models to assist video creation, they often simplify professional editing workflows, limiting control over composition and subsequent editing. To address these limitations, we introduce PRProducer, an automated video creation system that follows the creative workflow of professional editors. Through four specialized components, PRProducer collects assets based on user instructions, organizes them into a nested sequence hierarchy, and formulates editing guidance for each asset according to the available content and editing goals. Conditioned on this guidance and the current composition, it predicts and executes tool calls to progressively compose an editable video project. To equip the system with tool-use capabilities, we construct CreativePR, a dataset of 10,504 video projects with annotated operation traces spanning diverse creation tasks and visual styles, enabling the model to learn professional editing procedures. Extensive experiments demonstrate that PRProducer outperforms existing methods across diverse video creation and composition tasks, enabling non-specialists to create high-quality, editable videos.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.05608v1",
+  "identifiers": {
+    "arxiv": "2612.05608"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.05608v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.05608v1 的 46 页PDF主文、补充与关键图表核验；数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "PRProducer将10,504个Premiere工程解析成asset insertion轨迹，用sequence hierarchy与五字段guidance协调布局、时间和effects，Qwen3.5-9B LoRA每步读取metadata/render再发tool calls，保留可编辑PRPROJ。作者报告held-out composition0.7526、20query人评7.48/9。值得深读专业文件→typed tool监督；但执行器只是近似Premiere的simulator，5种transition API不参与FFmpeg渲染，且没有render-input消融或长视频证据。",
+    "motivationZh": "从用户意图生成视频常丢失可编辑工程结构，粗粒度拼接不能表达细致空间布局、时间关系和animated effects。",
+    "methodZh": "自动创作视频往往止于合成像素或粗粒度拼接。CreativePR由付费项目/模板填充、工程metadata与intermediate renders解析、定性guidance生成三阶段构建，10,493个可解析工程含653,489sequences与2,074,176clips。推理时AssetCollector规划/取得素材，EditPlanner结合全序列内容生成每asset的功能、时间、空间、关系、效果指导；PREditor依据当前素材、metadata与render自底向上插入，并由46tool接口的simulator执行与重新render。训练的9B LoRA是参数级操作预测器，不是从头训练video diffusion。",
+    "methodFlow": [
+      "专业PRPROJ→补全素材、解析hierarchy/attributes/keyframes与intermediate renders",
+      "工程证据+captions→定性五字段guidance及asset-insertion tool-call监督",
+      "用户需求→shared style与nested sequence资产计划→素材检索/生成",
+      "EditPlanner全局协调每asset的function/time/layout/relations/effects",
+      "PREditor读取asset+当前metadata/render/guidance→tool calls",
+      "ToolExecutor更新与render→下一asset，child-before-parent构建可编辑PRPROJ"
+    ],
+    "experimentsZh": "PREditor基于Qwen3.5-9B，冻结vision encoder/aligner，language线性层LoRAr8/alpha32，64 HW910 NPUs训练6830steps、batch64；AssetCollector/EditPlanner采用DeepSeek-V4.1。200个10–12秒短宣传query由两VLM评分，20query由5位专业creator盲评；116 project/841sequence/8089step组成held-out composition集；另评400 GenAD广告scenarios。 结果：作者报告creation VLM7.94、human7.48，对Qwen-MM-Edit分别7.44、6.62；人评只覆盖20queries。 (Table 1, p. 7; Appendix D, p. 23)；作者报告composition Avg .7526，对DS Editor .4426及Qwen-MM-Edit .2995；无guidance降至.6095，无metadata降至.5493。 (Tables 2-3, pp. 7-8)；作者报告GenAD Avg75.93，对文献Co-Director68.5；该比较使用[39]报告基线，且额外采用Wan2.6生成shot素材。 (Table X, p. 27) 对照范围：比较workflow、code/skill agent、T2V和同资产guidance下替换PREditor的DS变体。T2V输出缺editable timeline，任务接口不完全等价；GenAD基线沿用外文献而非统一重跑。主要creation证据是10–12秒模板式短视频，人评样本少，无长片或任意Premiere操作覆盖。 消融：去掉guidance与metadata均退化，支持语义计划和显式project state；没有去掉render观察、hierarchy、数据规模或非近似Adobe executor的对照，不能把增益全部归因于视觉feedback，也未证明任意错误可自修复。",
+    "insightZh": "关键在专业project state到可复现typed editing actions的监督映射，以及sequence-level语义guidance与step-level数值执行解耦；不是换个UI包现成生成器。与静态PSD工具agents类似，但显式引入时间、keyframes与nested sequence。循环主要是逐步插入后观察，而非任意回退重写或已验证的多轮self-correction。",
+    "evidenceZh": "CreativePR从付费templates/projects提取metadata和lower-track-first intermediate renders，以GT clip属性构造tool-call轨迹；guidance不照抄具体数值。 (Sec. 3.1, Fig. 3, pp. 3-4; Appendix A.4-A.5, pp. 16-17) 按原文限定该结论，未独立复现。；PREditor每步输入asset与当前metadata/render/guidance，自底向上完成child sequences，再插入parent；更新render用于下一个asset。 (Sec. 4.1-4.4, pp. 5-7; Algorithm 2, p. 20) 按原文限定该结论，未独立复现。；作者报告200query VLM均分7.94/9，相比Qwen-MM-Edit7.44；5位专业creator在20query盲评的人均分7.48 vs6.62。 (Table 1, p. 7; Appendix D, pp. 22-24) 按原文限定该结论，未独立复现。；作者报告841sequences/116 held-out projects的composition均分.7526，相比DS Editor .4426、Qwen-MM-Edit .2995。 (Table 2, p. 7; Appendix E, Table IX, p. 24) 按原文限定该结论，未独立复现。；执行器使用Premiere式接口的simulator，部分presets为近似实现；5种transition operations带dagger且不由FFmpeg renderer执行。 (Sec. 4.5, p. 7; Table XII caption, p. 39; operations26-30, p. 42) 按原文限定该结论，未独立复现。；realism维度VLM与human的PLCC仅.229、SRCC .094，低于overall .851/.772。 (Table VII, p. 24) 按原文限定该结论，未独立复现。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接研究agent如何将可编辑设计层级、render观察与typed工具操作相连；专业工程→轨迹监督、定性计划→数值参数执行可迁移到SVG/layer/CAD工具agents。本文不训练通用视频生成foundation model。",
+    "caveatZh": "执行器为遵循Premiere接口的simulator，若干presets仅近似实现。；工具表中的五种transition operations不在FFmpeg-based renderer执行。；VLM realism评分与human相关性较弱（PLCC.229/SRCC.094）。；主要实验是短宣传片和模板/项目重构，不能推广为长时叙事或完整专业后期工作流。；缺少render-input消融和主动纠错成功率；逐step观察不等于能识别并回退此前错误。；数据来自三个付费网站，论文未具体说明完整公开数据和素材授权范围，复现仍待公开实现。；第一页有Code/Project Page标签，但未取得可核验的公开代码URL，不生成Code link。；部分transitionAPI不可渲染且effects近似，需独立核查真实Premiere工程round-trip兼容。"
+  }
+}

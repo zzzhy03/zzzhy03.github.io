@@ -1,0 +1,75 @@
+{
+  "id": "arxiv:2612.05871",
+  "slug": "genesispi-bidirectional-attention-and-multi-teacher-distillation-for-embodied-spatial-reasoning-2612-05871",
+  "collectedAt": "2026-12-06",
+  "title": "GenesisPi: Bidirectional Attention and Multi-Teacher Distillation for Embodied Spatial Reasoning",
+  "authors": [
+    "Fan Yang",
+    "Yipu Wang",
+    "Han Wang",
+    "Shurong Zheng",
+    "Zhaowen Li",
+    "Yidong Ma",
+    "Jiang Shao",
+    "Hao Wu",
+    "Chaoyang Zhao",
+    "Ming Tang",
+    "Feng-Long Xie",
+    "Xu Tang",
+    "Feilong Chen",
+    "Xiaolong Zheng",
+    "Jinqiao Wang"
+  ],
+  "publishedAt": "2026-12-03",
+  "updatedAt": "2026-12-03",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "keywords": [
+    "primitive decoding",
+    "Gated DeltaNet",
+    "spatial grounding",
+    "on-policy distillation"
+  ],
+  "abstract": "Embodied spatial reasoning requires vision-language models to interleave language with visual grounding primitives such as points, boxes, and trajectories. Autoregressive decoding produces these primitives one coordinate at a time, so each coordinate is committed before the rest of its primitive has been modeled and decoding steps grow with primitive length. Recent methods let these coordinates attend to each other by editing the attention mask. Hybrid backbones such as Qwen3.5, however, interleave gated linear-attention layers with full attention at a 3:1 ratio, and the linear-attention layers carry a recurrent state rather than an attention matrix, so mask editing leaves three quarters of the layers causal. We present GenesisPi, 4B, 9B, and 27B embodied spatial reasoning models built on Qwen3.5. Its Primitive Bidirectional Attention (PBA) edits the mask in full-attention layers and, in Gated DeltaNet layers, rewrites the query of each coordinate position so that it exactly reads the state at the end of its primitive, with no additional parameters or extra recurrent pass. All coordinates of a primitive are then predicted in one parallel step. To unify tasks with different output formats, Spatial Multi-Teacher On-Policy Distillation (Spatial MOPD) first transfers localization knowledge from a grounding teacher through a forward-KL warm-up, then distills task-specialized teachers into one student on its own rollouts. For the 4B model, PBA reduces generation time from 320 ms with autoregressive coordinate decoding to 110 ms (2.9 times) while improving ScanRefer and RefSpatial-Bench by 4.4 and 7.0 points, and extending bidirectionality to linear-attention layers adds 1.3 and 3.5 points over mask editing alone. GenesisPi-27B averages 79.0 across ten spatial understanding and reasoning benchmarks, 6.1 points above GPT 6 Astra.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.05871v1",
+  "identifiers": {
+    "arxiv": "2612.05871"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.05871v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.05871v1 的 37 页PDF主文、补充与关键图表核验；数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "GenesisPi把point/box/trajectory作为完整primitive：full attention改mask，Gated DeltaNet以query变换加future-write correction精确读取primitive末态，再一次预测所有坐标并causal replay更新上下文。作者报告4B生成阶段320→110 ms，ScanRefer38.4→42.8；适合深读混合attention下的结构化空间输出。但坐标几何合法性仍由学习获得，2.9倍排除视觉编码与prefill，MOPD消融比较整套recipe而非等算力KL方向。",
+    "motivationZh": "混合linear/full attention中仅改mask不能使多数层看见完整空间primitive，逐坐标AR又增加延迟与局部不一致。",
+    "methodZh": "Qwen3.5的3:1 Gated DeltaNet/full-attention hybrid使普通mask编辑只能覆盖四分之一层。PBA保留原state recurrence，把各坐标query变换为可在当前state读取primitive-end state的形式，并加上后续writes的校正；masked coordinates带不同位置编码，不读取真实坐标或未来文本。推理在完整primitive内并行填坐标，再恢复prefix并causal replay。Spatial MOPD先以grounding teacher forward-KL暖身，再按任务将student rollout路由给专门GRPO teacher做reverse-KL surrogate训练，形成4B/9B/27B统一空间模型。",
+    "methodFlow": [
+      "RGB与指令→统一text/control-tag/1001-bin coordinate序列",
+      "primitive type与waypoint count确定masked coordinate block",
+      "Full PBA改可见性；Linear PBA重写query并加future-write correction",
+      "并行预测坐标→恢复cache并causal replay→继续文本/下一个primitive",
+      "joint SFT→grounding forward-KL warm-up→task-routed multi-teacher OPD"
+    ],
+    "experimentsZh": "75 public source sets共9.31M样本/13.95B effective tokens，1epoch joint SFT，16K packing和最多1024visual tokens/image；4B/9B/27B在grounding、10项spatial reasoning、ego interaction和Habitat closed-loop navigation评测。4B posttraining teacher task routing，约230K student rollouts；同硬件BF16 batch1测生成时延。 结果：作者报告4B all-layer PBA生成时延110ms，对AR320ms；ScanRefer+4.4、RefSpatial+7.0点，相比full-only PBA再+1.3/+3.5点。 (Table 4(a), p. 8)；作者报告Spatial MOPD final4B RefCOCO88.3/CV-Bench84.8/MindCube90.6；standard MOPD对应81.4/76.1/87.6。 (Table 4(b), p. 8)；作者报告27B spatial average79.0，而GPT6 Astra低thinking72.9；27B在ERQA60.7仍低于75.8。 (Tables 2-3, pp. 7-8) 对照范围：包含Qwen3.5 base、开放embodied models与闭源API指定thinking配置。部分外部grounding/ego结果直接取前文，未统一重跑输入；AR与PBA比较同时改变attention visibility和decoding，full-only与all-layer才更接近隔离linear层作用。 消融：4B四种attention/decoding配置、SFT后MixRL/MOPD/Spatial MOPD以及nested data subsets均有；warm-up与standardMOPD共享teacher和rollout量但batch/额外warmup不同，MixRL约459Krollouts。F.10给出float64参考核检验，PBA在16K训练额外约11%时间/3GiB，不是零计算开销。",
+    "insightZh": "区别于仅改full-attention mask的LocateAnything式block decoding，核心是保持delta-rule原更新顺序的精确primitive-end读出，不增加参数或第二次反向state pass。MOPD把共享grounding暖身接到多teacher task routing，但route并不消除共享参数冲突，实际clip/floor surrogate也不等于理想reverse-KL的精确梯度。",
+    "evidenceZh": "在scalar-gated DeltaNet中query不进入state recurrence，因此可重写query并加future-write correction，恢复primitive-end readout。 (Sec. 3.2, Eq. (3)-(4), p. 4; Appendix F.4, Eq. (17)-(21), pp. 22-23) 按原文限定该结论，未独立复现。；坐标共享prefix与全部masked positions，不读取当前GT坐标；selected coordinates会经causal replay更新两类attention cache和convolution history。 (Secs. 3.2-3.3, pp. 4-5; Appendix F.7 and G.1, pp. 23-24) 单步预测不等于整段生成只做一次forward：至少masked prediction与replay两pass。；作者报告4B all-layer PBA对AR的ScanRefer38.4→42.8、RefSpatial42.8→49.8；对full-only再增1.3和3.5点。 (Table 4(a), p. 8) 按原文限定该结论，未独立复现。；作者报告320→110ms在L20X、BF16、batch1上包括masked prediction、cache恢复、replay与tags/text生成，但排除vision encoding和prefix prefill。 (Table 4(a), p. 8; Appendix E.2, p. 20) 按原文限定该结论，未独立复现。；Spatial MOPD对standard MOPD的三项优势为6.9/8.7/3.0点，但两者batch不同，warm-up额外开销；不隔离KL方向等算力效应。 (Table 4(b), p. 8; Appendix D.5, p. 19; H.2, p. 25) 按原文限定该结论，未独立复现。；作者报告27B十项spatial benchmark平均79.0，对比GPT6 Astra low-thinking72.9；这是不同定义指标的未加权均值。 (Table 2, p. 7; Appendix E.3, p. 21) 按原文限定该结论，未独立复现。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "完整point/box/trajectory作为原子输出并在hybrid backbone内恢复双向交互，可直接启发视觉设计agent的空间工具参数和结构化primitive生成；本文实际验证是grounding与embodied任务，未验证SVG/CAD设计生成。",
+    "caveatZh": "坐标在共享PBA表征下独立选择，x1<x2等几何一致性靠学习而非硬约束。；rewrite显式开销随primitive长度为O(m²(dk+dv))；不由pass数推出恒定开销或渐近加速。；channel-wise gates可在代数上推广，但实现与性能未评测；现有实现不支持context parallelism。；作者将MOPD比较限定为完整recipes，未提供隔离KL方向的等算力结论或误差条。；3D grounding在多frame RGB输出box后借dataset camera transform计算metric，不等于模型显式取得metric camera输入或生成可制造3D资产。；9.31M混合数据中的来源域与benchmark定义不同，平均79.0不是逐样本统一准确率。；appendix多数任务图是训练GT或conceptual示意，不是model预测；不能拿这些图支持真实robot执行。；代码与checkpoints承诺upon publication释放，当前PDF未给可验证仓库。"
+  }
+}

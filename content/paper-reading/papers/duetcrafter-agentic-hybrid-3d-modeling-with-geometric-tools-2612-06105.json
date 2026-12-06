@@ -1,0 +1,71 @@
+{
+  "id": "arxiv:2612.06105",
+  "slug": "duetcrafter-agentic-hybrid-3d-modeling-with-geometric-tools-2612-06105",
+  "collectedAt": "2026-12-06",
+  "title": "DuetCrafter: Agentic Hybrid 3D Modeling with Geometric Tools for High-Fidelity Mesh Generation",
+  "authors": [
+    "Jiarui Liu",
+    "Weiyu Li",
+    "Xiao Chen",
+    "Zihao Zhang",
+    "Jiazheng Liu",
+    "Ping Tan"
+  ],
+  "publishedAt": "2026-12-03",
+  "updatedAt": "2026-12-03",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "hybrid 3D modeling",
+    "contact alignment",
+    "ARAP",
+    "render feedback"
+  ],
+  "abstract": "Agentic coding has made 3D modeling increasingly interactive, yet existing modeling agents rely primarily on procedural scripts and struggle to represent intricate free-form geometry. We present \\method, a hybrid agentic 3D modeling framework that integrates native 3D generation as a first-class primitive alongside procedural modeling, linking high-level visual reasoning with geometry-aware manipulation through three components. First, a whole-to-part visual planner uses whole-object multi-view images as shared context to guide multi-view part completion. The resulting part images condition native 3D generation, promoting spatial and geometric consistency across independently generated 3D components. Second, agent-accessible geometric tools operate directly on generated meshes: contact-region alignment estimates rigid placement from rendered surface correspondences, while as-rigid-as-possible (ARAP) deformation resolves residual interpenetrations and surface mismatches. Third, an agentic orchestrator coordinates hybrid part selection, typed assembly relations, and rendered feedback, supported by dependency-aware execution and a four-step distilled native generator to curb per-part inference cost. Across a diverse benchmark, \\method outperforms both 3D-code agents and recent part-level generation models in geometric quality, aesthetics, and alignment with the input image.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.06105v1",
+  "identifiers": {
+    "arxiv": "2612.06105"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.06105v1"
+    },
+    {
+      "label": "Project",
+      "href": "https://liuliujerry.github.io/DuetCrafter-project/"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本2612.06105v1的17页PDF主文、相关补充与关键图表全文核验。数字均为作者报告，未独立复现。代码状态：promised。官方GitHub README明确The official code is coming soon；contents仅README与src图片，没有实现，故promised且不发布Code link。",
+    "ideaZh": "DuetCrafter让agent按part选择procedural或native mesh generation，共享整物四view计划生成局部视图，再在实际mesh render上标注接触区，以rigid alignment和ARAP闭环装配。作者报告16样例Geo0.822 vsProcedura0.770；值得精读把语义装配意图转为几何约束的接口，但四视图感知分数不等于无碰撞或可制造，平均约67分钟/asset，code目前只有README和图片。",
+    "motivationZh": "纯procedural agent难以表达free-form细节，native part generation又容易产生比例/接口不一致；agent需要能观测并直接改动已生成mesh的操作界面。",
+    "methodZh": "GPT Image 2生成整物front/right/back/left views，再以相同global context和part语义生成对应part views；multi-view Step1X-3D（约650k assets训练，SMD蒸馏四步）负责复杂part，规则部件用代码。typed assembly graph记录slot/fit/hang、parent/neighbor dependencies与deformation权限；agent从pixel-to-face映射回投接触区进行SE(3) least-squares，局部穿透则标注control/fixed anchors、多view像素位移三角化后解ARAP，并render-judge-retain循环。",
+    "methodFlow": [
+      "reference→whole-object四view与typed part graph",
+      "共享global context→part四view→native或procedural mesh",
+      "实际mesh renders→contact surface annotations→rigid alignment",
+      "局部穿透→controls/anchors→ARAP deformation",
+      "逐part render-diagnose-verify→retain/reject→assembled asset"
+    ],
+    "experimentsZh": "作者自建16个representative complex assets；输出统一中心化和最长边缩放，四orthographic clay views，用CLIP-T/I、SigLIP-2和VLM三轴judge。agent baselines共享GPT6-Astra(high)，另测Sol；native baselines的part count/masks/boxes/prompt interfaces不同。 结果：作者报告Astra版Geo/Aes/Sem为0.822/0.815/0.844，Procedura0.770/0.733/0.837；Sol版Sem0.859但Geo0.785。（Table 2, p. 7）；作者报告Sol消融full Geo0.785，single-view0.681、无contact-region0.674、无ARAP0.770；无ARAP Sem0.867略高于full0.859。（Table 4, p. 8）；作者报告Astra平均1h06m55s、Sol1h07m39s，assembly37m07s占55.4%，single H100运行geometry/texture。（Sec. 8, Figs. 7-8, pp. 12-13） 对照：对比Procedura、Articraft、PartBloom、img2threejs、纯GPT Blender及PartCrafter/PartPacker/OmniPart/FullPart/FlexPart；部分baselines依赖agent估计boxes而ours依赖额外image model和训练过的native generator，尚无预算匹配成功率/物理collision或human study。 消融：保留同backbone的single-view、去contact和去ARAP消融说明共享view与实际surface grounding贡献较大；ARAP对少数perceptual维度是小幅收益，语义score略退化，不能写成所有metrics必然改善。论文提到四步distillation但没有独立质量-延迟数表验证其对整体的归因。",
+    "insightZh": "新意是native geometry成为agent一等工具，以及共享visual planning→真实surface annotation→几何约束的双向接口。ARAP和rigid alignment本身是经典工具，优势来自针对assembly的编排与验证，而非新优化器。",
+    "evidenceZh": "整物四view作为所有part共享context，接触区从实际mesh render回投成surface constraints。（Secs. 3.1-3.2, Fig. 2, pp. 4-5）避免只根据生成图猜测绝对pose。；typed graph含slot/fit/hang、neighbor contacts和deformation权限，逐part render-diagnose-verify并显式retain/reject。（Sec. 3.3, p. 6; Algorithm 1, pp. 16-17）构成设计agent闭环而非一次代码生成。；作者报告去contact或single-view使Geo明显下降，ARAP语义与几何有tradeoff。（Table 4, p. 8）证据支持模块作用，未证明物理collision-free。；benchmark仅16例、四view similarity/VLM评测，assembly占平均runtime55.4%。（Secs. 7-8, Figs. 7-8, pp. 12-13）决定可推广性与部署成本的边界。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "render-grounded接触标注→数值placement/deformation→显式接受/拒绝的闭环，直接命中Visual Design Agents，也给part-aware 3D generation提供可执行assembly接口。",
+    "caveatZh": "薄片/遮挡繁杂的part上VLM可能误标mating patches（Sec. 6, p. 9）。；严重穿透时agent可能无法给出合适ARAP约束，导致错误修复；更紧的collision feedback仍属future work（p. 9）。；仅16个精选complex examples，缺少置信区间与大规模失败率；CLIP/VLM judge不能替代几何精度、穿透量或可制造性评测。；依赖专有image generation与reasoning APIs，约67分钟/asset且assembly成本过半，四步native生成不等于整体低延迟。；LEGO interlocking/stitch/fabrication constraints未验证，typed contacts是可迁移接口而非可制造保证。"
+  }
+}

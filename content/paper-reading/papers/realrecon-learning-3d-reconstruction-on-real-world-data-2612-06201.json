@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.06201",
+  "slug": "realrecon-learning-3d-reconstruction-on-real-world-data-2612-06201",
+  "collectedAt": "2026-12-06",
+  "title": "RealRecon: Learning 3D Reconstruction on Real-World Data",
+  "authors": [
+    "Nicolas von Lützow",
+    "Katharina Schmid",
+    "Matthias Nießner"
+  ],
+  "publishedAt": "2026-12-03",
+  "updatedAt": "2026-12-03",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "real-world supervision",
+    "scan-conditioned teacher",
+    "pseudo targets",
+    "PBR and baked RGB"
+  ],
+  "abstract": "3D generative models reconstruct complete and detailed geometry from a handful of images, yet they learn almost exclusively from synthetic data, since real-world captures are incomplete and cannot trivially serve as targets for denoising-based training. We present RealRecon, which facilitates training a scene-level generative 3D reconstruction model on real-world data. A teacher trained on synthetic scenes with simulated scans completes real-world scans. A student is then trained on the completed scenes for 3D reconstruction from posed images, exposing it to real-world images and geometry. RealRecon outperforms state-of-the-art baselines for scene reconstruction on real-world datasets, and its teacher those for scan completion. For appearance, a single texture model generates physically based materials together with an RGB texture that bakes the lighting of the capture. Unlike materials, this texture can be supervised from real images, so that appearance is trained on real-world data too, and it matches the captures more closely than relit materials.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.06201v1",
+  "identifiers": {
+    "arxiv": "2612.06201"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.06201v1"
+    },
+    {
+      "label": "Project",
+      "href": "https://nicolasvonluetzow.github.io/RealRecon/"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本2612.06201v1的24页PDF主文、相关补充与关键图表全文核验。数字均为作者报告，未独立复现。代码状态：promised。官方project页面明确Code coming soon，未发布Code link。",
+    "ideaZh": "RealRecon先以合成scan训练teacher，再补全经过一致性筛选的真实scan，给image-only generative reconstructor提供完整pseudo targets；同一texture模型联合PBR与baked RGB以接入真实照片。作者报告ScanNet++ CD 4.32→2.74 cm，但matched ablation中teacher data的F@2增益仅61.9→63.1，fine lifting贡献更大。值得精读真实3D监督构建，须保留teacher偏差、观测面评测和chunk latent不一致边界。",
+    "motivationZh": "真实scan缺少遮挡面，不能直接作为使用预训练3D latent、整体加噪的完整denoising target；纯synthetic训练又有real-world domain gap。",
+    "methodZh": "在TRELLIS.2/GenRecon三阶段flow上，用细粒度NAF图像features lifting与多view camera-aware aggregation条件化。teacher读取ray returns、free-space passage和station counts，合成训练后补全通过registration/free-space检查的真实chunks；与scan不一致的completions剔除，encode成完整occupancy/shape targets训练image-only student。纹理模型把PBR与baked RGB两组tokens拼接联合denoise，真实样本只监督RGB；3m metric chunks重叠去噪并做boundary weighting和末步resampling。",
+    "methodFlow": [
+      "synthetic scenes→simulated ray scans→scan-conditioned teachers",
+      "registered real scans+images→completion与一致性过滤",
+      "complete pseudo targets+synthetic GT→image-only occupancy/shape students",
+      "image features→fine metric 3D lifting与camera-aware view aggregation",
+      "PBR tokens+backprojected RGB targets→joint texture model",
+      "overlapping3m chunks→joint denoising与textured scene"
+    ],
+    "experimentsZh": "约368k synthetic chunks/10.4k scenes与40k real chunks/1.1k scenes；测试25 ScanNet++、8 Replica、10 MuSHRoom scenes，各32张GT-posed input views。几何metrics沿capture rays只评观测表面与free space；texture用相同teacher geometry、249 held-out views和Qwen3-VL-32B成对judge。 结果：作者报告ScanNet++ CD 2.74 cm、F@2 76.1%，GenRecon为4.32 cm/42.5%；MuSHRoom CD3.55 cm、F@2 54.8%。（Table 1, p. 6）；作者报告matched 24k-iteration ablation：512下base F@2 48.5→fine lifting61.9→teacher targets63.1；1024下67.2→69.6。（Table 4, p. 7; Table 19, p. 23）；作者报告1024默认单H200 geometry9.4分钟、texture47分钟、总56分钟，平均GPU峰值47GB；low-memory总106分钟。（Table 10, Sec. D, pp. 16-17） 对照：2DGS、Murre、DA3、MapAnything、GenRecon均给相同32view和GT poses；DA3训练包含Replica、MapAnything包含ScanNet++ eval scenes，作者将相应结果排除排名。部分baseline额外得到GT scene extent。主要metrics不评从未被capture观察的表面真值。 消融：matched容量/数据/训练的base→fine lifting→teacher-target比较在两种resolution支持真实数据的额外收益，但都是单次训练且只24k steps。texture joint training没有同样完整组件消融；VLM judge存在位置bias，以两种顺序的logit差抵消，非human验证。",
+    "insightZh": "关键是privileged scan-conditioned teacher把不完整真实capture转为可使用既有3D autoencoder的完整监督，以及PBR/RGB联合纹理训练。更细image lifting是独立且效果较大的组件，不能把全部收益归于真实伪标签。",
+    "evidenceZh": "scan teacher有image-only student不可见的ray/free-space信息，并过滤不忠实于观测的completion。（Sec. 3.3, Fig. 2, pp. 3-4; Sec. B, p. 14）pseudo targets而非真实完整GT；筛选是方法必要组成。；PBR/RGB token序列共享去噪；真实样本只提供RGB，合成部分随机drop materials避免域捷径。（Sec. 3.4, pp. 4-5）真实数据不会直接监督PBR。；作者报告细lifting与teacher target的matched增益可分开。（Table 4, p. 7; Table 19, p. 23）大部分strict threshold提升来自lifting，teacher数据提供额外改善。；occupancy latent受chunk边界影响可扩展至73cm，邻chunk latent平均可能造成不一致。（Sec. J, Table 20, pp. 22-23）解释预训练object latent用于scene chunk时的具体证据边界。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "如何把不完整真实3D capture转成完整generative supervision，直接关联3D生成训练数据构建；ray-consistency filtering与PBR/RGB解耦值得迁移。",
+    "caveatZh": "PBR材料仍只由synthetic监督；backprojected RGB targets可能因轻微misalignment变模糊（Sec. 4.6, p. 8）。；teacher无法恢复真实scan中的重大结构错误，filter也不完全；chunk训练和scene推理可不一致（pp. 8, 22-23）。；观测surface优异不证明隐藏几何准确；未知区域只由有限held-out stations可测部分支撑。；补全teacher需可靠注册scans和多view images，严格筛选丢弃不少real chunks；迁移到低质量capture不能直接保证。；baked RGB接近照片不等于真实材质估计；texture judge为单个VLM，非独立human study。"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.05695",
+  "slug": "ml-2dgs-learned-gradient-dynamics-2612-05695",
+  "collectedAt": "2026-12-06",
+  "title": "ML-2DGS: Real-Time 2D Gaussian Image Fitting for Individual Targets via Learned Gradient Dynamics",
+  "authors": [
+    "Simon Tibensky",
+    "Marek Vanco",
+    "Gregor Rozinaj",
+    "Radoslav Vargic"
+  ],
+  "publishedAt": "2026-12-03",
+  "updatedAt": "2026-12-03",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "2d-design",
+  "topicIds": [
+    "2d-design"
+  ],
+  "keywords": [
+    "2D Gaussian",
+    "learned optimizer",
+    "gradient feedback",
+    "explicit primitives"
+  ],
+  "abstract": "Two-dimensional Gaussian splatting provides an explicit image representation that renders efficiently, but fitting a previously unseen image still requires costly optimization for that target. We present ML-2DGS, a learned optimizer that retains feedback from differentiable rendering while replacing long generic optimization trajectories with a short sequence of rollouts conditioned on gradients. Starting from deterministic content-aware initialization, each rollout renders the current Gaussian state, differentiates its reconstruction loss, and applies a shared transition to the position, anisotropic scale, rotation, and color of every primitive. A compact model with two rollouts initializes, fits, and renders 30k Gaussians at 512x512 in 13.94 ms (71.72 FPS); the same checkpoint processes 105k Gaussians at 1280x720 in 22.55 ms (44.34 FPS). Under matched initialization, rendering, gradient computation, state constraints, and budget, the learned transition improves PSNR over AdamW by 1.23 dB after two gradient evaluations and by 2.76 dB after eight. A separately trained variable horizon model extends the quality versus latency range and reaches 42.93 dB in 0.895 s under a fixed cap of 50 rollouts with incumbent selection based on the objective. These results demonstrate real-time construction, rather than only real-time rendering, of Gaussian image representations for individual targets.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.05695v1",
+  "identifiers": {
+    "arxiv": "2612.05695"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.05695v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.05695v1 的 13 页PDF主文、补充及实际核验图表。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "ML-2DGS学习如何把render gradient转换成显式2D Gaussian的位置、尺度、旋转和颜色更新，而不是一次预测后放弃误差反馈。作者报告RTX4090上512²、30k primitives两步含初始化与最终渲染13.94ms；同组件AdamW对照支持更新规则本身有效。适合精读可微显式表示的amortized optimizer，但快档PSNR29.27dB，42.93dB来自另一模型50步，且没有layer语义、时间身份或压缩率保证。",
+    "motivationZh": "2D Gaussian图像表示能快渲染，却通常要对每幅图长时间优化。该工作训练跨图共享的gradient-conditioned update，保留逐目标的显式状态和实际重建误差反馈，以rollout数控制质量与延迟。",
+    "methodZh": "输入完整目标图和固定Gaussian预算N，Sobel-guided与uniform混合初始化位置、颜色和尺度；渲染当前显式primitive集合，计算L1或L1+SSIM reconstruction gradient；将state、gradient、一阶与RMS历史编码并送入共享MLP，预测四类有界更新；compact固定短horizon；独立训练Ext增加residual、spatial、progress和global control；执行请求的全部rollouts；capped Ext按目标MSE返回incumbent，输出Gaussian state与最终render",
+    "methodFlow": [
+      "输入完整目标图和固定Gaussian预算N，Sobel-guided与uniform混合初始化位置、颜色和尺度",
+      "渲染当前显式primitive集合，计算L1或L1+SSIM reconstruction gradient",
+      "将state、gradient、一阶与RMS历史编码并送入共享MLP，预测四类有界更新",
+      "compact固定短horizon；独立训练Ext增加residual、spatial、progress和global control",
+      "执行请求的全部rollouts；capped Ext按目标MSE返回incumbent，输出Gaussian state与最终render"
+    ],
+    "experimentsZh": "compact在CLIC Professional训练；Ext在200幅DIV2K训练并以独立validation选checkpoint；测试Image-GS44、Kodak24、CLIC250，单RTX4090/Windows/PyTorch2.4。 作者报告两步13.94ms与71.72FPS；同checkpoint扩至1280×720、105469 Gaussians为22.554ms/44.34FPS。（TableI p.8; TableVIII p.11）；作者报告独立Ext模型50步、50k、Image-GS44为42.932dB/0.8951s；native CLIC32步30k为33.353dB/0.656s。（TablesIII p.9 and IX p.12） 对照：与GaussianImage、Image-GS、GaussianImage++、Fast-2DGS、AIR、Instant-GI比较。跨repo timed regions与adaptive primitive预算不等，Fast-2DGS不含prior preprocessing；最强因果证据来自同harness AdamW。 消融：backend与cached gradient拆分质量/时延；RMS history有益，但移除一阶moment或global mean反而提高该DIV2K单seed配置，不能宣称每个输入均必要。",
+    "insightZh": "核心是跨目标学习更新动力学并保留真实render feedback；matched AdamW共享initializer、renderer、gradient backend、bounds和N，使优势不只来自CUDA路径或初始化。并不声称新Gaussian表示。",
+    "evidenceZh": "固定8标量primitive state，opacity固定；learned weights在推理时冻结，Gaussian参数持续更新。（Sec.III-A to III-F, Figs.1-2, pp.2-5）与纯feed-forward编码和semantic layer分解不同。；作者报告两步13.943ms、29.270dB；8步41.623ms，快档与质量档应分开。（TablesI-II, p.8）RTX4090、24Kodak缩放512²、30k、warmup后同步计时。；matched对照8次gradient时34.645对31.887dB；23步AdamW耗77.7ms仍低于68.5ms的8步learned模型。（TableV p.10; Sec.V-C p.7）基于44幅图的paired bootstrap，非独立复现。；raw长轨迹会回落，incumbent只保证返回MSE不差于已观测状态，不保证非线性每一步下降。（Sec.III-E/F pp.4-5; TableX p.12）Ext与compact独立训练，不能混合宣称单一checkpoint达到所有质量/时延。",
+    "whyRelevantZh": "直接服务explicit 2D primitive表示的快速可微构建；对stroke/Gaussian编辑优化的迁移可借鉴learned update与matched control，尚未验证语义设计编辑。",
+    "caveatZh": "固定N，不包含densification/pruning；单renderer家族与单GPU；逐帧拟合不保持temporal primitive identity。；研究fitting fidelity/latency，不评价rate-distortion或downstream任务；长horizon raw iterates有退化。；最短档质量较低，50步高质量不是实时档；完整app capture/display不在定量计时内。；没有语义部件、可编辑SVG或alpha层恢复，需另建结构约束；代码只是承诺发布。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

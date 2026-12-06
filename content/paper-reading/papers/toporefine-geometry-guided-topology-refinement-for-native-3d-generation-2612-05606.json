@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.05606",
+  "slug": "toporefine-geometry-guided-topology-refinement-for-native-3d-generation-2612-05606",
+  "collectedAt": "2026-12-06",
+  "title": "TopoRefine: Geometry-Guided Topology Refinement for Native 3D Generation",
+  "authors": [
+    "Dongfang Sun",
+    "Xianze Fang",
+    "Jingnan Gao",
+    "Qiyuan Feng",
+    "Jiayin Zhu",
+    "Yunuo Chen",
+    "Jiangjing Lyu",
+    "Yichao Yan"
+  ],
+  "publishedAt": "2026-12-03",
+  "updatedAt": "2026-12-03",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "native mesh refinement",
+    "vertex allocation",
+    "frozen decoder",
+    "topology reconstruction"
+  ],
+  "abstract": "Recent advances in 3D generation have enabled the direct mesh generation with explicit vertices and faces, but their outputs may still lack fine details or contain unintended surface gaps. These defects can stem from misplaced or insufficient local vertices and may persist despite connectivity changes. We introduce TopoRefine, a geometry-guided mesh refinement framework that addresses these errors by jointly refining vertex positions and local vertex counts before reconstructing connectivity. Specifically, we encode the input vertices into a shared latent shape representation, from which local vertex allocation is predicted to guide coordinate reconstruction. This couples the number and placement of reconstructed vertices within a common geometric context, keeping local corrections consistent with the overall shape. A vertex-to-face module then reconstructs mesh faces from the refined vertices, incorporating these geometric corrections into the final mesh. Extensive experiments demonstrate state-of-the-art mesh refinement performance, improving geometric accuracy and connectivity quality on outputs from leading mesh generators.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.05606v1",
+  "identifiers": {
+    "arxiv": "2612.05606"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.05606v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.05606v1 的 18 页PDF主文、补充与关键图表核验；数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "TopoRefine先改native mesh顶点的位置与局部数量，再重建face：共享latent同时预测coarse-cell count与coordinate queries，先学clean重构、再冻结decoders适配生成错误。作者报告TaoFlowForge HD降18.7%，unseen MeshFlow也改善几何；值得深读count-conditioned结构修复。但它不能提出全新coarse cells，不能恢复整块缺失部件，也不保证manifold/watertight；MeshFlow非流形边比例甚至11.22%→12.07%。",
+    "motivationZh": "错误或不足的vertices会限制任何face-only修复，局部surface gaps和细节缺失需要先修顶点布局再重建connectivity。",
+    "methodZh": "仅补face无法纠正错位顶点或局部顶点不足。方法将vertex set编码为1024×960共享latent，用coarse-region count decoder通过prefix selection决定每cell输出数量，以cell center/local rank/count构造coordinate queries预测位置，再采用TaoFlowForge式vertex-to-face flow与normal方向得到oriented triangles。clean reference自编码用GT counts训练coordinate mapping，随后只更新encoder，用frozen reference teacher latent及frozen decoder重构损失适配synthetic与TaoFlowForge错误。训练近900K meshes与约400K generated-GT pairs，测试两generator各300个排除训练的同reference assets。",
+    "methodFlow": [
+      "flawed mesh vertices→fine-grid去重与input-occupied coarse cells",
+      "shared vertex encoder→全局latent shape context",
+      "count decoder prefix selection→每coarse cell的输出query数",
+      "cell center+rank+count coordinate queries→修正vertex positions",
+      "vertex-to-face topology flow+normal定向→refined mesh",
+      "clean自编码→冻结decoders，以teacher latent及重构loss适配错误输入"
+    ],
+    "experimentsZh": "近900K in-house/Objaverse/TexVerse curated meshes用于重构，synthetic corruption和约400K TaoFlowForge-generated/GT pairs用于adaptation；TaoFlowForge与unseen MeshFlow各300test outputs，reference assets相同并排除训练。报告surface/edge Chamfer、HD、NC、Euler error，以及reference connectivity F1、count errors和NME；另有LATO.2失败分布测试。 结果：作者报告TaoFlowForge HD降18.7%、Euler error降29.3%；unseen MeshFlow的CD-L1表值2.025→1.946（×100），Euler error仅降3.9%。 (Table 1, p. 7)；作者报告相同topology module下CD-L1表值3.368→3.287→3.138，依次为original/topology-only、只改坐标、joint allocation/coordinates。 (Table 2, p. 8)；作者报告MeshFlow NME从11.22%升至12.07%，T-F1@.01D仅5.622→5.700%；表明几何/参考结构改善不等于mesh validity保证。 (Table 4, p. 15) 对照范围：主表仅Original、MeshFix与PyMeshLab Close Holes；related work提到MeshRepair但未同设置直接比。MeshFix强制watertight单mesh并删失大量surface，任务目标不同；in-house训练数据和商用generator身份未完整公开。 消融：相同topology module隔离coordinate correction与count allocation；synthetic-only、generated-only、equal mixture及frozen/updated decoders对照，mixed+frozen generated vertexF1最高29.4%。无完整效率/推理延迟或每generator多seed不确定性。",
+    "insightZh": "区别于不移动既有vertices的face edits和面向surface samples的point denoising，联合预测局部vertex allocation与coordinate recovery，再用相同topology model对照其必要性。共享latent和frozen-decoder adaptation有明确实现；topology模块复用TaoFlowForge，不能把所有重建组件视为全新。",
+    "evidenceZh": "coarse candidate cells仅取自输入占据区域，count通过prefix累加logits选择，rank/count条件控制coordinate query数量与位置。 (Sec. 3.2, Eq. (2)-(8), pp. 3-4) 按原文限定该结论，未独立复现。；clean训练coordinate decoder用GT count teacher forcing；adaptation只更新encoder，decoder/teacher冻结，以latent alignment及coordinate/count losses监督。 (Secs. 3.3-3.4, Fig. 3, Eqs. (11)-(21), pp. 4-6) 按原文限定该结论，未独立复现。；作者报告TaoFlowForge HD表值2.481→2.018（×10尺度）降18.7%，Euler error7.035→4.974（×100）；unseen MeshFlow的CD-L1表值2.025→1.946。 (Table 1, p. 7) 按原文限定该结论，未独立复现。；相同topology model下，topology-only CD-L1不变3.368，fixed counts3.287，joint counts/positions3.138（×100表值）。 (Table 2, p. 8) 按原文限定该结论，未独立复现。；作者报告MeshFlow T-F1@.01D仅5.622→5.700%，NME11.220→12.070%；无manifoldness/watertightness显式约束。 (Appendix C, Table 4, pp. 15-16) 按原文限定该结论，未独立复现。；严重失真LATO.2下人像轮廓仍错、cabinet panel未补回；方法不能在全缺区域提出新coarse cells。 (Appendix F, Fig. 12, p. 18) 按原文限定该结论，未独立复现。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接处理native 3D generator输出的结构与顶点预算，把局部cardinality和coordinate placement作为耦合变量；可启发part/primitive设计中的结构修正，但没有LEGO连接或制造约束验证。",
+    "caveatZh": "candidate coarse cells由输入vertices确定，不能显式提出新cells，整块缺失部件与严重结构失真无法恢复。；LATO.2结果可改善局部连通，但几何误差大、T-F1低，人像轮廓和缺panel仍未恢复。；没有显式manifoldness或watertightness约束；这些诊断与参考结构恢复不是同一个目标。；unseen MeshFlow的拓扑与count改善小，NME还上升，不能描述为通用可靠mesh repair。；主表缺少现代learned repair直接对照；MeshFix/CloseHoles解决的几何任务不同。；训练含大量in-house数据，复现依赖数据与weights公开；官方project page仅Code Coming Soon。；最终face生成仍可能引入非法connectivity，不可将结果直接宣称fabrication-ready。"
+  }
+}

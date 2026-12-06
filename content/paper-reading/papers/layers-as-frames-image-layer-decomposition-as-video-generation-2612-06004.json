@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.06004",
+  "slug": "layers-as-frames-image-layer-decomposition-as-video-generation-2612-06004",
+  "collectedAt": "2026-12-06",
+  "title": "LayersAsFrames: Image Layer Decomposition as Video Generation",
+  "authors": [
+    "Raghudeep Gadde",
+    "Manushree Vasu",
+    "Varun Jampani",
+    "Deepti Ghadiyaram"
+  ],
+  "publishedAt": "2026-12-03",
+  "updatedAt": "2026-12-03",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "2d-design",
+  "topicIds": [
+    "2d-design"
+  ],
+  "keywords": [
+    "layer decomposition",
+    "RGBA",
+    "dual-canvas encoding",
+    "video prior"
+  ],
+  "abstract": "Image layer decomposition unlocks fine-grained editability from flattened visuals by recovering an ordered stack of editable RGBA layers. Existing generative methods achieve this by heavily retrofitting image diffusion models with dedicated RGBA autoencoders, custom layer-axis modifications, and large proprietary datasets. Instead, we uncover a simpler, more natural foundation in pretrained image-to-video (I2V) diffusion models, whose innate priors for occlusion, amodal completion, and variable-length sequence generation align directly with layer decomposition. LayersAsFrames reformulates layer decomposition as I2V generation, treating the input composite as the first frame and its depth-ordered layers as subsequent frames. To preserve frozen RGB video autoencoders without modification, we render each RGBA layer over black and white backgrounds, recovering color and transparency analytically without training a dedicated RGBA autoencoder. We train using LoRA on only 19.3K public Crello designs across Wan2.2 and LTX-2.5 and achieve the best IoU@5 and lowest L1 on Crello (second only to proprietary LiWi at IoU@0), outperform all baselines in zero-shot IoU@0 on LICA and PrismLayersPro, and run 4.2-7.8x faster than Qwen-Image-Layered. On textile color separation, fine-tuning on only 150 artworks outperforms prior methods in L1 and PSNR.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.06004v1",
+  "identifiers": {
+    "arxiv": "2612.06004"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.06004v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.06004v1 的 38 页PDF主文、补充及实际核验图表。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "LayersAsFrames把前后有序的RGBA layers编码成I2V帧，用黑白双canvas解析恢复alpha，冻结视频VAE与DiT主体，仅学LoRA和composite embedding。作者报告LTX在LICA零样本IoU@0为0.755，150幅textile artworks微调后分色L1为0.0554；值得精读layer/透明度表示与小数据迁移，但已知K、post-processing和伪真值分色不能等同于可制造刺绣路径。",
+    "motivationZh": "扁平RGB图缺少layer编辑自由度，分解需同时推断分割、透明度、遮挡顺序与不可见内容。该文把depth axis复用为视频time axis，让已有I2V遮挡与补全prior服务可编辑2D表示。",
+    "methodZh": "输入RGB composite与层数K，按front-to-back构建1+rK帧clip；每层r帧前半黑底、后半白底；冻结causal video VAE将每层压成一个latent；复用temporal RoPE与跨层attention，LoRA及共享composite patch embedding联合训练；训练混合高噪声timestep，30步联合denoise所有layer latents；黑白输出经triangulation matting恢复RGBA，alpha stretch与统一color correction形成可编辑stack",
+    "methodFlow": [
+      "输入RGB composite与层数K，按front-to-back构建1+rK帧clip",
+      "每层r帧前半黑底、后半白底；冻结causal video VAE将每层压成一个latent",
+      "复用temporal RoPE与跨层attention，LoRA及共享composite patch embedding联合训练",
+      "训练混合高噪声timestep，30步联合denoise所有layer latents",
+      "黑白输出经triangulation matting恢复RGBA，alpha stretch与统一color correction形成可编辑stack"
+    ],
+    "experimentsZh": "Wan2.2 5.7B和LTX-2.5 21.7B，19.3K Crello训练；测试Crello1950、LICA620、Prism997，层数2-8。统一640短边打分，默认推理分辨率和采样设置不同。 作者报告Wan/LTX平均8.0/14.9秒每design，Qwen-Layered62.1秒，单H200默认设置；与关闭CFG比较仍快4.0/2.2倍。（Sec.5, pp.7-8; Supp.TableS8 PDF p.21）；作者报告LICA LTX IoU@0 0.755、IoU@5 0.885；Crello LTX IoU@0 0.874、IoU@5 0.936。（Table3 p.6） 对照：LayerD、Qwen-Image-Layered、Stable-Layers使用public weights；Crello微调Qwen与LiWi因无公开权重仅引用其数字。LayerD不接收GT K，其他方法接收；默认分辨率不等，附录有1MP对照。 消融：高噪声和composite guidance提升约束；30K同预算video prior对scratch在Crello IoU@0增0.102；顺序随机和motion-based clips未更优。alpha stretch明显影响IoU，统一post-processing主要改变RGB L1。",
+    "insightZh": "创新在于把已有视频序列、遮挡和补全先验转为layer分解，以及双canvas RGB表示复用冻结VAE；triangulation matting本身是已有方法。附录对随机初始化、顺序、motion clips和depth conditioning的对照支持其设计。",
+    "evidenceZh": "一层占一个latent，黑白双canvas分离颜色与alpha；仍有composite embedding和LoRA训练。（Sec.3.2, Fig.4, Eqs.3-4, pp.4-5）不是零训练，也不是直接输出SVG。；作者报告LICA IoU@0 0.755对LayerD 0.700；Crello IoU@0仍低于LiWi 0.882。（Table3, pp.6-7）区分zero-shot与使用私有预训练/只公布数字的对照。；作者报告150幅训练、100幅测试textile分色L1 0.0554、PSNR24.21，SSIM0.756低于Tan0.773。（Sec.6, Table6, p.8）评估基于pseudo-ground-truth；不证明stitch、机加工或实体效果。；已知K与高层数数据稀缺是明确限制，分组/顺序本身也有歧义。（Limitations p.9; Supp.F, Fig.S19, PDF p.38）低IoU不能全部解释成模型错误或全部解释成歧义。",
+    "whyRelevantZh": "直接支持2D Design的editable layer与透明度表示；小数据textile分色提供刺绣前处理可考察的机制，但尚无embroidery独立贡献，不额外交叉归类。",
+    "caveatZh": "需要输入K；K≥7稀少，复杂层次仍不稳定；多轮layer editing尚为未来工作。；隐去区域是生成补全，不能当原图真实内容；主要为graphic设计，真实照片需域适配。；textile分色用pseudo-GT，未验证刺绣针迹/线材约束；速度比较含不同默认settings。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

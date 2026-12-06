@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.06124",
+  "slug": "plansimart-image-grounded-structural-planning-for-articulated-assets-2612-06124",
+  "collectedAt": "2026-12-06",
+  "title": "PlanSimArt: Image-Grounded Structural Planning with a Multimodal Large Language Model for Simulation-Ready Articulated Asset Generation",
+  "authors": [
+    "Xiaoye Wang",
+    "Yang Miao",
+    "Runyi Yang",
+    "Letian Shi",
+    "Deheng Zhang",
+    "Lei Sun",
+    "Luc Van Gool",
+    "Danda Pani Paudel"
+  ],
+  "publishedAt": "2026-12-03",
+  "updatedAt": "2026-12-03",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "articulated assets",
+    "structural planning",
+    "parallel geometry decoding",
+    "context corruption"
+  ],
+  "abstract": "Simulation-ready articulated assets require more than visible surfaces: part decomposition, kinematic structure, and physical properties must all be inferred from a single partial view. We observe that an object's structure can be specified far more coarsely than its geometry, and propose PlanSimArt, which first plans an articulated object and then decodes its geometry under that plan. A multimodal large language model produces an explicit structural plan, comprising part semantics, 3D part layouts, image-space part grounding, joint parameters, and physical attributes. A query-based decoder aggregates contextual representations from the full multimodal conversation with dense image features, enabling parallel prediction of whole-object geometry codes. Since an accurate plan can become a shortcut that allows the geometry decoder to bypass visual evidence, we introduce structural-context corruption during training and supervise decoded shapes with input silhouettes, keeping geometry grounded in visual evidence. The planned layout and decoded shape then condition part synthesis and kinematic assembly, yielding assets directly exportable to URDF and MJCF. On 1,310 objects from PhysXNet and PhysX-Mobility, PlanSimArt achieves the best geometric fidelity and 3D part-layout accuracy among existing methods while remaining competitive in physical-attribute prediction, with roughly $5\\times$ less training compute and a $20\\times$ faster structured-prediction stage than the strongest prior approach. Its image-space grounding further enables a fully automatic pipeline with negligible loss in quality, and the generated assets support robotic manipulation in reconstructed scenes.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.06124v1",
+  "identifiers": {
+    "arxiv": "2612.06124"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.06124v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本2612.06124v1的18页PDF主文、相关补充与关键图表全文核验。数字均为作者报告，未独立复现。代码状态：not-found。全文及arXiv exact页面未找到公开code URL或release承诺，本次不发布Code link。",
+    "ideaZh": "PlanSimArt先用MLLM输出part/joint/physical plan，再融合全文conversation states和DINOv3特征，并行预测1024个geometry codes；context corruption与silhouette loss避免计划成为忽略图像的捷径。作者报告1310对象F-score82.84、joint F1 45.89%，值得精读规划与几何的解耦；20×仅结构预测，端到端约1.2×，且simulation demo使用固定base、部分关闭碰撞，不能等同完整物理验证。",
+    "motivationZh": "单图simulation-ready asset既需精细几何，也需part布局、kinematics和physical attributes；全AR几何慢，强结构计划又可能让decoder不看图像。",
+    "methodZh": "ShapeLLM-Omni初始化的VLM第一轮输出结构描述，第二轮对image+description读取full-context hidden states。context Q-Former与DINOv3 image Q-Former融合后，1024 queries一步分类冻结VQ-VAE的geometry codes，解码64-grid occupancy；75%训练样本扰动box/遮盖fields，并以straight-through occupancy silhouette loss仅更新geometry decoder。occupancy、3D boxes与可见part masks条件化冻结OmniPart，最后按kinematic graph导出URDF/MJCF。",
+    "methodFlow": [
+      "单图→Round1 part/box/joint/physical structural plan",
+      "image+plan→Round2 full-context VLM states",
+      "context与DINOv3 Q-Formers→并行1024 geometry codes",
+      "training corruption+silhouette loss→限制结构shortcut",
+      "occupancy+3D boxes+part masks→frozen OmniPart meshes",
+      "kinematic graph+physical attributes→URDF/MJCF"
+    ],
+    "experimentsZh": "31,412对象×25 rendered views，共785,300 pairs训练；主测试955 PhysXNet+355 Mobility=1,310对象，435对象用于消融/scale。主比较使用GT part masks，另以预测2D boxes+SAM3评自动变体；物理属性先测rendered property-map PSNR，supplement补数值MAE和joint matching。 结果：作者报告主测试geometry F-score82.84、CD55.78（按论文缩放），PhysX-Anything为72.67/82.08；SAM3自动masks为82.83/55.72，kinematic VLM score由0.72降0.66。（Table 2, p. 5）；作者报告joint F1 45.89%、type accuracy42.45%，PhysX-Anything40.19%/38.37%；但多数continuous joint参数误差仍PhysX-Anything更小。（Tables A3-A4, p. 13）；作者报告VLM两轮7.08s vs135.97s约20×；包含OmniPart后176.11s vs211.86s，只约1.2×。（Sec. 4.4, p. 7） 对照：比较PhysX-Anything、PAct、Articulate-Anything、URDF-Anything+、URDFormer；前者按相同split复现，其余用released checkpoints，训练/conditioning不完全一致。geometry分别归一化后评测，physical scale另算；PWM-ArtGen仅174共同成功对象的matched comparison。 消融：435对象中去corruption F-score68.23 vs82.95，去Q-Former64.36，去silhouette73.35，去VLM context72.40；支持结构context与image grounding互补。不同表VLM kinematic评分独立执行，主消融full为0.74、data scaling full为0.91，不应跨表比较该分数。",
+    "insightZh": "贡献在显式part/physical计划与并行whole-object geometry decoding之间的接口，以及阻止结构shortcut的训练约束；详细part meshes由已有OmniPart生成，不应归因于新mesh backbone。",
+    "evidenceZh": "两轮MLLM提取structural plan与full-context states，Q-Formers融合图像并并行解码geometry。（Secs. 3.1-3.2, Fig. 2, pp. 3-4）详细part mesh来自冻结OmniPart。；corruption改变结构字段而保留原图/geometry target，silhouette gradients不更新VLM。（Sec. 3.3, pp. 4-5; Sec. A1, p. 11）具体避免结构shortcut的机制和梯度边界。；作者报告1310对象geometry与joint detection结果改善，但continuous joint参数存在tradeoff。（Table 2, p. 5; Tables A3-A4, p. 13）不能概括成物理/kinematic全维领先。；受控simulation设置修改碰撞、固定base，并不使用预测elastic moduli。（Sec. A1, Table A2, p. 12）给simulation-ready claim划定可复核边界。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "part结构计划、并行几何code与anti-shortcut training，直接关联可编辑/可装配3D asset生成；可迁移到LEGO part布局，但LEGO连接约束并未在论文中测试。",
+    "caveatZh": "end-to-end效率受独立OmniPart限制；可尝试更高效统一3D flow（Sec. A6, p. 16）。；articulation只来自单图和dataset annotations，预测阶段未引入physical interaction feedback（p. 16）。；MuJoCo demo固定object base和非目标joints，禁用同object self-collision，部分凹体collider关闭；这是受控互动展示，不是任意物理接触可靠性保证（Sec. A1, p. 12）。；Young modulus/Poisson不进入rigid-body solver，不能由demo验证这些预测；数值property MAE只在valid matched parts上计算。；单图物理量与真实尺寸先验难以辨识，benchmark annotations一致性不等于实测材料真值。"
+  }
+}

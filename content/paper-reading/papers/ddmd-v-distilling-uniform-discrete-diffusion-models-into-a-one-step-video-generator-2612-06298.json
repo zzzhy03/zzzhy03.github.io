@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.06298",
+  "slug": "ddmd-v-distilling-uniform-discrete-diffusion-models-into-a-one-step-video-generator-2612-06298",
+  "collectedAt": "2026-12-06",
+  "title": "DDMD-V: Distilling Uniform Discrete Diffusion Models into a One-Step Video Generator",
+  "authors": [
+    "Jinbin Bai",
+    "Yuanzhi Zhu",
+    "Zheng Lu",
+    "Aosong Feng",
+    "Zijian Zhou",
+    "Jason Li",
+    "Ming-Hsuan Yang"
+  ],
+  "publishedAt": "2026-12-03",
+  "updatedAt": "2026-12-03",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.LG"
+  ],
+  "topicIds": [
+    "video-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "uniform discrete diffusion",
+    "distribution matching",
+    "FSQ",
+    "one-step video"
+  ],
+  "abstract": "Discrete diffusion has emerged as a competitive paradigm for visual generation, yet high-quality generation still relies on repeated refinement steps, limiting its use in low-latency interactive video generation. Compressing this process into a single forward pass is particularly challenging for video, where tens of thousands of categorical variables must jointly establish coherent spatial structure and temporal dynamics without subsequent correction. In this work, we present DDMD-V, to our knowledge the first one-step distillation framework for uniform discrete diffusion video generation. DDMD-V extends on-policy distribution matching to the uniform discrete diffusion setting, using student-induced intermediate states along the teacher's metric-dependent corruption path. To complement token-level distribution matching, we further introduce spatiotemporal adversarial regularization in the FSQ embedding space, providing a learned signal over multi-token spatial and temporal configurations. Distilled from URSA-1.7B, our student Mei generates a 49-frame $320\\times512$ video comprising 33,280 discrete tokens in a single network forward pass. It achieves a VBench Total of 82.25 compared with 81.75 for the 50-step teacher, while reducing the number of function evaluations (NFEs) from 100 to one when counting the teacher's conditional and unconditional guidance branches. With BF16 inference, Mei reaches a generation throughput of more than 50 video frames per second on a single H200 GPU. These results demonstrate that a strong discrete video diffusion model can be distilled into a one-step generator with comparable performance, providing a promising path toward low-latency generative video models.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.06298v1",
+  "identifiers": {
+    "arxiv": "2612.06298"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.06298v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/viiika/DDMD-V"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.06298v1 的20页PDF主文、相关附录及关键图表核验。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "DDMD-V把URSA-1.7B uniform discrete视频diffusion蒸馏成一次预测33,280个FSQ token的Mei：student样本重腐蚀后比较teacher与auxiliary分布，再以可微expected-FSQ场接时空critic。作者报告49帧320×512从72.26s降至0.93s、VBench 81.75→82.25；值得略读离散单步训练接口，但100倍是NFE比，空间关系和动作逻辑仍会退化。",
+    "motivationZh": "离散视频的全token一步预测缺少后续纠错，单token监督难以约束局部时空结构。",
+    "methodZh": "全视频离散token一步生成缺少后续纠错，单token分布匹配不足以保持时空结构。DDMD-V由当前student生成完整token grid，再沿URSA native metric-dependent path重新corrupt；teacher与追踪student分布的auxiliary预测之KL方向被detach后传给原始student logits。另一分支以expected FSQ embedding连接3D patch critic，与缓存teacher视频比较局部时空结构。",
+    "methodFlow": [
+      "从uniform categorical source与caption一次预测全视频token logits",
+      "采样student grid并沿teacher native path重腐蚀，teacher与auxiliary在同一状态输出clean-token分布",
+      "auxiliary更频繁更新；detach双向KL方向作为student logits的surrogate gradient",
+      "student概率→expected FSQ场，与cached teacher FSQ场经3D patch critic进行时空对抗学习",
+      "仅保留student：一次categorical采样后tokenizer decoder输出49帧视频"
+    ],
+    "experimentsZh": "teacher/student均URSA-1.7B，FSQ vocabulary64000、13×40×64 latent tokens，49 frames320×512。Koala-36M prompts与9600 teacher cache，8H200训练2000+500 student updates，auxiliary和critic每student更新5次；VBench946 prompts×5=4730视频，同协议teacher sampling sweep；另1000 prompts做VideoReward和preference，20名human raters各150对。 作者报告Mei VBench82.25（Quality83.68、Semantic76.56），teacher50step为81.75（82.96、76.88）；teacher单步58.56。 (Table 1, p. 9)；作者报告batch1 H200 BF16端到端延迟72.26s→0.93s，即77.7倍；NFE为100→1。 (Sec. 4.2, p. 9)；作者报告对50step teacher，human judgments为25%偏teacher、48%tie、27%偏student；对8step teacher为30%tie、68%偏student。 (Fig. 4, p. 10; App. C.3, p. 17) 对照边界：核心可信比较是相同分辨率和VBench protocol的URSA各step与student；Lumos/Emu/OmniGen-AR使用原作者报告，非同协议公平比较。没有与现代continuous one-step video models的统一对照，human/model judgments也不能证明长时动作和物理一致性。 消融：去critic、将temporal kernel设1、corruption-time区间/采样、adversarial weight和KL方向给出受控验证，支持时空监督与source-near覆盖重要；shared token replacement脚注明确去除未伤训练表现，不应宣称必需。",
+    "insightZh": "把masked discrete image DMD的思路扩展到uniform metric-dependent video path，并以expected FSQ场为高维categorical logits提供可微时空critic信号。主要贡献是特定离散视频teacher的单步蒸馏验证，不是从零训练视频基础模型，也不意味着跨所有离散模型或长视频已成立。",
+    "evidenceZh": "distribution matching的监督状态来自student当前生成视频，teacher与auxiliary方向计算后detach，避免穿过离散sample求导。 (Sec. 3.3, Eqs. (8)-(13), pp. 5-6; App. A.1, p. 14) surrogate是把条件KL对auxiliary logits的导数转到student logits，不是已证明完整视频KL的无偏梯度。；expected FSQ embedding把critic梯度送回categorical logits，3D patch critic补充多token时空监督。 (Sec. 3.4, Fig. 2, Eqs. (14)-(16), pp. 5-7; App. A.2, p. 15) critic训练期使用缓存teacher样本，推理期不保留teacher/auxiliary/critic。；作者报告100→1 NFE与72.26s→0.93s，VBench Total由81.75到82.25。 (Table 1 and Sec. 4.2, p. 9) 端到端时间包含text encoding与VAE，单H200、BF16、batch1、49帧320×512；100NFE包含CFG双分支。；作者报告去critic由81.68降为78.17，去时间卷积降至78.78；只entropy band训练降至74.63。 (Table 2 and Sec. 4.4, p. 10; App. E.1, p. 20) ablation checkpoints与最终82.25模型不同，不能跨表直接归因最终分差。；Total略高掩盖spatial relationship等维度下降，作者明确承认动作时序逻辑与稳定性仍弱于teacher。 (Table 4, p. 16; Limitations, p. 10) spatial relationship作者报告63.18→53.02，VBench并非完整质量或物理正确性指标。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "uniform discrete video一步化是外围生成雷达的重要能力推进，categorical surrogate与expected embedding接口对离散生成研究有方法参考；未证明对当前LEGO/可制造设计任务直接有效，建议略读训练接口与限制。",
+    "caveatZh": "VBench无法充分反映motion稳定性与character action的时序逻辑，定性上student仍逊teacher。；离散diffusion尚缺强且广泛采用的视频foundation models。；只验证一个1.7B teacher和短低分辨率clip，尚未证明长视频、interactive world model或3D/4D生成迁移。；Total提升同时伴随spatial relationship、aesthetic/imaging等维度退化，不能写成全面超越teacher。；100倍是CFG双分支计数的NFE缩减；实测端到端为77.7倍，单卡单batch设定不能直接推广到生产吞吐。"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.06311",
+  "slug": "sphere-encoders-for-one-step-text-to-image-generation-2612-06311",
+  "collectedAt": "2026-12-06",
+  "title": "Sphere Encoders for One-Step Text-to-Image Generation",
+  "authors": [
+    "Ruchit Rawal",
+    "Menglin Jia",
+    "Kaiyu Yue",
+    "Tom Goldstein"
+  ],
+  "publishedAt": "2026-12-03",
+  "updatedAt": "2026-12-03",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.LG"
+  ],
+  "topicIds": [
+    "image-generation"
+  ],
+  "primaryTopicId": "image-generation",
+  "keywords": [
+    "sphere encoder",
+    "self-compression",
+    "one-step generation",
+    "dense visual latent"
+  ],
+  "abstract": "One-step text-to-image generators are typically distilled or fine-tuned from pretrained multi-step diffusion models, as training them from scratch remains challenging. Sphere encoders are an emerging alternative to diffusion that natively support fast, single-step generation. We extend the sphere approach to text-to-image generation while leveraging the latent space of a standard frozen visual encoder. To achieve strong single-pass performance, we introduce a new self-compression loss that trains the one-step prediction to match the model's current few-step generation from the same starting point, resulting in single-pass images that match the quality of a more expensive multi-step pipeline. Trained from scratch, our model achieves 0.82 on GenEval in a single forward pass without guidance. Operating on dense visual latents, the model also performs zero-shot edits on images by deleting, moving, rescaling a subject's tokens, remapping tokens to follow a painted layout, or shifting their latents along attribute directions--each in one forward pass without inversion. Interpolating captions or latents on the sphere produces coherent intermediate images. With brief fine-tuning, the same model handles one-step inpainting, outpainting, spatial control, and instruction-based editing in a single forward pass.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.06311v1",
+  "identifiers": {
+    "arxiv": "2612.06311"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.06311v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.06311v1 的52页PDF主文、相关附录及关键图表核验。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "S3在冻结DINOv2 dense latent的球面上训练918M单步生成器，用低噪声真实图监督保结构，再把当前模型沿固定初始噪声做出的四步预测压回一步；作者报告GenEval 0.82，并能直接搬移/重排语义token编辑图像。值得略读原生单步训练与可读latent的组合；不是从零训练全部组件，文本、计数和局部编辑仍弱，编辑证据主要为定性。",
+    "motivationZh": "高噪声单步预测容易在多种合法模式间平均，单步生成与可读latent编辑尚难兼得。",
+    "methodZh": "单步回归在高噪声处面对多种合法图像，容易平均化。S3让低噪声视图以latent与pixel losses对齐真实图，高噪声视图则对齐同一输入经当前模型四次确定性refinement得到的stop-gradient target，并以高低噪声latent一致性防collapse。冻结dense visual encoder保留可分割token，支持subject canvas、copy-back、layout remapping与attribute field；20k步fine-tuning扩展多种编辑条件。",
+    "methodFlow": [
+      "图像→冻结DINOv2 dense tokens→单位RMS球面latent；caption→冻结Qwen3-VL-2B",
+      "同一噪声方向生成低/高噪声视图，低噪声预测以真实图的latent/pixel监督锚定",
+      "高噪声输入经当前权重四步refinement，固定初始噪声方向、stop-gradient形成self-compression target",
+      "联合latent一致性与self-compression训练MMDiT；推理只运行一次生成器后由冻结decoder出图",
+      "编辑时重排subject/layout tokens、统一加噪并copy-back需保留tokens；或fine-tune source-token条件"
+    ],
+    "experimentsZh": "约50M image-caption pairs，918M MMDiT generator从头训练120k steps，先80k在256再40k mixed-resolution；冻结DINOv2-B、Qwen3-VL-2B及自训练后冻结的caption-conditioned decoder。GenEval553 prompts每条4图、DPG1065 prompts每条4图、HPSv3在3200 HPD prompts；ablation统一30k steps；编辑fine-tune20k steps。 作者报告S3-L在512²单步无CFG下GenEval 0.82、DPG 78.8、HPSv3 10.02；TiM为0.66/72.9/6.81，Priming为0.82/82.6/8.56。 (Table 1, p. 5)；作者报告固定30k预算完整目标为0.80/78.1/8.60；仅latent loss为0.19/23.0/-9.90；同current weights去latent consistency时GenEval为0.00。 (Table 2, p. 6; Table 3, p. 15)；作者报告dense latent segmentation head在COCO首1000张mIoU 0.55，对DC-AE与SD VAE为0.05和0.02。 (Table 6 and App. D.1.1, p. 22) 对照边界：Table 1含multi-step、pretrained单步与native单步，但各模型以native resolution推理，训练数据/预算不匹配；Params只统计generator，不含encoder/decoder。编辑baseline仅同token操作在小组示例上比较，不代表各模型最佳编辑能力；无全面定量编辑benchmark或独立复现。 消融：在共享architecture/data/30k预算下分解low-noise pixel、latent/pixel self-compression、noise direction、EMA、target steps、encoder与decoder，足以支持互补与collapse结论；最终120k系统对其他模型不是等预算训练比较。",
+    "insightZh": "相对既有sphere latent encoder，核心变化是高噪声目标取自相同输入的当前四步确定性sampler，而非固定真实图或独立多步teacher；低噪声pixel监督与latent consistency共同保证结构和防collapse。dense frozen latent使token级编辑更可读，但继承encoder、text encoder与另行训练decoder，不应把generator from scratch表述为完整系统无预训练。",
+    "evidenceZh": "四步target沿固定初始噪声重噪且使用当前权重；每步无时间输入，target多花三次G前向。 (Sec. 4.1-4.3, Eqs. (8)-(11), Fig. 2, pp. 4-5) 这把自身多步refinement压到单步，不依赖独立预训练生成teacher。；作者报告S3-L GenEval 0.82、DPG 78.8、HPSv3 10.02；与Priming的GenEval相同，但DPG低于其82.6。 (Table 1, p. 5; Sec. 5, p. 6) 仅在from-scratch单步分组中HPSv3领先；不是所有预训练或大模型中的最高分。；去掉current-weight训练中的latent consistency会collapse；完整目标与low-noise pixel及self-compression互补。 (Table 2, p. 6; Table 3 and App. B.1-B.2, pp. 15-16) Table 3无一致性current-weight方案GenEval为0.00，说明self-compression单独不足。；subject编辑使用额外pseudo-label训练的小segmentation head，操作canvas后复制保留tokens，姿态和shape不能分开控制。 (Sec. 6, p. 7; App. D.1.1-D.1.2, Fig. 9 and Table 6, pp. 21-23) zero-shot指无paired editing训练，不等于没有任何分割训练或手工canvas规则。；计数、文字、残留shadow及局部单对象编辑存在明确失败。 (App. C.4 and Fig. 8, pp. 20-21) 已视觉核验多出对象、错字、shadow残留和移除vase后flowers悬空示例。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "作为重大原生单步图像生成路线值得雷达收录，重点是高噪声self-target稳定训练和可读dense token带来的显式编辑操作；对SVG、LEGO或3D的迁移尚未验证，建议先略读而非直接投入复现。",
+    "caveatZh": "计数与rendered text最弱，局部单对象指令编辑逊于global edits。；subject token同时编码形状与姿态，无法独立改姿态；换背景可能多出动物，搬移可能留下shadow或reflection。；baseline编辑比较只测其latent对本文操作的支持，而非最佳zero-shot editing能力。；主要生成比较不匹配训练预算和native resolution，918M仅指generator；single-step不等于整系统只有一次网络调用。；zero-shot编辑仍需pseudo-label训练的segmentation head和手工token canvas；操作泛化主要为定性，尚未证明结构化2D/3D设计收益。；代码当前仅官方项目页承诺coming soon，无法据此独立检查实现。"
+  }
+}
