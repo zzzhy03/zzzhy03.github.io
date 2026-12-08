@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.09356",
+  "slug": "starocc-structural-semantic-attraction-resistant-modeling-for-indoor-open-vocabulary-occupancy-prediction-2612-09356",
+  "collectedAt": "2026-12-09",
+  "title": "STAROcc: Structural Semantic Attraction-Resistant Modeling for Indoor Open-Vocabulary Occupancy Prediction",
+  "authors": [
+    "Hang Li",
+    "Zhiwei Xu",
+    "Xianda Li",
+    "Zhenning Shi",
+    "Panlong Tan",
+    "Tao Li"
+  ],
+  "publishedAt": "2026-12-06",
+  "updatedAt": "2026-12-06",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "topicIds": [
+    "3d-segmentation"
+  ],
+  "keywords": [
+    "STAROcc",
+    "3D Gaussians"
+  ],
+  "abstract": "Open-vocabulary 3D occupancy prediction enables embodied robots to perceive navigable space and diverse object semantics. Under geometry-only supervision, Gaussian-based methods learn dense occupancy from binary occupancy labels while transferring semantics from pretrained vision-language models. However, semantic predictions of objects adjacent to walls and floors are systematically biased toward these structural surfaces, a directional failure termed structural semantic attraction. To address this problem, we propose STAROcc. Semantic-Anchored Gaussian Expansion constructs asymmetric ray-wise geometric support on both sides of the estimated surface while preserving image-aligned semantic centers, improving robustness to monocular depth uncertainty. Multi-view Attraction-aware Semantic Calibration exploits multi-view consistency and region-level evidence to recalibrate structurally biased Gaussian responses during training. Finally, the Contrastive Set-Valued Taxonomy Decoder improves fine-grained semantic coverage and inter-class discrimination through contrastively selected semantic support sets. Extensive experiments on the Mini and Full scales of the Occ-ScanNet benchmark demonstrate the effectiveness of STAROcc without voxel-wise 3D semantic supervision. STAROcc achieves $62.29$ occupancy IoU and $25.23$ semantic mIoU on the Occ-ScanNet dataset, while substantially reducing the structural attraction rate from 55.61% to 39.32%. Quantitative zero-shot evaluation on the ReplicaOcc dataset further demonstrates improved semantic prediction for several unseen categories. Code will be released at https://github.com/Leooncode/STAROcc.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.09356v1",
+  "identifiers": {
+    "arxiv": "2612.09356"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.09356v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.09356v1 的 13 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、8、11、12。数字均为作者报告，未独立复现。代码状态：promised。 PDF p.1写Code will be released at github.com/Leooncode/STAROcc；实际public仓库当前只有README，未见method实现。",
+    "ideaZh": "STAROcc针对室内OV occupancy中物体被误判为wall/floor的偏置，分离Gaussian几何/语义中心、用多视角加SAM区域证据校准，并以类别support sets解码。作者报告mIoU25.23对LegoOcc21.05、SAR55.61%降至39.32%；值得看的是明确的语义泄漏失效分析，但SAR下降不等于物体类别全部恢复正确。",
+    "motivationZh": "在LegoOcc的single-image Gaussian occupancy框架上，SAGE将几何支持向camera-facing侧少量扩展，语义中心仍保持原投影区间；MASC仅训练时利用邻居posed views的局部与SAM区域证据，选择性压低无支持的wall/floor响应；CSTD从训练图像构造固定contrastive fine-grained support sets并归一化log-mean-exp聚合。无需voxel-wise semantic标签，但仍需binary occupancy和GT depth监督。",
+    "methodZh": "单图depth prior建立ray-wise Gaussians，几何中心双侧非对称扩展且语义中心保持原区间；训练时跨view footprint和SAM region共同确认有偏的结构响应；ranking loss选择性抑制无支持的wall/floor分数，不强制噪声fine-grained伪标签；Gaussian-to-voxel分别聚合occupancy与语义；固定类别support sets做size-normalized log-mean-exp解码；新类别fallback单prototype",
+    "methodFlow": [
+      "单图depth prior建立ray-wise Gaussians，几何中心双侧非对称扩展且语义中心保持原区间",
+      "训练时跨view footprint和SAM region共同确认有偏的结构响应",
+      "ranking loss选择性抑制无支持的wall/floor分数，不强制噪声fine-grained伪标签",
+      "Gaussian-to-voxel分别聚合occupancy与语义",
+      "固定类别support sets做size-normalized log-mean-exp解码；新类别fallback单prototype"
+    ],
+    "experimentsZh": "Occ-ScanNet Full训练/测试45755/19764 frames，Mini5504/2376；11 occupied类别，训练binary occupancy、GT depth、Trident视觉语言监督。480x640输入，4 A6000；ReplicaOcc51类别中42为原taxonomy外，零样本测试。 作者报告full IoU62.29、mIoU25.23，SAR从55.61%降为39.32%；Mini mIoU24.25对20.89。（TablesI-II, pp.8-9; Fig.6, p.9）；作者报告mini被吸引voxel中12.89%恢复正确类别；说明SAR改善不能直接等同所有语义恢复。（TableVII, p.11）；作者报告相同99.77M参数，latency48.61ms对LegoOcc45.62ms；20.57对21.92FPS。（TableVIII, p.11） 对照：比较POP-3D、LOcc、LegoOcc并列全监督参考，但监督不同。ReplicaOcc只表列十个持续提升的新类别，未给全51类别aggregate，不能宣称完整OV泛化全面领先。LegoOcc为baseline名，与用户LEGO研究对象无关。 消融：progressive components和独立single/dual center、single/multi-view加SAM、single/set prototype控制齐全；same-checkpoint pooling比较隔离解码作用，另报告expansion ratio敏感性及SAR到真实类别恢复。主表和消融使用不同seed。",
+    "insightZh": "对boundary附近结构类别吸引提出方向性诊断、双中心表示与选择性证据校准，超出普通segmentation head调参。类别set-valued decoding是具体工程增强；不是新VLM，也不是完全无监督3D语义学习。",
+    "evidenceZh": "几何中心与语义中心共享其他Gaussian属性，但使用不同depth支持区间。（Sec.IV-B, Eqs.(3)-(6), p.4; Fig.3, p.4）不增加Gaussian数量和trainable参数，仍增加少量聚合开销。；MASC仅在多view局部和SAM区域都支持非结构类别时校准。（Sec.IV-C, Eqs.(7)-(13), p.5）只压低结构分数而不强迫fine-grained类别，减少伪标签干扰。；作者报告full Occ-ScanNet mIoU25.23、IoU62.29，LegoOcc为21.05、59.50。（TableI, p.8; Fig.6, p.9）全监督方法的semantic mIoU仍明显更高，不作跨监督SOTA混比。；作者报告mini中原本被wall/floor吸引的1,427,953 voxels，仅184,004恢复正确类别，12.89%。（TableVII, p.11）SAR下降只衡量离开结构类，还需独立语义正确率证据。",
+    "whyRelevantZh": "直接涉及3D open-vocabulary语义分割的边界泄漏与几何/语义表示解耦，适合skim其失效诊断和选择性证据校准；不是LEGO或object-part生成工作。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "反光、透明、强背光和发光显示器会破坏depth及语义边界。；继承冻结VLM的定位错误与语义歧义，缺乏可靠视觉证据时难以恢复完整物体。；类别support sets针对训练图像与给定taxonomy构建，未见类fallback单prototype；泛化证据有限且仅选择性展示十类。；SAR的attractor设为wall/floor是经验定义，改进不代表全部非结构类别正确。；主要静态室内occupancy，未验证object-part或精细可编辑资产分割。"
+  }
+}

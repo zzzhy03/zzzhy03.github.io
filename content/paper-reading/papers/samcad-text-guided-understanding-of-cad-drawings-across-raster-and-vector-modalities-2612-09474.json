@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.09474",
+  "slug": "samcad-text-guided-understanding-of-cad-drawings-across-raster-and-vector-modalities-2612-09474",
+  "collectedAt": "2026-12-09",
+  "title": "SAMCAD: Text-guided understanding of CAD Drawings across raster and vector modalities",
+  "authors": [
+    "Zhengjie Liu",
+    "Jianing Zhang",
+    "Li Wang",
+    "Jie Wang",
+    "Tianxiao Cheng",
+    "Ruifeng Luo",
+    "Xianzhong Zhao"
+  ],
+  "publishedAt": "2026-12-06",
+  "updatedAt": "2026-12-06",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "2d-design",
+  "topicIds": [
+    "2d-design"
+  ],
+  "keywords": [
+    "SAMCAD",
+    "CAD",
+    "tokens",
+    "LoRA"
+  ],
+  "abstract": "CAD drawing interpretation supports design automation and robotic construction. Dataset-specific categories limit existing models' recognition coverage and flexibility across engineering tasks. Text prompts support multi-source learning and task-specific queries from users or large language models (LLMs). Engineering tasks call for image-level recognition for visual review and vector-level outputs that preserve geometry for computation and drawing modification. The paper introduces SAMCAD for text-guided instance segmentation of architectural CAD drawings across raster and vector modalities. A multi-source training scheme is developed to adapt SAM 3 to engineering symbols using low-rank updates and text prompts from heterogeneous datasets. A vector recognition transfer method is designed for primitive grouping through feature alignment and instance queries shared with the image-level decoder. Across five open source datasets, SAMCAD outperforms Mask2Former in raster panoptic quality, with gains of up to 15.4%, and retains comparable recognition after vector transfer. An application with an LLM agent illustrates SAMCAD's support in drawing question answering and editing.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.09474v1",
+  "identifiers": {
+    "arxiv": "2612.09474"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.09474v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.09474v1 的 21 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、5、10、17、18。数字均为作者报告，未独立复现。代码状态：promised。 PDF p.18 Data availability称code将由corresponding author upon request提供，没有public repository URL，不展示Code链接。",
+    "ideaZh": "SAMCAD把text-conditioned raster实例识别转成原始CAD primitive membership：沿线/弧采样图像特征并融合几何，用共享instance queries分组，保留entity ID。作者报告ArchCAD vector PQ从mask projection30.9到69.7；对可编辑2D资产有用，但所谓编辑workflow用了annotated groups与确定性操作，并非端到端agent成功率验证。",
+    "motivationZh": "先以五个建筑平面图数据集对SAM3做多源LoRA适配，再冻结raster分支，用较少primitive-level标签学习图像/geometry alignment和query-guided vector decoder。每个候选同时保留raster mask、box和原生primitive集合；不会从pixel重建新几何，也不能修复未被raster检出的实例。方法贡献在从视觉识别桥接到可寻址图形结构。",
+    "methodZh": "多来源CAD类别名转text prompt，LoRA适配SAM3 raster识别；沿原始line/arc/curve等长采样图像特征，mean/max pooling并融合geometry/type；把raster instance queries投影到vector decoder并cross-attend primitive tokens；membership head预测原始primitive集合，去重并保留entity IDs；下游对被选择的既有几何执行确定性编辑，未选部分保持原样",
+    "methodFlow": [
+      "多来源CAD类别名转text prompt，LoRA适配SAM3 raster识别",
+      "沿原始line/arc/curve等长采样图像特征，mean/max pooling并融合geometry/type",
+      "把raster instance queries投影到vector decoder并cross-attend primitive tokens",
+      "membership head预测原始primitive集合，去重并保留entity IDs",
+      "下游对被选择的既有几何执行确定性编辑，未选部分保持原样"
+    ],
+    "experimentsZh": "五个建筑drawing datasets测试raster，ArchCAD与FloorPlanCAD测试vector；1008分辨率、两阶段训练、8 A100。按原始split评估PQ/SQ/RQ、precision/recall及primitive length-weighted IoU。 作者报告多源raster ArchCAD PQ72.8对Mask2Former62.5，MLStructFP81.3对65.9，后者为15.4个百分点差值。（Table1, p.10）；作者报告ArchCAD vector PQ69.7对projection30.9，FloorPlanCAD62.1对51.5。（Table2, p.10）；作者报告替换术语的一组prompt使PQ下降15.7个百分点，SQ仍近90.6%。（Sec.4.3.5, Fig.9, pp.12-13） 对照：raster主要比闭集Mask2Former和未适配SAM3；vector只比同raster候选的mask projection，没有系统比较现有native vector symbol spotting强baseline。多源与单源训练的数据规模也不同。 消融：控制LoRA位置/rank、训练数据规模、single/multi-point采样、vector decoder深度和prompt substitutions。多点采样在同配置提高PQ3.6个百分点；不同消融表的绝对值不应与主表混作同checkpoint。",
+    "insightZh": "多源text接口与native entity grouping的结合有实际结构化表示价值；LoRA和cross-attention不是新原理。它不是raster-to-vector生成，不应将保留已存在CAD几何写成恢复缺失几何或通用设计agent。",
+    "evidenceZh": "primitive alignment沿entity路径采样视觉特征并融合geometry/type，保留原始ID。（Sec.3.2, Eq.(2), Fig.2, pp.5-6）比单中心采样更覆盖长线和曲线。；vector queries复用raster实例；无法引入raster漏检实例、切分primitive或重建缺失geometry。（Sec.3.3, pp.6-7）直接决定下游编辑能力的边界。；作者报告ArchCAD/FloorPlanCAD learned membership PQ为69.7/62.1，projection为30.9/51.5。（Table2, p.10）相同raster候选和后处理，隔离primitive assignment改善。；编辑示例使用annotated instance groups和deterministic edits。（Sec.4.5, Fig.13, p.17）图注明确illustration而非new model inference，不支持自动编辑端到端能力声明。",
+    "whyRelevantZh": "直接关联structured editable 2D表示，展示识别结果如何保留原始线/弧和entity IDs；对SVG/CAD部件选择有方法参考，未验证一般SVG生成。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "主要为建筑plan-view drawings，其他专业和立面/剖面未系统测试。；只处理component names/short phrases，不显式推理空间关系和复杂请求。；primitive membership仍需精确人工标签，只有部分来源具备。；text-conditioned不等于held-out-source或unseen-category generalization，作者将此列为未来评估。；编辑图示不是预测驱动的端到端验证，不能据此宣称agent能可靠修改CAD。；依赖existing native geometry与raster召回，无法生成或修复primitive；vector baseline覆盖有限。"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "arxiv:2612.10270",
+  "slug": "intrinsicgrid-fast-material-aware-3d-intrinsic-decomposition-and-editing-on-sparse-voxel-grids-2612-10270",
+  "collectedAt": "2026-12-09",
+  "title": "IntrinsicGrid: Fast Material-Aware 3D Intrinsic Decomposition and Editing on Sparse Voxel Grids",
+  "authors": [
+    "Zihang Zhang",
+    "Fumihiko Ino"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "IntrinsicGrid"
+  ],
+  "abstract": "3D intrinsic decomposition separates a scene into reflectance and shading from posed multi-view images for view-consistent editing, but the images constrain only the product of the two components. Existing methods address this ambiguity with 2D pixel priors that can cross surface boundaries or with pretrained albedo predictors whose outputs change across views. Both choices limit 3D decomposition accuracy. Moreover, neural fields take hours to optimize per scene, and global cluster edits modify every surface in that cluster. We present IntrinsicGrid, which stores and optimizes density, RGB reflectance, scalar shading, and a view-dependent residual on a sparse voxel grid from RGB images alone without a neural network. On this 3D grid, local priors compare neighboring surface voxels using the colors observed across all training views for an initial decomposition. Because local priors leave separated surfaces and inter-material brightness unaligned, a kernel density estimate groups voxels of similar reflectance into materials, and grid connectivity divides each material into regions. Alignment pulls each material toward one reflectance, and calibration sets the relative brightness across materials from boundary shading continuity. On the NeRF-Synthetic and Synthetic4Relight datasets, IntrinsicGrid achieves the highest reflectance peak signal-to-noise ratio without ground-truth scale correction, and stays highest on NeRF-Synthetic under a shared brightness rule. Across three datasets, IntrinsicGrid trains in 3.7 to 8.9 minutes on average, 28 to 83 times faster than IntrinsicNeRF. Once trained, the grid supports direct edits of reflectance, shading, and density per voxel, region, or material without retraining.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10270v1",
+  "identifiers": {
+    "arxiv": "2612.10270"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10270v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10270v1 的 14 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、6、9。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "IntrinsicGrid 把density、RGB reflectance、scalar shading和view-dependent residual直接存入sparse voxel grid，用3D邻域多视角颜色prior先分解，再以KDE材质分组、alignment和边界亮度校准支持局部编辑。作者报告训练3.7–8.9分钟、recolor无需重训；值得深读显式可编辑表示，但它保留captured lighting，不恢复物理BRDF或支持真实relighting。",
+    "motivationZh": "在Plenoxels网格上先缓存每surface voxel的多视角observed color，邻接voxel以chromaticity相似约束reflectance或shading。精细拟合阶段停用local priors让shading吸收creases；log-intensity/color-ratio KDE形成fine/coarse材料并按网格连通分region，alignment把材质内纹理转移到shading，最后解material boundary shifts与global quantile scale。编辑直接改voxel/region/material属性。",
+    "methodZh": "posed multiview RGB → sparse voxel geometry与observed-color cache；3D chromaticity邻域prior约束reflectance/shading，随后fine fitting；KDE在log-intensity/color-ratio空间分材质并连通分region；material alignment与SH residual refinement，边界shading连续性校准亮度；直接修改选定voxel/region/material的reflectance、shading或density",
+    "methodFlow": [
+      "posed multiview RGB → sparse voxel geometry与observed-color cache",
+      "3D chromaticity邻域prior约束reflectance/shading，随后fine fitting",
+      "KDE在log-intensity/color-ratio空间分材质并连通分region",
+      "material alignment与SH residual refinement，边界shading连续性校准亮度",
+      "直接修改选定voxel/region/material的reflectance、shading或density"
+    ],
+    "experimentsZh": "七NeRF-Synthetic objects重新以city环境光渲染，四Synthetic4Relight对象，8LLFFreal scenes；official splits、每8张LLFF留一。180testviews评估，20额外views拟合GT scales；单RTX PRO6000 Blackwell Max-Q，本文三seeds。 作者报告full训练6.8/3.7/8.9min，分别对应NeRF-Synthetic/Synthetic4Relight/LLFF，比IntrinsicNeRF28–83倍快。（TablesI–II and Sec.IV-C, pp.6–8）；作者报告NeRF-Synthetic Raw/Rule/Scalar/Corr reflectance PSNR为23.39/24.22/26.89/27.00dB；Synthetic4Relight Corr27.78低于TensoIR31.15。（TableI, p.6）；作者报告六scene的region外edit leakage PSNR44.1dB，对PaletteNeRF27.2和IntrinsicNeRF27.9dB。（Sec.IV-D, p.8） 对照：八baseline跨单图intrinsics、inverse rendering和3D decomposition；Intrinsic-GS无公开code未实测。Lanvin只LLFF、PAPR只objects，前处理时间明确另列；不能将所有表示/数据设置混成统一排行榜。 消融：去residual、local priors、3D改2D ray priors、fitting保留priors、KDE/mean shift、alignment、boundary/global calibration均分开；Raw和GT-corrected收益不同，global quantile能解释部分Raw提升。",
+    "insightZh": "相比conference prefix与IntrinsicNeRF像素prior，新的3D邻域observed-color约束、KDE层级材料和独立brightness calibration共同支持细粒度显式编辑；速度还依赖custom CUDA与sparse optimizer。它是appearance editing表示，不是新的物理inverse-renderer。",
+    "evidenceZh": "单voxel存log reflectance、log shading及SH residual，RGB=RS+residual；R/S固定后才添加constant SH。（Sec.III-A/D, Eqs.2–4, pp.3,5）防止常数残差在早期吞掉intrinsic结构。；KDE分层材质按3D连通分region，边界shading连续性求relative brightness shifts。（Sec.III-C/D, Eqs.9–11, pp.4–5）材料分组是颜色prior，不是语义或物理材质识别。；作者报告Raw reflectance PSNR为NeRF-Synthetic23.39dB、Synthetic4Relight25.37dB。（TableI, p.6）GT尺度校正后的排名不同：Synthetic4Relight TensoIR更强。；作者报告Lego0.93M voxel材料recolor0.08s，KDE重提取2.6s。（Sec.IV-D, p.8）是该场景该操作的编辑时间，不是完整交互创作测评。",
+    "whyRelevantZh": "直接推进3D assets外观与density编辑的显式表示；Lego只是数据集示例，不据此改归LEGO研究。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Sec.V pp.8–9：captured-illumination appearance model，放弃物理relighting；piecewise-constant materials把纹理移到shading。；Sec.V p.9：gray-shading假设受colored lights/near-gray surfaces影响，材质可merge；geometry/reflections与finite voxel size产生歧义，网格较大且不支持unbounded360场景。；主数据object scene较少，真实LLFF无GT albedo；不能把定性分解当成物理反射率测量。；论文p.2称code/models/data已release，但印出的project URL本轮HTTP403且web不可达，未确认public实现，因此不提供Code link。"
+  }
+}

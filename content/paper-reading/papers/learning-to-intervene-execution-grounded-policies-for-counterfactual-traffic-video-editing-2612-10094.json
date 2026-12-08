@@ -1,0 +1,63 @@
+{
+  "id": "arxiv:2612.10094",
+  "slug": "learning-to-intervene-execution-grounded-policies-for-counterfactual-traffic-video-editing-2612-10094",
+  "collectedAt": "2026-12-09",
+  "title": "Learning to Intervene: Execution-Grounded Policies for Counterfactual Traffic Video Editing",
+  "authors": [
+    "Yu Jiang",
+    "Xiangyu Li",
+    "Yunpeng Bai",
+    "Zhaomiao Guo",
+    "Qixing Huang"
+  ],
+  "publishedAt": "2026-12-06",
+  "updatedAt": "2026-12-06",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents"
+  ],
+  "keywords": [
+    "Learning to Intervene",
+    "3D Gaussians"
+  ],
+  "abstract": "Counterfactual traffic video editing requires more than changing appearances: adding a crossing pedestrian in front of the ego should make it yield and following vehicles brake, while unaffected traffic keeps its recorded motion. Existing editors replay unedited traffic or rely on prompted language agents and motion models trained on logs with limited coverage of such interactions. We introduce \\textbf{\\method}, which separates deciding how traffic should respond from rendering that response. A vision-language policy queries scene evidence, proposes structured interventions, and repairs them using execution feedback. An explicit trajectory solver propagates induced constraints to affected participants while preserving other recorded trajectories. We train the policy by imitating verified teacher decisions and then applying multi-turn reinforcement learning with rewards measured on executed trajectories, without video synthesis in the training loop. Accepted plans condition a geometry-grounded video diffusion model with instance-indexed multiview appearance references. In our trajectory editing evaluation, the learned policy achieves $\\textbf{1.16$\\times$}$ the instruction-alignment score and $\\textbf{1.27$\\times$}$ the human-evaluated success rate of its pretrained base, while using $\\textbf{0.83$\\times$}$ as many interaction rounds on average. Our system achieves $\\textbf{2.77$\\times$}$ the end-to-end editing success rate of the strongest evaluated open-source video editing model. These results demonstrate the value of execution-grounded intervention learning for coherent traffic-video editing.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10094v1",
+  "identifiers": {
+    "arxiv": "2612.10094"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10094v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10094v1 的 28 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、6、7、8。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "LITE 将traffic-video编辑拆为可执行轨迹决策与视频合成：VLM policy查询证据、写intervention并按solver/审阅反馈修复，再以SFT+GRPO学习更少轮完成编辑。作者报告轨迹human success由base71.67%升至90.83%，最终视频成功72/120；可借鉴执行约束驱动的agent训练，但90.83%不是视频成功率，最终画面尚未进入反馈闭环。",
+    "motivationZh": "系统从calibrated video、object tracks与HD map构建可执行scene。controller查询BEV或数值证据，solver传播受影响交通响应并冻结无关轨迹，外部物理检查与proprietary reviewer反馈修计划。SFT只监督被验证的决策，保留失败动作作为history；GRPO以executed criteria和round penalty优化，不在policy训练中合成视频。接受轨迹再驱动metric Gaussian conditions、camera lattice与instance-indexed multiview appearance VACE生成。",
+    "methodZh": "标定video/tracks/map与编辑指令 → BEV和按需数值证据；policy提出目标、time-window、route和behavior constraints；solver执行并传播必要响应，程序检查与reviewer给反馈；在history中修复直到轨迹通过，SFT+GRPO学习该loop；同步Gaussian geometry/camera lattice与instance references条件化VACE视频",
+    "methodFlow": [
+      "标定video/tracks/map与编辑指令 → BEV和按需数值证据",
+      "policy提出目标、time-window、route和behavior constraints",
+      "solver执行并传播必要响应，程序检查与reviewer给反馈",
+      "在history中修复直到轨迹通过，SFT+GRPO学习该loop",
+      "同步Gaussian geometry/camera lattice与instance references条件化VACE视频"
+    ],
+    "experimentsZh": "nuScenes构造任务；SFT400accepted tasks/290scenes、2859decisions，QLoRA27B；RL100tasks/91scenes、6400rollouts，SFT/RL任务不交但56源scene共享。轨迹与end-to-end120test tasks（add/delete/route各40）；video synthesis124validation pairs，49frames，SPVC25frames。 作者报告SFT+RL trajectory Alignment@1为83.27%，base71.83%；human success90.83%对71.67%。（Table1, p.7）；作者报告end-to-end72/120=60%，最强比较Bernini26/120，2.77倍是该成功计数比例。（Table3, p.8）；作者报告RTX PRO6000 Blackwell下本文49frame synthesis5.4min；SPVC25frame9.3min，长度不同。（Table2, p.7） 对照：轨迹比较同harness base/SFT/RL/teacher和CTG++、ChatSim；视频比较StreetCrafter、SPVC和GEN3C/TrajectoryCrafter+DriveEditor；端到端比较通用JoyAI/Bernini。不同任务接口与训练数据优势需保留，不是同一budget全面Pareto。 消融：固定tools/solver分离SFT与RL；multiview appearance和camera lattice有定性与supplement量化消融。controller token usage不含外部reviewer，不能据0.50×推断总API成本减半。",
+    "insightZh": "主要新意是把“谁应响应、何时响应、失败如何修复”变为可学习tool-use policy，并把reward放在可执行轨迹层；几何条件与外观分支是配套视频合成。SFT→RL配方本身已有，贡献在交通编辑环境与执行证据链。",
+    "evidenceZh": "编辑controller与explicit trajectory solver分开；保留无关交通记录，仅传播intervention必要响应。（Secs.3–4, Fig.1, pp.1–4）视觉编辑规划是可修订结构化操作，不是单次prompt。；SFT排除未验证intervention targets，但把失败history保留；RL以executed criteria与round penalty训练，无video synthesis。（Secs.4.2–4.3, pp.4; Appendix4 pp.20–21）训练验证的是轨迹层而非最终像素层。；作者报告base/SFT+RL human trajectory success71.67%/90.83%，mean rounds19.06/15.85。（Table1, p.7）工具和solver固定，改进归于policy训练。；作者报告end-to-end视频human success72/120，对Bernini26/120；route27/40。（Table3, p.8）60%视频完成率和轨迹90.83%必须分开。",
+    "whyRelevantZh": "视觉设计agent的具体迁移价值是把结构化编辑、局部响应约束与execution feedback结合；范围限交通视频，不额外泛化到CAD或LEGO。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Secs.6.4–7 p.8：reconstruction可能缺失、semantic reviewer不完美、大camera viewpoint变化会drift；最终video-level feedback仍是future work。；Sec.6.4 p.8：external reviewer等待主导rollout latency，RL限制最多两次review。；依赖calibrated cameras/tracks/HD map和显式solver，不能推广成任意video的自动物理因果理解。；无human评估人数/一致性与多seedCI的完整主文证据；0%新collision仅是所测轨迹程序检查，不是实车安全验证。"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.10865",
+  "slug": "structure-from-motion-by-looping-a-feedforward-transformer-2612-10865",
+  "collectedAt": "2026-12-09",
+  "title": "Structure-from-Motion by Looping a Feedforward Transformer",
+  "authors": [
+    "Linfei Pan",
+    "Samuel Rota Bulò",
+    "Nikhil Keetha",
+    "Duncan Zauss",
+    "Yuchen Zhang",
+    "Manuel Lopez-Antequera",
+    "Peter Hedman",
+    "Peter Kontschieder",
+    "Johannes Schönberger"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "Structure-from-Motion by Looping a Feedforward Transformer",
+    "part structure",
+    "tokens"
+  ],
+  "abstract": "Feedforward 3D reconstruction models predict cameras and geometry in a single pass: unlike classical Structure-from-Motion, they cannot refine their estimates, and their accuracy drops on more difficult problems. We trace this degradation to their fixed depth: in a controlled study, trained transformers propagate pose information only locally through the graph of overlapping views, and the depth they need grows linearly with the view-graph radius. We propose a simple, architecture-agnostic recipe that loops a pretrained feedforward model, adding depth at test time by reusing its weights and letting the model correct its own estimate, with the image encodings re-injected at every iteration as an anchor. Trained at random depths with the memory of a single pass, it stays stable far beyond its training horizon and adapts its iterations to each input. Applied to VGGT-$Ω$, the recipe yields LoopMap, which outperforms all feedforward and optimization-based baselines in camera and geometry accuracy across 23 datasets on average, with margins that grow on hard view graphs and long sequences. Iterating improves accuracy even on the easiest view graphs, and the same model also reconstructs scenes incrementally, hierarchically, or across sessions without being trained for it. We release model weights and code.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10865v1",
+  "identifiers": {
+    "arxiv": "2612.10865"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10865v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/facebookresearch/loopmap"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10865v1 的 42 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、5、8、9。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1官方project入口链接public facebookresearch/loopmap；已核实inference、aggregator与adaptive_stopping实现，保存project/tree/source核查链。",
+    "ideaZh": "LoopMap将前馈重建backbone变成latent optimizer：重复同一multi-view aggregator，每轮重新注入固定image tokens，并用随机深度、仅末轮反传训练。作者报告23数据集TDX AUC@5为78.3，VGGT-Omni57.3、全分辨率GLOMAP66.4；重要性在可随问题难度扩展的重建计算，而非零成本循环或在线SLAM，内存仍随views增长，NVS固定camera时也未全面超过COLMAP。",
+    "motivationZh": "保留encoder和prediction heads，首轮直接运行aggregator，此后用线性fusion结合原始image encoding与上轮state；fusion初始化忽略state以保持原模型行为，再post-train形成纠正更新。训练随机1-4轮、detach早期循环；推理以camera/image token变化决定停止，最多32轮。广泛测camera、dense geometry、long context和offline SLAM，并测试其他backbones及incremental/hierarchical/multi-session状态拼接。",
+    "methodZh": "只编码图像一次，保留固定input tokens X；首轮运行原multi-view aggregator，此后线性融合X与前轮latent state；共享aggregator迭代纠正state；训练随机depth并仅末轮保留梯度；推理检查相邻camera/image tokens变化，低于阈值或达到Kmax停止；最终才decode cameras/geometry，新增views或partial states可拼接后继续refine",
+    "methodFlow": [
+      "只编码图像一次，保留固定input tokens X",
+      "首轮运行原multi-view aggregator，此后线性融合X与前轮latent state",
+      "共享aggregator迭代纠正state；训练随机depth并仅末轮保留梯度",
+      "推理检查相邻camera/image tokens变化，低于阈值或达到Kmax停止",
+      "最终才decode cameras/geometry，新增views或partial states可拼接后继续refine"
+    ],
+    "experimentsZh": "VGGT-Omni初始化，Ktrain4、70k steps2-36views再54k steps2-128views；内部790M unique images/4.6M scenes等，post-training处理1.36B images、约40k H100 GPU-hours。TDX约194k image sets/23 datasets，long context到2048views，9个offline SLAM suites到18kframes；另测NVS与DA3/DejaView backbone迁移。 作者报告TDX AUC@1/5/30为43.1/78.3/94.5，point-map inliers64.9%；K1 AUC@5为69.0，K4为77.8。（Table1, p.5）；作者报告9套SLAM mean rank1.56，KITTI ATE3.85m对最强baseline9.98m；这是offline协议，不是online throughput。（Table2, p.6; Limitations, p.9）；作者报告Mip-NeRF360相机优化后geometry初始化PSNR28.40，COLMAP28.68；固定camera为26.64对28.36。（Table3, p.6） 对照：比较现代matching/calibration的COLMAP/GLOMAP/GLUEMAP及广泛feedforward/looped模型；报告full resolution与无潜在overlap的参考checkpoint。NVS仍有COLMAP优势，部分backbone depth error退化。训练数据内部且极大，作者声明train/test分离但本项目未独立审计或复现。 消融：同训练配置比较full unroll/detached、state replacement/fusion、replay起点与加深模型；4轮固定compute明显优于4x deeper，linear fusion优于其他fusion。各配置只训一次，论文提示约1AUC以内不可过读；adaptive默认消融平均12.8 aggregator passes，不能只报相同参数忽略算力。",
+    "insightZh": "把input re-injection、初始化保真、随机深度detached post-training与latent halting组成通用转换recipe，重点是超训练轮数的稳定纠正而不只是递归网络本身。对固定深度困难的controlled graph实验是经验学习行为，不是所有Transformer每层只能传播一跳的理论下界。",
+    "evidenceZh": "fusion每轮同时读取固定image tokens和recurrent state，并初始化为忽略state。（Sec.3.2-3.3, Eqs.(2)-(3), Fig.2, p.4）直接把state替换输入会在超训练horizon时失稳，不能省略观测锚点。；随机depth仅末轮反传，推理用latent变化自适应停机，无需中间geometry decoding。（Secs.3.4-3.5, Eqs.(4)-(5), pp.4-5）single-pass指activation memory，不是总训练/推理计算固定。；作者报告TDX AUC@5为78.3，VGGT-Omni57.3、full-res GLOMAP66.4；long1025-2048 views为78.3。（Table1, p.5）按dataset加权汇总，不意味着每一scene或指标都领先。；作者报告同compute四轮68附近AUC@5，对4x deeper单pass最高62.1；state replacement在32轮明显崩坏。（Table4, p.8; Sec.4.2, p.7）共同checkpoint与post-training schedule支持iteration机制，不把最终大模型训练量当成循环单独收益。",
+    "whyRelevantZh": "属于重要多视角重建模型范式候选，针对难view graph的test-time计算扩展与通用latent迭代有超普通增量的证据；准确geometry/camera可服务3D资产工作流，但论文未直接验证生成或LEGO。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "几何仅恢复到scale，整组view一起处理，内存随view数增长。；SLAM序列离线处理，不是流式系统。；stopping是heuristic，controlled graph实验是训练后行为而非理论bound。；迭代扩大推理算力，detached训练仅避免多轮activation graphs，不消除迭代计算或大view attention成本。；最终K1也受额外大规模post-training影响，循环收益应引用同设置Table4而非只比原checkpoint。；均值领先不代表所有dataset/scene/NVS指标领先，弱重叠ETH3D multi-session仍有merge失败。；稳定性主要验证至32轮及有限backbones，不能声称任意horizon收敛或替代所有BA。"
+  }
+}

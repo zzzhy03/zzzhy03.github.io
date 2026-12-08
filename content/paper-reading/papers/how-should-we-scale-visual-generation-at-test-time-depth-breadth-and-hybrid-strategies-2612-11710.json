@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.11710",
+  "slug": "how-should-we-scale-visual-generation-at-test-time-depth-breadth-and-hybrid-strategies-2612-11710",
+  "collectedAt": "2026-12-09",
+  "title": "How Should We Scale Visual Generation at Test Time? Depth, Breadth, and Hybrid Strategies",
+  "authors": [
+    "Shantanu Jaiswal",
+    "Mihir Prabhudesai",
+    "Nikash Bhardwaj",
+    "Zheyang Qin",
+    "Amir Zadeh",
+    "Chuan Li",
+    "Katerina Fragkiadaki",
+    "Deepak Pathak"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.LG",
+    "cs.RO"
+  ],
+  "primaryTopicId": "image-generation",
+  "topicIds": [
+    "image-generation"
+  ],
+  "keywords": [
+    "How Should We Scale Visual Generation at Test Time? Depth, Breadth, and Hybrid Strategies"
+  ],
+  "abstract": "Test-time scaling is increasingly used to improve visual generation, yet it remains unclear how best to select and combine scaling strategies given their tradeoffs in accuracy, latency, throughput, compute cost, and visual quality. We study this question by systematically evaluating test-time strategies including sampler-depth scaling, breadth-oriented parallel sampling, step-by-step construction, iterative refinement, and hybrid breadth-depth policies for compositional text-to-image generation. Our results show that the preferred strategy depends on prompt complexity and cost assumptions: parallel sampling remains competitive for simpler prompts and high-throughput settings, while iterative refinement becomes increasingly useful as prompts require more object, spatial, numeric, and relational bindings. Surprisingly, step-by-step generation does not consistently inherit the benefits of step-by-step reasoning in language models, since early visual decisions about field of view, layout, scale, and resolution can constrain later edits. Across fixed budgets, our proposed hybrid policies often provide the strongest accuracy-cost tradeoff through combinations of exploration, construction, and refinement. With only an 8-step Qwen-Image-2.1-Turbo and Inkling 2 Mini, our best hybrid policy beats GPT-Image-2.6 (flare) in prompt adherence on GenEval2 and T2I-CoReBench, and matches Nano Banana 2 and Pro on the latter, at lower cost per prompt. Finally, we show that refinement-based scaling is bottlenecked by verifier and editor reliability, and that adaptive routing can recover much of the benefit of fixed hybrid policies at lower average cost in a proof-of-concept study on Qwen-Image. Together, our findings provide practical guidance for scaling test-time compute in visual generative models.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.11710v1",
+  "identifiers": {
+    "arxiv": "2612.11710"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.11710v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.11710v1 的 40 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、2、10、13、17。数字均为作者报告，未独立复现。代码状态：not-found。 PDF p.1官方project可访问，未找到实际implementation链接；论文声称open modular framework不等于本次确认已公开code。",
+    "ideaZh": "这篇把visual test-time scaling拆成sampler深度、parallel探索、分步构造和纠错深度：复杂关系更需“看图再修”，低延迟/高吞吐常更适合多样采样。作者报告P-SS-IR在B=16的ConceptMix full-solve69.0%，但人类审美更偏parallel。对设计agent可借鉴的是按prompt和工具可靠性分配搜索/修复预算，而非把所有任务套更长编辑链。",
+    "motivationZh": "作者以matched calls/FLOPs/API cost及latency/throughput多轴比较五类策略，提出parallel streams内construction→refinement的混合设计，并用Qwen3.5-2B router学习prompt/budget到配置。系统性错误让breadth饱和，迭代修复能改错但受verifier/critic/editor限制且可能造成视觉drift。结论是任务及部署条件下的策略取舍，不是普适最优算法；图像实验未验证3D/视频工具链。",
+    "methodZh": "从prompt提取约束并给定compute/latency budget；选择parallel candidates、construction或refinement配置；每条stream调用generator/editor并按verifier/critic反馈修改；保留各stream和visited states的最高验证分图像；可用训练router按prompt与budget只执行一个配置",
+    "methodFlow": [
+      "从prompt提取约束并给定compute/latency budget",
+      "选择parallel candidates、construction或refinement配置",
+      "每条stream调用generator/editor并按verifier/critic反馈修改",
+      "保留各stream和visited states的最高验证分图像",
+      "可用训练router按prompt与budget只执行一个配置"
+    ],
+    "experimentsZh": "主要控制实验QwenImage/FluxDev/NanoBanana/GPTImage1.5与ConceptMix/T2ICompBench，in-loop和final judge分family。另用8step QwenImage2.1Turbo+Inkling2Mini在GenEval2 800prompt及T2ICoReBench1080prompt按官方协议比较。calls、FLOPs、critical-path latency、theoretical concurrency和美元成本分开报告。 作者报告GenEval2 B24 Soft-TIFA GM82.5，对比实测GPTImage2.6 80.2；T2ICoReBench B16为87.9，NanoBanana2/Pro88.2。（Sec. 4.7, Fig. 13, PDF pp. 12–13）；作者报告相应成本低35–71%，依据租A6000每GPU小时$0.65；部分虚线frontier baseline是他处报告，非作者实测。（Sec. 4.7, Fig. 13 caption, PDF pp. 12–13） 对照：五family与六hybrid在matched budgets比较，同时诊断verifier/editor。API/local、充足parallel资源与serialized设置不等价，成本结论依租价/ serving；高score只指prompt adherence，不是普遍图像质量最佳。 消融：预算×complexity分层、category错误、repair/introduction rates、six hybrid、open/closed verifier替换与router未见budget/generator转移。router对小budget节省缩小，保留论文对proof-of-concept的限定。",
+    "insightZh": "主要贡献是多轴matched-budget诊断、混合配置比较和轻量router，而非新的基础generator。可直接迁移到visual-design-agent中的搜索/修改动作分配，但需重新校准该agent的编辑器可靠性和成本。",
+    "evidenceZh": "P-IR并行启动多stream、分别refine并在所有visited states选最高分；P-SS-IR进一步在construction stages间插入纠错。（Secs. 3.1, 4.4, Figs. 1, 9, PDF pp. 2, 5, 9–10）具体工具编排机制支持主线迁移，不仅泛称效率提升。；作者报告ConceptMix B16 P-SS-IR69.0%，P-IR66.5%，SS-IR64.5%，DoB59.5%。（Fig. 9, PDF p. 10）六种hybrid排序只在一generator一benchmark设置验证。；作者人评hybrid prompt adherence偏好58.7%，parallel审美偏好53.1%。（Fig. 7 and Sec. 4.2, PDF p. 8）纠错收益可能以外观自然度和edit artifacts为代价。；router在参考设置约少18.4% image compute且full-solve差1点内，未训练budget可能无节省。（Sec. 4.6, Fig. 11, PDF p. 11; Appendix A, p. 17）proof of concept，不能外推任意generator或工具空间。",
+    "whyRelevantZh": "通过具体parallel/construction/refinement配置及工具可靠性诊断，可迁移到visual-design-agents的预算分配与失败修复；这是策略研究参考，不是新3D或structured2D模型。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "结论条件于generator/editor/critic/judge、prompt分布及serving infrastructure，不存在宣称的统一最优policy。；router仅QwenImage rollouts训练，未见budget收益缩小；six-hybrid只在一个generator/benchmark。；研究只限image，video与3D缺成熟editing/verification tools，留待未来。；设计agent迁移需重新建立任务约束、用户偏好与editor成功率，不能直接套benchmark router。；oracle allocation需跑全部配置，不是部署时免费选最优；理论吞吐依充足并行硬件。；人评显示prompt正确与审美存在tradeoff，应分开看。"
+  }
+}

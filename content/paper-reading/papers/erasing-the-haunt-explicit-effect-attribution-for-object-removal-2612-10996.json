@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.10996",
+  "slug": "erasing-the-haunt-explicit-effect-attribution-for-object-removal-2612-10996",
+  "collectedAt": "2026-12-09",
+  "title": "Erasing the Haunt: Explicit Effect Attribution for Object Removal",
+  "authors": [
+    "Waikit Xiu",
+    "Qiang Lu",
+    "Junbiao Chen",
+    "Ziyu Lin",
+    "Zhiwei Chen",
+    "Xiying Li",
+    "Xinhu Zheng"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "image-generation",
+  "topicIds": [
+    "image-generation"
+  ],
+  "keywords": [
+    "Erasing the Haunt",
+    "scene modeling",
+    "tokens"
+  ],
+  "abstract": "Removing an object requires identifying its full visual footprint. Shadows and reflections can extend beyond its silhouette, while unrelated objects and their effects must remain intact. We introduce Explicit Effect Attribution (EEA), which models the selected instance's external effects separately from generative reconstruction. Given an image and an object mask, EEA uses object-conditioned relations over frozen multi-level DINOv3 features to associate scene evidence with the target. Scene-wide affinity complements these relations with distant appearance cues, while spatial refinement adjusts the predicted extent. Effect annotations and paired radiometric changes supervise the resulting external-effect field independently of image synthesis. The field, object mask, and a spatial margin define the editing region for a frozen generator; source compositing preserves content outside this region. On RemovalBench and RORD-Val, EEA with frozen FLUX.2 [klein] achieves PSNR scores of 27.66 dB and 26.24 dB, respectively. Controlled experiments on OBER-Test further show that accurate effect localization improves reconstruction quality while reducing background modification. To test reuse across generators, we transfer the same attribution checkpoint to frozen FLUX.1-Fill and improve reconstruction without retraining.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10996v1",
+  "identifiers": {
+    "arxiv": "2612.10996"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10996v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/xiuwk0820/EEA"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10996v1 的 20 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、5、7、17、18。数字均为作者报告，未独立复现。代码状态：available。 PDF p1印出该URL；GitHub确认public且含eea模块、predict_effect.py与reconstruct.py。",
+    "ideaZh": "EEA在生成前预测目标物体的外部影响field，把shadow/reflection归属与背景重建分开；同一attribution checkpoint可驱动两个冻结FLUX后端。作者报告RemovalBench等面积区域对照提升1.39/4.34 dB。值得略读显式where-to-edit接口及公平面积控制；它不建模多物体共享effect，也不保证被暴露区域重建正确，OBER全测试上仍低于ObjectClear。",
+    "motivationZh": "只按物体轮廓删除会留下远处阴影和反射，简单膨胀又误改背景。EEA用frozen DINOv3多层特征、物体条件attention、scene-wide affinity与spatial refinement预测external-effect field；以effect annotation和paired radiometric residual监督18.42M head，冻结视觉backbone与generator。field联合mask及margin决定重建区域，外部原图compositing保留，适合作为设计编辑工具的可检查区域接口。",
+    "methodZh": "图像和目标mask进入冻结DINOv3，提取多层scene features及目标tokens；object-conditioned关系transformer、scene affinity及spatial refinement合成effect概率field；以effect标注和paired RGB残差训练attribution head，backbone及generator冻结；field阈值0.50并与object mask合并，加12像素margin后送冻结FLUX重建；向内羽化6像素，与原图compositing保留支持区外内容",
+    "methodFlow": [
+      "图像和目标mask进入冻结DINOv3，提取多层scene features及目标tokens",
+      "object-conditioned关系transformer、scene affinity及spatial refinement合成effect概率field",
+      "以effect标注和paired RGB残差训练attribution head，backbone及generator冻结",
+      "field阈值0.50并与object mask合并，加12像素margin后送冻结FLUX重建",
+      "向内羽化6像素，与原图compositing保留支持区外内容"
+    ],
+    "experimentsZh": "OBER训练档37994 augmented rows，捕获/模拟shadow及model-assisted reflection；held-out OBER-Test163、OBER-Wild302、RORD-Val343、RemovalBench69；同source-pair crops分组split。FLUX2 9B14steps max768，FLUX1-Fill50steps；结果均作者报告。 作者报告EEA FLUX2在RemovalBench/RORD-Val PSNR27.66/26.24；单H100 warm768推理3.52秒、35.40GiB，sampling占87%。（Table1 PDF p.5; AppendixC.5 TableS2 PDF p.15） 对照：比较inpainting、generator-adaptation、sampling-control与ObjectClear等；完整表不是同设置/同LPIPS实现的完全公平排名，更可信的是同后端同最终面积控制。仅两种FLUX后端，无design-agent闭环评估。 消融：三分支分别移除并重训，IoU从0.783/0.792/0.795到0.813；独立capacity-matched实验中EEA相对18.52Mconv head AP+0.038、farAP+0.056，但IoU仅+0.002。",
+    "insightZh": "贡献是独立监督且可重用于不同生成器的instance-conditioned外部影响field，并通过同最终面积控制把支持位置收益与可编辑面积区分。capacity-matched head对照支持relation机制，但0.586对0.584的IoU差小，AP及far-AP改善更明确；不能称普遍物理effect理解。",
+    "evidenceZh": "field在生成前独立预测；relation、affinity和refinement三路结合，只有attribution head被训练。（Secs.3.2–3.4, Fig.2, PDF pp.3–5; AppendixC.6 PDF p.15）不是全模型finetune，也不恢复真实光传输。；作者报告RemovalBench同最终面积支持由26.27到27.66dB（FLUX2）与21.02到25.36dB（FLUX1-Fill）。（Table3, PDF p.7）固定同后端sampling与source compositing；1.39/4.34是对等面积膨胀，不是对object mask。；作者报告163幅OBER-Test等面积effect coverage0.681到0.949，外部PSNR19.30到25.18，稳定背景MAE0.682到0.420。（Fig.6, Sec.4.6 PDF p.8; AppendixD.2 PDF p.17）支持定位与重建关联，不证明因果或跨域普遍泛化。；完整OBER-Test中EEA PSNR31.93/LPIPS0.0300，ObjectClear32.10/0.0231；一些baseline LPIPS协议不同。（TableS3 and protocol, PDF p.17）不应宣称所有基准、指标第一。；当前单目标field不建模competing/shared effects，支持区内仍由冻结generator决定成败；Fig.1上方support为AI辅助示意。（AppendixE.1 PDF pp.17–18; Fig.1 caption PDF p.1）示意overlay不能当真实预测或证据。",
+    "whyRelevantZh": "给Visual Design Agents局部删除提供具体可调用的where-to-edit field：把物体mask扩展到其阴影与反射，并在相同edit budget下选择应修改区域。属于静态编辑机制迁移，未证明闭环agent或可编辑layer生成。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "单图目标与effect归属有歧义，临近物体阴影、暗结构和跨表面effect可误判。；只表示单目标，不显式区分竞争、共享及非目标effect；阈值权衡漏掉和误编辑。；正确support不保证生成区内重建正确；标注与固定图像差异并非完整语义effect。；仅现有三组benchmark与两个FLUX后端，不能证明所有域/生成器鲁棒性。；部分跨方法指标协议不同；Fig.1顶部AI辅助support不应作为预测质量证据。；对设计agent的region接口迁移合理，但论文未评估真实多轮agent workflow。"
+  }
+}

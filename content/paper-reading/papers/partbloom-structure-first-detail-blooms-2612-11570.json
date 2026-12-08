@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.11570",
+  "slug": "partbloom-structure-first-detail-blooms-2612-11570",
+  "collectedAt": "2026-12-09",
+  "title": "PartBloom: Structure First, Detail Blooms",
+  "authors": [
+    "Yuanbo Lyu",
+    "Zhiheng Li",
+    "Saining Zhang",
+    "Junhao Chen",
+    "Hao Zhao"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation",
+    "visual-design-agents"
+  ],
+  "keywords": [
+    "PartBloom",
+    "part structure",
+    "rendering feedback",
+    "design agent"
+  ],
+  "abstract": "Generating high-quality 3D assets with explicit part structure from a single image remains challenging. Existing part-aware generation and decomposition methods often require subsequent completion to recover hidden part geometry or exhibit limited generalization across diverse object structures. Recent advances in agentic 3D modeling enable flexible semantic decomposition and structural planning, but generating detailed geometry and high-fidelity appearance through programmatic operations remains challenging. We introduce PartBloom, a framework that combines the structural reasoning of an LLM agent with pretrained 3D generative priors. The agent plans semantic parts and constructs coarse geometry through programmable voxel operations, iteratively reviewing and repairing the results using visual feedback. A generative refinement stage then enriches geometry and appearance while preserving part identities and structure, followed by fused decoding into separate, closed part meshes. Extensive experiments demonstrate that PartBloom achieves strong part-level structural accuracy while preserving the visual fidelity of the underlying 3D generative model.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.11570v1",
+  "identifiers": {
+    "arxiv": "2612.11570"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.11570v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/brain-labbb/PartBloom"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.11570v1 的 31 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、6、18。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1官方project链接公开repo；虽页面部分功能coming soon，已确认partbloom/run.py、pipeline、tools、prompts真实目录。",
+    "ideaZh": "PartBloom先让agent在64³ voxel canvas显式构造完整parts和内部空腔，再用TRELLIS补细节、传播part labels，并融合整体/局部SDF得到独立闭合mesh。作者报告300物体上part CD优于OmniPart，但分解实验使用GT可见part masks、每物体约11分钟；价值在“结构先定、生成细化不丢身份”的接口，尚非可直接仿真的关节资产。",
+    "motivationZh": "针对先生成再分割无法恢复接触面和隐藏内部结构的问题，Planner/Builder/Reviewer以参考3D形状与视觉反馈构建带语义、parent和motion描述的part volumes；Bloom部分加噪细化并保护小part和内部voxel，fused decoding使共享表面与part自有几何共同决定闭合边界。300物体分解和40物体整体生成实验支持结构精度与视觉保真折衷。",
+    "methodZh": "单图经TRELLIS得到soft shape reference与九视图；Agent规划语义parts并用voxel操作构造、render review和修复；对整体结构部分re-noise，经3D prior补细节并保护part voxel；新voxel传播邻接part label，共享SLat保持边界外观一致；融合whole/per-part/region SDF提取独立闭合mesh并共享纹理bake",
+    "methodFlow": [
+      "单图经TRELLIS得到soft shape reference与九视图",
+      "Agent规划语义parts并用voxel操作构造、render review和修复",
+      "对整体结构部分re-noise，经3D prior补细节并保护part voxel",
+      "新voxel传播邻接part label，共享SLat保持边界外观一致",
+      "融合whole/per-part/region SDF提取独立闭合mesh并共享纹理bake"
+    ],
+    "experimentsZh": "Tiny200与PartVerse100共300个part标注物体，输入单图+GT可见part masks，配准后测part CD/voxel IoU/box IoU；Toys4K-40不用GT几何/多视图，比较整体保真。Agent为Opus5.5，backbone TRELLIS-image-large。 作者报告Tiny200 part CD 0.1233、part voxel IoU 0.2758、box IoU 0.4438；PartVerse100对应0.0850/0.3558/0.5292。（Table 1, PDF p. 6）；作者报告40对象盲排第一占46%判断，TRELLIS为28%；自动image-consistency指标与backbone相近。（Sec. 4.3, PDF p. 8） 对照：11种part-native或segmentation/completion方法；GT count、mask与输入不同均列明。整体对比TRELLIS、PhysX-Omni、不同模型Agent Native与3DCodeVerse，非所有方法同工具/预算。 消融：去shape reference造成最大整体几何损失；去Bloom降低细节与CLIP-I而coarse结构变化小；去Builder影响完整parts；fused decoding把平均part seam gap从0.965降至0.456 coarse voxel。详见Sec.4.4 p.8。",
+    "insightZh": "将agent完整amodal part construction与可保持身份的生成细化、fused part decoding连接，避免只在已融合表面上segment。Voxel primitives、SDEdit式refinement和TRELLIS本身均非首次提出。",
+    "evidenceZh": "Agent按amodal completeness、functional interiors、detail-first ownership和connectivity构建part，reference只作soft guide。（Secs. 3.1–3.2, PDF pp. 3–4）隐藏内部结构是显式构造而非mesh后切割。；Bloom恢复被prior侵蚀的关键voxel并传播label，fused decoding联合whole、own和region SDF得到闭合parts。（Secs. 3.3–3.4, Fig. 3, PDF pp. 4–5）支持保留part identity的接口。；作者报告Tiny200/PartVerse100的part CD为0.1233/0.0850，相对同样GT mask条件OmniPart下降34.5%/38.0%。（Table 1, PDF p. 6; Sec. 4.2, PDF p. 7）配准使用GT并以Hungarian匹配parts，部分baseline失败样本被其均值排除。；作者说明每对象约11分钟，依赖single-view shape reference及64³网格、至少两voxel厚墙。（Appendix J, PDF p. 18）不是实时或无reference的通用结构恢复。",
+    "whyRelevantZh": "对part-aware 3D生成和结构化设计agent直接相关，part labels与显式hidden geometry可借鉴到可组合资产；论文未验证LEGO连接或制造约束。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "约11分钟/物体及proprietary LLM API成本。；形状reference错误的不可见几何只可部分纠正。；每part须face-connected，64³及至少两voxel厚壁限制细结构；关节axis/limits和物理属性仍属未来。；分解优势不能直接外推到无GT masks的自动part discovery。；GT配准与对称tie按part CD选择，使指标更接近结构质量而非相机姿态恢复。；closed mesh不等于可制造或物理稳定。"
+  }
+}

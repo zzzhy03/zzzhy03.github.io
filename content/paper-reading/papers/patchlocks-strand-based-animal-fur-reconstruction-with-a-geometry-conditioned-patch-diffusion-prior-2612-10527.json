@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.10527",
+  "slug": "patchlocks-strand-based-animal-fur-reconstruction-with-a-geometry-conditioned-patch-diffusion-prior-2612-10527",
+  "collectedAt": "2026-12-09",
+  "title": "PatchLocks: Strand-Based Animal Fur Reconstruction with a Geometry-Conditioned Patch Diffusion Prior",
+  "authors": [
+    "Ziyue Zeng",
+    "Weijing Xie",
+    "Yiyan Wang",
+    "Hiroshi Watanabe"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "keywords": [
+    "PatchLocks",
+    "diffusion",
+    "part structure",
+    "flow matching"
+  ],
+  "abstract": "Learned strand priors drive human hair reconstruction, but they live on a shared scalp map. Animal bodies vary too much for one low-distortion map, and no captured strand data of fur exist, so existing multi-view methods optimize each animal for hours under human-hair priors. PatchLocks instead trains its own fur prior: a patch diffusion model conditioned on multi-view image features and the local skin geometry, trained on a synthetic fur dataset that we generate. Patches fit a furless mesh of any topology, and the prior, sampled at every location, supplies the strand shape and predicts the length inside the silhouette. A lightweight multi-view fit only has to set what the images observe: the flow, the rise of the visible fur, and the length at the silhouette. A groom of 1.2M strands takes 6.6-10.5 min on one GPU, without per-animal training. On held-out synthetic animals with ground-truth strands, skin-geometry conditioning and per-location sampling each lower the strand lift and shape errors, and the full pipeline roughly halves the Chamfer distance relative to growing a single fur swatch over the whole body. On the five NeuralFur animals, our grooms are on par with NeuralFur's in silhouette IoU and, rooted over the whole mesh, leave 14% of the visible paw skin uncovered, against 32%.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10527v1",
+  "identifiers": {
+    "arxiv": "2612.10527"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10527v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/CCdydy/diffusion_pet"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10527v1 的 27 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、6、8。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "PatchLocks 把 human-scalp 全局 prior 改成局部皮肤几何条件的 fur patch diffusion，在任意拓扑裸身 mesh 上采样 strands，再只拟合图像可观测的流向、可见立起角和轮廓长度。作者报告1.2M-strand groom约6.6–10.5分钟；可借鉴拓扑无关的局部生成表示，但全部评估是CGI，仍要求精确裸身mesh与标定相机。",
+    "motivationZh": "以程序生成的狗体完整毛发为训练源，切出曲面patch并微调strand codec。64×64 latent texture由EDM U-Net在DINOv2多视角特征、局部高度/法向/重力方向与coat参数条件下采样；重叠patch在局部frame中融合。之后用orientation tensor和多视角约束闭式求flow/方向，在silhouette处固定点调整长度，最终按barycentric roots生长strands。方法提供真实曲线groom而非仅可渲染appearance，但不重建皮肤或毛发动态。",
+    "methodZh": "标定RGB、coarse part labels与裸身mesh → 局部曲面patch；多视角DINO特征与7通道skin geometry条件化patch diffusion；每位置采样strand latent并融合重叠patch、预测coat长度；闭式/固定点拟合可见flow、3D direction与轮廓长度；在mesh face/barycentric roots上生长完整strand groom",
+    "methodFlow": [
+      "标定RGB、coarse part labels与裸身mesh → 局部曲面patch",
+      "多视角DINO特征与7通道skin geometry条件化patch diffusion",
+      "每位置采样strand latent并融合重叠patch、预测coat长度",
+      "闭式/固定点拟合可见flow、3D direction与轮廓长度",
+      "在mesh face/barycentric roots上生长完整strand groom"
+    ],
+    "experimentsZh": "程序数据155grooms/100dog bodies，body-disjoint train/val/test patches=8064/576/1280；五个ARTEMIS/NeuralFur CGI动物部署固定模型，12input/24held-out views；另10+冻结配置后5个合成body验证strand与image fit。 作者报告full groom 1.2M strands约6.6–10.5min；beagle RTX4090为9.6min，其中prior8.7min、fit30s。（Sec.4.4, p.8）；作者报告geometry-conditioned prior curved-patch shape error0.169，对比无geometry0.186；但penetration3.3%，高于procedural0.5%。（Table4, p.8） 对照：NeuralFur released grooms为主对照，curvature指标按相同采样重新计算；FurE/AnimalLift concurrent未匹配全文结果，仅比较报告成本。GPU型号不同，不能将10h/9.6min视作严格同硬件加速比。 消融：分离per-location sampling、skin geometry和image fit；大部分swatch→full CD收益来自多因素A→B，而非全部由diffusion或geometry条件单独解释。",
+    "insightZh": "关键增量是从共享scalp map转向局部skin-geometry-conditioned strand prior，使同一模型跨拓扑应用；区分不可观测的内部毛长由prior提供与图像约束只修可观测量，证据边界较清楚。",
+    "evidenceZh": "局部patch具备exact face/barycentric映射，7维皮肤几何条件参与denoising。（Sec.3.2, Fig.2, pp.3–4）从dog训练向其他物种应用不要求统一全身UV。；图像拟合仅解flow、可见fur的3D direction与silhouette长度，不做逐动物梯度下降。（Sec.3.3, p.4）内部length仍由synthetic prior决定。；作者报告CGI五动物与NeuralFur silhouette IoU相近，paw uncovered平均14%对32%。（Table1 and Sec.4.1, pp.5–6）NeuralFur用36views，本文12views、另24views测试；不是ground-truth strand精度。；作者报告合成10body的full CD为1.76mm，canonical swatch为3.62mm。（Table3, p.8）测试同源程序生成有利于本文prior，且A→B同时改变多个因素。",
+    "whyRelevantZh": "具体迁移至3D Generation：局部曲面条件生成显式strand asset，不依赖统一拓扑；保留重建主分类，未扩展为通用毛发模型。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Sec.5 p.8：long coats偏短，thin parts形状有gap，邻近strands变化不足、方向场可产生partings。；Sec.5 p.8：全部CGI，真实照片未测试；需accurate furless mesh、calibrated views与coarse labels，appearance/deformation/dynamics不在范围。；flow估计器同时用于orientation metric，有评估相关性；held-out views夹在输入视角之间，外推范围有限。；生成groom可编辑/模拟是表示层价值；本轮没有运行代码或复现毛发动态。"
+  }
+}

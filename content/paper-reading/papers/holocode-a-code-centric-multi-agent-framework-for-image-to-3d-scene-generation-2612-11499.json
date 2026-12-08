@@ -1,0 +1,75 @@
+{
+  "id": "arxiv:2612.11499",
+  "slug": "holocode-a-code-centric-multi-agent-framework-for-image-to-3d-scene-generation-2612-11499",
+  "collectedAt": "2026-12-09",
+  "title": "HoloCode: A Code-Centric Multi-Agent Framework for Image-to-3D Scene Generation",
+  "authors": [
+    "Hanlin Chen",
+    "Chung-Ching Lin",
+    "Yuyang Zhao",
+    "Dongyue Lu",
+    "Zhengyuan Yang",
+    "Xiaofei Wang",
+    "Kevin Lin",
+    "Zhendong Wang",
+    "Yu Yang",
+    "Lijuan Wang"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation"
+  ],
+  "keywords": [
+    "HoloCode",
+    "scene modeling",
+    "rendering feedback",
+    "design agent"
+  ],
+  "abstract": "Image-to-3D scene generation must recover both object geometry and plausible spatial relations. A common diffusion-based pipeline, exemplified by SAM 3D, generates each object separately and assembles the results. This preserves local details, but the lack of strong scene-level constraints often causes floating objects, interpenetrations, missing contacts, or implausible relative scales. Inspired by human designers who plan a layout before placing assets, we introduce HoloCode, a code-centric multi-agent framework. Given a single image and 2D localization cues, a vision-language model (VLM)-based Arranger Agent predicts executable Blender Python layout code with object identities and 3D transforms. A Modeler Agent binds each object to geometry through asset retrieval or image-to-3D object generation, and a Refiner Agent renders the scene and edits the code from visual feedback. The code representation exposes object names, positions, rotations, and scales, making generated scenes editable and interpretable. We train the code-generating agents using Blender Python datasets built from SAGE and 3D-FRONT, then further optimize them with GRPO rewards for executability and spatial alignment. Experiments in in-domain and cross-domain settings show that HoloCode improves scene-level plausibility while preserving object fidelity. Project page is available at https://holocode3d.github.io/ .",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.11499v1",
+  "identifiers": {
+    "arxiv": "2612.11499"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.11499v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/holocode3d/HoloCode"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.11499v1 的 30 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、5、8、23。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1官方project链接公开repo；确认含codes、eval、rewards、scripts与requirements。",
+    "ideaZh": "HoloCode先把场景写成可执行create(name,loc,rot,scale)布局，再按confidence取现有mesh或生成mesh，最后看render改transform。作者报告3D-FRONT mIoU 0.733、SAGE 0.490；价值是可评分、可修订的共享场景状态与spatial GRPO，不能把收益全归于Python，因为受控JSON executor几乎同分，且输入依赖instance masks。",
+    "motivationZh": "单图场景常因逐物体生成而出现漂浮、穿插和尺度冲突。Arranger从RGB及ordered boxes预测布局脚本，Modeler以Objaverse retrieval优先、image-to-3D回退实例化mesh，Refiner用相同相机render诊断并改脚本。训练把SAGE/3D-FRONT变成camera-aligned代码，先SFT后用execution format、3D IoU和threshold accuracy reward做GRPO。结果覆盖合成室内与500实图OOD，但后者使用人工核验pseudo references。",
+    "methodZh": "RGB与instance masks导出ordered boxes和object crops；Arranger生成显式Blender布局脚本；Modeler按retrieval confidence复用或生成每个mesh并保持布局；Refiner比较输入与render，修订位置、旋转、尺度代码；执行统一场景状态得到可编辑组合3D场景",
+    "methodFlow": [
+      "RGB与instance masks导出ordered boxes和object crops",
+      "Arranger生成显式Blender布局脚本",
+      "Modeler按retrieval confidence复用或生成每个mesh并保持布局",
+      "Refiner比较输入与render，修订位置、旋转、尺度代码",
+      "执行统一场景状态得到可编辑组合3D场景"
+    ],
+    "experimentsZh": "评估4000 SAGE、1000 3D-FRONT与500 real-image OOD输入；layout测RATE/AOE/RSE、oriented-box mIoU和Acc；scene测CD、F-score及box overlap。VIGA获得同RGB与ordered boxes，限制为相同foreground目标。 作者报告3D-FRONT CD 0.071、F-score63.67%、mIoU0.733，对照SAM3D为0.088/60.55%/0.466。（Table 2, PDF p. 8）；作者报告SAGE SFT→GRPO→Refiner mIoU为0.409→0.445→0.490；3D-FRONT后两阶段均约0.733。（Table 4, PDF p. 10） 对照：layout包含Qwen3.5、Gemini3.1Pro、GPT5、SpatialLM和适配VIGA；scene含PanoRecon/Total3D/InstPIFu/SSR/DiffCAD/Gen3DSR/REPARO/SAM3D/MIDI。OOD使用pseudo references，不能与真实metric groundtruth等量看待。 消融：SFT、GRPO和render-refinement逐阶段消融；SAGE额外boxes/masks与Python/JSON控制。Refiner在3D-FRONT饱和，在SAGE更有收益。",
+    "insightZh": "贡献是learned layout-first多agent接口与execution/spatial reward，把layout和asset fidelity解耦后可闭环修复；不是首次用Blender或多agent。Appendix F.2中Python相对JSON仅小增益，实用价值主要为共享执行状态而非表达力更强。",
+    "evidenceZh": "统一create命令暴露name、loc、rot、scale，mesh binding与Refiner均保持同一可执行场景状态。（Sec. 3.1, Fig. 3, PDF pp. 4–6）输入包含visible instance masks，并非只给任意raw image即可复现。；训练先SFT，再用mean 3D IoU、Acc@0.25/0.50和parse/execution rewards做GRPO。（Sec. 3.3, PDF p. 7）geometry监督用于训练，不能视为纯prompt编排系统。；作者报告SAGE/3D-FRONT mIoU 0.490/0.733，OOD为0.323；OOD旋转误差仍92.19度。（Tables 1–3, PDF pp. 8–9）总体layout提升不等于已解决泛方向姿态歧义。；受控SAGE中boxes+JSON与boxes+Python mIoU 0.537/0.540，论文明确不建立Python更强表达力。（Appendix F.2, Table 7, PDF p. 23）避免把训练、cue和代码语言贡献混为一谈。",
+    "whyRelevantZh": "直接提供视觉设计agent的共享可执行状态、局部代码修改和空间reward接口，可借鉴到结构化3D场景与程序化设计；无需将使用VLM误当通用模型创新。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "质量受asset coverage及object generator细节/遮挡失败限制。；拥挤scene受context与token budget限制；训练主要upright indoor，旋转分层泛化未充分测。；Refiner仅训练于放大的Arranger误差，不能保证任意初始化恢复；单视图scale-depth歧义需额外信息。；需要instance segmentation输入及相机坐标规范，pipeline错误可从前端传播。；合成室内训练与实图pseudo-reference验证不能保证开放世界metric正确。；可执行editability并不自动保证碰撞或物理稳定。"
+  }
+}

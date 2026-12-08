@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.10836",
+  "slug": "affordart-generating-interaction-ready-articulated-3d-assets-for-robotic-manipulation-2612-10836",
+  "collectedAt": "2026-12-09",
+  "title": "AffordArt: Generating Interaction-Ready Articulated 3D Assets for Robotic Manipulation",
+  "authors": [
+    "Yuhan Gao",
+    "Shuhan Jiang",
+    "Zhi Jing",
+    "Jicong Ao",
+    "Peng Liu",
+    "Chenjia Bai"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.RO"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "AffordArt",
+    "part structure",
+    "flow matching"
+  ],
+  "abstract": "Interaction-ready articulated 3D assets require accurate geometry, kinematic structures, and localized affordances for robotic manipulation. Existing articulated asset generation methods primarily focus on geometry and kinematics, with only a few providing part-level affordances that offer limited guidance for identifying local contact regions. To address this limitation, we propose AffordArt, an affordance-aware framework that takes a single image, its 2D part masks, and the total number of parts as input to jointly generate geometry, part segmentation, joint parameters, and voxel-level prehensile and non-prehensile affordances. AffordArt combines pretrained 3D geometric priors with a part-aware articulation branch in a dual-branch architecture. A Part-Aware Module (PAM) aggregates voxel features and models inter-part relationships for kinematic prediction, while its output is fused with voxel features to predict fine-grained affordances. We also use part visual tokens to provide consistent part-level visual cues for variational autoencoder (VAE) encoding and latent generation. In addition, we augment PartNet-Mobility assets with fine-grained 3D affordance annotations aligned with geometry and part identities through a semi-automatic pipeline. Extensive experiments show that AffordArt outperforms existing methods in geometry and articulation generation, while its generated affordances facilitate robotic interaction data collection in simulation. Real-to-sim-to-real evaluations further demonstrate the feasibility of directly replaying complete simulation trajectories on real objects. The project page is available at https://affordart.github.io/ .",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10836v1",
+  "identifiers": {
+    "arxiv": "2612.10836"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10836v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10836v1 的 11 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、6、8。数字均为作者报告，未独立复现。代码状态：promised。 PDF p.1官方project可访问，Code标coming soon且未链接实际实现repo；不提供Code link。",
+    "ideaZh": "AffordArt在PhysXGen双分支上加入part visual tokens与Part-Aware Module，联合生成mesh、分解、joints和voxel级抓/推接触区。作者报告SurfacePartIoU66.42%、joint-typeF1 84.40%。其价值是让局部affordance与几何/关节一起生成；输入仍需part masks与总part数，120条真实成功是匹配初始设置并先筛成功simulation轨迹后的回放，不能读成自主泛化100%。",
+    "motivationZh": "现有关节资产多只给part级affordance，无法选具体接触点。论文为2347 PartNetMobility资产用关节/外露面规则加人工校正标注64³ voxel affordances；冻结TRELLIS geometry branch，articulation VAE引入多view part视觉tokens，PAM以soft voxel-to-part pooling和part Transformer预测结构并回灌voxel预测接触区。单图条件双DiT flow matching生成latent，输出能支持simulation轨迹采集的结构资产。",
+    "methodZh": "外露面与joint规则提出抓/推候选，人工校正voxel affordance标签；单图、2D part masks和total part count提取DINOv2视觉条件；双分支flow matching生成geometry与articulation latent；PAM聚合voxel为part、交换关系并预测joints与parent；part context回灌voxel预测局部affordances并解码mesh；以接触区和joint参数构造action frames，在simulation规划轨迹",
+    "methodFlow": [
+      "外露面与joint规则提出抓/推候选，人工校正voxel affordance标签",
+      "单图、2D part masks和total part count提取DINOv2视觉条件",
+      "双分支flow matching生成geometry与articulation latent",
+      "PAM聚合voxel为part、交换关系并预测joints与parent",
+      "part context回灌voxel预测局部affordances并解码mesh",
+      "以接触区和joint参数构造action frames，在simulation规划轨迹"
+    ],
+    "experimentsZh": "2347资产、46类别的半自动标注；两阶段各4×H100训练。生成评geometry、part IoU与kinematic metrics。IsaacSim在20生成资产53joint tasks，每方法每task固定位置1000次、变化位置300次，控制相同asset/actionframe/planner；六真实task共120成功sim轨迹回放。 作者报告full-test PSNR17.92dB、F-score89.21%、SurfacePartIoU66.42%、axis error0.2177rad。（Table 1, PDF p. 6）；作者报告固定位置trajectory SR73.76%，part-level55.33%、manual78.49%；变化位置为73.99%、67.66%、63.54%。（Table 2, PDF p. 7） 对照：生成比较PhysX3D、PhysXAnything、ArticulateAnything及seen-subset的SINGAPO/URDFAnything+；interaction比较part-level与每task人工5点。固定位置manual SR更高，本方法主要扩大contact coverage并改善变化位置鲁棒性。 消融：PAM/no-PAM与part tokens/no-tokens四组合。PAM主要提高part/joint预测，tokens增加parent F1；full并非所有几何、origin/range指标都最好，Table3已显示小幅tradeoff。",
+    "insightZh": "在继承PhysXGen双分支的基础上，把part关系与voxel级接触区域建模连起来，并用一致part tokens对齐VAE和生成条件；不是全新3D基础模型或机器人控制算法。",
+    "evidenceZh": "输入为RGB、part masks与total K；真实图用SAM后人工合并修正，K不从图自动估计。（Sec. 3.2.2, PDF p. 5）单图条件不能省略额外结构信息。；PAM以soft assignments聚合part features，part Transformer推joint/parent，再回映voxel融合局部特征预测affordance。（Sec. 3.2.1, Fig. 3, PDF pp. 4–5）结构与局部interaction cues有明确机制。；作者报告full-test SurfacePartIoU66.42%、joint-typeF1 84.40%、parentF1 91.86%。（Table 1, PDF p. 6）SINGAPO/URDFAnything仅在各自seen-category子集另列，不能混排不同集合。；120 real replay先在六个真实对象匹配scale/placement/articulation，并每任务选择20条成功simulation轨迹。（Sec. 4.4, Fig. 8, PDF p. 8）全成功是已筛轨迹的固定设置回放，不是未见对象闭环操作成功率。",
+    "whyRelevantZh": "直接推进part-aware、articulated、interaction-ready 3D资产生成，联合结构与局部功能标签可借鉴组合资产设计；机器人实验是验证生成资产用途，不应因此归泛robotics。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "依赖人工修正part masks与已知total part count，尚非完全自动单图资产恢复。；affordance规则与标注依赖PartNetMobility常见关节，跨新机制/材料/接触力学泛化未测。；真实回放手工匹配初始设置并选成功sim轨迹，不能推出任意姿态或未见对象100%成功。；64³局部标签与几何关节正确性不保证实际动力学、摩擦和制造可行性。"
+  }
+}

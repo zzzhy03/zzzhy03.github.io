@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.11205",
+  "slug": "sail-rl-supervising-diffusion-reinforcement-learning-with-agents-in-the-loop-2612-11205",
+  "collectedAt": "2026-12-09",
+  "title": "SAIL-RL: Supervising Diffusion Reinforcement Learning with Agents in the Loop",
+  "authors": [
+    "Junyi Wu",
+    "Yuchao Gu",
+    "Junyu Chen",
+    "Wenhang Ge",
+    "Song Han",
+    "Han Cai"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "image-generation",
+  "topicIds": [
+    "image-generation"
+  ],
+  "keywords": [
+    "SAIL-RL",
+    "diffusion",
+    "design agent"
+  ],
+  "abstract": "Diffusion reinforcement learning (RL) improves image generation during post-training by using reward feedback to correct generation errors and enhance visual quality. Prior work has largely focused on reward models and optimization algorithms, while often relying on fixed, handcrafted training prompts and scoring criteria. Static supervision falls behind when training tasks no longer expose the model's errors or rubrics fail to distinguish them. To bridge this gap, we introduce SAIL-RL, a training-time harness for diffusion RL that uses rollout feedback to adapt training prompts and rubrics to the model's evolving weaknesses. To achieve this, SAIL-RL co-evolves Prompt Skills and Rubric Skills, reusable strategies for task construction and evaluation. The agent reviews groups of generated images alongside their question-level scores to decide which requirements future prompts should emphasize and which errors their rubrics should penalize. Experiments on FLUX.2 and Z-Image show that SAIL-RL consistently outperforms RL with fixed, handcrafted prompts and rubrics throughout training. With the same RL optimization algorithm, SAIL-RL achieves higher final scores on FLUX.2 than fixed supervision on both CVTG word accuracy (59.53 vs. 41.73) and GenEval2 GM (39.92 vs. 36.10), highlighting the potential of incorporating agents into the RL post-training loop.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.11205v1",
+  "identifiers": {
+    "arxiv": "2612.11205"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.11205v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.11205v1 的 31 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、5、8、9、18。数字均为作者报告，未独立复现。代码状态：promised。 PDF p.1官方project入口已访问，页面明确Code Coming soon，无public实现链接。",
+    "ideaZh": "SAIL-RL固定verifier与RL optimizer，让外部agent根据生成图和逐问题分数共同更新Prompt/Rubric Skills，持续补齐生成失败与评分盲点。作者报告FLUX.2+DiffusionNFT的CVTG59.53对固定监督41.73；适合借鉴视觉创作闭环中任务与检查项的共同维护，但它是训练期监督harness，不能称推理时设计agent或新RL算法。",
+    "motivationZh": "以39类预置视觉任务和Golden Wiki为稳定参考，每十次update反思rollout组，区分模型未学会、rubric漏检和verifier不可靠，再修改可复用文本skills并生成后续prompt-question pairs。semantic与quality分数各自平均后取几何均值，policy照常用Flow-GRPO或DiffusionNFT更新。每200 update清理active revisions并cooldown，缓解反思错误累积；agent与skills不用于推理。",
+    "methodZh": "diffusion policy对同prompt生成14张图，冻结VLM打semantic/quality atomic scores；每十update读取图像、逐问题分数和family统计，诊断失败或评分缺项；更新Prompt/Rubric Skills并据此编写匹配的任务与检查问题；rubric critic校验原子性、可见性、semantic-parent关系和奖励极性；用相同RL算法训练policy，周期归档/清理revision并cooldown后继续",
+    "methodFlow": [
+      "diffusion policy对同prompt生成14张图，冻结VLM打semantic/quality atomic scores",
+      "每十update读取图像、逐问题分数和family统计，诊断失败或评分缺项",
+      "更新Prompt/Rubric Skills并据此编写匹配的任务与检查问题",
+      "rubric critic校验原子性、可见性、semantic-parent关系和奖励极性",
+      "用相同RL算法训练policy，周期归档/清理revision并cooldown后继续"
+    ],
+    "experimentsZh": "FLUX.2 Klein Base4B与Z-Image，各用两种RL算法；1000 updates，每次16 prompts x14 images，512分辨率，16 H100中14用于policy、2用于frozen Qwen3-VL-30B-A3B verifier。比较同model/optimizer下固定AlphaGRPO-style监督，测GenEval/GenEval2、CVTG、LongText、OneIG、HPS、WISE。 作者报告FLUX.2 DiffusionNFT CVTG59.53对41.73，LongText65.27对57.79；Z-Image对应CVTG70.93对66.33。（Table1, p.8）；作者报告FLUX.2 Flow-GRPO联合skills CVTG55.81，prompt-only52.04、rubric-only51.88。（Table2, p.9）；作者报告三种authoring agent配置四指标均值差不超过0.16，但未给独立训练seed统计。（Table3, p.10） 对照：主要基线为固定prompt/rubric的AlphaGRPO-style监督，未与所有adaptive curriculum或最新agentic reward方法进行相同预算对照。相同rollout/RL steps不包含额外agent API与authoring开销，不能写总compute完全匹配。八项原单位平均仅是作者自定义汇总，不是统一量纲能力分数。 消融：有prompt/rubric分离、maintenance toggle和authoring agents比较；maintenance同时清理revision/reservoir并cooldown，不能拆分每个子机制贡献。Frozen verifier不变仍可能造成reward blind spots，未见系统人类评分校准或多seed uncertainty。",
+    "insightZh": "区别于静态rubric RL或仅按固定诊断集生成prompt，方法把训练rollout图像与atomic评分一起用于更新可复用task/evaluation authoring guidance。主要是监督闭环组织，不是训练agent权重或新reward aggregation；对视觉design agent可迁移的是生成要求与可操作检查项协同维护。",
+    "evidenceZh": "同一frozen verifier、reward和RL loss保持不变，变化的是prompt/rubric authoring skills。（Sec.4, Fig.4, pp.5-6）不能把收益归因新RL优化器或学习了新的judge。；作者报告FLUX.2 DiffusionNFT CVTG59.53对41.73，GenEval2 GM39.92对36.10。（Table1, p.8）改进最稳定为text/composition，HPS并非每setting上升。；Prompt-only与Rubric-only均逊于联合更新，维护active guidance影响训练后期稳定。（Table2, Fig.5, p.9）skills错误累积不是只靠更多反思就消失。；实际review只呈现每组四个低reward图，最多32groups；定期重置不重置generator/optimizer。（Appendix C, E, PDF pp.16-18）回顾证据是选择性样本，不能当作均衡全失败分布。",
+    "whyRelevantZh": "对visual design agents有具体机制参考：保持创作要求与atomic semantic/quality checks同步，并用图像和逐检查分数发现反馈缺项。论文证据来自训练期raster生成，不代表已迁移到SVG、CAD或LEGO。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "固定VLM verifier的错误可能被agent监督放大，周期清理只有单一配置的稳定性证据。；研究两个generator、两种optimizer和1000-step短post-training，未证明更长scale或结构化2D/3D生成收益。；训练期agent增加的API成本/延迟未纳入等rollout预算比较，且没有独立多seed显著性报告。；推理时不调用agent，不能视为自主设计工具验证；无单独limitations section。"
+  }
+}

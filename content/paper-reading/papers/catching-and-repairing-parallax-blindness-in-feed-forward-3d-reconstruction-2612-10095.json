@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.10095",
+  "slug": "catching-and-repairing-parallax-blindness-in-feed-forward-3d-reconstruction-2612-10095",
+  "collectedAt": "2026-12-09",
+  "title": "Catching and Repairing Parallax Blindness in Feed-Forward 3D Reconstruction",
+  "authors": [
+    "Ömer Bıçakcıoğlu",
+    "Mehmet M. Dalkilic",
+    "Hasan Kurban"
+  ],
+  "publishedAt": "2026-12-06",
+  "updatedAt": "2026-12-06",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "Catching and Repairing Parallax Blindness in Feed-Forward 3D Reconstruction",
+    "flow matching"
+  ],
+  "abstract": "Reliable feed-forward (FF) 3D reconstruction hinges on parallax, not appearance, deciding the 3D when the two disagree. We show that they suffer from parallax blindness: when their learned prior conflicts with parallax, they follow the prior. To test it, we develop twin sequences: a real scene and a flat print of it, filmed with the same camera motion. So only parallax tells them apart. Eight FF models read the flat print as the depicted scene long after classical geometry detects the plane, and mispredict the camera motion too. Worse, they hide the error through the bas-relief ambiguity, shrinking the camera motion to fit the false relief, so self-consistency checks miss it but measured parallax does not. Building on this diagnosis, we propose RBA-select, a training-free test in which the model's relief and a plane, each with its own cameras, compete to explain the optical flow. One frozen setting, applied unchanged to eight models, lowers prints read as 3D from up to 94% to under 20% and repairs the cameras, while leaving real scenes almost untouched.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10095v1",
+  "identifiers": {
+    "arxiv": "2612.10095"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10095v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/KurbanIntelligenceLab/parallax-blindness"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10095v1 的 33 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、5、12、17。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "这项工作用“真实场景/平面照片”同相机运动twin sequences揭示八个feed-forward模型会沿外观先验造出3D，并缩小相机平移来维持自一致。RBA-select 让模型relief、平面和flipped relief各自拟合光流，再保守选择平面；作者报告s=0.08下print-as-3D从56–94%降到7–18%。这是重要可靠性诊断，但只改整窗口、需要足够translation，低视差与错误focal仍会误判。",
+    "motivationZh": "受控twins的首帧相同，只有后续视差不同。作者区分模型特征含有平面信息与最终depth/cameras忽略该信息，指出bas-relief camera compensation使模型自检失效。RBA-select从RAFT/KLT得到外部flow，为relief/plane/flipped hypotheses分别优化相机、slant和focal；translation gate、fit threshold、deviance和3×3region gain全部通过才替换整窗口平面depth与修复相机，否则保持输出。属于无需重训的验证/纠偏层。",
+    "methodZh": "四帧观测与FF depth → RAFT匹配和model relief family；relief、平面、flipped relief各自优化相机/focal解释flow；translation gate与fit check筛掉低证据窗口；deviance及3×3region gains判断是否整个窗口应为平面；通过则平面双解选择并重建全部depth/cameras，否则保持原输出",
+    "methodFlow": [
+      "四帧观测与FF depth → RAFT匹配和model relief family",
+      "relief、平面、flipped relief各自优化相机/focal解释flow",
+      "translation gate与fit check筛掉低证据窗口",
+      "deviance及3×3region gains判断是否整个窗口应为平面",
+      "通过则平面双解选择并重建全部depth/cameras，否则保持原输出"
+    ],
+    "experimentsZh": "Hypersim rendered twins、TUM/ETH3D real-frame twins共72recordings/7,334pairs；10TUM recordings的2230windows开发阈值；VGGT等8released models。fresh ScanNet++44recordings、3DVI/PlanarTrack/ARKit/phone实拍辅助。print-as-3D按relative inverse-depth relief，scene cost与camera error另报。 作者报告VGGT s≥0.04 TUM/ETH3D print-as-3D84/74%→19/17%，scene cost0.8/0.5点。（Table3, p.9）；作者报告被flatten的VGGT prints上camera travel direction error66°/77°→10°/17°。（Table4, p.10）；作者报告phone paper prints13/16被flatten，真实rooms0/16；RBA-select median3.0s/window，对VGGT本体0.15s。（Table5 p.10; Sec.4.3 p.8） 对照：比VGGT BA、relief-prior BA、SIFT/RAFT plane tests和free-relief-gain；same evidence比较与小视差安全性分别列，不宣称所有baseline指标都最好。 消融：去translation gate会flatten rotation-only scene；free relief shrink损真实scene约10点，regional gains与plane-twin解选择分别验证。Cross-model错误focal限制gate，freeze后扩大search属于另行诊断，不混入原冻结成绩。",
+    "insightZh": "主要新意是用受控twin运动解耦appearance/parallax、定位depth-camera补偿的自检盲区，并以模型自身relief为竞争假设而非只做经典plane test。基本几何工具已有，但跨八模型的能力边界诊断和保守纠偏构成实质可靠性推进。",
+    "evidenceZh": "twin首帧相同、相机轨迹相同，scene与print只在parallax不同；single-frame audit AUROC0.50。（Sec.3.1, p.4）尽力排除首帧外观/噪声shortcut，结论仍限frame-filling设置。；RBA-select比较三种relief hypothesis，每种独立拟合cameras，并用translation/fit/regional gates保守选择。（Sec.4, Eqs.1–3, pp.7–8; Fig.4 p.17）避免沿用模型已补偿的错误相机使检验失效。；作者报告八模型s=0.08 TUM/ETH3D print-as-3D降至7–18%。（Table1, p.5）不是任意shift或所有真实场景都低于20%。；作者报告fresh ScanNet++ VGGT s≥0.04从95%降至17%、scene cost0.2点。（Table3, pp.9,11）该数据在冻结管线后一次评估，TUM/ETH3D测试曾在开发中被读取。",
+    "whyRelevantZh": "对可信3D Reconstruction的重要价值是识别外观prior与真实视差冲突时的通用失败与验证层；不声称它解决全部重建幻觉或局部几何纠偏。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Conclusion p.12：需translation，近静止多abstain；整窗口decision不修局部占屏图片。；Secs.5.3–5.5 pp.11–12：ETH3D极小shift时部分模型超scene-cost标准，错误focal导致rotation误判；gyro仅部分恢复。；TUM/ETH3D test在开发中读取并两次修正；fresh ScanNet++结果较有力，但不能说所有测试均预注册未触碰。；3秒验证适合capture/keyframe检查而非实时；phone captures未公开，本轮未复现代码。"
+  }
+}

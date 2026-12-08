@@ -1,0 +1,71 @@
+{
+  "id": "arxiv:2612.11712",
+  "slug": "code-any-shape-feedforward-3d-program-generation-from-a-single-image-2612-11712",
+  "collectedAt": "2026-12-09",
+  "title": "Code Any Shape: Feedforward 3D Program Generation from a Single Image",
+  "authors": [
+    "Zehan Zheng",
+    "Wei Cao",
+    "Chenlong Wang",
+    "Xingrui Wang",
+    "Esther Xu Fei",
+    "Jianwen Xie",
+    "Yaoyao Liu",
+    "Jieneng Chen",
+    "Alan Yuille"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "Code Any Shape",
+    "part structure"
+  ],
+  "abstract": "Most 3D shapes are represented as meshes or other dense formats, which are unstructured and difficult to edit. Code offers a compelling alternative: programs express shapes as structured, editable compositions of parametric operations and can be generated autoregressively by leveraging the priors of large language models. However, existing image-to-program methods are either restricted to mechanical CAD models or rely on iterative render-and-compare agents that incur high inference costs. To bridge this gap, we present Code-Any-Shape, a vision-language model that generates image-aligned 3D programs in a single forward pass. Specifically, we introduce GeoFunc, a unified general-purpose geometry language, and construct CAS-600K, a large-scale corpus of 617K image-3D-code triplets spanning 19.8K categories across five domains, alongside the CAS-Bench evaluation benchmark. Trained on this data via supervised fine-tuning and reinforcement learning with hierarchical execution-grounded rewards, Code-Any-Shape demonstrates strong visual-geometric alignment. Extensive experiments show that it surpasses frontier proprietary models in geometric accuracy, matches agent-based methods at roughly 200x lower cost, and achieves state-of-the-art performance on CAS-Bench and three external benchmarks.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.11712v1",
+  "identifiers": {
+    "arxiv": "2612.11712"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.11712v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/dyfcalid/code-any-shape"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.11712v1 的 26 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、5、6、9。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1印出官方project URL，页面链接此公开仓库；已核实code_any_shape、geofunc、examples与pyproject实际目录。",
+    "ideaZh": "Code-Any-Shape把单图到3D代码的render-and-compare从推理搬到训练：统一86-word GeoFunc、617K执行验证triplets与分层几何reward，让4B模型单次生成可改参数与操作的程序。作者报告CAS-Bench成功率80.7%，但单物体无纹理render与20例成本比较限制了“通用”及约200倍便宜结论；最值得借鉴的是语言标准化和执行闭环。",
+    "motivationZh": "问题是CAD专用代码模型覆盖窄，而通用Blender agent每次都需昂贵视觉搜索。GeoFunc把CAD、mesh与procedural操作变成纯函数并canonicalize，CAS-600K统一24个公开源和agent数据；Qwen3.5-4B先SFT再用syntax/execution/Chamfer分层reward做GSPO，单图解码即输出可执行几何程序。实验支持受控render输入下的几何对齐、代码可编辑性和数据/强化学习收益，尚不覆盖照片、材质或场景生成。",
+    "methodZh": "单物体图像输入Qwen3.5-4B视觉语言模型；在统一GeoFunc中解码命名参数、helper与geometry程序；训练先用617K triplets监督，再以有效性、执行和几何reward做GSPO；执行程序得到具备parts及依赖关系的3D几何；修改参数或操作并重执行实现结构编辑",
+    "methodFlow": [
+      "单物体图像输入Qwen3.5-4B视觉语言模型",
+      "在统一GeoFunc中解码命名参数、helper与geometry程序",
+      "训练先用617K triplets监督，再以有效性、执行和几何reward做GSPO",
+      "执行程序得到具备parts及依赖关系的3D几何",
+      "修改参数或操作并重执行实现结构编辑"
+    ],
+    "experimentsZh": "8×A100上训练4B VLM；CAS-Bench固定2000项，5 domains，按单位最长边归一化、不做形状对齐；主指标Chamfer<0.02成功率及F-score/IoU，外部3DCodeBench、CADBench、BenchCAD按各自协议。 作者报告CAS-Bench成功率80.7%、执行率99.7%、F@0.02为82.4%、IoU-s为70.0%。（Table 2, PDF p. 6）；作者报告20项成本子集F@0.02为80.5，边际成本$0.0027/物体、约9秒；相对GPT-6 coding agent约1/197成本，准确率差的置信区间跨0。（Sec. 6.3, Fig. 5, PDF pp. 5, 7） 对照：含单次proprietary/open VLM、CAD-Coder、四/八GT视图CAD模型、TRELLIS/TRELLIS.2/SAM3D及成本子集agents。输入视角、语言、材质和是否用GT多视图不同，论文有单列；20项成本比较不代表全部CAS-Bench。 消融：数据10/25/50/100%及SFT/RL、best-of-8 oracle；RL提升主要集中unseen program structure。没有完整拆分GeoFunc规范化、source混合与每个reward项的因果贡献。",
+    "insightZh": "关键新意是将跨CAD/mesh/procedural的统一纯函数语言、执行校验数据与层级几何reward组合，实现广类别的单次image-to-program；不是首次代码化建模或执行反馈RL。与mesh生成器的优势有一部分来自坐标方向，对齐oracle后差距明显缩小。",
+    "evidenceZh": "GeoFunc以86个词、11类纯函数固定参数与canonical格式，几何选择可依tags/properties而非Blender状态。（Sec. 3, Fig. 2, PDF p. 3）支持可执行表示、确定性和局部操作接口，不证明任意复杂形状均可表达。；CAS-600K包含521K翻译数据与96K agent数据，程序需执行并满足相对源几何Chamfer<0.02。（Sec. 4, Fig. 3, Table 1, PDF pp. 4–5）数据跨24源；公共test排除与几何去重由作者流程保证，未独立审计。；作者报告CAS-Bench 2000项成功率80.7%、执行率99.7%，对照GPT-6 Astra为47.5%与98.9%。（Table 2, Sec. 6.2, PDF pp. 6–7）成功定义为unit-normalized几何Chamfer<0.02，失败记0，非真实用户任务成功率。；作者报告RL将成功率从75.1%升至80.7%，执行率从96.8%升至99.7%；8次oracle sampling另列。（Table 3, Sec. 6.4, PDF pp. 7–8）支持reward阶段贡献，不把用GT选best-of-8的89.5%当实际部署结果。；成本比较仅20测试项；未经对齐TRELLIS.2成功48.6%，24方向oracle后78.7%，本方法81.2%。（Sec. 6.2–6.3, Fig. 5, PDF pp. 5, 7）约200倍成本结论与几何领先都需保留比较规模和orientation边界。",
+    "whyRelevantZh": "GeoFunc的明确part/parameter/dependency表示与execution-verified学习可直接迁移到可编辑3D、CAD及结构化视觉程序研究；不是LEGO专用模型，不宣称已处理积木连接或制造约束。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "仅训练评估无纹理render的单物体，程序描述geometry；照片、随机相机、多视图和scene留待未来。；长程序与organic shapes仍困难；>2048-token成功率62.9%，ORGA成功41.9%。；不应把benchmark恢复几何等同任意真实图像的通用3D生成；结构编辑主要为示例。；约200倍成本来自20例边际价格/GPU成本核算；未计统一训练或运行环境部署总成本。；与mesh模型的未对齐指标受orientation显著影响；对齐后几何差距缩小。"
+  }
+}

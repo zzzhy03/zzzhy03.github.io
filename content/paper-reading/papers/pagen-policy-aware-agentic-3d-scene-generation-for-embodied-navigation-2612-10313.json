@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.10313",
+  "slug": "pagen-policy-aware-agentic-3d-scene-generation-for-embodied-navigation-2612-10313",
+  "collectedAt": "2026-12-09",
+  "title": "PAGen: Policy-Aware Agentic 3D Scene Generation for Embodied Navigation",
+  "authors": [
+    "Jinpeng Xue",
+    "Yanqi Bao",
+    "Jing Huo",
+    "Zhengqing Chen",
+    "Kai Chen",
+    "Jieqi Shi",
+    "Yang Gao"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation",
+    "visual-design-agents"
+  ],
+  "keywords": [
+    "PAGen",
+    "scene modeling",
+    "design agent"
+  ],
+  "abstract": "Training embodied navigation policies requires diverse sim ulation environments, making agentic 3D scene genera tion a scalable source of training data. Existing methods primarily prioritize visual realism and physical plausibil ity, often overlooking scene navigability and training util ity, resulting in scenes-data whose difficulty may be poorly matched to the current policy model and costly to regener ate. We propose PAGen, a policy-in-the-loop agentic 3D scene generation framework that leverages policy execu tion feedback to assess generated scenes-data and provide guidance to edit data following the navigation policy ca pabilities. Specifically, we introduce Task-Difficulty-Aware Scene Planning, which estimates the initial scene difficulty based on the policy model and translates the task descrip tion and estimated difficulty into a structured scene rep resentation to guide scene generation. Then, Execution Grounded Diagnosis is designed for comparing policy roll outs under standard and oracle-assisted settings, combin ing task outcomes, behavioral traces, and spatial evidence to identify informative scenes and derive editing requests. Based on these requests, Constrained Scene Editing im plements constraint-compliant local modifications to gener ated scenes, enabling efficient iterative refinement without full-scene regeneration. Experiments on HM3D V1, HM3D V2, and HSSD demonstrate that PAGen improves down stream navigation policy performance over existing 3D scene generation methods while increasing data efficiency and reducing generation costs.Project page: https:// doublebeta25.github.io/PAGen/.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10313v1",
+  "identifiers": {
+    "arxiv": "2612.10313"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10313v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10313v1 的 15 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、6、7、9。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "PAGen 用同一navigation policy的standard/oracle-hint成对rollout判断场景应加难、降难或保留，再局部改动家具/通道并检查碰撞、保护区域和目标可达性。作者报告30任务可用场景率100%，训练后导航SR79.63%对SceneSmith76.85%；可借鉴任务执行驱动的3D场景编辑，但100%只限30例，成本只统计LLM tokens。",
+    "motivationZh": "先以独立预评估选一个共享初始difficulty，LLM把任务语义与region/furniture/distractor约束转scene graph。固定policy在相同start/goal/seeds下标准观察与带目标房间hint执行；standard-fail/assisted-success保留，两者成功则增难、两者失败则降难。编辑按执行证据限定对象/区域，在Drake碰撞与navigation mesh reachability检查后重新评估。保留场景供下一轮policy训练，不把oracle hint或teacher动作加入训练。",
+    "methodZh": "task prompt与共享difficulty → 带硬约束scene graph并stage-wise生成；固定policy执行standard/oracle-hint成对rollout；按success组合决定保留或difficulty修改，定位轨迹关联对象；LLM提出bounded local edits，验证碰撞/保护对象/可达性；重新rollout保留可训练场景，再更新policy进入下轮",
+    "methodFlow": [
+      "task prompt与共享difficulty → 带硬约束scene graph并stage-wise生成",
+      "固定policy执行standard/oracle-hint成对rollout",
+      "按success组合决定保留或difficulty修改，定位轨迹关联对象",
+      "LLM提出bounded local edits，验证碰撞/保护对象/可达性",
+      "重新rollout保留可训练场景，再更新policy进入下轮"
+    ],
+    "experimentsZh": "Holodeck/LayoutVLM/EmbodiedGenV2/SceneSmith同prompt；30cases检查可用yield。各法24generated+8HM3D replay scenes，LongNav-R1同checkpoint/训练预算，256trajectories、128updates；HM3DV1/V2/HSSD各180共540eval episodes，另3轮协同。 作者报告一轮后overall SR79.63%、ADL1.930m，SceneSmith76.85%/2.026m。（Table1, p.6）；作者报告三轮SPL0.3880→0.4122、SoftSPL0.3996→0.4311。（Table2, p.6） 对照：对比场景生成器和full-regeneration variant；navigation训练预算一致，但生成器本身总simulation/LLM计算未完整匹配。原生真实图形场景/材质多样性不是主要评估目标。 消融：去task graph使SR78.15%；改用both-success或both-failure场景分别70.19%/75.37%；local编辑比regeneration减少token。局部编辑scope与任务可达性验证未分别消融。",
+    "insightZh": "新意是把navigation policy执行差异作为场景难度与编辑反馈，结合约束保护局部重用；不是新scene asset generator，初始difficulty也不是每prompt在线推断的个性化参数。",
+    "evidenceZh": "paired rollout固定task/start/goals/seeds，只改变scene-derived semantic hint。（Sec.3.2, Eq.2, pp.4–5）辅助条件用于场景诊断，而训练不提供hint。；编辑前后检查授权区域、保护元素、Drake碰撞、navigation mesh路径与目标可见性。（Sec.3.3, pp.5–6）防止通过破坏原任务来造易样本。；作者报告30generation cases有效率100%对SceneSmith66.7%；540evaluation episodes SR79.63%对76.85%。（Table1, p.6）有限测试覆盖不能推广成始终可导航的生成器。；作者报告local edit token consumption15.65M，对从头重生成146.08M。（Table4 and Sec.4.3, pp.7–8）只统计语言模型token，不是end-to-end compute/runtime。",
+    "whyRelevantZh": "直接服务3D scene generation和设计agent：把下游任务失败转为受约束几何编辑，而非只由rendering critic评分。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Conclusion p.9：只验证ObjectNav，sequential goals与object interaction尚待扩展。；30case有效率与小规模policy微调结果无seed/CI，2.78个百分点SR差异不能视为已证统计显著。；oracle语义定位需可访问GT scene bindings；这一条件适用于sim生成，不是real-world perception保证。"
+  }
+}

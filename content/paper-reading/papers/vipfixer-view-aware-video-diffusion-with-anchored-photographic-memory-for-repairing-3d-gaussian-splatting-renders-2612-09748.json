@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.09748",
+  "slug": "vipfixer-view-aware-video-diffusion-with-anchored-photographic-memory-for-repairing-3d-gaussian-splatting-renders-2612-09748",
+  "collectedAt": "2026-12-09",
+  "title": "ViPFixer: View-Aware Video Diffusion with Anchored Photographic Memory for Repairing 3D Gaussian Splatting Renders",
+  "authors": [
+    "Minh-Quan Viet Bui",
+    "Pablo Garrido",
+    "Juan Luis Gonzalez",
+    "Munchurl Kim"
+  ],
+  "publishedAt": "2026-12-06",
+  "updatedAt": "2026-12-06",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "ViPFixer",
+    "diffusion",
+    "3D Gaussians",
+    "rendering feedback"
+  ],
+  "abstract": "Video diffusion models are a leading tool for fixing 3D scene renderings, thus turning a damaged render into a clean, temporally coherent video along a camera path. We show that the very temporal prior that ensures these fixers' coherence also renders them unreliable as 3D generators. At an abrupt viewpoint change (a view shift), (i) the video VAE compresses pre- and post-transition frames into a single shared latent and (ii) the 3D RoPE associates the previous latent frame with the closest reference, biasing the model toward image replication. To address these issues, we introduce ViPFixer. Equipped with view-adaptive VAE coding and View-Shift-RoPE (VSRoPE), ViPFixer encodes every camera group on its own and learns a view-dependent temporal positional encoding for camera-aware self-attention. Furthermore, our design choices allow ViPFixer to inject reference photos directly into its self-attention as Anchored Photographic Memory (APM). By keeping the photographic evidence anchored in the cache, APM also stabilizes causal generation over long horizons. Unlike fixer methods that rely on smoothness bias, ViPFixer avoids image replication of the previous view in rendered regions and boosts PSNR by 0.90dB along with markedly sharper perceived quality for transition frames on our view-shift benchmark. At a lower inference cost, ViPFixer yields state-of-the-art results on standard Nerfbusters and DL3DV datasets. ViPFixer paves the way for reliable video-based 3DGS repair across discontinuous trajectories and long camera rollouts.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.09748v1",
+  "identifiers": {
+    "arxiv": "2612.09748"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.09748v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.09748v1 的 13 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、6、13。数字均为作者报告，未独立复现。代码状态：not-found。 主文和补充未给出public代码URL；补充Sec.7的offline project_page与app_demo是演示资源，不能作为公开实现。",
+    "ideaZh": "ViPFixer将video diffusion的时间连续性改为相机感知条件：按视角跳变分组VAE编码、VSRoPE拉开跨组位置，并把原始照片放入持久self-attention KV。作者报告跳变帧PSNR由ArtiFixer的18.03升至18.93dB；值得借鉴的是修复多视角生成中的上一视角复制，而非宣称视频更平滑就等于3D一致。",
+    "motivationZh": "方法基于冻结ArtiFixer/Wan，训练rank-64 LoRA和相机跳变位置参数；VAE按连续camera group独立编码，避免latent混合，APM在推理时把reference照片作为photo prefix缓存。评测包含52条DL3DV跳变轨迹及28场景500帧以上revisits，也检查标准连续轨迹和将修复结果蒸馏回3DGUT。输出主要是被修复的渲染图像，原生动态场景和任意3D几何真实性不在证据范围。",
+    "methodZh": "输入退化3DGS renders、相机和reference照片，测量视角跳变；按连续camera group独立编码VAE，避免跨视角latent混合；VSRoPE以相机位姿/视差改变temporal位置间距；photo prefix作为持久KV，与上一生成chunk共同条件化自回归去噪；按组解码修复视图，可额外蒸馏回3D primitives",
+    "methodFlow": [
+      "输入退化3DGS renders、相机和reference照片，测量视角跳变",
+      "按连续camera group独立编码VAE，避免跨视角latent混合",
+      "VSRoPE以相机位姿/视差改变temporal位置间距",
+      "photo prefix作为持久KV，与上一生成chunk共同条件化自回归去噪",
+      "按组解码修复视图，可额外蒸馏回3D primitives"
+    ],
+    "experimentsZh": "DL3DV 26场景52条跳变轨迹含153次跳变；28场景超过500帧的revisit rollout；另用DL3DV/Nerfbusters做masked artifact removal与稀疏view completion。训练约50 GPU-hours、2 B200、2000 iterations。 作者报告跳变帧PSNR 18.03到18.93dB、LPIPS 0.350到0.253；long-horizon against first visit PSNR为23.50对21.45dB。（Table1, p.6）；作者报告连续Nerfbusters masked PSNR为21.15对19.83dB；标准连续场景时间0.30s对0.32s。（Table2, p.7） 对照：包含Difix、3DGS-Enhancer、GEN3C、GSFixer、FixAnything和ArtiFixer；复用部分官方结果并rerun缺失benchmark。Supplement报告unmasked指标、三seed及restart baseline，避免仅靠mask或平滑表象支撑结论。 消融：Table3分别换codec、位置编码、KV和reference cross-attention；直接APM或仅group-wise VAE效果不足，VA+VSRoPE+APM最完整。Supplement Table4检查同样view-shift data finetune及每次跳变重启；Table6用GT flow配对空白区，重启色差24.4高于原ArtiFixer14.6和ViPFixer14.0。",
+    "insightZh": "核心是区分时序平滑先验与真实相机一致性，联合解决VAE混合、RoPE位置和reference记忆三处失配；仅分段重启或直接将照片放入baseline KV均不足。属于视频先验迁移至3D视图修复的具体机制，不是通用视频foundation model。",
+    "evidenceZh": "相机跳变触发独立VAE组，VSRoPE对跨组latent引入可学习位置间距。（Sec.3.2, Eqs.(2)-(4), Fig.3, pp.4-5）既控制哪些帧共享latent，也控制attention位置关系。；APM移除reference cross-attention，把照片以持久self-attention KV prefix注入。（Sec.3.3, Fig.4, p.5）模型在view-aware训练后才可有效直接使用APM，不能视为任意模型的免费改进。；作者报告跳变帧PSNR为18.93dB、LPIPS为0.253，ArtiFixer为18.03dB、0.350。（Table1, p.6）同表跳变推理时间为0.46s对0.32s；并非所有设置都更快。；静态场景及backbone输出分辨率是作者明确限制。（Supplement Sec.12, PDF p.13）不能延伸为动态4D motion已验证。",
+    "whyRelevantZh": "对3D生成使用video prior时的跨视角一致性有直接方法迁移：处理VAE组、相机位置与reference memory的组合，而非只提升渲染质量。没有LEGO或可制造结构验证。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "仅支持静态场景，不能处理动态运动。；输出分辨率受基础video diffusion backbone限制。；修复图像的PSNR/LPIPS与revisit一致性不等于真实3D几何正确；3D distillation提升PSNR但FID可退化。；跳变轨迹比ArtiFixer慢，0.46s对0.32s，不能沿用摘要笼统的更低推理成本。"
+  }
+}

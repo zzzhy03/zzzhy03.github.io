@@ -1,0 +1,80 @@
+{
+  "id": "arxiv:2612.11463",
+  "slug": "causalvit-a-native-causal-vision-encoder-at-million-token-scale-2612-11463",
+  "collectedAt": "2026-12-09",
+  "title": "CausalViT: A Native Causal Vision Encoder at Million-Token Scale",
+  "authors": [
+    "Muxi Diao",
+    "Lele Yang",
+    "Jiankang Chen",
+    "Bin Wen",
+    "Jiapeng Chen",
+    "Yulong Chen",
+    "Haonan Fan",
+    "Kaiyu Jiang",
+    "Yingxin Li",
+    "Changyi Liu",
+    "Xinwei Long",
+    "Na Nie",
+    "Yijie Nie",
+    "Jianxiong Wang",
+    "Qingliu Wu",
+    "Yu Xia",
+    "Qi Zhang",
+    "Tianke Zhang",
+    "Xuanyu Zheng",
+    "Lingzhi Zhou",
+    "Tingting Gao",
+    "Chengru Song"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "keywords": [
+    "CausalViT",
+    "tokens"
+  ],
+  "abstract": "We introduce CausalViT, a native causal vision encoder that scales to millions of visual tokens under constant history memory while preserving fine-grained spatial semantics. At its core lies a 3:1 hybrid spatiotemporal backbone pairing intra-frame bidirectional interaction with strict cross-frame causality: Kimi Delta Attention (KDA) propagates long-range temporal context through a fixed-size recurrent state, while Mixture-of-Time Attention (MoTA) provides direct access to bounded recent neighborhoods, backed by continuous-time encoding and bespoke hardware-efficient kernels. Pretrained in two stages---first on 20B image-text pairs, then on 5B image-text and 1M-hour video-text data (captions and QA)---CausalViT serves as a standalone, transferable visual backbone. To further cut downstream LLM prefill cost, we pair it with PatchSelector, a query-independent sparse token selector over CausalViT's contextualized features, and dense-to-sparse on-policy distillation (D2S-OPD). Under fair comparisons, CausalViT surpasses mainstream vision encoders across image retrieval, image understanding (+3.40 average), and frozen-encoder long-video benchmarks, while PatchSelector removes 60%-75% of visual tokens with near-lossless accuracy and delivers a 2.23x LLM prefill speedup at 256K context. These results establish CausalViT as a scalable, drop-in causal vision backbone for image understanding, hour-long video reasoning, live video streams, and multi-turn multimodal agents.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.11463v1",
+  "identifiers": {
+    "arxiv": "2612.11463"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.11463v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.11463v1 的 25 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、5、15、16、17、21。数字均为作者报告，未独立复现。代码状态：not-found。 已访问PDF p1官方homepage，未找到可确认的公开代码或权重链接。",
+    "ideaZh": "CausalViT把KDA固定状态与MoTA短历史窗口放进视觉encoder，用大规模image/video预训练获得可冻结迁移的causal backbone，再以query-independent PatchSelector减少LLM输入。作者报告受控causal-vs-framewise视频均分+1.11，0.8B上删75% tokens均分降0.38。值得略读有界历史架构；56.6倍仅单层KDA/DSA，2.23倍仅LLM prefill，不能当系统整体恒定内存或端到端加速。",
+    "motivationZh": "逐帧ViT没有时间上下文，全时空attention又随视频长度昂贵。该技术报告从Qwen3.5-0.8B-LM初始化24层3:1混合视觉backbone，先图文SigLIP+SuperClass训练，再扩展为跨帧KDA/MoTA和continuous time。长期压缩state与最近局部细节分工明确；PatchSelector在encoder完整执行后做chunked Top-K，GRPOcaption监督及可选D2S-OPD适配decoder。其作为独立foundation视觉表示有方法与多decoder证据，真实长时agent收益尚未直接测量。",
+    "methodZh": "初始化24层backbone，三层GDN加一层frame attention重复六组；图文预训练学习空间语义；Stage2把GDN函数保持地扩成channel-decay KDA，frame attention扩成MoTA并加时间编码；KDA压缩长历史；MoTA看当前全帧及最近8帧的3×3邻域；冻结encoder，PatchSelector以视觉差异和局部contrast为10/25/40%预算评分并chunked Top-K；用caption-likelihood GRPO训练selector，可选dense-teacher到sparse-student reverse-KL适配decoder",
+    "methodFlow": [
+      "初始化24层backbone，三层GDN加一层frame attention重复六组；图文预训练学习空间语义",
+      "Stage2把GDN函数保持地扩成channel-decay KDA，frame attention扩成MoTA并加时间编码",
+      "KDA压缩长历史；MoTA看当前全帧及最近8帧的3×3邻域",
+      "冻结encoder，PatchSelector以视觉差异和局部contrast为10/25/40%预算评分并chunked Top-K",
+      "用caption-likelihood GRPO训练selector，可选dense-teacher到sparse-student reverse-KL适配decoder"
+    ],
+    "experimentsZh": "Stage1约20B image-text；Stage2 5B images+1M小时video-caption/QA。冻结encoder后同下游alignment/tuning数据比较；图像Qwen3-0.6B、视频Qwen3.5-0.8B/4B及未详细标识large-scale LLM。图像检索、六图像QA和多video benchmarks；无本项目复现。 作者报告图像理解均分43.55对MoonViT40.15；视频冻结迁移43.50对MoonViT39.53，均非所有单项最优。（Tables2–3 PDF pp.15–16） 对照：SigLIP2、MoonViT、KeyeViT、native Qwen；下游数据匹配不代表各encoder预训练数据匹配。单层DSA比较属于特定实现；large-scale LLM身份、整体端到端代价及真实streaming/agent任务未充分公开。 消融：初始化、Muon/AdamW、logit cap、causal/framewise和窗口诊断；cap/optimizer多为早期训练或表示统计。feature intervention只测敏感性，不等于下游性能收益；未完整逐个temporal模块同预算隔离。",
+    "insightZh": "主要价值是可冻结迁移的native causal视觉backbone、GDN到KDA转换及MoTA联合softmax/有界历史实现，配合大规模两阶段训练；KDA、MoDA、GRPO与OPD来自既有工作。不是单纯token pruning，但受控temporal建模收益较温和，不能用预训练数据和单层速度来证明所有模型能力领先。",
+    "evidenceZh": "KDA固定状态，MoTA默认W8/k3；固定每帧patch数P时历史cache有界，计算对帧数T线性但包含每帧全局attention。（Secs.2.1–2.4, Eqs.3–7, Fig.3, PDF pp.4–7）不意味着所有activation、输出token及下游LLM内存不随T增长。；作者报告受控同Stage1初始化/同objective下causal视频均分39.25对framewise38.14；Video-MME45.28低于45.78。（Table9, PDF p.20）把temporal机制净收益与Stage1大规模数据优势分开。；作者报告冻结encoder+0.8B三视频benchmark均分43.50，25%保留43.13；4B未经适配40%保留55.34，适配后57.63对同checkpoint全输入57.85。（Tables3–5, PDF pp.16–17）近无损依decoder、预算及适配；25%在0.8B优于40%并非单调。；56.6倍比较为4M token单层KDA对测试的DSA实现；2.23倍为256K设置的大LLM prefill。（Sec.5.1 Fig.5 PDF p.12; Sec.6.3 Table6 PDF p.17）PatchSelector仍需完整encoder pass，未给整体streaming agent latency。；窗口诊断中3×3含7×7历史attention32.1%；最近8/32帧含历史attention32.5%，并非覆盖绝大多数历史信息。（Sec.6.4.3 Fig.11, PDF pp.20–21）above-uniform集中与总attention质量不同，不能将统计等同无损memory。",
+    "whyRelevantZh": "属于广域MLLM radar中值得跟踪的可迁移视觉foundation backbone：在视觉端建模时间后，再用可跨query复用的稀疏表示。尚未提供SVG/CAD/设计agent直接任务，不补写主线迁移证明。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "无独立limitations节；有界历史只在固定分辨率与窗口意义下成立，下游输出和LLM仍有长序列成本。；大规模预训练差异、未详细识别的大LLM与缺少可确认公开实现影响复现。；0.8B、4B与大LLM的稀疏输入收益不同；decoder适配不可省略成training-free普遍无损。；视频/streaming设计不等于已验证小时级真实agent，窗口attention诊断不能替代完整任务证据。"
+  }
+}

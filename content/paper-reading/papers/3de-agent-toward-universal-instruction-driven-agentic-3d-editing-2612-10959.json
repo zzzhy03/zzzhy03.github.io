@@ -1,0 +1,71 @@
+{
+  "id": "arxiv:2612.10959",
+  "slug": "3de-agent-toward-universal-instruction-driven-agentic-3d-editing-2612-10959",
+  "collectedAt": "2026-12-09",
+  "title": "3DE-Agent: Toward Universal Instruction-Driven Agentic 3D Editing",
+  "authors": [
+    "Liyi Chen",
+    "Guowen Zhang",
+    "Pengfei Wang",
+    "Zhiyuan Ma",
+    "Yuhui Wu",
+    "Lei Zhang"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation"
+  ],
+  "keywords": [
+    "3DE-Agent",
+    "3D Gaussians",
+    "design agent"
+  ],
+  "abstract": "Most existing 3D editing methods rely on either dedicated task-specific workflows or learned editing mappings that suffer from scarce paired 3D assets, thereby limiting their ability to support diverse and complex editing instructions. Agents offer a promising route toward a unified 3D editing interface through autonomous planning and dynamic tool composition. However, the lack of functional tools tailored to 3D editing limits their ability to produce high-quality editing results. To address these challenges, we present 3DE-Agent, which uses its own editing experience to identify functional gaps and improve reusable tools for subsequent tasks. First, we propose Feedback-Driven Tool Evolution, which leverages the agent's reasoning capabilities to analyze execution issues and revise tool implementations through self-improvement, accumulating experience into reusable 3D editing functions. Second, to mitigate artifacts introduced by tool calls, we propose Data-Driven Refiner Learning to train a multi-view refinement model, named Refiner. The training data are constructed by 3DE-Agent itself from existing 3D scenes and used to supervise learning via hybrid-policy self-distillation. Experiments demonstrate that 3DE-Agent supports both simple and complex editing instructions through a unified interface, while producing significantly better editing results than previous methods, even when they are dedicated to specific editing tasks.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10959v1",
+  "identifiers": {
+    "arxiv": "2612.10959"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10959v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/PolyU-VCLab/3DE-Agent"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10959v1 的 32 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、7、9。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1有Code链接且p.9印官方project URL；官网指向公开repo，已确认edit.py、library、rsi、refiner及tests。",
+    "ideaZh": "3DE-Agent把3D Gaussian编辑失败归因到工具，比较两种改动后保留可复用library，再以agent造出的伪配对训练multi-view artifact Refiner。作者报告40任务复杂指令Claude评分4.11，去tool evolution降至3.34。值得借鉴的是tool functional gap诊断与修复数据合成；“universal”仍受小测试集、专有VLM及底层tools制约。",
+    "motivationZh": "固定3D编辑pipeline覆盖窄，直接调用SAM/3D generator也不满足跨view定位等功能要求。Edit–Diagnose–Evolve在30训练任务上逐次更新工具与harness，保留拒绝revision经验；10K伪配对让SEVA student用高noise on-policy、后段clean-target off-policy teacher distillation学习跨view修复。测试固定library，在Plan–Execute–Verify中动态组合工具，必要时调用Refiner并重建Gaussian。",
+    "methodZh": "检查source Gaussians与instruction并制定编辑计划；执行library工具、保存中间结果并多视图verify；训练期将主问题归因到tool gap，提出两种revision并从source重放比较；跨任务保留有效library与失败经验，测试期冻结；用agent模拟artifact构建clean/pseudo多视图训练对；Hybrid-policy distillation训练Refiner供执行期局部修复",
+    "methodFlow": [
+      "检查source Gaussians与instruction并制定编辑计划",
+      "执行library工具、保存中间结果并多视图verify",
+      "训练期将主问题归因到tool gap，提出两种revision并从source重放比较",
+      "跨任务保留有效library与失败经验，测试期冻结",
+      "用agent模拟artifact构建clean/pseudo多视图训练对",
+      "Hybrid-policy distillation训练Refiner供执行期局部修复"
+    ],
+    "experimentsZh": "30训练task与40测试task指令/scene不重叠，测试library固定；atomic4类与complex4类，GPT5.6Sol agent，ClaudeOpus5.5评分。Refiner 10K pseudo pairs、6000步、batch8、最多10views，另360-USID七scene。 作者报告simple/complex CLIP-D为0.136/0.106、Claude评分3.49/4.11；去tool evolution降至0.118/0.086、2.89/3.34。（Table 3, PDF p. 9）；作者报告Refiner平均PSNR17.88dB、LPIPS0.352，对照Omni3DEdit17.72/0.395。（Table 2, PDF p. 8） 对照：DGE、MVInpainter、TIP-Editor、Omni3DEdit、RL3DEdit部分任务本不支持但仍评分，表中有标记；AGE无code，只作其论文任务的qualitative比较。不能把所有方法同任务适用性视为一致。 消融：删除ToolEvolution或Refiner均降低多数指标；main paper并未独立拆分全部tool revisions或每个data artifact family贡献。",
+    "insightZh": "把工具实现的显式自改进与可合成监督的multi-view artifact修复结合，扩大组合编辑覆盖；不是首次tool agent或self-distillation。核心是让实际3D功能需求驱动接口演化，而非仅给更多通用工具。",
+    "evidenceZh": "每训练任务诊断一个primary issue，两个candidate revisions从相同library出发，按completion、quality、time优先比较并最多采纳一个。（Sec. 3.1, Fig. 2, PDF pp. 3–5）跨训练任务积累，不是在测试集上继续改工具。；Refiner teacher见clean views，student见artifact views；hybrid policy用前段student rollout和后段clean-target noisy latent。（Sec. 3.2, Eqs. 1–2, PDF p. 5）推理clean reference由GPT-Image2.5产生，不是可取得真实GT。；作者报告40-task复杂指令Claude评分4.11，去tool evolution为3.34，去Refiner为3.91。（Table 3, PDF p. 9）AI评分及自建benchmark，小规模能力覆盖不等于任意指令。；作者报告360-USID七scene平均17.88dB PSNR、LPIPS0.352。（Table 2, PDF p. 8）是artifact/object removal指标，非全部编辑类型统一质量。",
+    "whyRelevantZh": "直接提供视觉设计agent的功能级工具演化、失败归因和跨view编辑修复，可用于可编辑3D内容流程；不把scene编辑当新的通用VLM。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "依赖proprietary VLM，不能完全本地部署。；能力仍取决于底层模型与工具，self-improvement不消除其功能边界。；40任务及AI judge限制通用性结论，部分complex基线本不支持。；Refiner推理参考由生成模型产生，错误参考可引入语义漂移。；多view修复后重建可能改变未充分观察区域；视觉plausibility不证明物理一致。"
+  }
+}

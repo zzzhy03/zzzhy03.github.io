@@ -1,0 +1,63 @@
+{
+  "id": "arxiv:2612.09978",
+  "slug": "gencomplete-scan-completion-with-generative-shape-priors-2612-09978",
+  "collectedAt": "2026-12-09",
+  "title": "GenComplete: Scan Completion with Generative Shape Priors",
+  "authors": [
+    "Yu Chi",
+    "Quan Meng",
+    "Jozef Hladký",
+    "Angela Dai",
+    "Matthias Nießner"
+  ],
+  "publishedAt": "2026-12-06",
+  "updatedAt": "2026-12-06",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "GenComplete",
+    "LoRA"
+  ],
+  "abstract": "We present GenComplete, which uses generative shape priors to complete real-world indoor scans. We condition a pretrained 3D shape generative model on the scan and its occupied, free, and unknown space, so that the completion matches the scanned surfaces and fills in the rest. The completion of the unscanned regions is plausible but may not match the real scene, so we further condition on posed RGB images, which often capture these regions. To improve pixel alignment to the input images, our sub-voxel feature aggregation samples image features at the eight octants of each voxel rather than only at its center. GenComplete predicts the missing geometry on ScanNet++ and ARKitScenes more accurately than methods trained on real scans, although we train it only on synthetic scenes. Compared to the best baseline for each input, it lowers the Chamfer distance by 39% on laser scans, 29% on mobile RGB-D scans, and 34% on feed-forward reconstructions from RGB images.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.09978v1",
+  "identifiers": {
+    "arxiv": "2612.09978"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.09978v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.09978v1 的 23 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、5、8。数字均为作者报告，未独立复现。代码状态：promised。 PDF p.1给出project URL；实际仓库只有README/assets，README明确Code release coming soon，核查证据已保存。",
+    "ideaZh": "GenComplete把TRELLIS.2变成受扫描证据约束的场景补全器：区分occupied/free/unknown，激光扫描施加结构硬约束，RGB经sub-voxel attention补足细节。作者报告41个激光场景CD-L1为1.82cm、F@2cm为88.0%；值得借鉴的是观测部分保真、未知部分才生成的条件设计，生成先验不保证恢复真实未知几何。",
+    "motivationZh": "针对真实室内扫描遮挡缺面，在冻结TRELLIS.2的structure/shape阶段加入扫描latent、空间可见性证据与posed RGB，以LoRA和合成房间训练。激光扫描保留观测表面并排除free cells；手机RGB-D只在结构阶段软条件化，shape阶段避免复制噪声深度。测试覆盖激光、手机和DA3扫描，区分已扫描、图像可见但未扫描及完全不可见区域。",
+    "methodZh": "把scan融合为TSDF，编码surface latent及三态空间证据；用structure DiT和LoRA生成占据结构，对激光扫描执行测量硬约束；在voxel八个octants聚合DINOv3/MoGe-3图像特征；shape DiT生成mesh latent并拼接重叠chunks",
+    "methodFlow": [
+      "把scan融合为TSDF，编码surface latent及三态空间证据",
+      "用structure DiT和LoRA生成占据结构，对激光扫描执行测量硬约束",
+      "在voxel八个octants聚合DINOv3/MoGe-3图像特征",
+      "shape DiT生成mesh latent并拼接重叠chunks"
+    ],
+    "experimentsZh": "SAGE合成房间训练；26个ScanNet++与15个ARKitScenes激光场景、25+15个手机场景及25个DA3场景测试；主要指标CD-L1、F@2cm、view depth/normal和edge alignment。 作者报告laser scan+images为1.82cm、88.0% F@2cm；scan-only为2.66cm、85.6%。（Table1, p.5）；作者报告手机RGB-D补全CD-L1为4.57cm，DA3扫描补全6.91cm；DA3原始TSDF为15.08cm。（Tables2-3, p.7） 对照：比较NKSR、SG-NN、Seen2Scene、SPSG、DN-Splatter、MapAnything和GenRC，补充Table8加入同pipeline GenRecon。GT仍是不完整扫描，未知GT区域不计accuracy，不能证明整场景真实完整。 消融：Table4分离scan conditioning、空间证据和sub-voxel模块，补充Table7保持特征相同再比较中心/八分体采样。Table5检查camera refinement与移动噪声条件化；补充Table6报告三次seed。",
+    "insightZh": "将测量证据和三态空间支持显式注入原生3D生成先验，并用sub-voxel特征解决中心投影过粗；不是首次使用generative prior或free-space conditioning，与GenRecon、Seen2Scene和AnchorComplete的区别见Sec.2。",
+    "evidenceZh": "structure接收scan latent与三态空间证据，准确激光扫描保留表面并清除已知空区域。（Sec.3.1, Eq.(1), Fig.2, pp.3-4）手机扫描不沿用测量硬约束。；八分体sub-voxel attention在两阶段聚合语义与几何图像特征。（Sec.3.2, Eq.(2), p.4; Table4, p.8）补充Table7分离采样位置和新增特征的贡献。；作者报告激光场景CD-L1为1.82cm、F@2cm为88.0%，MapAnything fusion为3.01cm、82.9%。（Table1, p.5）41个场景平均；输入view深度误差仍不及保留扫描的fusion。；没有输入图像看到的区域可能生成与真实场景不同的内容。（Sec.4.4, p.8; Fig.4, p.6）不能把生成完整性写成真实几何保证。",
+    "whyRelevantZh": "直接涉及3D场景补全，条件设计有助区分已有结构约束和未知生成空间；论文未验证LEGO或Embroidery，不能声称已完成这些迁移。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "ARKit姿态损坏时无法处理。；生成表面在已观测区depth可略差于直接fusion。；完全不可见区域来自prior，可能不符合真实场景。；真实测试场景有限，依赖较重的camera/depth前端。；补充Table15报告单48GB GPU从手机capture到mesh平均51.9分钟，不属于实时交互；本项目未复现。"
+  }
+}

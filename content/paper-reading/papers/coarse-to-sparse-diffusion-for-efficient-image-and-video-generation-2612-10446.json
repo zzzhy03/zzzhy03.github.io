@@ -1,0 +1,62 @@
+{
+  "id": "arxiv:2612.10446",
+  "slug": "coarse-to-sparse-diffusion-for-efficient-image-and-video-generation-2612-10446",
+  "collectedAt": "2026-12-09",
+  "title": "Coarse-to-Sparse Diffusion for Efficient Image and Video Generation",
+  "authors": [
+    "Howard Xiao",
+    "Weiwei Wu",
+    "Gordon Wetzstein"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation",
+    "image-generation"
+  ],
+  "keywords": [
+    "Coarse-to-Sparse Diffusion for Efficient Image and Video Generation",
+    "diffusion"
+  ],
+  "abstract": "Diffusion models have been widely used for visual content generation, but self-attention in diffusion transformers scales quadratically with the number of generated tokens, making it substantially more costly to scale to higher resolutions and longer videos. The power-law spectra of images and videos suggest that diffusion models resolve coarse low-frequency structure early in denoising, with attention increasingly localized as high-frequency details emerge. We propose Coarse-to-Sparse (C2S) Diffusion, a principled framework that accelerates diffusion models by progressively increasing resolution and localizing attention during denoising. To this end, we use the model's power spectrum to determine spatiotemporal coarse and sparse schedules with only two hyperparameters. C2S accelerates pre-trained diffusion models training-free by up to 12.8x on images, 7.6x on videos, and 86.6x with few-step distillation, generating faster than one base-model denoising step while maintaining high generation quality. It also accelerates world-action models while maintaining success rate, improves quality and efficiency with post-training, and supports pre-training with an order of magnitude less compute.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10446v1",
+  "identifiers": {
+    "arxiv": "2612.10446"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10446v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10446v1 的 37 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、7、8、9。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "C2S 用 power spectrum 联合设定早期低分辨与后期局部attention，时空各向异性schedule只需δ/η两参数，并延伸到训练。作者报告B200上4K图像denoising最高12.8×、960p视频7.6×；86.6×是与蒸馏组合相对未蒸馏base的总倍数。其价值在通用计算分配框架，不能把denoising计时或小模型pretraining外推为完整生成成本。",
+    "motivationZh": "作者从power-law频谱和Gaussian per-frequency Wiener posterior推导频率resolved time与kernel extent，据此逐步增加latent时空分辨率并缩小attention window。分辨跃迁沿用spectral noise expansion，attention使用现有优化kernel；同schedule也定义训练的frequency-wise target。实验证据覆盖两个图像模型、WAN视频、LingBot-VA和0.3M–57M小型DiT预训练，体现跨路径适用性，仍有平均频谱与近似假设边界。",
+    "methodZh": "估计模型生成样本/训练latent的空间与时间power spectrum；δ决定frequency activation与最低可用时空分辨率；η决定resolved frequency与当前分辨率下局部attention window；按coarse→fine及dense→local执行denoising；可用相同frequency targets进行post-training或小型DiT pretraining",
+    "methodFlow": [
+      "估计模型生成样本/训练latent的空间与时间power spectrum",
+      "δ决定frequency activation与最低可用时空分辨率",
+      "η决定resolved frequency与当前分辨率下局部attention window",
+      "按coarse→fine及dense→local执行denoising",
+      "可用相同frequency targets进行post-training或小型DiT pretraining"
+    ],
+    "experimentsZh": "500 Aesthetic-Eval prompts的4096² images（Ideogram4/FLUX3），200prompt的81frame WAN2.2 720p/960p videos；计时为单B200 wall-clock denoising。LingBot-VA后训练5000steps，16RoboMME tasks×50episodes；pretraining DiT0.3M–57M。 作者报告image C2S Ideogram4为12.8×、FLUX3为8.2× denoising speedup。（Table1, p.6）；作者报告LingBot-VA success31.4%对30.5%，2.5×加速与32%更少memory tokens。（Fig.7, p.8）；作者报告小规模DiT达到同negative-ELBO test loss最多少15.6×训练FLOPs，最大模型少13.8×。（Fig.8 and Sec.5.3, p.8） 对照：比较RALU、JiT、SPEED、DiTFastAttn、AReA、SVG2、RadialAttention及Jenga；runtime-matched baseline通过减少steps，属于各加速配置在该时间点的质量，不是所有质量/硬件/分辨率的完整Pareto证明。 消融：去resolution、去attention、固定window(no schedule)三类控制；posttraining相同步数。结果支持两schedule互补，但模型/η超参数仍会影响质量；未独立复现。",
+    "insightZh": "在已有SPEED频谱分辨率schedule上新增频谱推导的局部attention窗口并统一时空resolution/sparsity，同时验证训练与推理；它是有理论动机的广泛加速机制，而非新增生成模型。Wiener推导依赖Gaussian/频率近似，不等价于对真实Transformer质量误差的严格保证。",
+    "evidenceZh": "coarse schedule从frequency activation得到，sparse schedule以resolved frequency决定window size。（Secs.4.1–4.2, Eqs.5–12, pp.4–5）空间与时间频谱分别拟合，δ/η共同控制trade-off。；训练目标按每频率首次到达的时间构造，支持无预定义resolution stages的训练。（Sec.4.3, Eq.13, p.5）并非只减少采样step。；作者报告WAN960p C2S denoising7.6×、VBench0.8288，对Full-Dense0.8237。（Table2, p.7）200prompt的5s16fps；所有加速baseline用step reduction匹配时间。；作者报告distilled FLUX3+C2S总86.6×，distillation-alone5.8×，相对undistilled base。（Table3, p.7）不可把86.6×表述成C2S单独收益。",
+    "whyRelevantZh": "作为广域重大计算路径方法，跨image/video与训练适用性值得关注；目前不声称已在3D、刺绣或LEGO主线复用。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Discussion/Limitations pp.8–9：使用平均频谱、所有sample共用schedule；pretraining受资源限制只到小image models，bidirectional视频训练未验证。；speedup只计denoising，不含VAE、谱估计、数据传输和其他完整pipeline开销。；86.6×依赖蒸馏组合及具体B200高分辨率设定；自动偏好/质量分数不替代人类盲测。"
+  }
+}

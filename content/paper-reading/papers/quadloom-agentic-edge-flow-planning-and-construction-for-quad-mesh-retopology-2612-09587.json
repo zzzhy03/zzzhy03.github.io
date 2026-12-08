@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.09587",
+  "slug": "quadloom-agentic-edge-flow-planning-and-construction-for-quad-mesh-retopology-2612-09587",
+  "collectedAt": "2026-12-09",
+  "title": "QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology",
+  "authors": [
+    "Yuming Zhao",
+    "Junhui Hou"
+  ],
+  "publishedAt": "2026-12-06",
+  "updatedAt": "2026-12-06",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation"
+  ],
+  "keywords": [
+    "QuadLoom",
+    "mesh",
+    "rendering feedback",
+    "design agent",
+    "flow matching"
+  ],
+  "abstract": "Retopology, which rebuilds a dense surface as a clean quad mesh whose edge loops follow its shape and deformation, is an essential but still largely manual step in 3D content creation. Traditional field-aligned remeshing methods align quads with curvature and sharp features, but they overlook how the surface will deform. Recent learning-based methods generate artist-like meshes directly, yet they are limited by the scarcity of quad data and resort to synthetic quad meshes, which lack high-level semantic information such as closed edge loops. To address these limitations, we introduce QuadLoom, to our knowledge the first agent for retopology, which exploits the artistic knowledge of large language models (LLMs) to build artist-style quad meshes without any training. Since LLMs are still insensitive to scale, an image model first sketches the intended edge flow over renders of the input, which is converted into an ordered plan of modeling operations. Following the plan, an LLM agent builds the mesh region by region with artist-style modeling tools, and each round is verified by an independent critic and deterministic checks on validity and shape fidelity. Furthermore, we construct RetopoBench to evaluate retopology against artist meshes. Experiments on generated meshes demonstrate that QuadLoom outperforms seven field-based and generative baselines in edge-flow quality.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.09587v1",
+  "identifiers": {
+    "arxiv": "2612.09587"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.09587v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.09587v1 的 20 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、8、10。数字均为作者报告，未独立复现。代码状态：not-found。 主文与补充没有可核实的本方法public code URL；引用Blender/RetopoFlow不构成QuadLoom代码公开。",
+    "ideaZh": "QuadLoom让image model先画edge-flow草图，VLM拆成逐区域建模计划，再用24种typed mesh工具、独立critic和几何硬门槛完成retopology。作者报告Loop为43.0%，QuadWild为16.5%；最有价值的是用结构可测量检查替代外观相似验证，但小样本、图表版本混用和不等面数比较使优势幅度需要谨慎读。",
+    "motivationZh": "输入dense mesh，以固定带坐标网格的wireframe views规划loop/pole/density；工具把像素或landmark定位到surface并建立ring、extrusion、bridge、fill。每轮限制一个区域、每次一元素，独立VLM critic与quad ratio、coverage、双向shape等门槛必须同时通过。无需训练，但依赖多个商业模型API，目标是具有语义edge flow的可编辑quad topology，而非重新生成物体形状。",
+    "methodZh": "image sketcher在输入mesh render上规划loops、poles与density；planner把草图变成单区域、有vertex count的ordered operations；builder通过typed tools逐元素构建并snap到surface；独立critic读取统一wireframe views和日志，确定性门槛核验双向形状与拓扑；将问题位置和下一region反馈给builder，至通过或预算耗尽导出mesh",
+    "methodFlow": [
+      "image sketcher在输入mesh render上规划loops、poles与density",
+      "planner把草图变成单区域、有vertex count的ordered operations",
+      "builder通过typed tools逐元素构建并snap到surface",
+      "独立critic读取统一wireframe views和日志，确定性门槛核验双向形状与拓扑",
+      "将问题位置和下一region反馈给builder，至通过或预算耗尽导出mesh"
+    ],
+    "experimentsZh": "采用Gemini3.1 Flash Image sketcher、Gemini3.1 Pro planner/critic及Claude Opus5.5 builder；每run最多25轮，三次运行。比较field-based和generative baseline，另以单个Suzanne expression rig测试动画，并招募100位participants做pairwise选择。 作者报告Loop43.0%，Instant Meshes3.0%、QuadWild16.5%；本方法CD0.72、BR11.1%，并非最优几何保真或零失败。（Table3, p.8）；作者报告LLM-only/w/o plan/full的Loop为1.4/8.9/43.0%。（Table4, p.8）；作者报告单个monkey blink的shear15.1度对QuadriFlow27.1度；用户偏好总体88.7%。（Table5, p.9; Fig.8, p.10） 对照：包含Instant Meshes、QuadWild、NeurCross、SQuadGen及三种triangle generators后转quads；后者不接受face budget，面数不匹配，部分缺manifold输入需额外处理。主文称RetopoBench，补充又说明nine generated shapes，数据规模与划分说明不够统一。 消融：LLM-only同时移除typed tools与review rounds，不能独立归因critic或工具；w/o plan验证草图计划的重要性。动画只测试一个rig/mesh，且QuadriFlow闭合了输入眼部边界，是对照偏差风险。",
+    "insightZh": "组合的关键是retopology不可用普通shaded appearance判断正确，必须把edge-flow意图、typed connectivity动作和数值形状检查放在同一闭环。方法大量工具和检查有既有先例；当前证据支持特定任务agent设计，并不证明模型学到通用拓扑规划能力。",
+    "evidenceZh": "每次编辑最多单元素，region/face增量由代码检查，避免agent用脚本一次生成整个mesh。（Sec.3.3, p.4; Table1, p.5）明确区分工具约束与prompt约束。；critic verdict与所有确定性门槛需同时通过，coverage/shape采用双向距离。（Sec.3.4, Table2, Eq.(1), pp.5-6）修复位置以固定view+pixel反馈给builder，形成可操作闭环。；作者报告Loop为43.0%、quad ratio100%、BR11.1%；QuadWild分别为16.5%、100%、0。（Table3, p.8）不能把all-quad等同全部valid；本方法几何距离也不全面优于field方法。；补充材料披露部分figure源自早期无process rules/shape gates版本，并有face budget和subdivision显示差异。（Supplement Sec.S6.5, PDF p.20）因此视觉比较应与统一定量结果分开解读。",
+    "whyRelevantZh": "直接命中visual design agents：生成可编辑mesh、观察wireframe、操作typed geometry工具并执行结构验证；其中两类验证分工对LEGO或CAD agent有机制启发，论文未做这些任务。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "固定视角下nostrils和ear folds等细节不够精确。；builder与critic反复看render，token消耗大。；Table3有11.1% broken outputs，不支持全部valid保证。；部分figure来自早期系统，显示mesh subdivision与face budgets不同，质性优势不能无条件外推。；测试形状有限、商业模型版本依赖强，缺少分离critic、gate与toolset的完整消融或实际cost报告。；RetopoBench的artist-reference定义与主要结果所用generated-shape说明存在衔接不清。"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.10420",
+  "slug": "amodalmate-amodal-3d-completion-for-assembly-via-mating-guided-interface-repair-2612-10420",
+  "collectedAt": "2026-12-09",
+  "title": "AmodalMate: Amodal 3D Completion for Assembly via Mating-Guided Interface Repair",
+  "authors": [
+    "Hongxing Fan",
+    "Zhe Huang",
+    "Xiaofan Wang",
+    "Chaoyan Hu",
+    "Lu Sheng"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation",
+    "fabrication"
+  ],
+  "keywords": [
+    "AmodalMate",
+    "mesh"
+  ],
+  "abstract": "Amodal 3D completion aims to recover the complete 3D geometry of a partially occluded object from a single image. For parts in an assembly, visual plausibility alone is insufficient: when the hidden region contains the mating interface, even small geometric errors can prevent two parts from fitting together. We formulate amodal 3D completion for assembly, where the completed part must both match the visible evidence and fit a mating part whose complete 3D geometry is given. We propose AmodalMate, an agentic framework that uses the mating part to recover the hidden interface rather than relying solely on generic shape priors. It first generates a 3D candidate with pretrained 2D amodal completion and image-to-3D models. AmodalMate then performs mating-guided interface repair by diagnosing the candidate against the mating part, deciding whether to create, reshape, or reposition the interface, or to correct the upstream stage that introduced the error, implementing the repair as a geometry program, and verifying the fit by trial assembly. To avoid solving recurring defects from scratch, it distills verified repair programs into a reusable skill library and adapts them to new parts without updating model weights. We further construct a benchmark of mechanical part pairs with partially to completely occluded mating interfaces. Experiments show that AmodalMate substantially improves both reconstruction quality and assembly success over pipelines that combine existing amodal 3D completion and assembly methods, while nearly eliminating interpenetration between the assembled parts. Project page: https://huanngzhe.github.io/AmodalMate/.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10420v1",
+  "identifiers": {
+    "arxiv": "2612.10420"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10420v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10420v1 的 16 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、7、8。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "AmodalMate 用已知 mating part 的完整几何约束被遮挡零件：agent先生成候选，再在批准区域内写程序 create/reshape/reposition 接口，trial assembly失败时回滚上游，并复用验证过的repair skills。作者报告100对零件assembly准确率59%（最强组合基线12%）、interpenetration rate3%；值得深读接口约束与局部编辑，但假设已知mask/标定和完整刚性配对件。",
+    "motivationZh": "系统将2D amodal inpainting与TRELLIS.2候选生成、primitive regularization、metric scale恢复和assembly repair分开。coordinator批准编辑区域Ω，deterministic executor验证区域外几何不变、mesh与rigid pose有效及mate不变；assembly agent和coordinator双重render review后决定通过、局部修复或回滚。skill library保存正例与失败症状、按stage和precondition检索，尺寸重新绑定当前mate。几何和可见证据双重约束直接服务可装配的3D编辑。",
+    "methodZh": "单张图、visible/occluder masks与完整mate mesh → 2D补全并image-to-3D；对可见primitive做regularization，估计metric scale并solidify；诊断接口缺失/尺寸/位置/上游shell缺陷，批准局部Ω；写几何repair与pose程序，执行区域不变和trial assembly检查；局部失败修复或上游回滚，复用冻结skill library后输出solid与assembly pose",
+    "methodFlow": [
+      "单张图、visible/occluder masks与完整mate mesh → 2D补全并image-to-3D",
+      "对可见primitive做regularization，估计metric scale并solidify",
+      "诊断接口缺失/尺寸/位置/上游shell缺陷，批准局部Ω",
+      "写几何repair与pose程序，执行区域不变和trial assembly检查",
+      "局部失败修复或上游回滚，复用冻结skill library后输出solid与assembly pose"
+    ],
+    "experimentsZh": "从Fusion360 Gallery official test中curate100个watertight/noninterpenetrating part pairs，针对mating interface部分至完全遮挡的synthetic render；50disjoint development pairs冻结skill。GT mate为完整metric mesh，单图标定/masks已给定。 作者报告main reconstruction CD-R17.84与IoU0.4628，assembly Acc59%、IPR3%。（Table1, p.7）；作者展示damaged part restoration和3D-printed physical pair assembly；属于定性制造示例，无大规模公差/负载实测。（Sec.4.6, Fig.5, p.8） 对照：四种Amodal3R/SAM3D×RPF/CMNet，以及TRELLIS.2候选配RPF/CMNet。均无接口repair；因此对比证明任务缺少geometry-edit stage，不能完全隔离LLM backbone或总compute优势。 消融：30pair相同预算下去mate repair、primitive regularization、upstream correction和skill library；low interpenetration也可与低Acc并存，表明不穿透不等于正确就位。",
+    "insightZh": "主要新意是固定mate提供的可测量几何约束进入生成后局部修复，以及无法局部修正时按cause回滚；不是简单把amodal generator接assembly pose estimator。skill library和多agent编排沿用已有思路，但带有明确geometry-preservation与executed fit验证。",
+    "evidenceZh": "局部修改需满足Ω外几何不变、mate与scale不变，deterministic executor独立重跑程序。（Sec.3.2, Eq.2, Fig.2, p.4）bounded修复保护可见几何，失败可回滚上游。；skill按stage/precondition检索，重新绑定mate尺寸；library在50development pairs上构建并测试前冻结。（Secs.3.3,4.3, pp.5–6）不是在100测试pair上边评估边积累技能。；作者报告100pair Acc59%、IPR3%、IVR0.0025%，组合基线Acc最高12%。（Table1, p.7）Acc与IPR全100对，continuous mesh metrics仅所有方法共有completed子集。；作者报告30pair消融full66.67%Acc，去repair43.33%、去skills53.33%。（Table2, p.8）小消融子集，不应与主100pair基准的59%直接混比。",
+    "whyRelevantZh": "直接对主线Visual Design Agents、可编辑3D completion与assembly-aware fabrication有机制和物理示例支持；不额外声称LEGO兼容性。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Limitations p.8：已给masks、synthetic evaluation、完整counterpart和pairwise rigid fit，未覆盖in-the-wild感知、多件/柔顺/关节装配。；100pair人工curation且continuous指标条件于shared completion，主结果没有CI或多seed统计。；几何无碰撞和watertight不足以验证真实制造公差、强度或装配力；打印例不能扩大成工业可用性。"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.10305",
+  "slug": "crossseg3d-segment-3d-instances-online-across-embodiments-via-nonlinear-spatiotemporal-state-estimation-2612-10305",
+  "collectedAt": "2026-12-09",
+  "title": "CrossSeg3D: Segment 3D Instances Online across Embodiments via Nonlinear Spatiotemporal State Estimation",
+  "authors": [
+    "Enze Zhu",
+    "Kan Wei",
+    "Yongkang Zou",
+    "Xuyang Li",
+    "Luxiao Xu",
+    "Yunfeng Wan",
+    "Kaibo Yang",
+    "Zhan Chen",
+    "Xiaoxuan Liu",
+    "Lei Wang"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "topicIds": [
+    "3d-segmentation"
+  ],
+  "keywords": [
+    "CrossSeg3D"
+  ],
+  "abstract": "Online 3D instance segmentation equips embodied agents with incremental object-level understanding of 3D scenes, yet existing methods remain tailored to indoor scenarios. Across diverse embodiments deployed in confined indoor and open outdoor environments, sensing heterogeneity induces spatial scale variation in current instance measurements, while object motion misaligns memory states with these measurements, jointly compromising persistent instance modeling. To address these spatiotemporal challenges, we propose CrossSeg3D, the first unified framework for cross-embodied online 3D instance segmentation, which formulates instance evolution as nonlinear spatiotemporal state estimation. Specifically, grounded in scale-group invariance, the Spatial Measurement Calibrator (SMC) combines global canonicalization with local modulation to map scale-variant measurements into a common query space. Conditioned on these measurements, the Temporal State Predictor (TSP) predicts the motion-driven evolution of memory states under an advection-reaction prior before confidence-gated association and recurrent update. Extensive experiments establish CrossSeg3D as the new state-of-the-art across aerial, ground-level, and indoor scenarios, with unified cross-embodiment training further widening its margins over competing methods.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10305v1",
+  "identifiers": {
+    "arxiv": "2612.10305"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10305v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10305v1 的 9 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、6、7。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "CrossSeg3D 将online instance memory写成“校准测量→预测状态→关联→更新”：log-depth canonicalization减尺度差，当前queries条件化的advection/reaction residual提前修memory，再用confidence gate关联。作者报告ClaraVid/SHIFT AP25较AutoSeg3D增4.4/5.1点，ScanNet仅0.5点；可借鉴跨尺度实例记忆，但unified training仍需各数据集/embodiment场景分别temporal fine-tuning。",
+    "motivationZh": "RGB-D+pose先由FastSAM superpoints和query-based 3D segmenter得到instance queries。SMC对观测内log-depth做标准化/Fourier编码，生成小幅feature modulation；TSP用ego-motion对齐后的memory、当前query cross-attention和velocity预测bounded中心/特征增量。confidence混合预测状态和aligned prior的affinity，经Hungarian关联后持久memory只存观测更新而非直接累积预测query。方法不是part/open-vocabulary foundation model。",
+    "methodZh": "posed RGB-D → FastSAM superpoints与3D instance queries；log-depth全局canonicalization+local residual modulation校准queries；当前queries条件化memory的bounded velocity/feature预测；confidence-gated affinity与Hungarian一对一关联；观测加权更新instance memory，维护未匹配新实例",
+    "methodFlow": [
+      "posed RGB-D → FastSAM superpoints与3D instance queries",
+      "log-depth全局canonicalization+local residual modulation校准queries",
+      "当前queries条件化memory的bounded velocity/feature预测",
+      "confidence-gated affinity与Hungarian一对一关联",
+      "观测加权更新instance memory，维护未匹配新实例"
+    ],
+    "experimentsZh": "ClaraVid8UAV scenes、500SHIFT sequences六动态类、ScanNet1513indoor scenes；转RGB-D streams和scene-level annotations。分spatial/temporal两阶段，每阶段最多128epochs、验证20epochs无改善早停。AP25/AP50、FPS与unified retention。 作者报告对AutoSeg3D，ClaraVid AP25增29.2→33.6、SHIFT29.3→34.4，ScanNet77.3→77.8；4090 FPS4.5/4.8/9.2。（Table1, p.6）；作者报告unified retention为83.8–96.9%，但各数据集/embodiment场景分别temporal fine-tuning仍保留。（Table2, p.6） 对照：重现SAM3D/Online3D/OnlineAnySeg/ESAM/ESAM++/AutoSeg3D；shared baseline ablations提供对应方法变化。没有object-part、promptable或open-vocabulary验证，不能拓展到这些focused任务。 消融：SMC/TSP分别与合并；local modulation、residual、global canonicalization递增；TSP state prediction、velocity smoothing、confidence递增。ScanNet state prediction单独AP25降0.1，后两项才恢复小收益。",
+    "insightZh": "贡献是将尺度校准和关联前状态预测加入同一query-memory循环，区别于普通segmentation head tweak；PDE是局部建模动机，实际执行为bounded learned residual，并非完整物理求解。",
+    "evidenceZh": "SMC在valid-depth集合不变且depth下界不触发时对全局尺度不变。（Sec.3.2, Eqs.1–3, pp.3–4）理论不变性带明确条件，不能声称任意传感器分布不变。；TSP按current measurements预测bounded advection/reaction，并用confidence混合association affinities。（Sec.3.3, Eqs.4–8, pp.4–5）预测用于关联，持续memory通过观测更新。；作者报告ClaraVid AP25/50=33.6/12.7，SHIFT34.4/17.0，ScanNet77.8/61.8。（Table1, p.6）对AutoSeg3D的室内增益仅0.5/0.3点，主要收益在跨尺度动态环境。；unified设置共享spatial-stage后仍对各数据集/embodiment场景分别temporal fine-tune。（Sec.4.2, Table2, pp.5–6）不是一个未经目标场景适配的模型覆盖全部embodiments。",
+    "whyRelevantZh": "属于3D instance segmentation方法变化，范围限scene-level在线模型；不额外归VLM或3D Generation。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Conclusion pp.7–8：当前依赖RGB-D，monocular设置留待未来。；主要增益来自aerial/ground dynamic scene，主线对象级part分解没有验证；只能作为跨尺度instance-memory机制参考。；无多seed/CI或长期identity-switch指标，AP增益不足以量化所有时序稳定性；速度比部分更快baseline低。"
+  }
+}

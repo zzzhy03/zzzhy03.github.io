@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.10888",
+  "slug": "proxyeditor-learning-task-agnostic-video-editing-via-edit-local-executable-3d-proxies-2612-10888",
+  "collectedAt": "2026-12-09",
+  "title": "ProxyEditor: Learning Task-Agnostic Video Editing via Edit-Local Executable 3D Proxies",
+  "authors": [
+    "Yuanhong Zheng"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents"
+  ],
+  "keywords": [
+    "ProxyEditor",
+    "3D proxy",
+    "rendering feedback",
+    "design agent",
+    "LoRA",
+    "flow matching"
+  ],
+  "abstract": "While modern video editors reliably handle conventional spatial and appearance edits, even frontier closed-source systems struggle on harder tasks requiring temporal choreography, causal reasoning, or reference-guided structural transfer. End-to-end text-to-pixel editors entangle spatio-temporal planning with pixel synthesis, impeding multi-step motion and 3D physical changes from text alone. We present ProxyEditor, which decouples planning from rendering via executable 3D visual proxies: a multimodal coding agent plans timing, motion trajectories, physical contacts, and target geometry in explicit 3D code, rendering a proxy video conditioning a pretrained video generator for photorealistic, source-consistent synthesis. Rather than reconstructing full 3D scenes, which is redundant and cost-prohibitive for source-grounded editing, we leverage the source video's invariant appearance to model only the edit-local structural delta. We therefore design a structured Edit-Local Proxy Compiler via a plan-compile-verify-patch pipeline cutting proxy cost over 20x below full-scene reconstruction, paired with a video generator adapted for structural rendering. Trained solely on temporal corpus ProxyTemp-5K, ProxyEditor improves open-weight INT8 MiniMax-H3 on OmniEdit-Bench by 27.2% overall, 93.2% on temporal, and zero-shot by 45.8% on reasoning and 25.1% on reference, surpassing commercial editors including MiniMax-H3 (Proprietary), Wan 3.0, and Seedance 2.5. Rather than scaling multi-domain corpora per task, our results point to a modular paradigm where low-cost 3D programs handle open-world planning and a video generator learns general structural rendering once.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10888v1",
+  "identifiers": {
+    "arxiv": "2612.10888"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10888v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10888v1 的 14 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、5、7、9、10。数字均为作者报告，未独立复现。代码状态：promised。 PDF印出repo，但已核查根目录、scripts及README；当前仅项目站和媒体构建，实际Stage1/Stage2与weights在Release Plan待发布。",
+    "ideaZh": "ProxyEditor让agent只编译编辑相关的3D结构变化：JSON plan→Three.js proxy→成对帧核验→局部diff修补，再用源视频与前5步proxy条件驱动LoRA视频renderer。作者报告690任务Overall3.34，对同数据无proxy LoRA3.03；20.2倍是proxy API费用节省，非总视频耗时。值得精读结构delta与验证接口；代码仓库目前只发布展示站，真实编译器和推理代码待发布。",
+    "motivationZh": "像素视频编辑把时序、物理关系规划和渲染混在一起，重建完整场景又浪费成本。本文以源视频保留不变外观，agent只生成活跃对象、接触、轨迹与时序的edit-local proxy，最多4轮视觉核验修补。用5352个temporal pairs训练INT8 MiniMax-H3的rank32 LoRA，proxy只在20步中的前5步输入，使结构跟随与后期外观恢复分离。跨track结果支持该接口，但并非任意任务通用正确性证明。",
+    "methodZh": "源关键帧加归一化坐标标尺，agent输出active actors、anchors、events及omit list的JSON plan；复用3D runtime编写Three.js，确定性审计语法、duration、scope与中性背景；渲染proxy，在对应事件帧及局部crop中视觉核验接触、时序和对齐；最多四轮针对失败参数/几何的search-replace修补；以源视频全程条件及proxy前5/20步条件运行LoRA structural flow renderer",
+    "methodFlow": [
+      "源关键帧加归一化坐标标尺，agent输出active actors、anchors、events及omit list的JSON plan",
+      "复用3D runtime编写Three.js，确定性审计语法、duration、scope与中性背景",
+      "渲染proxy，在对应事件帧及局部crop中视觉核验接触、时序和对齐",
+      "最多四轮针对失败参数/几何的search-replace修补",
+      "以源视频全程条件及proxy前5/20步条件运行LoRA structural flow renderer"
+    ],
+    "experimentsZh": "5352单track temporal训练pairs，18类；OmniEdit-Bench690视觉任务（240Spatial/200Temporal/50Reasoning/200Reference），排除100audio；INT8 backbone、rank32 LoRA一epoch、batch24、960×544/24FPS/20Euler steps。 作者报告proxy+LoRA较同数据No-Proxy Overall高0.31；full-scene proxy3.37与edit-local3.34接近，后者Reasoning2.88对2.33且proxy费用低20.2倍。（Table3 PDF p.9） 对照：八closed-source、三open editors及H3-open；参考输入按各原生能力，closed models训练/输入预算不完全匹配。更可信为同backbone、同数据、同proxy的factorial与schedule ablation。 消融：训练free proxy只把Overall2.62提高到2.77；No-Proxy LoRA3.03、联合3.34。4轮修补相对零修补pass+34.2pp，仅proxy平均API费+0.063美元；并非全部任务通过。",
+    "insightZh": "价值在source-grounded结构delta表示、受scope审计的plan-compile-verify-patch和单track renderer适配相结合。它建立在已有proxy-guided生成、Three.js agent和LoRA上；早期conditioning非全面分数最优，Full-Step Overall3.38略高于Early3.34，但后者保留/realism/consistency更好。",
+    "evidenceZh": "训练curation可看source和GT target；test-time compiler只接收source、指令及可选reference，proxy局部scope受审计。（Sec.3.2, Fig.2, PDF pp.4–5）不可把训练造proxy用GT描述成推理零泄漏证明之外的泛化能力。；作者报告OmniEdit690视觉任务Overall3.34，对H3-open2.62，同数据No-Proxy LoRA3.03；Reasoning2.88对No-Proxy2.18。（Tables1/3, PDF pp.7/9）主要Gemini评分，论文另以独立VLM复核排名，未实际复现。；作者报告proxy平均费用5.65美元降到0.280美元，58.7%首轮通过，最多4修补后92.9%；无整体视频latency证据。（Table2 PDF p.8; Fig.5 PDF p.10）20.2倍仅同API价格下proxy编译费用，不是渲染总成本。；20步全程proxy Overall3.38，前5步3.34且p=0.50；前5步Preservation4.15对3.96，Realism3.76对3.61。（Table4, PDF p.9）约束日程体现取舍，不能称前5步所有指标优胜。；公开repo release plan仍未勾选compiler、inference code与LoRA weights。（PDF p.1 Code URL; repository README Release Plan, checked 2026-12-09 HKT）repo的scripts只是展示站构建工具，不提供method实现。",
+    "whyRelevantZh": "直接命中Visual Design Agents：显式scope、结构化plan、确定性程序审计、事件帧视觉核验及局部修补组成可研究的设计闭环。视频渲染是后端工具，未声称提出通用foundation model。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "纯appearance编辑时3D proxy收益有限，作者将routing与本地蒸馏列为未来方向。；VLM评价及单一benchmark不证明开放世界物理、因果正确；Reasoning仅50任务。；20.2倍成本是proxy合成API费，未给整体视频生成时间/总GPU成本。；scope和proxy表达限制、7.1%视觉核验未通过；后期视频generator仍可不忠实跟随。；暂未发布compiler/inference/weights，独立复现尚受限。"
+  }
+}

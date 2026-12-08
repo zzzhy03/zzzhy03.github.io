@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.11698",
+  "slug": "fantastic-tokens-and-where-to-edit-them-fast-faithful-editing-with-sparse-edit-maps-2612-11698",
+  "collectedAt": "2026-12-09",
+  "title": "Fantastic Tokens and Where to Edit Them: Fast, Faithful Editing with Sparse Edit Maps",
+  "authors": [
+    "Chih-Hao Lin",
+    "Jin Huang",
+    "Haoxiang Li",
+    "Shenlong Wang"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "image-generation",
+  "topicIds": [
+    "image-generation"
+  ],
+  "keywords": [
+    "Fantastic Tokens and Where to Edit Them",
+    "tokens",
+    "LoRA"
+  ],
+  "abstract": "Image and video editors regenerate every token, even for a local edit, so unedited content drifts and every edit pays the cost of a whole new image. We find that a local edit lives in a few latent tokens: pasting only these tokens into the input latent preserves the edit and leaves everything else intact. Inspired by this, we present Revelio, which edits only the tokens that should change. A map predictor, repurposed from the editing diffusion transformer, predicts a sparse edit map in a single forward step, and a sparse editor, fine-tuned from the same model, denoises only the marked tokens and copies the rest from the input. Unedited tokens are thus kept exactly, and compute follows the edit. Experiments on few-step and many-step image editors and a video editor show high-quality edits with 2.8 to 3.9$\\times$ less diffusion transformer compute, more than prior region-skipping methods and superior content preservation. The method further enables map-guided editing and drift-free multi-turn editing.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.11698v1",
+  "identifiers": {
+    "arxiv": "2612.11698"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.11698v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/chih-hao-lin/revelio"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.11698v1 的 17 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、6、9、13、17。数字均为作者报告，未独立复现。代码状态：available。 从PDF第1页Project Website超链接进入官方项目页，核查其公开GitHub含revelio代码目录、pyproject与workflows；仓库为public。",
+    "ideaZh": "Revelio先单步预测稀疏edit map，再仅denoise被选latent tokens并拷贝其余输入tokens；作者报告Klein上ImgEdit-Bench的DiT计算降至216.1 TFLOPs（2.934倍），MagicBrush端到端快2.80倍。值得精读其局部编辑与多轮防漂移接口；保证只在latent成立，VAE仍带来像素误差，也不能修正teacher本身的错误编辑。",
+    "motivationZh": "现有编辑器为局部指令重生成整张图，计算与背景漂移无关编辑面积。本文把where/how分开：从同一预训练DiT训练rank-64 LoRA map predictor与sparse editor，用同噪声的edit/no-op差异自动造map监督，让主动区域更新、其他latent精确保留。其对设计agent的价值是可显式移动/重画edit map和连续局部修订，证据仍主要是作者的图像编辑bench及有限视频训练。",
+    "methodZh": "输入图像或视频、编辑指令与噪声；对图像构建半分辨率reference；单步LoRA map predictor预测对应噪声的二值active-token map；sparse editor仅处理active tokens；使用混合分辨率reference及缓存KV提供上下文；未选tokens从输入latent拷贝，拼成完整latent后VAE解码；以同噪声edit/no-op运行得到伪map标签，并由受map约束teacher蒸馏sparse编辑轨迹",
+    "methodFlow": [
+      "输入图像或视频、编辑指令与噪声；对图像构建半分辨率reference",
+      "单步LoRA map predictor预测对应噪声的二值active-token map",
+      "sparse editor仅处理active tokens；使用混合分辨率reference及缓存KV提供上下文",
+      "未选tokens从输入latent拷贝，拼成完整latent后VAE解码",
+      "以同噪声edit/no-op运行得到伪map标签，并由受map约束teacher蒸馏sparse编辑轨迹"
+    ],
+    "experimentsZh": "Klein-9B四步、Kontext28步、EditAnything/LTX-2八步；ImgEdit520、Kontext508、MagicBrush1053 edits；rank64 LoRA，图像源Pico-Banana、视频Ditto/Waymo；Tab.S4列训练，单步map与sparseeditor分别训练。 作者报告MagicBrush Klein端到端2.80倍、Kontext3.86倍加速，Klein背景PSNR28.14；主表video DiT计算3.299倍但GPT-4o质量4.172对4.174。（TableS2 PDF p.13; Table2 PDF p.6） 对照：同base同steps比较RegionE、SpotEdit及原editor；MagicBrush人工mask补充逐方法mask偏置；没有真实design-agent闭环任务或广泛长视频验证。 消融：Table3中step-0 map质量4.494/321.7TF对完整4.578/216.1TF；冻结editor质量3.962，说明map与蒸馏均有作用，但不证明所有组件可独立泛化。",
+    "insightZh": "主要贡献是单步噪声相关map预测与训练过的稀疏editor联合，而非普通事后RGB compositing或冻结模型缓存；保持latent不变本身是构造性质。Tab.3表明仅换成step-0 map损失定位/效率，直接用冻结editor质量较差，支持两部分训练的必要性。",
+    "evidenceZh": "图像map predictor半分辨率单步预测，sparse editor不处理未选output tokens，最后直接拷贝输入latent。（Sec.3.3–3.5, Fig.3, PDF pp.3–5）混合分辨率reference与缓存仍有固定开销；不是零训练。；作者报告Klein ImgEdit-Bench质量4.578对base4.585，DiT216.1对634.2 TFLOPs；不能把较高PSNR等同更成功编辑。（Table1, Sec.4.3, PDF p.6）质量由GPT-4o评分，主表速度排除VAE/text encoding。；作者报告MagicBrush 1053 edits中Klein背景PSNR28.14对25.11，端到端0.910秒对2.545秒；Kontext中SpotEdit全体背景PSNR更高。（TableS2, PDF p.13）使用同一人工mask比较比逐方法估计mask更可比；并非所有保真指标均最优。；长编辑实验按前轮latent直接传递，无每轮VAE往返；10幅图20turns另有30次球衣替换案例。（Fig.10, PDF p.8; AppendixB.1, Figs.S2–S3, PDF pp.12–14）这是有限样例与VLM评分，不证明任意多轮语义正确性。；未选token保证精确仅限latent，像素保留仍受VAE影响；大范围编辑和teacher错误限制收益。（Limitations PDF p.9; AppendixC.4/D, PDF p.17）作者明确披露，不能宣传像素完全不变或全局编辑同倍加速。",
+    "whyRelevantZh": "具体可迁移到Visual Design Agents的局部编辑工具：agent可操作显式edit map并多轮传递latent，减少局部修订时无关内容漂移。尚未验证真实agent任务，primary仍按论文贡献归Image Generation。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "全局编辑map近满时稀疏计算收益很小。；teacher伪标签和蒸馏继承错对象/漏指令；视频仅数千clips且主要插入/替换。；latent精确不等于decoded pixels精确；多轮实验避免VAE往返。；主表保留区按各方法输出估计，存在少编辑更高保留的偏置；应优先看MagicBrush共同mask与编辑质量。；VLM质量评估与有限多轮例子不足证明实际设计任务完全防漂移；端到端速度需与DiT计算分开。"
+  }
+}

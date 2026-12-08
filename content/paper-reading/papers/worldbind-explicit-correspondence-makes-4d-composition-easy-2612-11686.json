@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.11686",
+  "slug": "worldbind-explicit-correspondence-makes-4d-composition-easy-2612-11686",
+  "collectedAt": "2026-12-09",
+  "title": "WorldBind: Explicit Correspondence Makes 4D Composition Easy",
+  "authors": [
+    "Jiahan Zhang",
+    "Shaoteng Liu",
+    "Tianyu Wang",
+    "Chongjian Ge",
+    "Soo Ye Kim",
+    "Yijun Li",
+    "Yuqian Zhou",
+    "Zhifei Zhang",
+    "Haodong Li",
+    "Zhe Lin",
+    "Anand Bhattad"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "WorldBind",
+    "point cloud",
+    "design agent",
+    "LoRA"
+  ],
+  "abstract": "4D composition places subjects from image and video references in a shared scene and controls their motion and the camera. Existing methods address these tasks with separate models. We observe that a pretrained video model renders reference appearance well but often struggles to match each region of a guidance video to the correct reference. Building on this observation, we introduce WorldBind, a single model for 4D composition that makes this correspondence explicit. Paired RGB and XYZ inputs make this correspondence explicit: RGB provides appearance, while shared world coordinates encoded as colors link guidance videos to reference images. We train the model on monocular videos alone with cross-time reprojection, which renders each guidance frame from content observed at other frames. This removes the copying shortcut and needs no authored controls or paired editing data. At inference, an LLM agent helps users author the 4D scene in Blender. One model performs six tasks, surpasses specialized methods on camera retargeting and motion editing, and outperforms standard fine-tuning with fewer training iterations. Our project website is https://worldbind.github.io/.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.11686v1",
+  "identifiers": {
+    "arxiv": "2612.11686"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.11686v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.11686v1 的 33 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、6、7、10。数字均为作者报告，未独立复现。代码状态：promised。 PDF p.1官方project已访问；Code popup明确code/weights正经internal release review，可登记通知，未提供实际公开implementation。",
+    "ideaZh": "WorldBind用共享XYZ颜色把reference外观和可编辑4D场景中的surface身份显式对应，动态handles同时编码当前位置与birth位置；cross-time reprojection训练抑制直接抄target。作者报告大视角retarget RPE-R0.47°，优于Holo4D2.55°。对设计agent的价值是Blender可编程motion→reference保持的视频render接口；输出仍是视频，不是物理正确的4D资产，复杂任务case数很小。",
+    "motivationZh": "多reference视频模型能画出单个reference，却常把blockout区域绑定错对象。WorldBind以point-cloud场景、static points和piecewise-rigid motion handles构造对齐RGB/XYZ guidance及reference pairs；从约330K单目videos重建并cross-time投影，LoRA只需学习对应和布局，早期denoise启用adapter、后期关闭以复用基础外观prior。LLM经Blender MCP按用户指令编辑相机和handles，统一checkpoint支持六类composition/control任务。",
+    "methodZh": "图像/视频lift成共享world-frame point clouds和motion handles；用户与Blender agent编辑相机、对象路径或局部motion；渲染RGB与XYZ guidance，并配reference的RGB/XYZ crops；训练用跨时间reprojection避免直接复制目标像素；高noise阶段用LoRA建立layout/identity/motion；关闭LoRA与XYZ条件，由基础MiniMaxH3完成视频外观",
+    "methodFlow": [
+      "图像/视频lift成共享world-frame point clouds和motion handles",
+      "用户与Blender agent编辑相机、对象路径或局部motion",
+      "渲染RGB与XYZ guidance，并配reference的RGB/XYZ crops",
+      "训练用跨时间reprojection避免直接复制目标像素",
+      "高noise阶段用LoRA建立layout/identity/motion",
+      "关闭LoRA与XYZ条件，由基础MiniMaxH3完成视频外观"
+    ],
+    "experimentsZh": "约230K SpatialVIDHQ+100K OpenVidHD，rank64LoRA，32A100约5天四stage。Motioncontrol137clips；camera20large+77small paths；motionediting13edits/9videos；recomposition10scripts、multiref11cases、longhorizon10cases20秒。部分任务无GT，用Gemini3.8Flash五次rating、两seed，另20参与者盲A/B。 作者报告motioncontrol PSNR17.50、LPIPS0.312、EPE6.67px、PCK@1%0.855；GenCine EPE7.21、PCK0.817。（Table 1, PDF p. 7）；作者报告large-camera RPE-R0.47°、ATE0.359，对比Holo4D2.55°/0.796；人类overall preference对MiniMaxH3为73.6，对Seedance2为58.5（ties半计）。（Tables 2, 6, PDF p. 7） 对照：motion/camera包含WanMove、ATI、GenCine、Holo4D、Vista4D等专用方法；composition比较Seedance2、MiniMaxH3、LynnRealOmni。各任务指标不同，composition少量case主要依VLM与人评；multiref视觉quality并非本方法最好。 消融：去RGB/XYZ、降低high-noise shift、降低reference guidance均退化；相同data训练Wan/H3普通SFT与本recipe比，约5Kiteration接近最终normalizedscore。switch ratio按dense/sourcevideo任务0.4–0.5、sparse0.3，未统一固定。",
+    "insightZh": "重点是统一reference identity与motion correspondence、cross-time自监督和两阶段模型使用；XYZ控制、motion handles及3Dproxy已有先例。Agent-assisted authoring是可编辑接口，主要创新仍在视频条件表示和训练，不应归通用agent学习。",
+    "evidenceZh": "static XYZ颜色跨views不变；moving handle中心编码当前XYZ、周围ring编码birth XYZ并有边界身份色。（Sec. 3.1, PDF pp. 3–4）具体连接哪一reference与哪一guided region，非单靠文本命名。；训练从其他anchor time观察的内容render guidance，配原video监督；partial exposure要求模型补全未指导区域。（Sec. 3.2, Fig. 3, PDF pp. 4–5）不需要paired编辑before/after，但依赖深度、相机、segmentation和tracking质量。；LoRA在早期denoise设布局motion，后期关adapter及XYZ，仅nativeRGB/source-video条件细化。（Sec. 3.3, Eqs. 3–5, PDF p. 5）控制与外观prior分工，也让switch ratio成为task-specific参数。；作者报告大视角camera RPE-R0.47°、motion-control EPE6.67px，去XYZ EPE8.41px、去RGB8.97px。（Tables 1, 2, 5, PDF p. 7）支持geometry identity与appearance条件互补，不证明全局物理正确。",
+    "whyRelevantZh": "具体可迁移到visual-design-agents：在Blender共享坐标里编辑对象/相机，再以RGB/XYZ一致身份的renderer保持多reference外观，减少文本到region绑定错误；本轮不声称改善结构化3D资产本体。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "结论指出对reconstructed geometry质量及generator completion能力敏感。；动态handles近似piecewise rigid，未控制区域由generator补全，不保证关节/物理一致或准确隐藏几何。；高层authoring仍需用户检查pointcloud/viewport；不等同无需几何预处理的自然语言任意编辑。；motionediting、recomposition、multiref等只有9–11个case级别，跨场景泛化与长期身份稳定仍有限。；视频控制与可编辑proxy不是完整生成的simulation-ready4D资产；模型/权重本次尚未公开。"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.10776",
+  "slug": "vidcadeau-operation-grounded-video-to-cad-generation-with-human-derived-camera-motion-2612-10776",
+  "collectedAt": "2026-12-09",
+  "title": "VidCADeau: Operation-Grounded Video-to-CAD Generation with Human-Derived Camera Motion",
+  "authors": [
+    "Husam Jubran",
+    "Jürg Alexander Schiffmann"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "keywords": [
+    "VidCADeau",
+    "CAD",
+    "tokens"
+  ],
+  "abstract": "Recovering editable parametric CAD models from video requires inferring not only object geometry but also the modeling operations supported by different viewpoints. We introduce VidCADeau, an operation-grounded framework that generates executable CadQuery programs from moving-camera observations. Our approach combines a pose-conditioned multiview encoder with causal operation-conditioned visual retrieval, enabling an autoregressive code model to access visual evidence relevant to the evolving CAD program. To further ground this process, we introduce counterfactual supervision derived from validated edits of source CAD programs, providing spatial evidence targets and operation-view observability supervision during training. We additionally construct a dataset of 9,796 synthetic 100-frame CAD videos using camera trajectories reconstructed from real human handheld inspections. On 1,088 independently verified-valid reference objects, our complete model achieves $95.08 \\pm 1.88$% strict scoring validity and a ground-truth-frame F-score@0.05 of $0.2045 \\pm 0.0169$ (mean $\\pm$ sample standard deviation across two independent training seeds), the highest mean values among the four principal VidCADeau configurations and four external baselines. By evaluating geometry in its original coordinate frame, we explicitly account for discrepancies in object scale and placement, complementing conventional shape-normalized evaluation.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10776v1",
+  "identifiers": {
+    "arxiv": "2612.10776"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10776v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10776v1 的 22 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、7、8。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "VidCADeau 将八帧与相机位姿编码为 visual memory，再让当前 CAD operation 的预测分布驱动 CadQuery 解码检索，并用反事实局部编辑监督 patch evidence。作者报告 1,088 个有效参考上的 strict validity 为 95.08%、原坐标 F@0.05 为 0.2045；但 shuffled-operation control 更高，且形状归一化后 CAD-Coder 更强，适合借鉴证据监督，不宜把结果解读为 operation semantics 已被证实。",
+    "motivationZh": "问题是视频中不同建模操作需要不同视角证据。系统以冻结 DINOv3、每帧 16-token resampler 和位姿感知 multiview Transformer 接 Qwen2.5-Coder；A1 根据因果 decoder state 预测 operation class 检索 memory，B1 用执行验证过的 CadQuery 局部编辑前后 silhouette 差监督 patch，C1 仅对有证据的 operation-view 正样本正则化。输出可执行参数程序。全文证据限于人类相机轨迹驱动的合成零件视频，未验证真实物体视频或下游编辑保真度。",
+    "methodZh": "八帧 RGB 与相机参数 → 冻结 DINOv3 和每帧 resampling；位姿与时间 embedding → 128-token multiview memory；当前因果代码状态预测 operation mixture，cross-attend visual memory；训练时加入已验证反事实 patch evidence 与 positive-only view loss；自回归生成并执行 CadQuery 程序",
+    "methodFlow": [
+      "八帧 RGB 与相机参数 → 冻结 DINOv3 和每帧 resampling",
+      "位姿与时间 embedding → 128-token multiview memory",
+      "当前因果代码状态预测 operation mixture，cross-attend visual memory",
+      "训练时加入已验证反事实 patch evidence 与 positive-only view loss",
+      "自回归生成并执行 CadQuery 程序"
+    ],
+    "experimentsZh": "9,796 个 BenchCAD 零件视频，106 个工业 family，train/val/test family、轨迹和参与者分离；主评估 1,203 test 中 1,088 个有效参考，八帧+相机输入，两个训练 seed。原坐标不 ICP、不独立 scale；另报 shape-normalized 指标。 作者报告 B3→完整模型的 GT F@0.05 从 0.1670 升至 0.2045，strict validity 从 77.90% 升至 95.08%。（Table 1, p. 7）；作者报告 shape-normalized CAD-Coder F@0.05=0.4118，高于完整模型 0.2651。（Sec. 5, Complementary geometric evaluations, p. 7） 对照：比较 CAD-Coder、GenCAD、Cadrille SFT/RL；它们分别用一帧或四帧，本文八帧且有相机，不能据此宣称匹配信息预算下架构更强。SightCAD/VGGT-CAD 仅讨论，未匹配实测。 消融：B3/A/A+B/A+B+C1 是描述性嵌套消融，CD 并非单调；Table 14 的 uniform 与 shuffled query 控制进一步削弱 operation 语义的因果归因。",
+    "insightZh": "可借鉴的新意是用经验证的 source-code counterfactual edits 生成保守局部视觉监督，并把检索放到因果代码解码状态；不是新 CAD 语言。Table 14 的均匀/打乱 operation controls 不支持固定 operation-class 对应关系是性能来源，C1 也不是校准可见性检测器。",
+    "evidenceZh": "八帧 memory 与因果 operation-conditioned residual 在训练和推理使用，B1/C1 只训练。（Sec. 4, Fig. 2, pp. 3–5）方法图区分实线推理路径与虚线辅助监督。；B1 以重渲染 IoU≥0.95 和可见 mask change 审计编辑，未证实视角保持 unknown。（Sec. 4, B1/C1, pp. 4–5）不把未变化像素当遮挡负标签。；作者报告完整模型 strict validity 95.08±1.88%、GT F@0.05 0.2045±0.0169。（Table 1, p. 7）两 seed 聚合；F-score 无效输出记零，CD 只计算有效子集。；作者报告 shuffled-query control 的 GT F@0.05 0.2182，高于完整模型的 0.2045。（Appendix Table 14, p. 15）operation label 的语义必要性没有得到这组控制支持。",
+    "whyRelevantZh": "对可编辑 CAD/3D Generation 的具体价值是程序操作与视觉 patch 对齐监督；不能把泛化范围扩大到 LEGO、assembly 或制造约束。",
+    "relevance": "high",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Sec. 5/Limitations p. 8：只验证相对简单的合成工业零件与人类相机轨迹，不是物理对象实拍视频。；Sec. 4 p. 5：C1 仅正样本，均匀高预测也可最小化，不是可见性或遮挡 detector。；test partition 参与评估协议开发，不是完全未触碰确认集（p. 5）。；两 seed 差异较大；高 validity 不等于局部细节保真，GT F@0.005 仅 0.0071（Table 1）。"
+  }
+}

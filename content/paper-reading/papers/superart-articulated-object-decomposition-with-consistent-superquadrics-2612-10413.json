@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.10413",
+  "slug": "superart-articulated-object-decomposition-with-consistent-superquadrics-2612-10413",
+  "collectedAt": "2026-12-09",
+  "title": "SuperArt: Articulated Object Decomposition with Consistent Superquadrics",
+  "authors": [
+    "Daeun Lee",
+    "Minkyun Seo",
+    "Tiago Novello",
+    "Elisabetta Fedele",
+    "Jaesik Park",
+    "Francis Engelmann"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "topicIds": [
+    "3d-segmentation",
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "keywords": [
+    "SuperArt",
+    "part structure",
+    "point cloud",
+    "tokens"
+  ],
+  "abstract": "Superquadric decomposition provides compact and interpretable representations of 3D objects. Recent works have explored superquadrics for jointly modeling the geometry and motion of articulated objects through per-instance optimization. Meanwhile, current feed-forward methods process point clouds from each articulation state independently, making it difficult to obtain consistent decompositions and recover motion. To this end, we present SuperArt, a framework that jointly recovers a shared superquadric decomposition and articulated motion from multi-state point clouds. It alternates attention within and across states to predict shared geometry and groups superquadrics that move together. Each group is assigned a shared screw axis and state-specific joint parameters. On PartNet-Mobility, it achieves competitive L1 Chamfer errors with less variation across states than per-state decomposition methods. Beyond reconstruction, our superquadric representation yields more accurate articulation estimates than the baselines without primitive representations. We further demonstrate its applicability to robotic manipulation and rearticulable object generation.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10413v1",
+  "identifiers": {
+    "arxiv": "2612.10413"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10413v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10413v1 的 15 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、7、14。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "SuperArt 跨多个关节状态共享 superquadric geometry，用within-state/slot-wise attention对齐primitive，再将共同运动的primitive归组并预测screw axis，TTO联合细化。作者报告PartNet-Mobility motion-group mIoU0.720（Particulate0.631），跨状态重建更稳定；可深读part representation与可重关节资产桥接，但依赖多状态3D点云和监督group/joint标签。",
+    "motivationZh": "每状态点云经PVCNN/query decoder产生相同slot的geometry/motion tokens，交替attention聚合跨状态证据。reference tokens解码共享19参数primitive与存在概率，group matrix把primitive合为刚体motion groups，统一screw参数表达revolute/prismatic motion。训练联合occupancy/reconstruction、relative motion和group BCE，推理再以multi-state Chamfer TTO修shape/motion。可选以primitive/group引导StructParts生成part meshes并继承URDF关节。",
+    "methodZh": "多个无时序/无点对应的articulation-state point clouds → shared slot tokens；within-state和across-state slot attention → 对齐geometry/motion；解码共享superquadrics、point assignments与motion group matrix；group pooling预测共享screw axis和各state joint参数；multi-state TTO修正几何/运动，可导出part-guided rearticulable asset",
+    "methodFlow": [
+      "多个无时序/无点对应的articulation-state point clouds → shared slot tokens",
+      "within-state和across-state slot attention → 对齐geometry/motion",
+      "解码共享superquadrics、point assignments与motion group matrix",
+      "group pooling预测共享screw axis和各state joint参数",
+      "multi-state TTO修正几何/运动，可导出part-guided rearticulable asset"
+    ],
+    "experimentsZh": "约1.9K个PartNet-Mobility/Articraft对象、36categories，训练on-the-fly2–4states；测试每物体固定12states。P=G=16slots、D128、4alignment blocks，364kupdates。重建、motion-group mIoU、axis/origin与跨state误差标准差；laptop机器人及StructParts生成为定性应用。 作者报告motion mIoU0.720、axis SR0.815、origin SR0.833；Particulate origin0.856更高。（Table2, p.7）；作者报告TTO将whole L1从2.621降到1.740（×10^-2），motion EPE6.641降至5.278。（Tables1,3, pp.6,8） 对照：重建比EMS/MP/SQ/SuperDec/SuperFlex；articulation比MBS/ReArt/Particulate。前组逐状态而本文跨状态，后组Particulate单状态；D-Prism输入RGB且per-instance优化，只给定性，未匹配公平定量。 消融：去cross-state alignment、group decoder+group loss、仅group loss，并分开TTO；no-groupdecoder mIoU0.293支持显式分组重要。",
+    "insightZh": "核心是跨状态共享primitive并联立motion grouping，而非逐帧各拟合一套无对应形状；统一representation同时支持decomposition、segmentation与articulation。不是普适open-vocabulary segmentation模型，下游生成仅为representation应用示例。",
+    "evidenceZh": "共享primitive slots跨state交替attention，group matrix池化motion tokens后预测screw axis。（Sec.4.2, Figs.3–4, pp.3–4）同一geometry在各状态由group-wise motion变换，显式保持part身份。；训练使用GT motion groups和parent-child annotations，TTO固定existence/group assignment再优化shape/motion。（Secs.4.2–4.3, pp.4–5）不能称为无监督或单状态系统。；作者报告PartNet motion-group mIoU0.720、EPE5.278%reference extent，Particulate mIoU0.631。（Table2, p.7）Particulate只用single-state mesh，信息输入不同。；作者报告whole-object L1为1.740×10^-2，SuperFlex1.718×10^-2；本文优势主要为一致性与moving/static分解。（Table1, p.6）不应写成全部几何metric最好。",
+    "whyRelevantZh": "对3D Segmentation的具体价值是object/part decomposition和跨状态一致part representation；生成交叉分类有Fig.9的part-guided mesh/URDF示例支持。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Appendix C.6 p.14：对称primitive可能不需预测正确rotation也能拟合shape；small moving parts难恢复。；依赖多状态完整3D点云与supervised groups/joints，真实partial/noisy扫描泛化证据有限。；URDF生成与单laptop操作是定性示例，未证明规模化新资产生成或复杂多链关节稳定性。"
+  }
+}

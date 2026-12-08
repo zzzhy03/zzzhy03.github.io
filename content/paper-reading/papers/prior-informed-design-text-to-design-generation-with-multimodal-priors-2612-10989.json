@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.10989",
+  "slug": "prior-informed-design-text-to-design-generation-with-multimodal-priors-2612-10989",
+  "collectedAt": "2026-12-09",
+  "title": "Prior-informed Design: Text-to-Design Generation with Multimodal Priors",
+  "authors": [
+    "Shirong Yang",
+    "Ying Cao"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR",
+    "cs.LG"
+  ],
+  "primaryTopicId": "2d-design",
+  "topicIds": [
+    "2d-design"
+  ],
+  "keywords": [
+    "Prior-informed Design",
+    "rendering feedback",
+    "tokens",
+    "flow matching"
+  ],
+  "abstract": "Graphic design generation from text has recently achieved remarkable progress, with various generative models being developed to synthesize visually appealing and editable designs. Existing models rely heavily on design data during training to acquire all the knowledge required for design generation and, therefore, suffer from the scarcity of high-quality layered data in the graphic design domain. In this paper, we present a data-efficient framework for graphic design generation, Prior-informed Design (PriDe), which effectively capitalizes on readily available design-related knowledge from two frozen pre-trained models: a large language model and a text-to-image model, instead of learning all design knowledge from scratch. To fully leverage multimodal priors from the pre-trained models, the proposed framework trains a generative model of residuals in a design latent space, where the residual is defined relative to an encoded prior design directly constructed using the pre-trained models. We condition the model on prior designs by decoupling multimodal design knowledge from them and augmenting the model tokens of a specific type with the most relevant knowledge.Through the effective use of pre-trained multimodal knowledge, our framework reduces the burden on the generator to learn rich design knowledge, thus achieving data efficiency: it allows us to train a strong design generative model using limited data. Our experiments show that our method outperforms existing open approaches and is better than proprietary models, despite being trained on only 10K layered designs. Furthermore, we show that our method can work reasonably well even in low-data regimes, demonstrating its superior data efficiency.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10989v1",
+  "identifiers": {
+    "arxiv": "2612.10989"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10989v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10989v1 的 23 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、5、9、10。数字均为作者报告，未独立复现。代码状态：not-found。 全文未提供确认的官方implementation链接；不把参考文献VTracer等仓库当本文code。",
+    "ideaZh": "PriDe用冻结LLM与T2I先做layered design draft，只学习DesignVAE latent中的残差，并按layout/typography与image token分路注入prior。作者报告10K Crello训练下VisFID30.24、DesignCLIP0.36；可编辑layer/文字是实质输出，但SVG是资产库检索而非自由路径生成，且结果只验证≤12元素的Crello分布。",
+    "motivationZh": "为降低layered design数据需求，DesignVAE统一canvas、layout、typography、raster和SVG embeddings。LLM生成计划，layout-grounded T2I成图并decompose为prior layers；flow-matching DiT仅建模target−prior residual，使用masked decoupled cross-attention区分几何文字信息与图像信息。最终解码layout/字体，IP-Adapter生成raster，SVG从库检索，文字内容沿用计划，支持element级编辑。",
+    "methodZh": "LLM从design intention生成带元素和typography的JSON plan；冻结T2I与layer decomposition构造prior design并编码DesignVAE latent；Flow-matching DiT学习target−prior residual；Masked cross-attention向layout/typography及image tokens注入对应prior；相加prior与residual再解码，render文字/raster并检索SVG资产；按layer位置和z-order合成可编辑design",
+    "methodFlow": [
+      "LLM从design intention生成带元素和typography的JSON plan",
+      "冻结T2I与layer decomposition构造prior design并编码DesignVAE latent",
+      "Flow-matching DiT学习target−prior residual",
+      "Masked cross-attention向layout/typography及image tokens注入对应prior",
+      "相加prior与residual再解码，render文字/raster并检索SVG资产",
+      "按layer位置和z-order合成可编辑design"
+    ],
+    "experimentsZh": "Crello官方train19479中筛掉缺metadata或>12元素，10162保留中采10000；val1852、test1971。FID/density/coverage对train分布，DesignCLIP对test；另30 prompts、36 participants、180配对、每对5人评价。 作者报告VisFID30.24、VisDensity0.89、VisCoverage0.96、DesignCLIP0.36；OpenCOLE为67.44/0.84/0.85/0.30。（Table 1, PDF p. 9）；作者报告相对Nano Banana2的人类偏好：intention57.3%、image52.7%、layout55.3%、typography63.3%、color49.3%；并非各方面都胜。（Table 3, PDF p. 9） 对照：含OpenCOLE、SD3.5、DALL-E3、NanoBanana2、QwenImage+layer decomposition及CanvaGPT。Raster模型无直接layer metrics；VLM平均score本方法8.21低于CanvaGPT8.33/NanoBanana8.32，不能笼统宣称所有评估最佳。 消融：NoPrior VisFID94.62、PriorOnly71.24，full30.24；去attention、去decoupling、仅对prior latent attention均下降。5K/7K/10K显示同域数据效率，未报告多seed或总预训练数据代价。",
+    "insightZh": "把学习目标改为design latent residual并按token类型解耦prior条件，目标是数据效率而非通用图像模型进展。使用预训练知识、VAE与flow matching本身已有；SVG路径不由该模型直接生成。",
+    "evidenceZh": "DesignVAE编码canvas、离散layout/字体属性、raster embeddings及SVG几何外观；文字内容不进入prior latent，只在render使用plan。（Secs. 3.1–3.2.1, PDF pp. 3–5）明确生成/保留哪些结构，避免把文字生成归功于residual model。；16-block DiT建模target−prior residual，并以两种masked cross-attention分开注入layout/typography与image知识。（Secs. 3.2.2–3.3, Fig. 3, PDF pp. 6–7）支持具体数据效率机制。；作者报告10K训练VisFID30.24、DesignCLIP0.36，5K训练为33.12/0.34。（Tables 1, 6, PDF pp. 9–10）是同Crello数据的缩放实验，未覆盖跨领域设计泛化。；最终SVG元素根据embedding从curated library检索，图像由IP-Adapter Plus再生成。（Sec. 3.4, PDF p. 7）可编辑layer不等同自由SVG程序或路径生成。",
+    "whyRelevantZh": "直接关联layered editable 2D设计的数据稀缺与prior融合，typed token masking可借鉴到结构化图形/文字/图层混合生成；没有刺绣或制造约束实验。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "文中指出通用VLM设计评分的可靠性未验证，部分维度与人类判断不一致。；不同frozen大模型的影响、迭代refinement和assessment prior仍待未来研究。；训练过滤≤12元素，单Crello分布不足支撑复杂poster/diagram或跨领域泛化。；总数据效率依赖强预训练LLM/T2I、decomposition和curated SVG库，10K仅指layered监督数量。；训练prior计划借GT element count/categories保持对应，推理自由plan的错误传播需额外评估。；SVG来自检索、文字内容来自plan；结构editability不等同路径级原创建模。"
+  }
+}

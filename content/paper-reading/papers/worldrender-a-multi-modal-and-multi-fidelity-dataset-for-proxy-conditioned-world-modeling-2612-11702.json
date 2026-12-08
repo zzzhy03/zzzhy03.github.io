@@ -1,0 +1,74 @@
+{
+  "id": "arxiv:2612.11702",
+  "slug": "worldrender-a-multi-modal-and-multi-fidelity-dataset-for-proxy-conditioned-world-modeling-2612-11702",
+  "collectedAt": "2026-12-09",
+  "title": "WorldRender: A Multi-Modal and Multi-Fidelity Dataset for Proxy-Conditioned World Modeling",
+  "authors": [
+    "Chaofan Luo",
+    "Zihao Yang",
+    "Wangbo Yu",
+    "Wenbo Hu",
+    "Xiao-Lei Li",
+    "Yiran Wang",
+    "Zhihang Zhong",
+    "Shaofeng Zhang",
+    "Ying Shan",
+    "Yanyong Zhang"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation",
+    "visual-design-agents"
+  ],
+  "keywords": [
+    "WorldRender",
+    "3D proxy",
+    "rendering feedback"
+  ],
+  "abstract": "Recent advances in LLM-based 3D modeling have made it possible to pair agent-built coarse proxies with video diffusion renderers, enabling a hybrid generation paradigm for interactive video world models. Scaling this paradigm requires models to handle diverse proxy types and varying levels of detail while maintaining consistent appearance across long trajectories and repeated visits. However, existing datasets are limited in scale and cover a narrow range of proxy fidelities and modalities, with short trajectories that lack sufficient loop closures for learning long-term consistency. To address these limitations, we introduce WorldRender, a comprehensive dataset for proxy-conditioned world modeling. It pairs RGB videos with colored and white-box proxies at three levels of detail, covering diverse local revisits and long traversals in both first- and third-person views. Each sequence also includes aligned ground-truth depth, normals, optical flow, and material buffers. To improve long-horizon consistency, we also develop a geometry-guided memory mechanism that retrieves complementary historical views as references for subsequent generation. Trained on WorldRender, the resulting model produces high-quality videos and surpasses state-of-the-art closed-source models in revisit consistency. Finally, we introduce a benchmark to evaluate appearance memory across scenes and revisit intervals, enabling systematic comparisons of how well models retain generated content under proxy control.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.11702v1",
+  "identifiers": {
+    "arxiv": "2612.11702"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.11702v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/TencentARC/WorldRender"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.11702v1 的 22 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、6、7、21。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "WorldRender 用461个UE maps构建RGB、多级proxy和revisit数据，以proxy depth做target-to-history可见性检索，贪心选互补历史RGB作为diffusion reference。作者报告55个cross-view事件DINOv2从无memory的0.4958升到0.6241；可具体服务设计agent的proxy渲染，但增益主要来自memory与coverage，投影方向本身在公平greedy控制下差异很小。",
+    "motivationZh": "数据engine以建模agent按语义生成fine/medium/coarse primitives，trajectory agent编程规划local revisit与long traversal，再重放同相机同步渲染RGB、proxy及depth/normal/flow/material buffers。MiniMax H3 Ref2VA经LoRA适配，用已知proxy depth把目标表面投到历史相机并检查遮挡，greedy补足当前view未覆盖区域，再把历史自生成帧与reappearance prompt作为reference context，联合RoPE-aligned proxy生成。benchmark排除第一真图可见表面及中间持续可见内容以测试记忆。",
+    "methodZh": "UE maps到多级语义proxy与revisit camera paths；重放同轨迹渲染RGB、proxy与几何材质buffers并过滤；proxy depth将目标surface投影历史，检查depth consistency；greedy选择互补self-generated history并构造reappearance references；proxy、固定prefix及history context生成后续窗口并追加memory",
+    "methodFlow": [
+      "UE maps到多级语义proxy与revisit camera paths",
+      "重放同轨迹渲染RGB、proxy与几何材质buffers并过滤",
+      "proxy depth将目标surface投影历史，检查depth consistency",
+      "greedy选择互补self-generated history并构造reappearance references",
+      "proxy、固定prefix及history context生成后续窗口并追加memory"
+    ],
+    "experimentsZh": "作者数据461maps、4110trajectories、30.48h，local3699/long411。模型训练158frame、1344x768、24fps，MiniMax H3 Ref2VA加LoRA/DeCFG及DMAD4steps。cross-view从held-out14maps筛出11maps的55events，29short/20middle/6long，absence7-76s；另9maps的12same-pose trajectories共144pairs。 作者报告cross-view整体DINOv2/SigLIP为0.6241/0.7323，对SolarRenderer的0.5001/0.6831。（Table2, p.7）；作者报告same-pose PSNR18.85dB、LPIPS0.2656，对无memory的11.74/0.5816。（Table3, p.8）；作者报告WorldCrafter greedy retrieval为0.6145/0.7285；本文整体优势0.0097/0.0038，long tier仅6events。（TableS2, p.21） 对照：商业Seedance/Wan/Kling均收到white-box proxy，但以5s I2V chunks及last frame衔接；SolarRenderer使用官方causal4step。原生proxy控制和history接口不同，胜过商业模型只限本回访benchmark，不是通用video质量优势。 消融：共享generator/reference预算下比较FoV、WorldCrafter、估深/渲染proxy depth、Top-K/greedy和投影方向；另分task LoRA与memory。multi-detail checkpoints同600step仅小幅改善，不能宣称所有指标都提升。",
+    "insightZh": "贡献是多proxy fidelity、模态与回访轨迹的组合数据，以及使用可精确渲染的proxy geometry代替从生成RGB估深的检索。无需新memory module。细分消融表明greedy coverage与proxy depth比反转投影方向更重要，不能把全部提升归于T-to-H。",
+    "evidenceZh": "每级proxy独立从source asset抽象，以原instance transforms重组并保留关键通道结构。（Sec.3.1, Fig.2, pp.3-4）相机和实例对齐不等于proxy细几何与原图完全相同。；目标表面投到历史相机做depth check，greedy覆盖未覆盖surface，再以历史RGB作为self-attention context。（Sec.4, Fig.6, p.6）camera与proxy depth已知，避免生成图估深误差；无专用memory模块。；作者报告55events整体DINOv2/SigLIP为0.6241/0.7323，无memory为0.4958/0.6778。（Table2, p.7）移除memory同时移除history images及reappearance clauses，不能隔离两者贡献。；作者报告匹配proxy-depth和greedy的H-to-T为0.6229/0.7325，与T-to-H的0.6241/0.7323接近。（TableS3, p.21）coverage是主要因素，投影方向不是普遍大幅优势。；从PDF第一页项目链接的Code入口确认官方公开repo，检查README与inference.py实际实现。（PDF p.1 project URL; official project Code link; TencentARC/WorldRender）仅用repo核查代码状态，不以README新分数替代本exact PDF结果。",
+    "whyRelevantZh": "对Visual Design Agents的具体迁移是将agent可编辑的coarse proxy变为保持历史外观的多视角生成预览：以proxy的camera/depth检索记忆，不从漂移的生成图估几何。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "数据来自UE/game资产，依赖可渲染proxy depth及已知camera，未证明真实视频或无结构世界模型的记忆泛化。；long tier仅6events，single-seed且无CI；same-pose可含持续可见内容，与真正absence cross-view指标应分开。；外观相似不等于3D/state/physics一致性，generic aesthetics与temporal指标并非都最好。；确认公开inference和benchmark代码；官方README说明full training dataset待发布、LoRA访问gated，不能宣称全部训练资源均已无条件开放。"
+  }
+}

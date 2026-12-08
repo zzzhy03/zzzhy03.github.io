@@ -1,0 +1,81 @@
+{
+  "id": "arxiv:2612.09674",
+  "slug": "fuxi-conflict-aware-tri-level-coordination-for-unified-multimodal-understanding-and-generation-2612-09674",
+  "collectedAt": "2026-12-09",
+  "title": "Fuxi: Conflict-Aware Tri-Level Coordination for Unified Multimodal Understanding and Generation",
+  "authors": [
+    "Yatai Ji",
+    "Shanlin Sun",
+    "Tian Xie",
+    "Shoufa Chen",
+    "Tan Wang",
+    "Dake Chen",
+    "Mengmeng Xu",
+    "Zixuan Ye",
+    "Yuanpeng Tu",
+    "Zhiheng Liu",
+    "Shilong Zhang",
+    "Wenyi Wu",
+    "Feng Cai",
+    "Belinda Zeng",
+    "Ping Luo",
+    "Zhe Wang"
+  ],
+  "publishedAt": "2026-12-06",
+  "updatedAt": "2026-12-06",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "topicIds": [
+    "vlm-mllm",
+    "image-generation"
+  ],
+  "keywords": [
+    "Fuxi",
+    "tokens",
+    "flow matching"
+  ],
+  "abstract": "Unified multimodal models aim to understand, generate, and edit visual content within a single network, so that the same visual knowledge can support perception, reasoning, and synthesis. In practice, however, understanding and generation place different demands on a shared backbone: understanding emphasizes high-level semantics, whereas generation requires fine-grained spatial detail. In our gradient analysis, the two tasks show little conflict in their optimization directions, as their gradients remain nearly orthogonal. The conflict lies instead in their competing demands on the shared network: the two tasks prefer different depths and compete for the same feed-forward capacity. Based on these observations, we present Fuxi, a unified model that coordinates the two tasks at three levels, keeping a shared backbone while giving understanding and generation tokens their own pathways. At the depth level, Role-Queried Attention Residuals let understanding and generation tokens adaptively fuse features from different depths for their respective functions. At the width level, Role-Pooled Mixture-of-Experts provide separate understanding and generation expert pools to allocate capacity to each task. At the representation level, an End-to-End Unified VAE trains the autoencoder inside the model, so that a single latent space shaped by understanding and reconstruction serves every task. With one backbone and shared visual representations, Fuxi handles image understanding, generation, and editing; each of the three modules improves both understanding and generation, and the full model achieves strong performance across a wide range of understanding and generation benchmarks.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.09674v1",
+  "identifiers": {
+    "arxiv": "2612.09674"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.09674v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/facebookresearch/fuxi"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.09674v1 的 29 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、11、12、15。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1印出URL；已确认public repo含fuxi/model/rq_res.py等实现、configs和训练/评测目录，保存tree与代码证据。",
+    "ideaZh": "Fuxi把统一理解/生成模型的冲突定位为深度、FFN容量与视觉latent共享方式，采用role-specific depth retrieval、分池MoE及理解/重建驱动的端到端VAE；flow梯度在VAE处停止。作者报告同起点消融GenEval从0.53升至0.83，强项是完整可拆解的统一模型训练方案；不能把近正交梯度结论泛化到所有多模态架构。",
+    "motivationZh": "共享一个backbone与continuous visual representation，以token role区分understanding和generation，而不是按整条sample分支。RQ-Res让两类token查询不同深度混合，RP-MoE提供共享expert及独立角色池，VAE接收理解与重建监督但不接收flow梯度。Base/Pro支持理解、图像生成和编辑，并扩展video。证据包括梯度诊断、模块控制实验和多任务模型比较。",
+    "methodZh": "VAE将图像映为共享latent，文本/视觉token组成同一序列并赋予U/G角色；RQ-Res按角色从共享残差历史检索不同深度特征；共享expert与角色专属MoE池分配FFN容量；理解与重建loss更新VAE，flow target使用stop-gradient latent；LM head输出文本，flow head积分生成或编辑图像",
+    "methodFlow": [
+      "VAE将图像映为共享latent，文本/视觉token组成同一序列并赋予U/G角色",
+      "RQ-Res按角色从共享残差历史检索不同深度特征",
+      "共享expert与角色专属MoE池分配FFN容量",
+      "理解与重建loss更新VAE，flow target使用stop-gradient latent",
+      "LM head输出文本，flow head积分生成或编辑图像"
+    ],
+    "experimentsZh": "受控消融从Qwen2.5-1.5B dense模型出发，172M内部图文预训练；最终Base为11B-A4B、Pro为48B-A19B。覆盖理解、GenEval/DPG、ImgEdit/GEdit及video benchmark；Base完整训练用512 GB200 GPUs。 作者报告逐步加入RQ-Res/RP-MoE/Unified VAE后GenEval为0.61/0.71/0.83，baseline为0.53。（Table5, p.12）；作者报告最终Fuxi-Base GenEval0.88、DPG86.83；Pro为0.91、87.76，部分指标仍落后SenseNova-U1.5。（Table7, p.13）；作者报告Fuxi-Base GEdit总体7.59，ImgEdit4.24；video VBench82.41低于同组TUNA84.06。（Table8, p.14; Table10, p.15） 对照：比较Show-o2、TUNA、BAGEL、Janus等统一模型；按base LLM size分组，不代表total/active参数或数据/compute匹配。编辑由GPT judges打分，内部数据限制独立重现。 消融：Tables1-3分别控制depth readout位置/role query、同参数routing方案及VAE loss边界；Table5为顺序组合而非完整factorial，不能证明所有交互效应。Table4显示VAE pixel PSNR上升但LPIPS/rFID略退化。",
+    "insightZh": "把已有Attention Residuals、共享/专属MoE和语义VAE组成可解释的token-role协调方案，重要点是同一角色贯穿深度与宽度，以及统一模型自身理解loss塑造latent。不是首次MoE/统一模型；梯度观察仅来自论文所用dense 1.5B continuous-latent基线。",
+    "evidenceZh": "U/G梯度在作者的dense baseline中近正交，主要差异为深度能量与FFN梯度容量。（Fig.2, p.3; Appendix A, pp.23-24）五个checkpoint、每任务五个固定batch；图中range不是统计置信区间。；role-specific residual retrieval和分池expert在共享序列中分配能力。（Secs.4-5, Eqs.(2)-(6), pp.7-10; Fig.3, p.4）generation sample的prompt仍是U角色，而非整条sample都走G。；作者报告端到端VAE若额外接收flow梯度，GenEval降至0.03；仅理解+重建时为0.62。（Table3, p.11）支持具体stop-gradient必要性，非所有视觉latent训练的普遍定理。；作者报告完整消融GenEval 0.83、DPG85.05，对dense baseline为0.53、78.36。（Table5, p.12）common training schedule；MoE扩大总容量，不能解读为等总参数全架构比较。",
+    "whyRelevantZh": "完整统一理解/生成架构与训练边界可影响后续视觉创作模型选择，role-specific模块与latent训练是可独立研究的机制；未直接验证结构化SVG、LEGO或制造生成。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "梯度结论仅在一种dense continuous-latent架构、固定probe分布下观察，不能排除其他架构方向性冲突。；最终MoE模型的总/激活参数及训练预算不由base LLM size充分表征；跨论文SOTA排序有混杂。；内部图文数据和大规模训练预算妨碍完整复现，编辑分数依赖自动judge。；video表现有取舍，并非全部指标领先；论文没有独立limitations section。"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.09524",
+  "slug": "pars3r-feed-forward-part-aware-hierarchical-semantic-3d-scene-reconstruction-2612-09524",
+  "collectedAt": "2026-12-09",
+  "title": "ParS3R: Feed-Forward Part-Aware Hierarchical Semantic 3D Scene Reconstruction",
+  "authors": [
+    "Tianchi Luan",
+    "Yuze Wang",
+    "Yue Qi"
+  ],
+  "publishedAt": "2026-12-06",
+  "updatedAt": "2026-12-06",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "topicIds": [
+    "3d-segmentation",
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "ParS3R",
+    "part structure",
+    "scene modeling"
+  ],
+  "abstract": "Part-aware hierarchical semantic 3D reconstruction seeks to recover scene geometry together with nested semantic regions across object-to-part granularities. However, existing methods either require per-scene optimization or assume access to pre-existing 3D models. To bridge feed-forward reconstruction and scene-level object-to-part understanding, we propose ParS3R, a framework for multi-granularity semantic 3D reconstruction. Because geometry-oriented features provide insufficient appearance cues for distinguishing fine-grained parts, we introduce a geometry-appearance dual-stream representation that grounds semantic prediction in stable 3D structures while incorporating complementary appearance cues. Furthermore, to address view-inconsistent segmentation masks and maintain coarse-to-fine semantic consistency, we develop a hierarchical contrastive training scheme that aligns multi-view and multi-level supervision within a shared 3D space. We also introduce PartScene, a scene-level benchmark with variable-depth object-to-part annotations and a granularity-aligned evaluation protocol for indoor and outdoor scenes. Extensive experiments show that ParS3R substantially improves 3D region recovery across coarse, medium, and fine semantic granularities, with particularly pronounced gains at fine-grained part levels. The project page is at https://uan021112.github.io/ParS3R/.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.09524v1",
+  "identifiers": {
+    "arxiv": "2612.09524"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.09524v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/uan021112/ParS3R"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.09524v1 的 9 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、6、7。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1印出官方project URL，入口链接到public github.com/uan021112/ParS3R；已核实pars3r/model.py实际实现，project/tree/source核查资料保存在editorial/fulltext-worker-3。",
+    "ideaZh": "ParS3R冻结DA3几何分支，用appearance stream与共享3D中的层级对比监督恢复scene object-to-part结构，再聚类得到多粒度region。作者报告16 views下ScanNet++ Overall mIoU76.9%，IGGT为53.7%；价值在于跨视角及跨层级一致监督，但真实树恢复Ancestor F1仍只有23.47%，不能把高分粒度匹配mIoU等同完整语义层次正确。",
+    "motivationZh": "从unposed多视角RGB预测几何与16维hierarchy-aware semantic features。SAM2各view的嵌套mask先利用冻结DA3的depth/camera整合为兼容rooted forest，再以tree distance调节prototype triplet margin。推理先HDBSCAN细粒度聚类，再在prototype邻接图上做受连接约束的average-linkage，得到class-agnostic层次分解；PartScene提供50个室内/外场景的variable-depth标注。",
+    "methodZh": "冻结DA3生成geometry features、depth与camera，同时appearance encoder提取细节；用DPT semantic head融合几何和外观，输出hierarchy-aware features；训练时将多视图SAM2 mask forest在共享3D中兼容合并；以tree-distance margin的prototype triplet loss学习跨视图和跨层级关系；HDBSCAN细聚类后在prototype图做agglomerative clustering，切分多种granularity",
+    "methodFlow": [
+      "冻结DA3生成geometry features、depth与camera，同时appearance encoder提取细节",
+      "用DPT semantic head融合几何和外观，输出hierarchy-aware features",
+      "训练时将多视图SAM2 mask forest在共享3D中兼容合并",
+      "以tree-distance margin的prototype triplet loss学习跨视图和跨层级关系",
+      "HDBSCAN细聚类后在prototype图做agglomerative clustering，切分多种granularity"
+    ],
+    "experimentsZh": "ScanNet和DL3DV训练，504分辨率、8-12 views、10k steps；50场景PartScene来自26 ScanNet++、17 Replica、7 T&T，3180 nodes/2287 leaves。比较8/16/32/64 views与coarse/medium/fine层级，另测真实ancestor关系、runtime和memory。 作者报告16-view Overall mIoU在ScanNet++/Replica/T&T为76.9/71.0/54.2%，相对各数据最强baseline增加23.2/26.0/30.1个百分点。（Table1, p.6）；作者报告appearance-only/geometry-only/full Overall为62.1/66.3/71.1%；per-view inconsistent supervision为61.7%，全模型VC为0.81。（Table5, p.7）；作者报告10-view总处理约0.4min，forward2.7s之外还有21.2s post-processing。（Table3, p.6） 对照：比较OmniSeg3D、THGS、SAGA、IGGT，另用同DA3 geometry和同clustering的DINOv3/LSeg隔离语义表示效果。Replica使用in-domain DA3 prior，不能称所有测试零泄漏的out-of-domain geometry。 消融：双流融合与flat/per-view supervision均有独立消融，梯度诊断支持冻结geometry。层级恢复另用shared hierarchy decoder对照，避免只按选中granularity评价；仍受固定HDBSCAN与多粒度matching协议影响。",
+    "insightZh": "主要推进scene-level part hierarchy的前馈恢复与监督组织，而非新几何基础模型；几何/外观双流本身常见，重要区别是跨视角forest合并及层级距离约束。输出class-agnostic region hierarchy，不是已验证open-vocabulary semantic naming。",
+    "evidenceZh": "DA3几何encoder/head冻结，appearance cues与其特征融合后只训练语义模块。（Architecture, pp.2-3; Fig.2, p.3）避免把joint reconstruction理解为几何和语义共同训练所有参数。；多视角mask通过深度一致性对齐，合并不得折叠ancestor-descendant关系，triplet margin随树距离变化。（Eqs.(2)-(7), pp.3-4）跨view consistency和hierarchy proximity是显式监督。；作者报告16-view ScanNet++ Overall mIoU76.9%，IGGT53.7%。（Table1, p.6）采用granularity-aligned matching，不能当成完整树结构精度。；作者报告全50场景的Ancestor F1为23.47%、Node F1为24.61%。（Table7, p.7）揭示层级恢复仍远未解决，即使粒度切分mIoU高。",
+    "whyRelevantZh": "直接命中3D object/part segmentation与层级表示，可研究多粒度资产部件组织；当前证据支持class-agnostic region recovery，未验证LEGO brick或装配结构。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "真实树关系的Ancestor/Node F1仍约23-25%，高粒度mIoU不代表可直接用于可靠assembly hierarchy。；依赖DA3几何和SAM2伪标注，深度/跨视角mask错误会传递；结论提及几何不确定性仍需改进。；50场景、层级depth分组和多granularity匹配使评价高度依赖protocol；当前不支持语义命名或open-vocabulary层次。；聚类后处理超过forward时间，不能只报2.7秒称整个pipeline实时。"
+  }
+}

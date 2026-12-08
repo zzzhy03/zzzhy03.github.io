@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.10712",
+  "slug": "aniharness-closed-loop-refinement-for-sparse-sketch-animation-generation-2612-10712",
+  "collectedAt": "2026-12-09",
+  "title": "AniHarness: Closed-Loop Refinement for Sparse-Sketch Animation Generation",
+  "authors": [
+    "Yuxiao Huang",
+    "Yewei Wu",
+    "Jirui Dai",
+    "Yongyong Chen",
+    "Haijin Zeng",
+    "Xiangyu Xu",
+    "Ming Li"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents"
+  ],
+  "keywords": [
+    "AniHarness"
+  ],
+  "abstract": "Open-loop sketch animation pipelines synthesize vivid animations from sketch and text prompts. However, conflicting text-sketch guidance and imbalanced sketch conditioning can impair motion coherence and introduce visual noise, while output defects persist without corrective feedback. Therefore, we propose AniHarness, an agentic, closed-loop inference framework for sparse-sketch animation generation with a vision-language model as director. To reconcile conflicting guidance, the director revises prompts using temporally indexed sketches and the colored first frame. To mitigate visual noise, video review and inspection near sketch keyframes guide parameter adjustments and optional non-local means filtering. To provide corrective feedback, the director diagnoses defects and compares each candidate video with the current best video, weighing defect reduction against motion coherence and visual detail. This feedback guides selection, corrections, and stopping under a fixed review budget. Across development clips, an outer loop uses feedback from completed runs to refine condition-action rules without modifying model weights. Experiments show improved perceptual fidelity on OpenAnimate, while PKBench comparisons illustrate coherent transitions from the colored first frame to hand-drawn endpoint poses with reduced visual noise.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10712v1",
+  "identifiers": {
+    "arxiv": "2612.10712"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10712v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10712v1 的 11 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、5、8。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "AniHarness 把 sparse-sketch 动画生成接到 VLM 的逐帧比较审阅、prompt 修正、参数调整与可选 NLM filtering，并通过 replay 后执行确认积累 condition-action rules。作者报告 OpenAnimate LPIPS 由 ToonComposer 的0.2544降至0.1964，但大部分收益来自生成前 prompt alignment；RSI 主要减少重生成次数，适合 skim 其有预算的反馈协议。",
+    "motivationZh": "给定首帧颜色图、时序草图与文字，冻结 ToonComposer/Wan2.1 和 VLM director。SGPR 先消解文字/草图动作冲突，之后完整视频与关键时刻细节 panel 的成对审阅决定保留候选、修改 prompt/CFG/sketch scale 或在时间窗口做 NLM；跨 clip 更新规则须通过历史 replay 与 parent/child 实际执行比较，最终测试冻结规则。贡献是可审计视觉创作闭环，没有提出新生成模型。",
+    "methodZh": "首帧、时序草图与原prompt → SGPR grounded prompt；冻结 ToonComposer 生成候选视频；VLM 比较完整序列及关键窗口，记录缺陷与偏好；按规则修 prompt/参数或执行 NLM，保留更佳候选并停止；开发期以 replay 与实际执行确认更新规则，测试期冻结",
+    "methodFlow": [
+      "首帧、时序草图与原prompt → SGPR grounded prompt",
+      "冻结 ToonComposer 生成候选视频",
+      "VLM 比较完整序列及关键窗口，记录缺陷与偏好",
+      "按规则修 prompt/参数或执行 NLM，保留更佳候选并停止",
+      "开发期以 replay 与实际执行确认更新规则，测试期冻结"
+    ],
+    "experimentsZh": "50个OpenAnimate clips，电影/sakuga各25；61帧20fps、两端草图。PKBench30场景41帧，无成对彩色GT。307 development trials源ID与OpenAnimate测试分开；每clip最多4次generation review和2次filtering review，共享初始noise。 作者报告OpenAnimate LPIPS0.1964、PSNR20.4242；PKBench四项VBench均第二，subject consistency0.9139低于ToonComposer0.9398。（Tables1–2, pp.5,7）；作者报告RSI将mean repair generations从2.28降到2.00，但无RSI的SSIM/DISTS/CLIP-I更优。（Table3, p.8） 对照：比较ToonCrafter、ToonComposer及插值→LVCD/AniDoc/ColorizeDiffusionXL/TimeColor管线；并非相同推理计算量，PKBench保留各方法原生分辨率；未见独立人类偏好或跨director泛化实验。 消融：分别移除SGPR、parameter control与RSI；SGPR移除同时去掉初始化和迭代prompt修改，Table4进一步分离二者；NLM诊断仅9个源clip11pairs且CLIP-I略降。",
+    "insightZh": "有价值之处是区分 within-clip correction 与 cross-clip rule adoption，并要求候选/当前最佳的匹配证据和固定预算；方法主要由现有生成器、VLM审阅和传统过滤组成，不能把它解读为新的动画生成范式。",
+    "evidenceZh": "director 审阅所有帧与重点 temporal panels，并将修正映射为 regeneration/filter/stop。（Secs.3.1–3.3, Fig.3, pp.3–5）闭环作用于可视动画产物，模型权重保持冻结。；跨clip规则更新需 replay 有效动作变化，再用 parent/child 同条件执行确认。（Sec.3.4, p.5）最终evaluation禁用跨clip更新，避免把测试反馈持续调入policy。；作者报告 OpenAnimate LPIPS从ToonComposer0.2544降到0.1964。（Table1, p.5）50个clip均值；并非所有VBench指标第一。；作者报告 aligned V0 LPIPS=0.2036，闭环后0.1964，表明大部分raw0.2382收益来自初始prompt对齐。（Table4, p.8）不能把全部提升归因于多轮修正或RSI。",
+    "whyRelevantZh": "直接研究视觉设计agent如何观察并修改动画，尤其可借鉴matched-panel证据、固定预算和规则执行确认。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "单一ToonComposer生成器与单一GPT-6.1 Sol director，未证明跨模型或更长时序泛化。；50/30例与自动reference/VBench指标不能替代专业动画师对动作意图的验证；无confidence interval和总VLM/GPU费用比较。"
+  }
+}
