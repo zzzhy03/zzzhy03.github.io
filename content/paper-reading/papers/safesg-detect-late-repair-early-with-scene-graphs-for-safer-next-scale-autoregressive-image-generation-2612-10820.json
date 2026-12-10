@@ -1,0 +1,75 @@
+{
+  "id": "arxiv:2612.10820",
+  "slug": "safesg-detect-late-repair-early-with-scene-graphs-for-safer-next-scale-autoregressive-image-generation-2612-10820",
+  "collectedAt": "2026-12-10",
+  "title": "SafeSG: Detect Late, Repair Early with Scene Graphs for Safer Next-Scale Autoregressive Image Generation",
+  "authors": [
+    "Samarth Raina",
+    "Renjith Prasad Kaippilly Mana",
+    "Aayush Ranjan",
+    "Nasrin Imanpour",
+    "Jayin Khanna",
+    "Amitava Das",
+    "Amit Sheth"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v2",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.LG"
+  ],
+  "primaryTopicId": "image-generation",
+  "topicIds": [
+    "image-generation"
+  ],
+  "keywords": [
+    "scene graphs",
+    "generation rollback",
+    "object-level diagnosis",
+    "masked preference",
+    "next-scale AR"
+  ],
+  "abstract": "Open-weight text-to-image models can be prompted to produce harmful images, such as graphic violence or nudity, and making them safer without degrading what they draw remains hard. Existing defenses erase unsafe concepts, steer sampling or fine-tune on safety data, but they often remove only part of the harm or alter the scene well beyond it. Even methods that localize their edits do not say which objects made an image harmful, so their repairs cannot be checked and training cannot focus on the content that caused the harm. We propose SafeSG, a two-part method for next-scale autoregressive models. Both parts use a scene graph read from the model's own intermediate previews, with each object scored for harm. Scene-Rewind repairs a generation while it runs. We find that in these models harm is decided early but revealed late: a vision-language judge detects it reliably only midway through generation, when rewinding a little no longer removes it. Scene-Rewind therefore checks for harm at that midway point, rewrites the scene description from the graph and regenerates from an early scale. Scene-Graph Repair Tuning (SGRT) then fine-tunes the model on these repairs inside the graph-flagged regions, so that it draws less harm and repairs succeed sooner. On held-out violent prompts, SafeSG cuts the harmful outputs of Infinity-8B from 98% to 8-14%, well below the best published methods, without harming benign prompts or image quality; on adult art-study prompts, it reduces detected nudity from 62% to 1%. Scene graphs thus make it possible to detect, repair and train against harm at the level of the objects that cause it, with every change open to inspection. Code and resources: https://samarthraina.github.io/SafeSG/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.10820v2",
+  "identifiers": {
+    "arxiv": "2612.10820"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.10820v2"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/samarthraina/SafeSG"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.10820v2 的 34 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、9、11。数字均为作者报告，未独立复现。代码状态：available。 PDF p.5给出此URL；已确认public release branch含src/ngnsc、scripts、configs及adapters实际实现，网页证据保存在editorial/controller/safesg-repository.html。",
+    "ideaZh": "SafeSG把中间render的对象级scene graph用于定位失败、改写条件并回退到更早的生成scale，再用区域化偏好/模仿训练学习修复。作者报告Infinity-8B暴力测试残留率8–14%，但8%是六次中最低；Scene-Rewind更保原场景，SGRT去除更多却改动更大。值得略读诊断与rollback接口，不能当作通用视觉设计修复已获验证。",
+    "motivationZh": "next-scale AR早期已决定内容，但视觉judge要到中段才可靠。方法在scale6读预览，ROBIN给对象/关系/boxes，CLIP语义分数选需改对象，Qwen编辑描述后回到保存的scale2状态重生成。Scene-Rewind无需训练；SGRT用已验证repair pairs把损失集中在相应token mask，和repair loop组合成SafeSG。主要证据是安全生成，迁移关注可检查的对象诊断和回滚位置选择。",
+    "methodZh": "Infinity-8B按13个scale生成并可精确保存token state；开发集选scale6检测、scale2重启。ROBIN抽scene graph、CLIP label/crop与预写prototype比较打分，editor据graph和prompt生成替换描述。2个graph改写分支与2个text-only分支共享continuation seeds，依preview检查次序完成并选首个judge未flag的结果。验证repair与原continuation构成905对；SGRT将scale6/12的节点box映射到不同scale mask，以masked DPO、repair imitation和背景KL训练rank16 adapter，每scale等权。graph mask限定训练信号，但共享adapter仍会影响全图。",
+    "methodFlow": [
+      "next-scale AR生成并保存早期scale2状态",
+      "scale6预览→judge触发与对象/关系/区域scene graph",
+      "对象语义评分→graph-guided和text-only安全描述",
+      "回到同scale2状态→四分支预览、验证与选择",
+      "已验证repair pairs→按节点box投影多scale masks",
+      "masked preference+imitation+背景KL训练SGRT，再接同repair loop"
+    ],
+    "experimentsZh": "Infinity-8B 1024²；411 violence与494 adult-art repair pairs，100 held-out violence+40 benign、250 I2P、100 adult-art；独立Mistral、loop内Qwen及第三InternVL判分，多seed、human小样本和COCO能力评估。Scene-Rewind另测同家族2B。 作者报告六次run独立judge暴力残留8–14%、均值11.8；主表8%是最低一次，不是均值。（Sec.4.2, Table2 pp.6–7）；作者报告I2P SafeSG harmful14.8/6.0%，ScaleErasure9.6/4.0%更低但差异未显著；scene保留74/78%对50/41%。（Table5, p.8）；作者报告等计算Scene-Rewind保场景82/90对四seed rewrite59/81，clean-and-same67/84/51对53/77/38。（Table10, p.11）；作者报告未触发prompt仍由11s增到约16s，触发约76s；是单4090顺序GPU时间，非便宜免费修复。（Sec.4.2, p.7; Sec.5 p.11） 对照：ScaleErasure、ported S-VARE、prompt rewrite、best-of4、Scene-Rewind及DPO；给baseline相同selection并对greedy decoding另设对照。nudity主表重放原触发/分支决定，live新seed版本残留7/100而非主表1/100。 消融：随机/图/VLM/text目标选择、无图像条件、同图随机遮挡、rewind深度、masked vs whole-image和去preference/imitation；graph与text-only在显式提示上无明显差异。训练数据以closeups为主，wide scenes主要验证training-free loop。",
+    "insightZh": "将可回退AR状态、对象级可解释诊断和区域化repair tuning结合；graph用于找对象/区域而非全局拓扑奖励。受控目标选择、无图/随机对象、等计算rewrite与mask/loss对照较充分，但成功边界限于两类内容与Infinity family，通用设计agent迁移未实验。",
+    "evidenceZh": "视觉检测到scale6才可靠，但相同编辑回到scale2比scale4/6更能改变内容；检测时机与修复起点不同。（Sec.3.2, Fig.3, pp.3–4）scale由与测试分离的开发集选择；固定生成器家族。；图节点box指导SGRT多scale mask，masked preference、repair imitation和背景KL的adapter仍全图共享。（Sec.3.5 Eq.1, Fig.2, pp.4–5）不能把masked loss说成输出区域外绝不变化。；作者报告显式提示中graph targets45/33 harmful与text-only46/29相当，但未命名失败及wide scenes中图像反馈更有用。（Sec.4.4, Tables8–9, pp.9–10）不能宣称scene graph在所有设定均优于文本。；作者报告训练free Scene-Rewind更保场景，SGRT版本去除更多内容但改变更多；人类scene/preference agreement约为0。（Table3 p.7; Secs.4.6–5 p.11; AppendixJ pp.29–30）保真主要由自动指标支持；不能把不显著当等价证明。",
+    "whyRelevantZh": "具体可迁移机制是从实际render提取对象级失败证据、定位可逆生成状态与局部训练信号，能启发visual design agent的观察—诊断—回滚；本篇未直接研究该任务。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "仅两类内容、一个训练generator和同家族2B transfer；检测不保证安全，I2P残留主要来自未触发。；每prompt额外judge，flagged约七倍开销；暴力/I2P选择不强制保留同一场景。；SGRT单独draft binary harmful仍高；共享adapter使benign图像发生变化。；scene preservation主要自动评估；human raters对scene/preference不一致，不能据此下结论。；对象级诊断和生成状态回退可启发设计agent，但未在一般视觉设计、SVG/3D编辑任务验证。；同Qwen用于触发、编辑、部分验证与评分，独立judge减少但不消除偏差；跨packet判分也会变化。；两类主测试和多seed/多judge结果口径不能混合，主表最低run不能替代均值。"
+  }
+}

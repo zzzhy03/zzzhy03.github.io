@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.14777",
+  "slug": "object-anchor-scaling-instance-centric-generative-video-rendering-2612-14777",
+  "collectedAt": "2026-12-10",
+  "title": "Object Anchor:Scaling Instance-Centric Generative Video Rendering",
+  "authors": [
+    "Liujia Ma",
+    "Yiming Hao",
+    "Jiewen Xiao",
+    "Yuantao Chen",
+    "Mutian Xu",
+    "Xiaoguang Han"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "generative rendering",
+    "instance anchors",
+    "InstRoPE",
+    "3D scene control",
+    "object consistency"
+  ],
+  "abstract": "Generative rendering transforms coarse 3D renderings into photorealistic videos, combining the precise spatial and motion control of 3D graphics with the realism of video generation model. However, geometric conditioning controls where objects appear but does not explicitly establish correspondence across views and time, leading to inconsistent object appearances under motion and scene revisits. We argue that each object should have a persistent spatial anchor, providing a shared reference for relating its observations. Based on this insight, we introduce Object Anchor, an instance-centric framework for generative rendering. At its core, InstRoPE extends conventional rotary position embeddings with instance identity and the 6-DoF camera-to-anchor transform. By defining a fixed anchor for each object in world coordinates, InstRoPE enables attention to reason about observations in consistent object-centric reference coordinates. To support training and evaluation for generative rendering, we construct HyperScene, a dataset of real artist-modeled indoor scenes with complete instance-level meshes and annotations. It includes short (5--15 s) and long (1--2 min) rendered videos featuring static and dynamic objects, with physically simulated object motion. We verify our design on MiniMax-H3 and Wan2.1-I2V-14B. Object Anchor achieves state-of-the-art object consistency and camera following among open-source models on PROWBench. Project page: https://genuxtech.com/research/object-anchor/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14777v1",
+  "identifiers": {
+    "arxiv": "2612.14777"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14777v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14777v1 的 22 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、10、12、15。数字均为作者报告，未独立复现。代码状态：not-found。 PDF给project page，未确认本篇public implementation；不添加Code link。",
+    "ideaZh": "Object Anchor 的关键是固定对象坐标锚点：InstRoPE把instance ID和camera-to-anchor变换放进attention，让视频重访对象时有持续对应。作者报告PROWBench长时Memory66.1、camera92.1，但输入预先知道场景与实例，且“long-horizon”30s视频被subsample到15s；它是3D控制的生成渲染器，未生成可编辑几何。",
+    "motivationZh": "论文同时构建HyperScene并在MiniMax-H3/Wan2.1-I2V14B上训练residual InstRoPE attention。实例mask来自已知rendered geometry，anchor由首帧centroid/bbox设定且对象运动后保持固定；normal/control video指定当前形状和运动，生成模型负责appearance。",
+    "methodZh": "根据patch内多数可见像素给token分配instance，首帧camera定义world frame，object centroid与bbox方向定义固定anchor。块对角编码将camera projection/6-DoF geometry和随机persistent instance ID放在不同channels，另保留identity channels；在原DiT self-attention旁加入zero-gated residual InstRoPE attention，冻结projection基重并用LoRA适配，原flow-matching训练。",
+    "methodFlow": [
+      "输入已知3D scene、camera path、rendered control与appearance条件",
+      "首帧构建固定object anchors并将tokens分配instance",
+      "独立channels编码camera-to-anchor geometry与persistent ID",
+      "并联residual InstRoPE attention与原attention，用LoRA训练",
+      "按指定geometry/motion生成对象持续一致的视频"
+    ],
+    "experimentsZh": "HyperScene22126个artist-modeled室内scenes、约380万instances、87000videos；训练剔除long fly-through，5sclips，16H100、6000steps。评估PROWBench与100个held-out HyperScene scenes；Long-horizon30s均匀subsample成15s。 作者报告HyperScene Test的6DoF InstRoPE Ent70.5/Cam95.9/Mem67.8，PRoPE为62.7/93.0/58.8。（Table3, PDF p.13）；作者报告PROWBench Long-horizon Memory66.1，对比AgentGarten61.3和H3-Base18.8。（Table2, PDF p.12）；作者报告static/dynamic/mixed在40k/3000step设置六指标最多相差0.3点。（Table7, PDF p.15） 对照：官方recommended scripts比较EdenLive/AgentGarten/Cosmos3-Nano/H3-Base；更能隔离机制的是同MiniMax-H3、同HyperScene与6000steps的位置编码对照。闭源视频只qualitative展示。 消融：比较standardRoPE/object-localXYZ/PRoPE/RayRoPE/6DoF、control类型、timealignment、direct vsresidual注入、datasize及static/dynamic。缺独立ID-only去除对照，整体6DoF+ID收益不等于每一项已隔离。",
+    "insightZh": "相对camera-oriented PRoPE/RayRoPE，新增对象身份和固定object-centric reference，显式处理视角、遮挡与再出现；并以等训练数据对照支持object-centric编码增益。",
+    "evidenceZh": "anchor从首帧centroid/bbox构造，对象动后anchor仍固定；geometry和ID分通道。（Sec.4.2, Eqs.10–11, PDF pp.10–11）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；InstRoPE作为zero-AdaLN residual block保留原attention，并用LoRA训练。（Fig.5, Sec.4.3, PDF pp.10–11）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者报告PROWBench Long-horizon MiniMax-H3版Memory66.1、camera92.1。（Table2, PDF p.12）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；HyperScene RGB部分由normal+caption经LynnReal-Omni合成并用edge accuracy筛选。（Sec.3.6, PDF p.8）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。",
+    "whyRelevantZh": "对3D generation/rendering priors有明确迁移：用持久object reference支持scene-controlled视角与运动，减少对象appearancedrift，适合思考结构化scene到视觉输出的接口。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "目前室内场景和有限object states；需降低rendering latency/cost，并未来研究causal longvideo。；输入已知instance geometry/pose/ID，不支持无监督从视频自动建立这些metadata的结论。；HyperScene artist modeled不等于真实camera capture，RGB有生成式增强与筛选，需考虑teacher纹理和域偏差。；模型目标输出video appearance，不能把一致外观当已恢复正确3D拓扑。"
+  }
+}

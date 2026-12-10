@@ -1,0 +1,62 @@
+{
+  "id": "arxiv:2612.13964",
+  "slug": "beyond-mask-confidence-independent-multimodal-verification-for-language-grounded-segmentation-2612-13964",
+  "collectedAt": "2026-12-10",
+  "title": "Beyond Mask Confidence: Independent Multimodal Verification for Language-Grounded Segmentation",
+  "authors": [
+    "Parsa Esmaeilkhani",
+    "Longin Jan Latecki"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "keywords": [
+    "independent mask auditor",
+    "language grounding",
+    "tool verification",
+    "PMass"
+  ],
+  "abstract": "Tool-calling agents depend on visual predictions for downstream reasoning and action, yet language-grounded segmenters can return confidently incorrect masks, including masks of the wrong object. This creates a verification problem at deployment: determine whether a candidate mask accurately covers the intended object without access to ground truth. We introduce an independent multimodal large language model (MLLM)-based auditor that estimates mask IoU from the image, referring expression, and candidate mask alone, without generator-specific information. On actual segmentation-model outputs, our task-trained 7B auditor outperforms native confidence scores, learned baselines, and general-purpose MLLMs used as zero-shot IoU judges. We further show that explicitly supplying a grounding signal derived from the original backbone's language-conditioned attention improves verification beyond fine-tuning alone. Trained on masks from a single segmentation model, the auditor also generalizes without retraining to unseen generators and datasets with more complex referring expressions. To evaluate its impact on downstream tasks, we use the auditor to check segmentation masks produced by SpatialClaw, rejecting unreliable masks and prompting the agent to try again. After additional fine-tuning on VISOR training data, the auditor improves hand-object contact task success from 39.8% to 47.4%, without retraining the agent. These results demonstrate that independent, language-aware mask verification can improve both the reliability of segmentation outputs and their use in downstream agentic tasks. Code: https://github.com/ParsaKhani/beyond-mask-confidence",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.13964v1",
+  "identifiers": {
+    "arxiv": "2612.13964"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.13964v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.13964v1 的 14 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、5、8。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "这篇工作把 mask generation 与 verification 分开：独立7B auditor只看原图、指代表达与mask overlay，预测不可见GT的IoU，校准阈值后决定接受或重试。对设计agent的具体价值是验收对象级编辑工具输出，而不相信segmenter自己的confidence；跨generator泛化有实验支持，但agent收益需要VISOR额外适配，不能称为零训练迁移。",
+    "motivationZh": "Qwen2.5-VL-7B通过LoRA学习numeric IoU prediction，训练包含真实SAM3-I错误和接近阈值的合成扰动。可选PMass从原始冻结backbone的语言条件attention中提取mask内质量，作为显式scalar输入加强auditor。验证包括跨X-SAM/LISA、ReasonSeg/ConverSeg、同类实例选择和text-swap，并嵌入SpatialClaw进行最多三次拒绝重试。",
+    "methodZh": "先用RefCOCO真实mask IoU构造82,243条curated记录，保留自然错误并添加15,000个truncation/leakage/shift等bad masks；auditor对原图+overlay+文本自回归输出两位小数IoU。PMass选择layer16/head1并固定，按内容词attention落入candidate mask的比例聚合。5000个独立train样本仅用于校准阈值，之后固定到测试domain。",
+    "methodFlow": [
+      "Segmenter产生language-grounded candidate mask",
+      "原图+mask overlay+referring expression输入独立auditor",
+      "可选冻结backbone PMass作为grounding prior",
+      "预测IoU并使用held-out校准阈值",
+      "接受工具输出或触发agent重新尝试"
+    ],
+    "experimentsZh": "仅SAM3-I/RefCOCO训练，82,243条含51,380 good、30,863 bad；5000独立train样本校准。测试SAM3-I/X-SAM/LISA与RefCOCO/ReasonSeg/ConverSeg；agent用500 VISOR val frames，auditor另用约56K VISOR train适配。 作者报告SAM3-I/RefCOCO macro F1：native confidence0.691、auditor0.870、加PMass0.907；X-SAM对应0.666/0.741/0.783，LISA0.805/0.873/0.892。（Table 1, p. 5）；作者报告SpatialClaw success39.8%→47.4%（oracle54.0%），补充bootstrap95%CI增益[3.4,11.8]点；calls10.7→13.4，prompt tokens135k→191k。（Tables 3–4, p. 7; App. A.8, p. 13） 对照：比较native confidence、CLIP similarity/regressor、PMass与zero-shot Qwen/Gemma；MQA-RefAVS被静态图+静音适配，作者明确不属于其原生视听任务公平排名。 消融：curated与full training对比显示错误拒绝能力与recall权衡；加入PMass提升各测试macro F1，但ReasonSeg的MAE/correlation并不都更好。text-swap控制固定图像mask只换表达。",
+    "insightZh": "将语义对象是否正确与mask几何质量共同纳入独立可部署gate，重点验证真实生成器错误、domain shift和下游agent效用，而不是提出新的segmenter。PMass是额外显式提示的作用，不能解读为attention本身构成正确性保证。",
+    "evidenceZh": "auditor不访问generator confidence或内部states，只用图像、表达与mask估计IoU；阈值独立校准。（Sec. 2–4, pp. 2–5; Fig. 2, p. 4）IoU=0.5定义真值good/bad，而accept阈值因method而异。；跨generator/domain测试不重新训练，VISOR agent实验则额外fine-tune。（Sec. 5.1–5.2, pp. 5–6; App. A.8, p. 13）必须区分两类泛化条件。；text-swap和同类实例选择支持auditor实际使用语言，而非只看形状。（Table 5, p. 7; Table 7, p. 8; App. A.3, p. 11）仍有多anchor/negation等语言难点。",
+    "whyRelevantZh": "对象级图像编辑、layer操作及设计工具调用可以借鉴独立mask验收与重试gate，防止正确计划被错误对象mask破坏。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "VISOR hand-object任务不在RefCOCO范围，需要domain-specific fine-tuning。；达到三次拒绝后第四个mask仍无条件接受，gate不能保证最终输出正确。；同类实例选择中negation准确率43.8%、multi-anchor55.8%，语言泛化仍有限。；agent验证集中于一个SpatialClaw接触任务，不是视觉设计编辑实测；迁移需要检查mask edits的不同错误分布。；阈值经校准且good mask定义为IoU≥0.5，细边界编辑可能要求更严格标准。；PDF印出的GitHub链接本轮返回Page not found，未确认公开代码，code记not-found。"
+  }
+}

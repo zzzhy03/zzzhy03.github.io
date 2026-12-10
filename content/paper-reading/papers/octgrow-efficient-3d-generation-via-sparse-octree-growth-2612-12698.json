@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.12698",
+  "slug": "octgrow-efficient-3d-generation-via-sparse-octree-growth-2612-12698",
+  "collectedAt": "2026-12-10",
+  "title": "OctGrow: Efficient 3D Generation via Sparse Octree Growth",
+  "authors": [
+    "Liewen Liao",
+    "Han Li",
+    "Yaoming Wang",
+    "Zijun Zhao",
+    "Chunyu Feng",
+    "Songan Zhang",
+    "Ming Yang"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "sparse octree",
+    "flow matching",
+    "multiscale",
+    "3D generation"
+  ],
+  "abstract": "High-resolution 3D generation remains costly because volumetric computation scales cubically with resolution. Existing multiscale 3D methods apply coarse-to-fine computation mainly to geometry, leaving node-latent synthesis until after the final computational domain is constructed. Consequently, the entire node-latent trajectory is computed on the finest domain, while geometry and node-latent generation remain sequential. We introduce OctGrow, a conditional 3D generation paradigm that aligns multiscale geometry refinement and node-latent transport throughout sparse-octree growth, moving early latent computation to coarse domains and allowing the two processes to overlap through pipeline-parallel inference. OctGrow realizes this coupling through two components. To recursively construct the computational domains as parent-conditioned refinements, we propose Conservative Surface Density, a geometry representation that explicitly parameterizes scale-local surface geometry and cross-scale allocation. To transport node latents across the changing computational domains while maintaining cross-scale probability-path continuity, we formulate Sparse Octree Flow with sparsity-aware re-noising for variable-cardinality child groups. Evaluated under text conditioning on Toys4K, OctGrow maintains competitive rendering quality while reducing generator FLOPs by 80.2\\% and achieving a $2.27\\times$ amortized end-to-end speedup at batch size 4.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.12698v1",
+  "identifiers": {
+    "arxiv": "2612.12698"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.12698v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.12698v1 的 20 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、6、8。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "OctGrow把几何domain增长与node-latent生成放在同一稀疏octree层级，作者报告batch4时80.2%更少generator FLOPs与2.27倍吞吐加速；代价是较低几何coverage，单请求仅约1.03倍。",
+    "motivationZh": "既有geometry-first cascade要等最终domain才能生成latent。OctGrow以Conservative Surface Density描述跨尺度表面积分配，再以sparsity-aware重新加噪匹配可变子节点的概率边界，让早期latent计算留在粗domain，并允许相邻level几何与latent并行。",
+    "methodZh": "CSD的parent density为八child density均值，child allocation明确细分先验；推理只作为soft prior而非硬守恒。SOF沿平均池化target的多尺度flow运行，对retained siblings取固定8-child Gaussian的精确边缘，保留-1/7相关以抵消parent-copy噪声。",
+    "methodFlow": [
+      "Text → coarse CSD domain",
+      "CSD density/allocation → finer sparse domains",
+      "SOF latent transport + matched sparse re-noising → aligned scales",
+      "Level-wise geometry/latent overlap → shared SLAT asset decoder"
+    ],
+    "experimentsZh": "约230K公共3D资产训练，1.2B CSD/SOF stack；Toys4K 3179 rendering/3162 FDP assets；单H200、固定seed42，评价仅一次训练run。 作者报告High配置batch4单GPU E2E 5.59→2.46秒/sample；batch1为7.32→7.12秒。（Tables 1,3, PDF pp.6–7）；作者报告FDP 12.57对TRELLIS-L 8.21，feature-space Coverage 71.5%对77.2%；渲染FID更好不能说明几何同样更优。（Tables 1–2 and Sec.4.2, PDF pp.6–7） 对照：Shap-E、3DTopia-XL、LN3Diff、GaussianCube、OctGPT、SAR3D、TRELLIS-L多budget，另有compute-matched reduced-step对照。 消融：GT domains隔离SOF；i.i.d.只改推理噪声、不是重训baseline；CSD/no allocation/multiscale occupancy/SDF与threshold、step schedules、batchsize分开分析。",
+    "insightZh": "关键在几何domain和latent flow共同增长，以及对稀疏变基数child的分布匹配；并行执行仅贡献部分加速，主要节省来自coarse-domain计算。",
+    "evidenceZh": "CSD推理中是soft parent prior而非硬等式约束。（Sec.3.2–3.3, Eqs.(1)–(4), PDF pp.3–5）表示层守恒和实际生成约束不同。；SOF保持固定八子节点Gaussian边缘而非按实际child重新zero-sum。（Sec.3.4, Eqs.(5)–(8), PDF p.5; Appendix A.1, pp.11–12）保证跨尺度边界噪声协方差匹配。；作者报告batch4下FLOPs从643.19降至127.13 TFLOPs。（Table 1, PDF p.6）共享decoder未计入generator FLOPs，E2E包括四张1024渲染。",
+    "whyRelevantZh": "直接研究3D资产生成的显式层级表示与计算分配；可借鉴粗细域衔接，但几何coverage代价需要单独控制。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "几何feature coverage更低、FDP更高。；单请求延迟收益有限；只在Toys4K与64^3 latent resolution评价。；多尺度表示的图像质量优势不能替代几何精确性与制造可用性。；只报告单次训练和fixed-model bootstrap，未量化跨训练方差。；示例LEGO helicopter只是下游生成case，不应归为LEGO核心研究。"
+  }
+}

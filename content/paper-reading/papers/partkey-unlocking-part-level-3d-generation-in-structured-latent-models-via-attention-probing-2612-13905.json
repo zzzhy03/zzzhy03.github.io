@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.13905",
+  "slug": "partkey-unlocking-part-level-3d-generation-in-structured-latent-models-via-attention-probing-2612-13905",
+  "collectedAt": "2026-12-10",
+  "title": "PartKey: Unlocking Part-Level 3D Generation in Structured-Latent Models via Attention Probing",
+  "authors": [
+    "Hubert Kompanowski",
+    "Binh-Son Hua",
+    "Raghudeep Gadde",
+    "Varun Jampani"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation",
+    "3d-segmentation"
+  ],
+  "keywords": [
+    "PartKey",
+    "part-aware 3D generation",
+    "attention probing",
+    "in-place completion"
+  ],
+  "abstract": "Structured-latent 3D generators synthesize detailed objects from a single image, yet produce a single monolithic mesh without part structure. Existing part-level methods rely on 3D part annotations, which are scarce, costly to scale, and lock models into fixed conventions for segmentation and connectivity. Rather than training on 3D part datasets, we ask: do pretrained object-level generators already understand parts? We find that they do: without part supervision, cross-attention naturally separates both visible and occluded regions of each part, routing visible cells to their image region and occluded cells to their part's contour. Building on this insight, we introduce PartKey, unlocking annotation-free 3D part generation from a frozen backbone in two stages: lightweight part probes (0.004% of backbone parameters, trained solely on procedural primitives) distill internal features into full-resolution 3D segments, and in-place part completion reuses the frozen generator to reconstruct missing interiors within the surrounding object's spatial context. Keeping the backbone unmodified allows 2D masks and image editing to control part granularity, setting a new state-of-the-art on part-level 3D benchmarks while preserving open-world generalization.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.13905v1",
+  "identifiers": {
+    "arxiv": "2612.13905"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.13905v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.13905v1 的 35 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、7、8。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "PartKey 从冻结object-level 3D generator内部读出part structure：用2D masks聚合cross-attention，极小probes在procedural primitives上学习边界，再让同一generator在整体对象上下文中补齐各part内部。它把part granularity与接口控制留在2D侧，直接关联可编辑/可装配资产；“annotation-free”仅指无需真实3D part训练标注，benchmark输入mask仍来自GT parts。",
+    "motivationZh": "TRELLIS.2的中层cross-attention已将可见和遮挡3D cells关联到对应2D part，shape stage在首denoising step即可读出。attention probe整合多层affinity、offset、feature similarity及look-alike contrast；upsampling probe随decoder层级把64³标签细化到1024³。每part在独立规范化box内，以surface anchors和同步co-denoised whole-object reference补齐缺失内表面，保持全局对齐。",
+    "methodZh": "冻结DINOv3和TRELLIS.2，2D mask内attention按sqrt(area)校正形成part affinities。112K attention probe与51K upsampling probe仅以3000个随机primitive assemblies训练，分别处理全局归属和local seams。completion重用frozen rectified-flow prior：遮挡邻part image tokens被drop，SDEdit初始化已知surface，known latent重置保可见外表；shared reference attention提供原对象坐标与外观上下文。",
+    "methodFlow": [
+      "单图+2D part masks → 冻结whole-object生成",
+      "Cross-attention readout + attention probe分类64³ cells",
+      "Upsampling probe随decoder细化part labels到1024³",
+      "每part surface-anchor初始化与context-aware in-place completion",
+      "映回global frame得到完整预对齐part assembly"
+    ],
+    "experimentsZh": "PartVerse-XL test100与PartObjaverse-Tiny200；mask-conditioned方法的2D输入由GT part labels渲染，wild用SAM3。统一global rotation/scale匹配后Hungarian配parts，不单独per-part align。appearance九views，perceptual judge仅15 wild objects。 作者报告PartVerse-XL part CD×1000=56.0、F@0.05=0.800、surfaceIoU0.556；OmniPart77.0/0.710/0.467。PartObjaverse-Tiny为77.8/0.739/0.498。（Table 1, p. 7）；作者报告10-object runtime subset上完整textured模式561秒、27.4GB；FullPart682秒、32.2GB，OmniPart285秒更快。（Table S5, p. 30） 对照：八个part-trained baselines包括PartCrafter、PartPacker、X-Part、HoloPart、SegviGen、AutoPartGen、OmniPart/FullPart；image-only与mask-conditioned输入不同，表中明确标注。几何CD只匹配pair平均，surplus predicted parts未罚，不代表严格part-count一致性。 消融：逐步加attention/upsampling/completion，probes降低seam错误；completion改善15-object VLM completeness而CD略退。补充比较procedural/real训练、三个frozen backbones、4项completion移除与attention cues；小部件、look-alikes、hidden parts有专门错误分析。",
+    "insightZh": "关键是利用generator自身的空间attention而非在独立mesh上重新匹配2D分割，并把“局部边界细化”与“全局语义归属”分离，从而用小型procedural data训练probes。它不是完全无训练，也不保证可制造的精确joint几何。",
+    "evidenceZh": "t=1时shape中层attention已含part grouping，关闭3D position encoding会破坏该信号。（Sec. 3.1, pp. 3–5; App. E.1, p. 22; Fig. S10, p. 24）以层/step/noise/position诊断支持空间先验解释。；probes只用procedural primitives；in-place completion共享同步object reference并固定known surface。（Sec. 3.2–3.3, pp. 5–6; Fig. 4–5, p. 6; App. H, pp. 31–35）区分轻量训练部分与training-free completion。；作者报告part指标优于所测part-supervised baselines，但completion收益主要体现在perceptual completeness。（Tables 1–2, pp. 7–8; App. G, pp. 28–33）参考mesh内部不唯一，CD未随completion进一步改善。",
+    "whyRelevantZh": "直接推进part-aware 3D generation及segmentation，可借鉴LEGO/assembly研究的结构分解与局部补全；本文没有积木connectivity验证。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "继承frozen generator几何/texture错误；完全隐藏且没有2D mask cue的parts需多视图或交互编辑。；遮挡backfaces可能有小洞或噪声，completion按part独立运行使时间随part数线性增长。；small parts和seams仍是主要错误区。；benchmark GT-derived masks给了高质量分解先验，不能等同真实图像自动分割后的端到端表现。；2D编辑可指定threaded等接口是定性生成控制，未验证tolerance、collision、load或制造可行性。；PDF未发现作者Code URL，不提供未经确认的仓库链接。"
+  }
+}

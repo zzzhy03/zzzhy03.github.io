@@ -1,0 +1,107 @@
+{
+  "id": "arxiv:2612.12474",
+  "slug": "atlas-autoregressive-view-synthesis-from-reconstruction-to-generation-2612-12474",
+  "collectedAt": "2026-12-10",
+  "title": "Atlas: Autoregressive View Synthesis from Reconstruction to Generation",
+  "authors": [
+    "Atlas Team",
+    "Keunhong Park",
+    "Justin Johnson",
+    "Ben Mildenhall",
+    "Panini Bhamidipati",
+    "Jason Bunk",
+    "Minhao Chen",
+    "Zeyi Chen",
+    "Jen-Hao Cheng",
+    "Karan Desai",
+    "Mohamed El Banani",
+    "Raghav Garg",
+    "Nikunj Gupta",
+    "Winnie Lin",
+    "Baqiao Liu",
+    "Bailey Miller",
+    "Eryn Qian",
+    "Katja Schwarz",
+    "Gowthami Somepalli",
+    "Chris Wendler",
+    "Chao-Yuan Wu",
+    "Chongjie Ye",
+    "Hao Zhang",
+    "Bingbing Zhuang",
+    "Daniel Chao",
+    "Mukesh Hira",
+    "Yi Hua",
+    "Eunjae Kim",
+    "Neilson Koerner-Safrata",
+    "Oscar Lorentzon",
+    "Anushka Sagar",
+    "Joned Sarwar",
+    "Madhumitha Sivaraj",
+    "Vibhaa Sivaraman",
+    "Andreas Sundquist",
+    "Zach Teed",
+    "David Tian",
+    "Jos van der Westhuizen",
+    "Yunhua Zhang",
+    "Yufeng Zhou",
+    "Martin Casado",
+    "Bardienus Duisterhof",
+    "Sheldon Lewis",
+    "Alexander Mcneilly",
+    "David Pantera",
+    "Li Fei-Fei"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation",
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "autoregressive diffusion",
+    "RICE",
+    "world generation",
+    "view synthesis"
+  ],
+  "abstract": "Reconstructing and generating 3D worlds are critical problems in computer vision and AI that share the requirement of producing consistent views of a world. Yet the community has studied reconstruction and generation as separate tasks. We argue that they lie at opposite ends of a single spectrum with inputs that constrain it to varying degrees. We present Atlas, a framewise autoregressive model, which spans this spectrum and unifies the two tasks. Atlas is a diffusion model that operates on text, images, depth maps, and timestamps, producing one frame at a time conditioned on all prior frames, whether observed or generated. We introduce a novel camera encoding scheme and represent worlds as posed spacetime images. This design allows Atlas to train on large-scale image and video data. On novel view synthesis benchmarks, Atlas beats previous methods in nearly every setting, from dense to sparse inputs. When post-trained on depth data, Atlas outperforms specialist models designed for 3D reconstruction.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.12474v1",
+  "identifiers": {
+    "arxiv": "2612.12474"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.12474v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.12474v1 的 73 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、6、9。数字均为作者报告，未独立复现。代码状态：not-found。 PDF首页提供项目页worldlabs.ai/blog/atlas-paper，未给公开代码URL。",
+    "ideaZh": "Atlas把重建和生成统一为posed spacetime views的autoregressive diffusion，RICE在attention中编码相对ray geometry；深度post-training可恢复显式3D。作者报告广泛NVS与几何收益，但输入相机仍须已知，长程交互漂移与高FPS flicker未解决。",
+    "motivationZh": "统一模型应既遵守密集观测，也在稀疏/文本条件下生成合理未知世界。Atlas以text/image/depth blocks组成任务，用clean/noisy双序列teacher forcing训练framewise flow；RICE处理不同镜头与缺失相机，scale anchors固定单视图尺度。Atlas-3D增加depth和per-pixel splats并可先view densification再重建。",
+    "methodZh": "14B single-stream DiT交替block-causal global和within-view local attention，已生成clean blocks写KV cache。RICE将Q/K分别乘patch ray frame的逆/转置，score依赖相对SE(3)；timestamp RoPE独立控制时间。Hierarchical/bit-reversal先生成keyframes再补segments，突破128view context，但需要预知target views。",
+    "methodFlow": [
+      "Text/posed RGB/depth + scale anchors → block sequence",
+      "RICE relative ray geometry + timestamp RoPE → autoregressive diffusion",
+      "Keyframes + hierarchical segment rollout → consistent views",
+      "Depth post-training / view densification → explicit Gaussian asset"
+    ],
+    "experimentsZh": "14B主模型distill8step；Mip-NeRF360/DL3DV输入2–128views，Orbia相机轨迹；Atlas-3D七depth基准和六splat基准；5B matched-FLOPs ablations；内部大规模图片/video pretraining，约800K depth post-training sequences。 作者报告splat平均LPIPS 0.293，2x view densification后0.284；直接Atlas view synthesis为0.188，显式3D仍有质量损失。（Table 3, PDF p.7）；作者报告Orbia camera control93.3、overall85.8；部分商业baseline无公开video，只能引用leaderboard数值。（Table 1, PDF p.6）；作者报告Atlas-3D使用VGGT-Omega pose时平均AbsRel33.8×10^-3；与Pi4的差异bootstrap区间跨0。（Appendix G.2.1, PDF p.46） 对照：覆盖SSO、feedforward、generative NVS、depth/splat specialists及dynamic models；区分GT camera与estimated-camera条件，商业无video基线证据受限。 消融：matched-FLOPs TF/DF、RICE编码、scale anchors、data/covisibility/shuffling、pretraining转depth等分开研究；AR比全bidirectional质量稍差但可缓存。",
+    "insightZh": "组合framewise AR diffusion、ray-level invariant camera attention及统一view/depth任务，贡献范围显著；并非首次统一generation/reconstruction，优势由规模、数据准备与结构共同形成。",
+    "evidenceZh": "double-sequence teacher forcing让noisy target只看clean earlier blocks。（Sec.3.1, Figure 3, PDF p.3）匹配block-causal推理并支持KV cache。；RICE score仅依赖相对ray frames，可处理non-pinhole相机。（Sec.3.2, Figure 5, PDF p.4; Appendix A.3, pp.24–27）不把绝对世界坐标当必要条件，missing camera用反射null operator。；作者报告GT cameras条件下Atlas-3D七数据集平均AbsRel 25.5×10^-3。（Table 2, PDF p.6）无GT pose版本使用VGGT-Omega估计，不是Atlas预测pose。；hierarchical rollout要求事先知道target views。（Appendix A.5, PDF p.29）长离线路径一致性不能直接等价未知未来的交互streaming。",
+    "whyRelevantZh": "统一视图/几何生成与可组合条件对3D资产生成和设计预览有直接方法价值；当前没有制造约束或part可编辑保证。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "长rollout的autoregressive drift仍存在，hierarchy和distillation未根除。；高FPS视频flicker，可能与image VAE有关。；Atlas输入相机pose但不预测它。；内部训练数据和大规模算力限制独立可复现性。；未知区域生成仅合理，不是faithful geometry证据；depth评估含尺度对齐。；hierarchical rollout需要预知路径，不能据此宣称开放式实时交互能力。"
+  }
+}

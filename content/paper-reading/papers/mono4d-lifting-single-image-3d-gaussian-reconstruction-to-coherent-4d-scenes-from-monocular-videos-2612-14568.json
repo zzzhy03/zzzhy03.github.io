@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.14568",
+  "slug": "mono4d-lifting-single-image-3d-gaussian-reconstruction-to-coherent-4d-scenes-from-monocular-videos-2612-14568",
+  "collectedAt": "2026-12-10",
+  "title": "Mono4D: Lifting Single-Image 3D Gaussian Reconstruction to Coherent 4D Scenes from Monocular Videos",
+  "authors": [
+    "Jingrui Ye",
+    "Ziqi Zhang",
+    "Linjie Guan",
+    "Zhongang Qi",
+    "Lixin Gao",
+    "Kanzhi Wu",
+    "Wei Li",
+    "Yuhuan Xie",
+    "Yuzhi Huang",
+    "Chao Wang",
+    "Ronggang Wang",
+    "Yujiu Yang"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "monocular4D",
+    "temporal Gaussian consolidation",
+    "static-dynamic separation",
+    "Gaussian compression",
+    "nearby view synthesis"
+  ],
+  "abstract": "Monocular 4D scene reconstruction is a challenging yet important task for immersive 3D applications. Existing optimization-based methods require multi-view inputs and costly per-scene optimization, while camera-controlled video generation lacks explicit 3D representations and demands repeated inference for new camera trajectories; recent feedforward 3D reconstruction models perform well on static scenes but suffer from severe geometric and inter-frame inconsistencies on dynamic scenes. To address these challenges, we introduce Mono4D, a framework built upon geometry-aligned temporal Gaussian consolidation that lifts single-image feedforward 3DGS models to monocular dynamic videos without extra 4D training or per-scene optimization, enabling efficient nearby novel view rendering. Given a monocular video, Mono4D first estimates camera poses and obtains frame-wise 3DGS predictions from the feedforward backbone, then aligns per-frame Gaussian primitives into a shared world coordinate via geometry alignment and cross-frame correspondence. Background Gaussians across frames are aggregated into a globally coherent representation via spatial fusion, while foregrounds are modeled as temporally indexed Gaussian sequences. A boundary-aware Gaussian assignment strategy reduces edge artifacts near fine structures. We further propose motion-aware spatiotemporal Gaussian encoding leveraging spatial sparsity and temporal redundancy via Gaussian pruning, cluster-level motion encoding and residual coding for compact 4D scene representation. Experiments on novel view synthesis benchmarks show that Mono4D outperforms existing approaches for monocular 4D reconstruction in visual fidelity and inference efficiency.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14568v1",
+  "identifiers": {
+    "arxiv": "2612.14568"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14568v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14568v1 的 21 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、7、17。数字均为作者报告，未独立复现。代码状态：not-found。 PDF给出project website，未确认本篇公开实现；不提供Code link。",
+    "ideaZh": "Mono4D 把独立单帧3DGS整理成共享背景与时序前景，而非重新训练4D模型：camera/depth对齐、boundary-aware分配和空间fusion是核心。作者报告Neural3DVideo LPIPS0.143、序列152MB；260FPS是重建后rendering，包含mask/camera预处理的49帧inference仍约603s，只支持附近新视角。",
+    "motivationZh": "输入单目视频，经Sharp逐帧预测Gaussians、VGGT-Ω估camera、GMOS/VideoMaMa分离动态区域、LoMa匹配，再把背景融合、动态序列压缩到显式4D表示。无需额外4D训练/场景优化的结论限于这组预训练模块和附近view synthesis。",
+    "methodZh": "逐帧Gaussians按estimated camera与sequence-level depth-ratio scale映射world frame；LoMa建立静态观测关联。Dynamic masks经matting、dilation与Gaussian footprint coverage减少边界污染，静态Gaussians在5cm voxels中opacity-weighted融合并过滤。动态部分按opacity×scale保留60%，以首帧64个canonical clusters、weighted Procrustes、per-Gaussian residual和10/8bit mixed quantization表示，逐帧decompress render。",
+    "methodFlow": [
+      "逐帧3DGS预测并估计camera与dynamic masks",
+      "全序列depth scale和camera变换对齐到world frame",
+      "matting与footprint-aware分配避免foreground污染背景",
+      "voxel fusion构建共享背景，保留时序foreground",
+      "canonical motion clusters与residual quantization压缩4D序列"
+    ],
+    "experimentsZh": "Neural3DVideo6scenes前100frames、NVIDIA9scenes完整frames、StereoDataset抽30scenes；单camera输入、四个nearest views评估。Vista4D30场景49frames测storage/runtime，NVIDIAH20；backbone对照Sharp与InfiniSplat。 作者报告Neural3DVideo PSNR21.30/LPIPS0.143/T-LPIPS0.068；NVIDIA PSNR20.19略低于Instant4D20.28，但LPIPS0.068更低。（Table2, PDF p.7）；作者报告压缩后152MB，对比未压缩767MB和naive per-frame3.20GB。（Table4, PDF p.8）；作者报告49帧Vista4D inference603s、重建后render260FPS；两者是不同阶段。（Tables10–11, PDF pp.16–17） 对照：比较Instant4D/MoVieS/NeoVerse/Inspatio-World及补充Lyra/SplineGS/RecamMaster；方法训练/输入范式不同，结果限定nearbyviews，不能外推360°完整几何。 消融：去temporal consolidation、Gaussianassignment、matching+fusion显著变差；另换mask/matting/camera估计器及K/retention检查，显示对外部模块质量依赖。",
+    "insightZh": "贡献在无需4D再训练的temporal consolidation与明确的静/动态表示组织，而不是新的singleimage3D predictor；压缩以小幅perceptual质量下降换空间。",
+    "evidenceZh": "实际alignment使用sequence median depth ratio作scale correction，Rsim=I、tsim=0。（Sec.3.2.1, Eqs.5–6, PDF pp.4–5）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；boundary-aware masks/footprints与voxel aggregation形成shared static background。（Fig.2, Secs.3.2.2–3.2.3, PDF pp.4–5）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者报告uncompressed767MB→152MB，LPIPS0.139→0.143。（Table4, PDF p.8）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；动态mask遗漏和单帧depth错误会进入重建，长视频存储仍大。（App.H, PDF p.17）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。",
+    "whyRelevantZh": "可把单目动态视频转成共享背景+时间索引Gaussians，给dynamic3D内容制作提供明确素材表示；避免将其归成创造新内容的generation本身。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "漏检moving subjects会错误融进静态背景，底层depth long-tail失败会造成结构缺失。；数百帧序列即使压缩仍占可观存储。；“feedforward/no scene optimization”不表示完整pipeline瞬时完成；多重预训练模块和matching仍有数分钟成本。；explicit4D输出可作为dynamic资产输入，但未直接验证自由编辑或生成任务，transfer是表示层面的判断。"
+  }
+}

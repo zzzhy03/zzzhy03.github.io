@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.13247",
+  "slug": "task-conditioned-generative-design-of-robotic-hands-with-simulation-in-the-loop-2612-13247",
+  "collectedAt": "2026-12-10",
+  "title": "Task-conditioned Generative Design of Robotic Hands with Simulation in the Loop",
+  "authors": [
+    "Yanyuan Qiao",
+    "Valentin Yuryev",
+    "Kieran Gilday",
+    "Andrew Wilhelm",
+    "Yutong Xie",
+    "Josie Hughes"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.RO"
+  ],
+  "primaryTopicId": "fabrication",
+  "topicIds": [
+    "fabrication",
+    "3d-generation",
+    "visual-design-agents"
+  ],
+  "keywords": [
+    "Task2Hand",
+    "generative fabrication",
+    "morphology co-design",
+    "simulation feedback"
+  ],
+  "abstract": "Translating a task description into a robotic manipulator design remains challenging, because it requires both extracting the task's physical requirements and mapping them to design choices. Here we investigate how multimodal large language models (MLLMs) can translate task requirements into a hand design, and how pairing this with simulation, which grounds the generative capabilities of the MLLM, can guide the refinement and optimization process. We develop a design method that uses MLLM reasoning to generate varied, task-conditioned hands, which are then refined and optimized using feedback from simulation, where controllers are trained using reinforcement learning. We show that by using not only the reward function from simulation, but also visual and video feedback to provide semantic information about the performance of a manipulator and its controllers, we can identify high-performing manipulators within a few iterations (fewer than five), and that this process is robust to poor starting designs. Our design space and methods also allow the hands to be rapidly fabricated and deployed in the real world. This work demonstrates how generative AI and multimodal interaction feedback can support the structured design and iterative refinement of robotic manipulators.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.13247v1",
+  "identifiers": {
+    "arxiv": "2612.13247"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.13247v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.13247v1 的 27 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、9、14、16。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "Task2Hand 把任务语义转成可制造的parametric hand，再用任务score选择候选、用simulation rollout诊断为什么失败，迭代修改topology、digit placement与contact geometry。对Generative Fabrication有价值的是同一representation贯通生成、CAD验证、sim和打印；实物只是选定形态的teleoperation演示，没有把RL controller零样本迁移或真实世界反馈闭环验证出来。",
+    "motivationZh": "系统在Open Parametric Hand设计族内用staged MLLM reasoning生成拓扑/运动学/几何/布局，再确定性映射OpenSCAD与支持tendon的URDF。每候选训练task-specific PPO controller，返回score与rollout frames。MLLM分别做行为诊断、候选选择、分层更新，保留best-so-far与历史，生成三种不同修改假设。部分设计以聚丙烯3D打印、布置主动/被动tendons后装UR5进行任务演示。",
+    "methodZh": "手的global参数为finger/thumb数和curvature，per-digit为kinematic type/transform，per-joint为length/diameter/width；CAD validity作为硬gate。Task graph grammar确定离散scaffold，随后细化连续几何。模拟以box link primitives、tendon forces和antagonistic springs近似OPH；PPO从task/finger-count policy cache warm-start，score选最优，rollout提供contact/slip/access等语义证据以修订结构。",
+    "methodFlow": [
+      "Text/image task → structured requirements",
+      "MLLM graph-grammar topology + kinematics/geometry/placement",
+      "CAD-valid morphology → OpenSCAD/URDF",
+      "Task-specific PPO simulation → score + rollout video",
+      "诊断/保留parent/生成差异化updates并迭代",
+      "打印与tendon装配 → selected real-world task演示"
+    ],
+    "experimentsZh": "30task×3variants做形态分布分析；六simulation tasks各3个MLLM starts，三个standard tasks另各3个bad starts；每task50随机CAD-valid designs作参考分布。主模型gpt-5.4-mini，跨Qwen/Gemma仅两prompt生成示例。实物选tomato/drawer/recessed-button，UR5+单servo/teleoperation。 作者报告三个standard tasks的MLLM starts平均best-so-far score0.65→0.73，bad starts0.21→0.71；三challenging tasks0.28→0.87。它们是task-specific scores平均，不能统一称success rate。（Figs. 5–6及正文, pp. 9–11）；作者报告task-conditioned形态的within/between-family distance0.49/0.64，permutation P=2e-4；topology-matched随机约0.81/0.81，P0.91。（Sec. 2.1, p. 6; Sec. 4.6, p. 22） 对照：随机有效形态在同CAD/simulation/controller协议评估，challenging任务从头训controllers、standard用cache。无与强bayesian/evolutionary co-design optimizer的等预算比较；跨模型生成不是完整refinement泛化验证。 消融：Fig7b只在一个representative larger-tomato run去掉rollout video，说明可能的诊断价值但不构成多任务多seed因果充分证明；87episodes分析显示early topology/kinematics修改和later contact几何调整。",
+    "insightZh": "把任务先验、scalar选择与行为诊断分工嵌入可制造参数空间，比只生成手型或只按reward搜索多了可解释修改环节。创新主要是集成设计与反馈方法，不是新的通用VLM或任意robot embodiment生成。",
+    "evidenceZh": "同一层级参数表示贯通CAD、simulation与打印，并在进入simulation/fabrication前检查几何有效性。（Fig. 1–2, pp. 3/5; Sec. 4.1–4.2, pp. 16–17）manufacturability来自OPH设计空间和CAD constraints，不是downstream任意打印demo。；score负责候选排序，rollout负责contact/failure诊断；更新尺度随performance regime调整。（Sec. 2.2, pp. 7–13; Algorithm 1, p. 18）允许topology和geometry层面修改并记录历史。；实物验证使用teleoperation，未部署RL controllers或完成真实世界refinement loop。（Sec. 2.3, pp. 13–14; Discussion, p. 16; Sec. 4.5, pp. 21–22）必须区分morphology可实现与controller sim-to-real。",
+    "whyRelevantZh": "直接研究制造可行的生成式设计与simulation-driven迭代，适合借鉴CAD-valid representation、设计假设和行为反馈分工；不是普通机器人控制论文。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "限于预定义OPH参数设计族，不是任意robot embodiment design。；候选选择依赖simulator fidelity、reward formulation与controller quality。；实物仅验证selected designs制造/执行，没有真实世界refinement闭环。；实物遥操作且按钮opening加宽2mm补偿sim collision遗漏的tendon tunnels，不能声称完全无需工程调整。；shape score、PPO controller训练质量和policy cache共同影响排序；simulation最优不保证真实任务最优。；PDF引用Supplementary Table1但exact27页正文+references未附独立表，不补写不可见任务清单；未发现public code URL。"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": "arxiv:2612.11925",
+  "slug": "photopeel-decomposing-photos-into-multiple-layers-2612-11925",
+  "collectedAt": "2026-12-10",
+  "title": "PhotoPeel: Decomposing Photos into Multiple Layers",
+  "authors": [
+    "Mridul Khurana",
+    "Anirudth Nambirajan",
+    "Philippe Bouttefroy"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "2d-design",
+  "topicIds": [
+    "2d-design"
+  ],
+  "keywords": [
+    "layer decomposition",
+    "RGBA",
+    "frozen RGB VAE",
+    "editable 2D"
+  ],
+  "abstract": "Image layer decomposition converts an image into editable RGBA foreground layers and a background image. However, pretrained diffusion models typically use VAEs that encode only RGB images. Most decomposition methods therefore train a specialized RGBA-VAE or an additional alpha decoder, which adds a separate training stage before adapting the diffusion backbone. We introduce PhotoPeel, which adapts a pretrained diffusion transformer for multi-layer decomposition while keeping its original RGB-VAE frozen. Representing each foreground alpha matte as a grayscale image allows the same VAE to encode and decode color and alpha separately. Given an image and per-layer masks, PhotoPeel jointly generates an inpainted RGB background and multiple RGBA foreground layers. To train PhotoPeel, we introduce PhotoPeel-170k, a synthetic dataset of 170k photorealistic scenes with clean backgrounds and 396k RGBA foreground layers. The same RGBA representation and dataset support the complementary task of layer fusion. We empirically demonstrate that PhotoPeel achieves strong decomposition performance on real image benchmarks.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.11925v1",
+  "identifiers": {
+    "arxiv": "2612.11925"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.11925v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.11925v1 的 28 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、6、20。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "PhotoPeel把alpha复制为灰度RGB并与颜色latent按channel拼接，用冻结原RGB-VAE直接产出多层RGBA与干净背景。作者报告218场景multi-layer benchmark背景PSNR29.00；结构可编辑性明确，但最多五层、重遮挡与跨场景融合仍受限。",
+    "motivationZh": "透明layer生成通常先训练专用RGBA-VAE/decoder。PhotoPeel保持RGB-VAE冻结，扩展DiT foreground projections并以mask控制bbox裁剪token，joint flow matching生成背景和多RGBA层；两阶段synthetic训练补全遮挡，反转数据角色另训练fusion LoRA。",
+    "methodZh": "每foreground的RGB和三通道alpha分别用同一encoder编码，latent channel concat保持每层token数；mask绕过VAE用pixel unshuffle，bbox tokens带全画布RoPE坐标和layer offset。除flow loss外增加image-space alpha监督，短amodal refinement只微调LoRA。",
+    "methodFlow": [
+      "Photo + layer masks → frozen RGB/alpha encodings",
+      "Bounding-box foreground tokens + mask features → joint DiT flow",
+      "Separate RGB/alpha decode → RGBA layers + inpainted background",
+      "User-positioned layers + separate fusion LoRA → harmonized composition"
+    ],
+    "experimentsZh": "FLUX2 klein9B-base、1024分辨率，rank128 LoRA；170K synthetic scenes/396K layers，150K stage1与20K遮挡stage2；真实inpainting四基准、matting三基准及fusion评测。 作者报告PhotoPeel-bench background PSNR29.00对RevealLayer24.03、foreground LPIPS0.0117对0.0211。（Table 3, PDF p.6）；作者报告37个>10%遮挡foreground在stage2后mIoU0.919、hidden-region mIoU0.734。（Table 5, PDF p.8）；作者报告channel concat推理37.5秒/image对sequence concat51.2秒，alpha matting指标接近。（Table 11, PDF p.17） 对照：RevealLayer、Qwen-Image-Layered、CLD、LayerDiffuse、MagicQuill等，另有task-specific inpainting/matting/fusion；有些matting值来自published scores，设置须区分。 消融：RGB-VAE round-trip、amodal stage、alpha loss/weight、channel-vs-sequence分别比较；fusion另训LoRA，不能声称单adapter同时完成两任务。",
+    "insightZh": "RGB-VAE分开表示alpha并非首次，论文将其用于joint multi-layer decomposition、透明监督与大规模synthetic训练，并证明可支持反向fusion。",
+    "evidenceZh": "RGB和alpha用同一冻结VAE分别编码，latent按channel拼接。（Sec.3.1, Eqs.(1)–(2), PDF pp.3–4）不训练新RGBA-VAE或alpha decoder，但DiT有新增projections与LoRA。；背景/foreground共享DiT注意力与timestep，mask和bbox维持空间归属。（Sec.3.2, Figure 3, PDF p.4）显式layer输出可重用，不能只归raster image generation。；作者报告multi-layer背景PSNR29.00，foreground SoftIoU0.944。（Table 3, PDF p.6）PhotoPeel-bench为218个held-out synthetic scenes/509layers。",
+    "whyRelevantZh": "直接产出可编辑layered 2D结构，适合借鉴Embroidery/2D设计中的前景分解与对象复用；具体针迹迁移未验证。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "只训练/评价最多五个foreground layers，更复杂scene需额外训练。；重遮挡只露少量object时隐藏结构补全仍难。；foreground与目标scene外观差异大时fusion harmonization有挑战。；训练layers由检测、matting、inpainting和LLM QC构造，属于模型派生pseudo targets，可能继承教师偏差。；multi-layer benchmark以synthetic为主，真实多物体透明遮挡和无限层扩展尚无充分证据。；alpha灰度VAE有小残余值，bbox外置透明和alpha loss是重要实现边界。"
+  }
+}

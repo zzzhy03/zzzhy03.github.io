@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.14821",
+  "slug": "lora-scope-semantic-change-probing-for-lora-search-and-evaluation-2612-14821",
+  "collectedAt": "2026-12-10",
+  "title": "LoRA Scope: Semantic Change Probing for LoRA Search and Evaluation",
+  "authors": [
+    "Yuanhe Guo",
+    "Yunkai Ji",
+    "Ninghao Lu",
+    "Liuyang Bai",
+    "Haoming Liu",
+    "Hongyi Wen"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.IR"
+  ],
+  "primaryTopicId": "image-generation",
+  "topicIds": [
+    "image-generation"
+  ],
+  "keywords": [
+    "LoRA retrieval",
+    "semantic intervention",
+    "CLIP differences",
+    "weight embeddings",
+    "design tool selection"
+  ],
+  "abstract": "The rapid growth of LoRA adapters for text-to-image diffusion models has made them difficult to understand, evaluate, and search beyond thumbnails and accompanying documentation. We introduce LoRA Scope, a framework that represents each LoRA by what it changes: the CLIP-space difference between matched base and LoRA-adapted generations. It connects three complementary components via diagnostic prompts and generated images. LoUPE (LoRA Understanding through Prompt Exploration) constructs adapter-specific diagnostic prompts using LLM-guided exploration and VLM-guided refinement; the LoUPE Score measures the stability, precision, and strength of the induced changes and correlates with human judgments; and LoCAL (LoRA CLIP Aligner) aligns LoRA weight representations with CLIP embeddings of these prompts and LoRA-generated images through learned query adapters, enabling both text- and image-to-LoRA retrieval without query-time diffusion generation. On a large corpus of real-world LoRAs, LoRA Scope provides interpretable adapter characterization, human-aligned quality assessment, and scalable, metadata-free retrieval directly from LoRA weights.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14821v1",
+  "identifiers": {
+    "arxiv": "2612.14821"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14821v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14821v1 的 27 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、5、9、10。数字均为作者报告，未独立复现。代码状态：not-found。 PDF未提供可确认的本篇公开代码URL。",
+    "ideaZh": "LoRA Scope 用“同prompt下adapter究竟改变了什么”来组织LoRA检索：LoUPE主动探测CLIP差分，LoCAL再从权重预测可检索embedding。作者报告140个adapter的人评相关ρ0.54；但1254候选时图检R@1仅6.03%、文检4.07%，且冷启动会改变score排名，适合作为tool选择思路而非成熟通用LoRA搜索器。",
+    "motivationZh": "LoUPE从社区prompts/metadata起步，扩展到统计稳定的diagnostic prompts，再用VLM替换弱激活；score组合stability/precision/strength。LoCAL把rank标准化权重对齐到prompt与生成图的CLIP表示，索引新adapter无需再做diffusion。所有实证仅SD1.5，evaluation和retrieval分别使用不同子集。",
+    "methodZh": "固定prompt、noise与sampling比较base/LoRA图像的CLIP image-image difference分布，依据mean方向和PCA spectrum变化停止LLM扩展；VLM按激活替换weak prompts。Score乘合方向稳定、topK PCA覆盖和饱和强度。LoCAL通过rank4 SVD与invariant bilinear layer sketches编码updates，再Transformer聚合，与image/text query adapters做multi-positive symmetric InfoNCE。",
+    "methodFlow": [
+      "用matched base/LoRA generations提取CLIP差分",
+      "LLM扩展diagnostic prompts直到方向与PCA统计稳定",
+      "VLM替换weak prompts并计算intervention score",
+      "以rank-standardized权重训练LoCAL和query adapters",
+      "仅从weights索引新LoRA，再按图文query检索"
+    ],
+    "experimentsZh": "ImageGem SD1.5共6635 adapters；LoCAL preprocessing6273，train/val5019、test1254；human140且包含extremes。retrieval是LoRA-disjoint，89852text/269616image queries，由diagnostic prompts及生成图产生。 作者报告LoUPE与140-adapter human overall的Spearmanρ0.54。（Sec.4.3.2, Fig.6, PDF pp.7–8）；作者报告1254候选LoCAL图检R@1 6.03%、文检4.07%；Stylus++分别11.67%/14.87%。（Table1, PDF p.9）；作者报告trained LoCAL每adapter embedding16.3ms，对照reduced CARLoS约5 L40S GPU-minutes/adapter。（Sec.4.4, PDF p.10） 对照：提供metadata Stylus/+/++与CARLoS reduced2seed复现；LoCAL在image retrieval优于纯metadata，但弱于image-informedStylus++，text多数情况也落后。检索queries来自adapter行为数据，非任意真实用户查询。 消融：给prompt初始化、held-out usage coverage、VLM替换、input swaps及weightencoder对照；score组件主要qualitative ablation，未充分隔离各组件对外部任务收益。",
+    "insightZh": "差分本身已有CARLoS前作；新意在adapter-specific prompt probing、adapter-level score和weight-only retrieval的联结，且无需每次索引新LoRA重复大量生成。",
+    "evidenceZh": "同模态image-image差分与统计停止条件定义adapter intervention。（Secs.3.1–3.3, Fig.2, PDF pp.3–4）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；LoCAL的bilinear sketches对等价因子分解不变，并把weights与prompt/image监督对齐。（Fig.3, Sec.3.4; App.D.1, PDF pp.5,25）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者报告human overall相关ρ0.54，高于ΔHPSv3ρ0.30。（Sec.4.3.2, PDF p.8）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者报告cold-start coverage0.53且score rank correlation0.04，对社区prompt初始化依赖明显。（Table8, App.B.8, PDF p.21）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。",
+    "whyRelevantZh": "对visual design agents有明确工具选择价值：用可观测的视觉intervention而非说明文档描述adapter，并将behavioral supervision压入低成本权重索引。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "仅验证SD1.5；CLIP/VLM语义覆盖可能漏掉显著视觉变化。；score依初始化且非controlled factorial probing；停止只是经验饱和，不保证全分布收敛或穷尽能力。；LoCAL在Recall@1和大候选池仍落后更丰富的image-derived索引。；140人评sample含score extremes，相关不能当全库uniform估计。；高PCA集中度并非因果证明编辑因素被隔离；agent下游tool-selection收益未实测。"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.14551",
+  "slug": "rig-attention-training-free-multi-camera-video-generation-2612-14551",
+  "collectedAt": "2026-12-10",
+  "title": "Rig Attention: Training-Free Multi-Camera Video Generation",
+  "authors": [
+    "Or Greenberg",
+    "Michael Green",
+    "Eran Kishon",
+    "Dan Levi",
+    "Dani Lischinski"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "multi-camera generation",
+    "RoPE placement",
+    "training-free attention",
+    "calibrated multi-view prior",
+    "same optical centre"
+  ],
+  "abstract": "Text-to-video diffusion models have no notion of a multi-camera rig: separate runs from one prompt yield unrelated scenes. Training-free methods trade cross-view consistency for per-view quality: panorama methods join the views at low per-view quality under one global condition, while overlap-editing methods align only the pixels that cameras share. Shared attention across cameras, the standard training-free alternative, fails on RoPE-based video transformers: every camera uses the same positions, so a neighbour lands on top of the attending camera's frame and the views copy one another. We introduce Rig Attention (RigAttn), a training-free mechanism that makes the camera calibration an input to generation. Each camera runs its own copy of the frozen model, and its self-attention also reads the tokens of neighbouring cameras, with their RoPE positions reassigned to where their rays fall in its own frame and continued past its borders. Each view thus remains a full-resolution video with its own prompt or condition, yet the views form one scene, even when the cameras share no pixels. On such a rig, RigAttn is the only method that joins the views while staying close to the backbone's per-view quality, and it ranks first overall, both on the metrics and in a user study. On nuScenes, it has the lowest cross-view error (MEt3R 0.306) of the tested automotive generators, all trained on that dataset, with competitive fidelity. Finally, we demonstrate that the mechanism also transfers to text-to-image and text-to-audio models. Code, videos and demos are on the project page.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14551v1",
+  "identifiers": {
+    "arxiv": "2612.14551"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14551v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14551v1 的 22 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、6、8、12。数字均为作者报告，未独立复现。代码状态：promised。 PDF p.2称code在project page；本次访问https://orgreenberg.github.io/RigAttention/未成功，未确认实际public code，故不提供Code link。",
+    "ideaZh": "Rig Attention 找到冻结RoPE视频模型多视角复制的根因：邻相机tokens被放在与自己相同的位置；按calibration重标邻keys并延伸到视野外，可让不重叠相机形成同一场景。作者报告nuScenes跨视图MEt3R0.552→0.306，但仅假设同/近光心、旋转主导；6相机各用H100且attention成本明显增加，不是宽baseline3D重建。",
+    "motivationZh": "每个相机保持独立full-resolution latent、prompt和condition，self-attention额外读取邻相机K/V；只重设邻keys的RoPE位置，query/value/textcrossattention不改。在co-centred环形、重叠、不规则与有gap rigs评估，并展示image/audio扩展。",
+    "methodZh": "由intrinsics和relative rotation把邻token ray投影到reader grid；重叠部分per-token投影，视野外延续最近anchor的rigid grid offset，无重叠则整体median shift。原view与邻views分别flash-attention，再按log-sum-exp精确合并单softmax；每block每denoising step应用，保持每view独立prompt，不训练新增weights。",
+    "methodFlow": [
+      "独立初始化各camera latent并保留自身prompt/condition",
+      "按rig calibration计算邻token rays在reader中的位置",
+      "重标邻keys的RoPE，视野外继续grid",
+      "合并own/neighbor attention并沿各自sampler生成",
+      "输出同步多camera视频而非裁剪一个低分辨率canvas"
+    ],
+    "experimentsZh": "Wan2.2-A14B、49frames/832×480/16fps；60VBench prompts评6camera ring，20人rating；nuScenes50validationclips从同first frames生成，baseline多有额外future layouts且受过nuScenes训练。 作者报告no-overlap seam correlation0.824/MUSIQ0.644；stock0.264/0.702，SpheRoPE0.821/0.431。（Table1, PDF p.6）；作者报告nuScenes MEt3R stock0.552→0.306，同时FID31.7→38.4，保真有损。（Table2, PDF p.7）；作者报告50steps六相机每camera一H100，555s/38.3GB，对照stock258s/32.9GB。（Supplement App.A Cost, PDF p.12） 对照：同backbone training-free panorama/overlap方法对照较直接，finetuned方法则nativebackbone/resolution不同；Overall为table内min-max组合，不能跨tables绝对比较。 消融：independent→shared→one-shift→per-token分离机制，增加overlapstrip与interior诊断、不同rig/image/audio示例；缺宽baseline深度建模，当前结论不覆盖该设置。",
+    "insightZh": "相对plain shared attention，关键是correct geometric placement而非只共享content；相对panorama每view保留本地resolution与condition，代价是跨GPUattention和同光心近似。",
+    "evidenceZh": "只对neighbor keys re-tag，两个attention结果用log-sum-exp合成。（Fig.2, Sec.3.2, PDF p.4）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；重叠内ray投影，外部延伸grid；无重叠median shift依据calibration。（Eq.3, Sec.3.3, PDF p.5）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者报告plain shared attention出现复制，per-token placement显著改善TSED和MEt3R。（Table3, Sec.4.3, PDF p.7）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；wide-baseline需要depth，当前placement仅旋转，作者列为futurework。（Limitations, PDF p.8）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。",
+    "whyRelevantZh": "可作为3D generation的校准多视图prior，以及分析RoPE坐标对cross-view一致性的技术依据；迁移到有显著translation的asset多视图仍需depth。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "同光心placement精确，近光心仅近似；camera offsets大时需要depth。；no-overlap seam一致不直接证明真实3D几何；音频扩展只10prompt/seed pairs，非完整多模态评估。；6H100与约2倍50step时延说明training-free不等于廉价；AIratings只有stills，不评flicker/motion。"
+  }
+}

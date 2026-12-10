@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.13678",
+  "slug": "program2video-visual-programs-as-a-unified-vocabulary-for-controllable-video-generation-2612-13678",
+  "collectedAt": "2026-12-10",
+  "title": "Program2Video: Visual Programs as a Unified Vocabulary for Controllable Video Generation",
+  "authors": [
+    "Niladri Shekhar Dutt",
+    "Hyeonho Jeong",
+    "Niloy J. Mitra",
+    "Jakub Fiser"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation",
+    "2d-design"
+  ],
+  "keywords": [
+    "visual programs",
+    "controllable video generation",
+    "motion graphics",
+    "DSL compiler"
+  ],
+  "abstract": "Precise spatiotemporal control is essential for creative video generation, yet text and image prompts leave layout, motion, and timing largely underspecified. Denser controls such as point tracks or 3D proxies over time are hard to author and edit predictably when several objects move together. We argue that a control representation should (i) encode multiple factors (such as identity, location, motion, timing, stacking order, and camera movement) in a unified control space that can be used to supervise a video generator, and (ii) be easy for users and LLM agents to author and revise predictably. We introduce Program2Video, which controls video with compact visual programs written in our domain-specific language (DSL), from which a compiler computes the motion. The compiled program is rasterized into a control video that can be previewed and edited before a video model is invoked. Heterogeneous controls compile into one shared vocabulary and can be combined, and users edit the programs directly, either as text or through an interactive control UI. For training, we extract keyframes from augmented professional motion-graphics templates, whose deterministic execution gives the exact geometry and timing of every entity, and fine-tune a pretrained video diffusion transformer with low-rank adapters. Trained solely on motion graphics, the model follows these programs more closely than existing controls, including on realistic videos and editing. On realistic and motion-graphics benchmarks with exact spatiotemporal references, Program2Video achieves better geometric and temporal accuracy than multiple baselines and commonly used input representations, which a user study and a VLM judge additionally confirm. On Physics-IQ Verified, it lifts the base model Wan 2.2 by +12 pts. Code and benchmarks will be released upon acceptance. Project webpage at https://program2video.github.io/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.13678v1",
+  "identifiers": {
+    "arxiv": "2612.13678"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.13678v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.13678v1 的 41 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、6、16。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "Program2Video 用可编译的visual DSL把identity、layout、timing、layer order、camera和proxy physics统一成可预览control video，再让LoRA适配的视频模型负责外观。对结构化2D/visual design agents最有价值的是程序中的单次决策、确定性传播和compiler反馈；物理结果主要来自编译器约束，不能解释为生成模型学会真实物理，也不意味着生成过程实时。",
+    "motivationZh": "LLM先写persistent entities与timed actions，compiler在world/video两个clock上求轨迹、相机投影、遮挡和碰撞，再以透明primitives、orientation/spin/depth cues栅格化。训练数据来自motion-graphics templates的精确keyframes和renders；仅微调Wan2.2-Fun-Control LoRAs却可迁移到现实场景生成。真实视频先tracking提程序，再局部修改并mask-conditioned regenerate。",
+    "methodZh": "DSL将实体置于screen pixels或world meters，action与camera/time warp有独立typed参数。确定性compiler执行代理物理、relation和projection，压缩为keyframes并报告overlaps、contacts、timing、validation errors，agent最多五轮修订。统一raster vocabulary绑定entity color与文本appearance，adapter从约11K motion graphics clips学控制；pixel synthesis与结构控制保持明确接口。",
+    "methodFlow": [
+      "Text request → entity/timing scene plan",
+      "LLM编写DSL并读取compiler report/preview迭代",
+      "Compiler求world trajectories、camera与time warp",
+      "Rasterize identity/shape/orientation/depth控制视频",
+      "Wan2.2-Fun-Control+LoRA生成或mask-conditioned编辑"
+    ],
+    "experimentsZh": "约70K stock templates筛为约3K templates/11K clips，rank64 LoRAs适配two14B experts。150 realistic prompts、64 held-out templates的150 clips、52 real-video edits；20人各human study600trials。Physics-IQ198videos与Morpheus16setups另评。 作者报告150 realistic scenes上mIoU0.531对matching boxes0.487，Path3.93对5.16；Spin0.577对0.269，但LCV Spin0.667更高，Persist0.844略低于boxes0.866。（Table 1, p. 6; Table A6, p. 17）；作者报告DSL+compiler authoring正确96%、2.5k output tokens；无compiler58%、4.2k；Physics-IQ Verified44.2±1.5对Wan2.2的32.2。81frames480p生成约14分钟/单A100。（Table 4, p. 8; Table 7, p. 9; Sec. 4.1, p. 6） 对照：VACE boxes/flow、LCV及same-base/same-data文本/boxes variants；对各方法按其收到的controls测adherence，人/VLM另按共同request评。公开leaderboards含不同prompt/BoN条件，不能宣称全条件最佳。 消融：matching compiled boxes隔离raster vocabulary；paired bootstrap/Holm显示placement/path/direction/timing/order/spin收益，onset/Z-order区间跨零、persistence相当。单因素counterfactual固定seed/prompt；human与VLM preference有独立统计。",
+    "insightZh": "贡献集中在authorable且可组合的control representation、compiler反馈与精确template监督，而非新的基础视频架构。表示与数据收益有匹配boxes baseline分离验证；部分focus/ground等cue通过base prior零样本使用。",
+    "evidenceZh": "physics、camera和time由compiler先求后统一栅格化，generator不直接执行物理模拟。（Sec. 3.3–3.5, pp. 3–5; Fig. 2–4, pp. 4–5; App. A.4/D.2, pp. 15/21）区分编译器可预测控制与像素生成能力。；motion-graphics模板提供exact trajectory/timing/visibility监督，matching box adapters说明数据与representation各有作用。（Sec. 4.1–4.2, pp. 6–7; Tables 1–2, p. 6; App. D.4, p. 23）只用motion graphics训练不意味着base model没见过真实视频。；作者报告DSL+compiler改善authoring效率与单因素edit success，但生成需分钟级计算。（Tables 4/6, p. 8; Sec. 4.1, p. 6; App. D.5–D.7, pp. 23–25）实时preview只针对compile/rasterization，不能混作视频生成latency。",
+    "whyRelevantZh": "把显式2D程序/层序和raster视频prior连接，直接适用于可编辑motion design及agent可验收的视觉控制表示。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "sphere proxies不能完整处理shape-dependent碰撞，如domino链仍需显式keyframes。；2D boxes仅靠facing cue表达深度旋转；相似纹理长期遮挡会blend。；大物体移除靠background prior，可能留下box outline。；base model已含现实外观/运动先验；motion-graphics-only指adapter数据，不是从零获得所有能力。；tracking-derivedSpin/Z-order是依赖segmentation的proxy，不能视为绝对正确率。；compiler preview亚秒级与约14分钟生成需明确区分；code/benchmarks仅承诺acceptance后发布。"
+  }
+}

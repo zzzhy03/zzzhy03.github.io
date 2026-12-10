@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.14514",
+  "slug": "dipmem-hour-scale-narrative-video-generation-via-text-guided-retrieval-of-diversity-preserving-memory-2612-14514",
+  "collectedAt": "2026-12-10",
+  "title": "DipMem: Hour-Scale Narrative Video Generation via Text-Guided Retrieval of Diversity-Preserving Memory",
+  "authors": [
+    "Qixin Hu",
+    "Youngrae Kim",
+    "Hong-En Chen",
+    "C. -C. Jay Kuo"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "narrative video",
+    "shot memory",
+    "diverse KV",
+    "text-guided retrieval",
+    "training-free memory"
+  ],
+  "abstract": "Autoregressive (AR) video diffusion can generate videos of arbitrary length, but existing training-free methods focus on a single prompt. Multi-shot narratives change prompts and often return to earlier characters and places long after they have left the attention window. The generator therefore needs a memory of earlier shots, yet keeping the full key-value (KV) history is redundant and grows with video length. We propose DipMem, a training-free method that adds such a memory to existing AR video models. DipMem stores each shot as a compact shot memory: a shot sink, which keeps one complete frame as a spatial reference, and a few diverse tokens, which cover how the shot changes. For each new prompt, text-guided retrieval asks a large language model (LLM) which earlier shots are relevant and reads only their shot memories. Because each shot memory has a fixed size, the memory grows only with the number of shots, which supports hour-scale narratives. On ST-Bench, DipMem improves aesthetic quality, prompt adherence, and shot cut accuracy over the native Self Forcing and LongLive 2.0 backbones, and reproduces earlier subjects more consistently when the story returns to them.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14514v1",
+  "identifiers": {
+    "arxiv": "2612.14514"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14514v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14514v1 的 19 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、5、8、16。数字均为作者报告，未独立复现。代码状态：not-found。 PDF仅给project page，未确认本篇公开实现，不提供Code link。",
+    "ideaZh": "DipMem把“每个镜头保留什么”和“新镜头该读哪段历史”拆开：完整首帧sink保空间，closest-pair eviction保不同状态，文本router只检索相关shots。作者报告LongLive2.0的ShotCutAccuracy85.28→91.35；一小时结果覆盖10stories但约23.6小时生成，且相似度只是identity代理，不是逐帧人物正确保证。",
+    "motivationZh": "冻结SelfForcing/LongLive2.0，每shot用fixed-size original KV archive，按当前与已完成prompt检索至多两段历史。Diversity-preserving compression在key space去冗余，不混合values；memory budget与shot长度无关，但archive随shot数增大。",
+    "methodZh": "Local KV离开window时写回对应shot，第一完整latent frame作全空间sink，其余按unrotated多head key拼接的L2距离维护至多1792tokens/layer；溢出即删除closest pair的较新端，用CPU nearest-older minheap与GPUdistance更新。Qwen3-4B仅看current和completed-shot text返回至多2IDs，先读sinks再分配diverse tokens，随后与local KV拼接并在attention时重新赋RoPE位置。",
+    "methodFlow": [
+      "按shot把clean KV从local window写入archive",
+      "保留完整first-frame sink",
+      "用closest-pair newer-endpoint eviction保留diverse originalKV",
+      "文本router选择至多两个相关已完成shots",
+      "拼接retrieved KV与local window进行冻结AR生成"
+    ],
+    "experimentsZh": "ST-Bench顺序处理all stories；128MovieGenBench单shot30s；returning pairs按相同有效检测子集评估。hour-scale随机10stories、8–12shots平均分配一小时，A6000/LongLive2.0 5B。 作者报告LongLive2.0 SCA85.28→91.35，SubjectConsistency40.04→42.17。（Tables1/3, PDF pp.5–6）；作者报告SelfForcing120s baseline479.9s，DipMem额外48.3s，无额外GPU。（Table4, PDF p.7）；作者报告10个一小时stories SCA63.11、aesthetic50.93；runtime约23.6h。（Tables7–8, PDF p.16） 对照：同backbone比较∞RoPE/MemRoPE/DeepForcing/Echo/IAMFlow较可比；bidirectional和额外训练方法仅reference，ShotStream部分quality/transition指标仍更强。 消融：等设置比较recent/uniform/random/attention/EMA/density vsDPC；去sink/diverse、不同shotselection、tokenC和LLMrouter。DPC多数指标领先但不是每项绝对最好，largerC也未单调改善。",
+    "insightZh": "新意是shot-level originalKV组织、在线diversity eviction与text-only routing联合；不是新AR模型，也非无界constant-memory，固定的是每shot大小。",
+    "evidenceZh": "shot sink保完整首帧，DPC每层保原KV而非EMA平均。（Fig.4, Sec.3.1, PDF p.4）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；closest pair删较新key；unrotatedkey距离决定选择，minheap维护最近older邻居。（Eqs.1–2, Sec.3.2, PDF p.5; App.B.2, pp.16–18）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者报告LongLive2.0 SCA85.28→91.35、shot prompt20.37→21.31。（Table1, PDF p.5）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者报告10stories的一小时生成平均runtime约23.6h，包含routing与输出不含load。（Tables7–8, App.A.3, PDF p.16）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。",
+    "whyRelevantZh": "可迁移到visualdesign工作流的多shot内容memory：保留完整空间anchor与不同状态，再按语义选择历史，而不是混合所有旧context。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "text-only router可能误选ambiguous prompt；consistency指标为proxy而非直接identity检验。；archive随shot数量线性增长。；Subject consistency只计YOLO成功检测且对应清楚的sharedsubset，漏检/身份混淆不一定完整进入分数。；一小时由少量长shot组成，不能视为复杂电影级长期plot或每frame无漂移保证。；training-free不含实时hour-scale速度承诺。"
+  }
+}

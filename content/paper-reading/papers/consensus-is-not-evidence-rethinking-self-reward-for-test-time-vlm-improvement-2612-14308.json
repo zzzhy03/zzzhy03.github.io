@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.14308",
+  "slug": "consensus-is-not-evidence-rethinking-self-reward-for-test-time-vlm-improvement-2612-14308",
+  "collectedAt": "2026-12-10",
+  "title": "Consensus Is Not Evidence: Rethinking Self-Reward for Test-Time VLM Improvement",
+  "authors": [
+    "Mingsi Liu",
+    "Haipeng Li",
+    "Jingyu Hu",
+    "Jiahao Ge",
+    "Linlong Fan",
+    "Zhengzhe Liu"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "keywords": [
+    "PROVE",
+    "test-time verification",
+    "semantic density",
+    "visual intervention"
+  ],
+  "abstract": "Label-free, model-intrinsic test-time methods often improve vision-language models (VLMs) by sampling multiple responses and treating their agreement as evidence of correctness, either for response selection or model adaptation. Repeated sampling can reduce stochastic variation, but the reliability of the resulting consensus still depends on how agreement is measured, how certain the response distribution is, and whether repeated answers are grounded in the current visual input rather than a shared response bias. We therefore ask: when is such consensus actually reliable? Across constrained and open-vocabulary visual question answering benchmarks, we identify three recurring failures. Exact matching splits semantically equivalent responses and underestimates support for the same answer. Consensus becomes less reliable when sampled responses are divided among more competing answers. Moreover, highly consistent predictions can remain unchanged after image intervention, showing that repeated agreement does not necessarily reflect evidence from the image. Test-time self-improvement thus requires that semantic agreement, group uncertainty, and visual dependence be expressed as label-free candidate-level signals, rather than group-level statistics. We introduce PROVE, a unified verifier that measures semantic support, adjusts reward sharpness according to group uncertainty, and estimates image dependence through visual intervention. PROVE requires neither external supervision nor an auxiliary model. The same score supports both test-time scaling (TTS) and test-time reinforcement learning (TTRL). Across eleven benchmarks, PROVE outperforms the strongest TTS baseline by 4.08/6.69 points and the strongest TTRL baseline by 2.56/12.55 points on constrained/open-vocabulary tasks, showing that reliable consensus must be semantic, uncertainty-aware, and visually grounded.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14308v1",
+  "identifiers": {
+    "arxiv": "2612.14308"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14308v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14308v1 的 13 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、5、6、12。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "PROVE 将“多数回答一致”拆成语义支持、组不确定性和视觉依赖三个可计算信号：用同一VLM的答案表征估计密度，以entropy调节温度，再比较正常/抑制视觉attention的teacher-forced likelihood。它同时用于候选选择与GRPO self-reward，适合作为设计agent视觉验收的思路；证据仍限于英文静态短答案VQA，且多分支verification有额外成本。",
+    "motivationZh": "针对exact-match consensus把同义答案拆散、共享entropy项在GRPO归一化后消失、强一致性仍不看图像的问题，PROVE建立candidate-level verifier。它不引入外部reward model或额外标注，以semantic-density reward加standardized视觉依赖分数评价每个答案。主要比较覆盖InternVL3-2B和Qwen2.5-VL-7B，补充提供InternVL3-8B及三seed结果。",
+    "methodZh": "每题采样32个答案并mask无效解析项；从VLM最后层mean-pooled normalized answer embeddings计算pairwise similarities。answer entropy决定density softmax temperature，使组内相对reward保持有效。对同一答案teacher-force正常分支及统一随机抑制40% image keys、attenuation0.3的分支，以平均log-likelihood差估计视觉依赖，组内标准化后与density结合。",
+    "methodFlow": [
+      "采样并规范化答案，mask无效candidates",
+      "同一VLM答案embeddings计算semantic density",
+      "组entropy调节density temperature",
+      "正常/visual-attention-suppressed两分支计算likelihood差",
+      "组合candidate reward，用于selection或GRPO"
+    ],
+    "experimentsZh": "8个constrained-answer与3个open-vocabulary benchmark；主要InternVL3-2B，Qwen2.5-VL-7B及补充InternVL3-8B。TTS共用32个rollouts；TTRL每benchmark新副本，在20个无标注例上transductive adaptation后greedy评整套。VisualSimpleQA改用exact-match，而非官方judge。 作者报告InternVL3-2B constrained均分：TTS64.39对Self-Certainty60.31；TTRL69.82对最强baseline67.26。open-vocabulary TTS29.32对22.63，TTRL40.32对27.77。（Tables 1–2, p. 6）；作者报告六任务消融：semantic support63.53，加入entropy后64.36，去掉uncertainty但保留visual66.77，完整67.75。（Table 3, p. 7） 对照：比较majority voting、Self-Certainty、TTRL、TTRV及Intuitor；明确区分TTRV官方与作者复现，所有比较mask invalid rollouts。未直接测试设计agent或外部强verifier。 消融：组件消融与语义fragmentation/entropy/image-shuffle诊断相互对应；补充含三seed、Pass@8与8B模型，但固定rollout预算/更新schedule的效率扫描未完成。",
+    "insightZh": "把semantic consensus、entropy calibration与attention-level intervention统一成可用于选择和学习的candidate reward；尤其指出组共享加性entropy无法改变GRPO相对优势。它估计视觉依赖而非证明答案正确，不能当作ground truth verifier。",
+    "evidenceZh": "共享加性entropy在组相对归一化中消失；PROVE改为调节语义密度温度。（Sec. 3–4.3, Eq. (2), (5)–(7), pp. 3–4）说明group-level uncertainty如何实际影响candidate间差异。；视觉分数来自同一答案在正常与image-key attention抑制分支的likelihood差，而非额外生成一个答案。（Sec. 4.4, Eq. (8)–(13), pp. 4–5; Fig. 2, p. 5）teacher-forcing和组内标准化使其可与语义支持结合。；作者报告同一verifier在TTS/TTRL及不同backbones均改善所测VQA分数。（Tables 1–3, pp. 6–7; Tables A2–A4, p. 11）跨backbone证据仍不等于跨视频或长文本任务泛化。",
+    "whyRelevantZh": "可作为设计agent自评分机制的候选：将真实视觉依赖与语言一致性分开检测，避免无证据的自一致性闭环。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "当前是静态英文image-question短答案任务；多语、视频、长推理与更多架构仍待验证。；固定rollout数量和adaptation schedule，未系统研究accuracy-efficiency trade-off。；重新编码答案及双teacher-forced分支增加latency。；依赖可访问VLM内部states/attention，不能直接套用于仅有黑盒API的设计agent。；attention suppression衡量依赖，视觉依赖强不保证语义判断正确；迁移到视觉产物打分仍需专门评测。；补充明确代码将于publication发布，当前不声称public code可用。"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.13320",
+  "slug": "tag-edit3d-learning-transferable-edit-directions-with-adaptive-geometric-guidance-for-3d-scene-editing-2612-13320",
+  "collectedAt": "2026-12-10",
+  "title": "TAG-Edit3D: Learning Transferable Edit Directions with Adaptive Geometric Guidance for 3D Scene Editing",
+  "authors": [
+    "Guanzhi Ding",
+    "Nanjie Yao",
+    "Beizhen Zhao",
+    "Sicheng Yu",
+    "Qingsong Yan",
+    "Haofan Ren",
+    "Kaiyong Zhao",
+    "Hao Wang"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "TAG-Edit3D",
+    "direction LoRA",
+    "geometry-aware guidance",
+    "3D scene editing"
+  ],
+  "abstract": "Single-reference text-guided 3D editing aims to apply an edit specified by one reference image across novel views while preserving scene geometry and unrelated content. Existing methods suffer from two failure modes: (1) incomplete edits in reference-unseen regions and (2) uncontrolled transfer of reference-specific appearance. These failures arise from the conflict between generative edit completion and geometry-consistent reference propagation. We propose TAG-Edit3D, a decoupled framework for single-reference 3D editing. First, the Cross-View Edit Direction LoRA learns a transferable edit residual from fused image-text guidance without edited target-view supervision. This enables edit completion in reference-unseen regions. Second, the Geometry-Aware Direction Guidance uses geometric support between reference and target views to adaptively modulate the learned residual. It strengthens reliable edit transfer while limiting unsupported changes. Experiments on the diverse scenes and editing instructions demonstrate that TAG-Edit3D improves edit fidelity, structural preservation, and cross-view consistency over the existing methods.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.13320v1",
+  "identifiers": {
+    "arxiv": "2612.13320"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.13320v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.13320v1 的 15 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、5、13。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "TAG-Edit3D 把单参考3D编辑拆成两个问题：Direction LoRA学习跨视图的语义变化，geometry-aware guidance只在有几何支持的区域放大编辑残差。训练无需edited target-view GT，但依赖预训练Omni-3DEdit和合成edited reference；主要证据是保几何的颜色/材质/外观编辑，不能据示例直接推成通用拓扑或几何编辑。",
+    "motivationZh": "Direction LoRA以edited/source reference的image embedding差和source/target text差融合成方向先验，再监督非reference视图生成相对其source的semantic displacement。推理将reference RGB change限制在对象mask内，通过估计depth/cameras和source 3DGS object support转移，产生1到2的连续scale。仅conditional分支启用LoRA，前15步关闭、后35步激活，冻结unconditional分支提供source预测。",
+    "methodZh": "预训练multi-view editor的source tokens绕过LoRA，仅target/edited-reference tokens使用low-rank updates。OpenCLIP image/text normalized differences按0.75/0.25融合，方向cosine loss替代缺失target-view重建loss。geometry evidence做in-bound、positive-depth、relative-depth consistency检查，再与source3DGS对象投票mask相乘；spatial scale作用在conditional–unconditional差上，而非硬限制可编辑区域。",
+    "methodFlow": [
+      "Source multi-views+instruction → 单个edited reference",
+      "Image/text差融合为direction prior",
+      "Direction LoRA以target-view semantic displacement训练",
+      "Depth/camera与3DGS object support构建geometry evidence",
+      "Asymmetric scheduled guidance生成一致edited views，可再优化source3DGS"
+    ],
+    "experimentsZh": "CO3Dv2构造48训练场景、6780source images、144 geometry-preserving appearance tasks，每task只合成一个reference。测试10scenes、1758images、30tasks，来自IN2N/MipNeRF360/BlendedMVS；全方法共用reference/instruction/prompts，6H100训练评估。 作者报告CLIP-T/I0.261、CLIP-Dir0.196、DINO0.763、MEt3R0.332、Gemini4.53；RL3DEdit为0.254/0.183/0.719/0.369/3.90。（Table I, p. 5）；作者报告baseline→Direction LoRA使CLIP-Dir0.075→0.185，完整pipeline0.196；MEt3R从0.395降至0.345再到0.332。（Table II, p. 8） 对照：比较DGE、GaussCtrl、GaussianEditor、EditSplat、ViP3DE、Omni-3DEdit、RL3DEdit；指标多为CLIP/DINO/MEt3R及Gemini-3.1-flash judge，没有独立人工study或真实编辑约束测量。 消融：geometry-only、LoRA、asymmetric、完整pipeline与smax/beta/activation schedule扫描；geometry-only收益小且DINO下降，支持语义残差与几何引导互补。",
+    "insightZh": "通过direction-level监督与spatially supported residual amplification解耦新视角编辑补全和参考外观传播；贡献不是消除所有多视图训练需求，而是新LoRA阶段不再需要paired edited target views。",
+    "evidenceZh": "LoRA只训练view-transferable edit direction，source tokens绕过updates，edited target-view GT不参与此阶段。（Sec. III-B, Eqs. (1)–(4), p. 4; App. S3.1/S3.3, PDF pp. 12–13）基底editor本身是pretrained，不能把无target-GT描述成全系统无监督。；geometry evidence以reference change、depth consistency和source3DGS object support形成，scale只放大edit residual。（Sec. III-C, Eqs. (5)–(11), pp. 5–6; App. S2, PDF pp. 11–12）无支持处scale=1而非禁止编辑，因此仍可由prior补全。；作者报告Direction LoRA提供主要收益，geometry/asymmetric设计进一步改善一致性。（Tables I–III, pp. 5/8–9）小样本多指标收益未给置信区间，保留证据规模。",
+    "whyRelevantZh": "直接关联3D scene appearance editing与跨view控制，可借鉴将语义编辑方向和几何证据分开建模的设计。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "正文及补充未独立列limitations，当前训练以保geometry appearance edits为主；不能从衣物/雕像示例推出拓扑级编辑可靠性。；方向训练与CLIP评价存在目标相关性，需结合其他证据看，30tasks亦未报告variance。；几何引导依赖depth、cameras、LangSAM与source3DGS object support；mask或对应错误可能放大错误外观。；PDF仅给project page，未确认作者public code URL。"
+  }
+}

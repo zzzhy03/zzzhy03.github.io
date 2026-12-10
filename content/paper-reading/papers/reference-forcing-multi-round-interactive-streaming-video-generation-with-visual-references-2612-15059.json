@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.15059",
+  "slug": "reference-forcing-multi-round-interactive-streaming-video-generation-with-visual-references-2612-15059",
+  "collectedAt": "2026-12-10",
+  "title": "Reference Forcing: Multi-Round Interactive Streaming Video Generation with Visual References",
+  "authors": [
+    "Minghao Yang",
+    "Zechen Bai",
+    "Hao Jiang",
+    "Guorui Song",
+    "Kangjie Chen",
+    "Dake Zhong",
+    "Luyuan Zhang",
+    "Feice Huang",
+    "Zihan Gao",
+    "Guoxin Zhang",
+    "Alex Jinpeng Wang",
+    "Haoqian Wang"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "streaming video",
+    "reference editing",
+    "KV cache",
+    "object versioning",
+    "state-aware memory"
+  ],
+  "abstract": "Visual references provide a natural medium for interactive video generation: a user specifies an object's identity through a reference image, and its subsequent behavior through text. However, integrating these inputs into streaming generation raises two challenges. First, recent history carries the old object's appearance and motion, which can conflict with the new reference and requested motion. Second, across repeated interactions, newly introduced objects must remain faithful to their references while unchanged objects retain identities established earlier. We present Reference Forcing, a framework for reference guided streaming video generation that combines two complementary components without any training. Our first component, reference recache with local refine, incorporates a reference guided image edit into the conditioning cache and attenuates subsequent reads from changed regions of local history, reducing reliance on potentially conflicting visual context. The second, reference sink as memory, retains edited chunks as reference sinks, with per-object versions and spatial read weights. It updates the validity of stored object states after each interaction, suppressing superseded regions while preserving evidence for unchanged objects. To better evaluate reference guided interactive streaming video generation, we also introduce ReferenceStreaming320, a benchmark of 320 scripts and 960 non-reused reference assets spanning four interaction tasks, with object-specific reference lifetimes for evaluating repeated updates and preservation of unchanged objects. Experiments demonstrate that Reference Forcing outperforms competing methods in reference fidelity, interaction success, and overall video quality. These gains include stronger motion adherence and better preservation of unchanged objects across repeated interactions.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.15059v1",
+  "identifiers": {
+    "arxiv": "2612.15059"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.15059v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.15059v1 的 10 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、6、8。数字均为作者报告，未独立复现。代码状态：not-found。 PDF仅给project page视频示例，未找到可确认为本篇公开实现的Code URL。",
+    "ideaZh": "Reference Forcing 把视频编辑历史当作带版本的对象状态，而非一团始终有效的KV：新reference重建局部cache，旧sink只屏蔽已过期对象区域。作者报告重复更新后未改对象的identity match由21.4%升至37.0%；实用机制清楚，但依赖editor、SAM和tracker，且绝对保持率仍低。",
+    "motivationZh": "冻结LongLive/Wan2.1 backbone下，每轮以reference image、edit prompt和后续motion prompt更新视频；论文在320条60秒script上测试对象引入、反复替换和保留。主要贡献是局部历史与长期记忆的有效性管理，不是新的video foundation model。",
+    "methodZh": "Frozen editor编辑history首尾帧，RGB差构造soft changed-object mask；只替换尾latent并在新video prompt下recache。Local refine将changed regions转为空间key prior抑制旧appearance/motion；reference sink存完整chunk KV、原时间坐标、object masks与versions。SAM/CoTracker传播对象位置，版本更新后只对superseded support降权，并保护重叠的still-valid object区域。",
+    "methodFlow": [
+      "用户提供reference、appearance edit和后续motion指令",
+      "编辑历史endpoint并构造changed-object mask",
+      "更新tail latent并重建新prompt下local KV",
+      "以空间prior抑制过期局部appearance/motion",
+      "按对象版本读写sink记忆并流式生成下一chunk"
+    ],
+    "experimentsZh": "ReferenceStreaming320含四类各80条60秒scripts和960个不同reference assets；832×480/16fps，Wan2.1-based1.3B，streaming4steps对比bidirectional50steps；Qwen2.5-VL自动judge与DINO/GME/VBench。 作者报告DINO reference0.542、Intro66.0%、Hold42.2%，LongLive-recache分别0.387/57.9%/25.0%。（Table1, PDF p.6）；作者报告交替替换round3–4，unchanged identity21.4%→37.0%，all-object Hold15.7%→33.2%。（Table4, PDF p.8）；作者报告local refine的high-motion adherence80.0%→83.9%。（Table3, PDF p.8） 对照：Phantom/VACE以sequential clip adapters接续；MemFlow/IAMFlow共享编辑recache接口而保留各自memory机制，低分只针对该reference-update适配，不能外推其原任务。 消融：Table2逐步添加standard memory、local refine、state-aware memory；Tables3–5固定容量和其余模块比较时间响应、unchanged retention、uniform/decay/chunk/object version reading。",
+    "insightZh": "在reference recache上分离local interference与long-term object-state consistency，并允许同一旧chunk同时保留有效对象、屏蔽过期对象；比整段丢弃或uniform memory更细。",
+    "evidenceZh": "仅替换tail latent重建KV，changed mask以固定图像坐标作用于历史reads。（Sec.3.2, Eqs.3–5, PDF p.3）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；sink存对象版本和mask，superseded/valid overlap决定key prior。（Fig.3, Sec.3.3, Eqs.6–9, PDF pp.4–5）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者报告固定local refine和memory容量后，state-aware memory提升未改对象identity match。（Table4, PDF p.8）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。",
+    "whyRelevantZh": "可直接迁移到visual design agents的多轮视频编辑工具：把“最近看到的内容”和“当前仍有效的对象版本”分开，减少局部修订对未改对象的破坏。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Sec.3.2明确changed region使用固定图像坐标，不估计中间轨迹；Sec.3.3版本更新只检测改动，不认证reference fidelity。；单seed1、连续取景设计让目标保持可见；未知occlusion/快速camera motion的稳定性不可据此保证。；自动judge和adapter比较存在偏差；主PDF多处将实现与uncertainty指向supplementary，但当前10页文件未包含该supplementary。；依赖image editor质量、SAM mask和CoTracker，state更新错误可能持续污染后续memory。"
+  }
+}

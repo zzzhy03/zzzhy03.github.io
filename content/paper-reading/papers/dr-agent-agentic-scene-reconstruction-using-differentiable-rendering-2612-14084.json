@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.14084",
+  "slug": "dr-agent-agentic-scene-reconstruction-using-differentiable-rendering-2612-14084",
+  "collectedAt": "2026-12-10",
+  "title": "Dr.Agent: Agentic Scene Reconstruction Using Differentiable Rendering",
+  "authors": [
+    "Peiyu Xu",
+    "Lifan Wu",
+    "Bowen Xue",
+    "Milos Hasan",
+    "Shuang Zhao"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "Dr.Agent",
+    "scene programs",
+    "differentiable rendering",
+    "agentic inverse graphics"
+  ],
+  "abstract": "Editable and re-renderable reconstructions of real scenes are needed for simulation, augmented reality, and the training of 3D generative models. Such a reconstruction involves two kinds of decisions: (1) discrete structural choices, such as how each object is represented and which material model it uses, and (2) continuous parameters, such as object poses and material parameters. Vision-language agents make the structural choices well, but they can tune continuous parameters only by inspecting rendered images, which is inefficient. Differentiable rendering fits continuous parameters precisely but cannot change the structure, and it requires carefully chosen initializations and hyperparameters. We present Dr.Agent, a reconstruction framework that combines the two techniques with a clear division of labor. Agents write and revise a scene program of shapes, materials, lights, and cameras, while a differentiable path tracer fits its continuous parameters and tells the agents what to revise. The agents also choose the initialization and optimization settings of each fit, rather than relying on per-scene manual tuning. On phone-video indoor tours and public DSLR captures, our reconstructions match held-out photos more closely than those from other methods that produce editable scenes, have the lowest Chamfer distance to the laser scan where one exists, and can be relit and edited like any path-traced scene.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14084v1",
+  "identifiers": {
+    "arxiv": "2612.14084"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14084v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14084v1 的 16 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、6、8。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "Dr.Agent 给视觉设计agent一个清晰分工：agent改写离散scene program，differentiable path tracer拟合连续shape/material/light/camera参数，再把residuals、gradients和bound-hit反馈交回agent决定是否改结构。它能输出可编辑Blender节点式资产并重打光，值得细读工具接口；代价是作者报告每scene约8–12小时、数亿input tokens，且几何仍可能粗糙。",
+    "motivationZh": "系统包含coordinator、geometry/light-camera/material specialists和独立reviewer。结构由agent写成shape/shader programs、显式灯光和camera response，renderer在固定结构上优化连续参数；reviewer检查photo/before/after与validation views后才采纳patch。材质采用OpenPBR或SpongeCake，procedural图案先拟合rectified patch统计再经path tracer调颜色，以免light/albedo混淆。",
+    "methodZh": "Coordinator生成scene inventory与task cards；specialist设结构/initialization并调用fit tools。PSDR-based path tracer给出全光输运gradients，geometry可使用无噪声screen-space primary-edge梯度；反馈标出residual regions和卡在边界的parameters，促使agent扩大参数范围、改程序或切换材质模型。每个patch必须经过reviewer gate，最终导出editable scene。",
+    "methodFlow": [
+      "Photos/video frames → inventory与scene program",
+      "Coordinator分发geometry/material/light-camera task cards",
+      "Specialists调用differentiable fit并读取residual/gradient/template反馈",
+      "必要时改离散结构并重新拟合",
+      "Reviewer验收patch → editable物理场景及重新渲染"
+    ],
+    "experimentsZh": "主文6场景来自RoomTour3D phone tours、Eyeful Tower DSLR及ScanNet++ office；补充另5个ScanNet++场景。baseline Blender-MCP用相同agent与输入预算，比较GS-IR、GenRecon；补充含3DGS、PGSR、Pi3-X等。 作者报告ScanNet++ office held-out19views：PSNR18.98、LPIPS0.260、CD4.18cm；Blender-MCP16.84/0.385/6.80，GenRecon12.45/0.454/4.61。F-score与normal consistency并非最高。（Table 3, p. 6）；作者报告禁用gradient fits使Eyeful kitchen四fit views平均PSNR从20.5降至17.3dB；每scene通常8–12小时、约300M输入tokens（大多cache读）。（Sec. 5.5–6, p. 8） 对照：相同agent的Blender-MCP隔离fit-tool收益；部分对手不输出可编辑物理材质。补充Table6明确3DGS/PGSR的像素指标可更好，Pi3-X几何更好；部分外部方法使用iPhone输入，不能宣称所有比较完全匹配。 消融：移除gradient fit、比较direct-only/full path transport、SpongeCake与半透明sheet，分别支持拟合、间接光和材质模型作用；部分替换未重新拟合，属于表现诊断而非重训公平比较。",
+    "insightZh": "把可微优化从固定预处理/后处理步骤移入agent的结构修订闭环，且扩展到shape、shader、lights、camera的完整scene program。与只拟合pose或shape的agent不同，full path transport让阴影与间接光参与结构/材质解释。",
+    "evidenceZh": "工具返回拟合值、residual maps、gradients与template feedback，agent选择继续优化或修订结构。（Sec. 3, Fig. 3, pp. 3–4; App. E, pp. 13–15）是可审计tool-use feedback loop，不是一次性生成Blender代码。；shape/shader programs可转Blender节点图，geometry/material参数通过程序Jacobian/节点图获得梯度。（Sec. 4.1–4.4, pp. 4–5）连续可微参数和离散结构选择有明确边界。；作者报告held-out照片与laser几何的改善，并明确成本与粗geometry限制。（Table 3, p. 6; Sec. 5.5–6, p. 8; Table 6, p. 12）不是所有representation或geometry指标都最佳。",
+    "whyRelevantZh": "对visual-design agents、procedural 3D/CAD优化和可编辑scene重建均直接相关；可借鉴结构决策与连续优化分工，而非只靠VLM目测调参数。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "scene通常8–12小时与大量cached input tokens，系统昂贵。；agent shape programs经常粗糙且受模型能力限制；生成mesh难编辑/赋可编辑材质。；scene数量有限，工具与专家guide工程量较大，不能直接推成低成本全自动大规模资产生产。；照片相似度与几何/可编辑性需要分别评价；最优mesh Chamfer与最佳渲染质量并不由同一方法占据。；论文承诺release code/data，project page提供scene files描述，不等于完整pipeline代码已公开。"
+  }
+}

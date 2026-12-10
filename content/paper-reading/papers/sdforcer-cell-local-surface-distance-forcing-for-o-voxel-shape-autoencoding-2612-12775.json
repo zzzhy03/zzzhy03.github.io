@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.12775",
+  "slug": "sdforcer-cell-local-surface-distance-forcing-for-o-voxel-shape-autoencoding-2612-12775",
+  "collectedAt": "2026-12-10",
+  "title": "SDForcer: Cell-Local Surface-Distance Forcing for O-Voxel Shape Autoencoding",
+  "authors": [
+    "Shengming Cao",
+    "Jiaming Zhang",
+    "Zhenkai Wang",
+    "Yuchi Ma",
+    "Xinglin Hou"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "shape VAE",
+    "O-Voxel",
+    "unsigned distance",
+    "explicit mesh"
+  ],
+  "abstract": "The reconstruction fidelity of a shape variational autoencoder bounds the geometry available to a downstream 3D generator. Mesh decoders are either field-based, extracting the surface from a scalar field, or field-free, like O-Voxel in TRELLIS.2, which predicts each active cell's mesh attributes directly as a strong practical baseline. Yet nothing in a field-free decoder locates the surface relative to the cell's corners, edges, and dual vertex. Without this local geometric context, direct attribute and rendering losses leave sub-voxel vertex placement under-constrained, especially on occluded interior surfaces, and lack local cues to reject false-positive borderline voxels. We present SDForcer, which introduces corner query features into the O-Voxel decoder via a shared coordinate-conditioned operator on each active cell feature to predict the dual vertex and quad-splitting weight. During training, a linear readout on this operator forms an auxiliary cell-local distance field constrained at the eight corners by unsigned distance magnitudes, which also enter the encoder. Edge-zero and dual-point objectives add targeted supervision at surface crossings and dual vertices. Because these query features remain on the inference path without contouring the field, SDForcer improves geometric reconstruction while keeping mesh extraction field-free for open, non-manifold, and thin shapes. On Toys4k-PBR at resolution 512, under the same training budget and 32-channel latent width as fine-tuned TRELLIS.2, SDForcer lowers all-surface mesh distance by 4.4\\% (lower on 96\\% of shapes) and matches or exceeds it on all six metrics with a calibrated decoding threshold. Gains hold on a harder Sketchfab test set and transfer without retraining from resolution 512 to 1024, lowering mesh distance on both sets by 4.9\\% and 2.1\\% over the fine-tuned baseline (8.4\\% and 14.4\\% over official TRELLIS.2).",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.12775v1",
+  "identifiers": {
+    "arxiv": "2612.12775"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.12775v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.12775v1 的 20 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、2、5、8。数字均为作者报告，未独立复现。代码状态：not-found。 PDF p.1只声明weights/models及项目页https://voxoul.github.io/projects/sdforcer/，未确认公开源代码。",
+    "ideaZh": "SDForcer给O-Voxel shape VAE加入cell-local distance监督，并让corner query features直接预测vertex/split，避免field-free解码丢失子体素几何。作者报告同预算32-channel Toys4k-PBR mesh distance下降4.4%；收益主要在全表面，不能等同所有外观指标大幅提升。",
+    "motivationZh": "3D生成器受shape VAE几何瓶颈限制。方法输入unsigned corner distances，以共享坐标条件算子构造局部field，用corner magnitude、edge crossing与dual-point约束训练，再将corner features链接到连续几何head；离散flags独立预测，mesh assembly不变。",
+    "methodZh": "局部field不被contour且不决定拓扑，其训练过的特征留在推理路径。corner distance只监督绝对值，允许局部符号自由，适配open/non-manifold/thin meshes；预测vertex的field值匹配GT dual-point值时对field stop-gradient。",
+    "methodFlow": [
+      "O-Voxel attributes + unsigned corner distances → sparse VAE",
+      "Cell feature + local coordinates → corner query features",
+      "Anchor distance/crossing/dual-point objectives → geometric feature learning",
+      "Linked vertex/split heads + separate flags → unchanged field-free mesh extraction"
+    ],
+    "experimentsZh": "Toys4k-PBR 473 shapes、Picked-71；512训练直接1024解码；32/64 latent channels；统一evaluator，CD采样从原论文1M改为1.5M。 作者报告同预算32-channel 512下MD下降4.4%，96% shapes更低；64-channel时MD优势扩大到6.4%。（Tables 2,6, PDF pp.5,8）；作者报告Pixal3D+SDForcer在512下LPIPS 0.228对Pixal3D 0.244；1024下IoU略降（92.54对93.08）。（Table 5, PDF p.8） 对照：TRELLIS.2官方/等预算FT、TRELLIS、Dora、Direct3D-S2、TripoSF；数值须使用本evaluator而非直接横比原发表值。 消融：distance input、auxiliary field、linked features依次加入；校准threshold与latent width分别分析；从零训练只到256。",
+    "insightZh": "将隐式局部field作为显式mesh decoder的内部几何脚手架，而非最终表面；等预算ablation区分额外输入、辅助loss和feature linkage。",
+    "evidenceZh": "field不直接参与mesh assembly，corner features仍用于推理。（Sec.3.2–3.3, Eqs.(1)–(6), PDF pp.3–4）保留O-Voxel开放拓扑表示。；局部锚点约束不要求全局inside/outside符号。（Sec.3.4, Figure 3, PDF p.4; Supplement H, PDF pp.13,17）符号自由避免open/thin geometry全局签名失真。；作者报告Toys4k-PBR MD从0.0296降至0.0283（表内缩放单位）。（Table 2, PDF p.5）同latent width与训练预算TRELLIS.2-FT对照。",
+    "whyRelevantZh": "直接改善3D生成中的显式几何decoder，尤其薄结构与隐藏表面；未验证LEGO装配或制造约束。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "field零交叉可能与最终O-Voxel表面冲突；没有把field用于表面构建。；高分辨率模型依赖官方TRELLIS.2微调，从零训练仅验证256。；增益集中在全表面MD/F1，32-channel外表面CD与normal rendering多项接近。；O-Voxel每cell单dual vertex仍限制细于voxel的绳索/浮雕；更好编码不保证制造可用拓扑。；首页给weights/models项目页，未据此假定公开源代码可用。"
+  }
+}

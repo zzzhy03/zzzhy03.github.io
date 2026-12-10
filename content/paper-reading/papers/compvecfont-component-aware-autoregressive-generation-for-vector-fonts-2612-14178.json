@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.14178",
+  "slug": "compvecfont-component-aware-autoregressive-generation-for-vector-fonts-2612-14178",
+  "collectedAt": "2026-12-10",
+  "title": "CompVecFont: Component-aware Autoregressive Generation for Vector Fonts",
+  "authors": [
+    "Hao Yuan",
+    "Cheng Xu",
+    "Xing Chen",
+    "Zhouhui Lian"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "2d-design",
+  "topicIds": [
+    "2d-design"
+  ],
+  "keywords": [
+    "Component-SVG",
+    "raster-vector generation",
+    "semantic components",
+    "editable vector fonts"
+  ],
+  "abstract": "The automatic generation of high-quality vector fonts remains challenging, particularly for Chinese, which contains a large number of structurally complex glyphs. Existing font generation methods mainly fall into two categories: 1) methods that synthesize raster glyph images, and 2) methods that directly generate vector outlines. The former can produce visually pleasing results but cannot provide editable vector glyphs, while the latter often fails to construct complete and correct shapes for complex Chinese characters. One possible reason is that conventional SVG representations describe a glyph as a set of contours without considering the recurring component structures of Chinese characters. In this paper, we propose CompVecFont, a component-aware raster-vector autoregressive framework for high-quality Chinese vector font generation. More specifically, we introduce Component-SVG, a vector representation that organizes a glyph into semantic component instances and their corresponding contours. We also develop an automatic pipeline to convert whole-glyph SVGs into Component-SVGs and construct a large-scale component-structured vector font dataset. Based on this representation, our framework jointly models component image tokens and Component-SVG tokens. The image tokens provide dense visual information for learning glyph appearance from content and style conditions, while the Component-SVG tokens preserve component structures, contour geometry, and editability. Both qualitative and quantitative experiments have been conducted to demonstrate that our method achieves competitive results compared with existing raster and vector font generation methods. Furthermore, it can directly generate complete and editable Component-SVG glyphs, providing a practical solution for large-scale Chinese vector font generation.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14178v1",
+  "identifiers": {
+    "arxiv": "2612.14178"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14178v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/yh7383/CompVecFont"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14178v1 的 26 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、7、26。数字均为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "CompVecFont 的重点不是把字画得更像，而是把会跨组件融合的轮廓拆成带语义归属的 Component-SVG，再以 component-colored image tokens 引导自回归矢量生成。组件分解、边界补全、raster consistency过滤与确定性序列化对一般结构化2D设计有参考价值；几乎100%可渲染并不保证拓扑正确，组件ID准确率仍低于纯vector版本。",
+    "motivationZh": "论文从人工component skeleton构建seed masks，训练component mask predictor，再用mask-guided contour assignment、未分配segment平滑传播及有向边界补全将whole-glyph SVG转成约六百万Component-SVG。Janus-Pro-1B依次生成组件彩色图像tokens和component vectors，把dense appearance guidance与可编辑轮廓结合。评估覆盖unseen fonts和unseen characters，并另外检查OCR、component IDs/count、SVG validity及anchor geometry。",
+    "methodZh": "每个组件实例包含category ID及closed contours；跨组件轮廓先按内侧samples归属分割，再根据endpoint distance和direction连接成闭合曲线。训练数据同时过滤component labels、空间先验log-likelihood与原glyph raster差异。coordinates量化为0–511专用tokens，轮廓起点/顺序与组件书写顺序固定；content/style ViTs提供条件，模型先生成component-colored raster tokens，再生成SVG tokens。",
+    "methodFlow": [
+      "人工component skeletons → seed Component-SVG/masks",
+      "YOLO26 masks + directed contour decomposition/completion",
+      "组件先验与raster consistency过滤六百万训练glyphs",
+      "Content/style条件 → component-colored image tokens",
+      "自回归生成语义组件ID及可编辑closed SVG contours"
+    ],
+    "experimentsZh": "SFSC为1294字体×6763字符；UFSC为12 unseen fonts，UFUC为4 unseen fonts和12640 unseen chars。约六百万有效Component-SVG；统一511×511 raster评价，inference采样10 style glyphs。 作者报告UFSC FID9.210、LPIPS0.378、SSIM0.651；UFUC FID5.678。UFSC向量化FontDiffuser FID40.275、VecFontLLM18.865；并非所有raster指标均最佳。（Table 1, p. 7）；作者报告完整模型component ID/count accuracy为0.9375/0.9449，valid SVG0.9999；vector-only分别0.9576/0.9620/0.9966。6763类OCR accuracy99.39%，PaddleOCR-VL74.90%。（Tables 3–4, p. 7） 对照：包括MX-Font、CG-GAN、NTF、GAR-Font、FontDiffuser、VTracer后处理、Qwen3.5与VecFontLLM。CVFont因需775目标字体字符而不混入10-reference主对比，补充另给独立协议。 消融：匹配font-character pairs比较whole-glyph/component SVG及无图像/黑白/组件彩色tokens；但不同variant初始化来自不同progressive stages，不能归因成完全隔离的单因素因果实验。补充anchor metrics说明更少commands不等于更低编辑成本。",
+    "insightZh": "将语义组件作为vector ownership边界，减少whole-glyph跨组件轮廓造成的自回归continuation歧义；贡献包含数据构造和representation，不只是字体专用style transfer。迁移到一般2D需重新定义组件语义和分解先验，本文未验证。",
+    "evidenceZh": "Component-SVG可以产生新contours：跨组件outline需要split并补齐边界，不能仅重新分组原paths。（Fig. 2, p. 3; Fig. 3, p. 4; App. B, pp. 10–13）明确结构化可编辑表示的来源和自动构造算法。；彩色组件raster tokens而非普通黑白glyph tokens与Component-SVG联合最有利。（Table 2, p. 7; App. G.8, p. 19）黑白指导可能模糊连接组件身份，结构一致性不能从像素相似度推出。；矢量输出达到较高可渲染率，但component IDs/count与topology仍存在错误。（Tables 3–4, p. 7; App. G.8–H, p. 19; Fig. S15, p. 26）valid SVG仅可parse/render，不等于结构正确。",
+    "whyRelevantZh": "组件归属、轮廓补全、确定性vector tokenization和raster/vector一致性约束直接关联可编辑SVG及结构化2D表示；可作为Embroidery表示设计的参考，但未验证针迹约束。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "低contrast或混色的image tokens可把错误传给vector，仍会缺contours或产生局部错误几何。；极复杂字符的可靠分解样本少，结构复杂时收益减弱。；Valid SVG不保证正确topology或component boundaries。；general structured-2D迁移尚未实测；中文component语义和空间先验是重要专用条件。；多数主评价在raster空间，不能用FID/OCR替代可编辑性或拓扑正确性测试。"
+  }
+}

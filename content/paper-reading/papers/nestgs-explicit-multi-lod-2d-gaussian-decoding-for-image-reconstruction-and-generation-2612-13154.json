@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.13154",
+  "slug": "nestgs-explicit-multi-lod-2d-gaussian-decoding-for-image-reconstruction-and-generation-2612-13154",
+  "collectedAt": "2026-12-10",
+  "title": "NestGS: Explicit Multi-LoD 2D Gaussian Decoding for Image Reconstruction and Generation",
+  "authors": [
+    "Pang Ko",
+    "Renzhang Chen",
+    "Cong Lin",
+    "Xiaoxiang Liu"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "2d-design",
+  "topicIds": [
+    "2d-design",
+    "image-generation"
+  ],
+  "keywords": [
+    "2D Gaussians",
+    "explicit decoding",
+    "moment merge",
+    "coverage",
+    "LoD",
+    "ROI"
+  ],
+  "abstract": "Current latent image generators end in a pixel decoder that outputs every sample as a single fixed raster grid. We ask whether this decoder can instead yield an explicit, editable representation while keeping the standard latent interface intact. We present NestGS, which innovatively redesigns the decoding process as a drop-in replacement for the pixel decoder: a lightweight network maps a latent to the parameters of RGB 2D Gaussians, and an analytic rasterizer renders them as a nested multi-level-of-detail (LoD) hierarchy. Decoding straight to explicit primitives is not trivial: adversarial training opens black pinholes, dropping primitives tears holes at coarse budgets, and coarse and fine levels compete during training. NestGS answers these failures with three corresponding designs: (1) coverage-safe normalized splatting, (2) a closed-form nested Gaussian merge tree, and (3) coarse-to-fine progressive supervision. We test NestGS rigorously against state-of-the-art methods. In both reconstruction and generation, NestGS performs comparably, reaching 27.27 dB PSNR and 1.73 FID-50K, while it significantly lowers decoding cost and memory use. As an advantageous by-product of its explicit nature, NestGS gives downstream tasks more room for manipulation: every sample can be re-budgeted, refocused, and transformed without decoding again.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.13154v1",
+  "identifiers": {
+    "arxiv": "2612.13154"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.13154v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.13154v1 的 19 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、7、8。数字均为作者报告，未独立复现。代码状态：not-found。 已读exact-v1主文与supplement，未找到可确认的本方法public code URL。",
+    "ideaZh": "NestGS把标准latent直接解码为RGB 2D Gaussian，再用守恒moment的merge tree提供LoD、ROI重分配与解析仿射操作。作者报告同LightningDiT-XL latent下0.73ms decoder、FID1.73；但像素decoder为FID1.28，等尺寸像素对照为1.43。值得深读coverage与多层训练设计；decoder加速不能当端到端生成加速，局部语义编辑仍未验证。",
+    "motivationZh": "像素decoder把生成结果锁在单个raster，现有Gaussian tokenizer通常仍需像素CNN。NestGS用轻量GPMM直接预测16k RGB椭圆，解决GAN pinholes、删primitive产生holes及coarse/fine训练竞争。一次解码后的树可按预算/ROI切割并解析变换；它提供显式可操作表示，但不等于恢复语义部件或具备任意局部编辑能力。",
+    "methodZh": "16×16×32 latent经10.14M GPMM预测128²叶Gaussian的中心、covariance、RGB与amplitude。FP32按实际coverage归一化，配合±3px中心约束、最小scale、aspect bound与coverage floor缓解暗孔。每2×2 sibling按积分mass加权合并均值/颜色，并以parallel-axis项合并covariance，递归得到16k/4k/1k/256树。多层重建、coverage、LPIPS和叶DINO/GAN监督由coarse-heavy逐步退火。固定prior可只训练drop-in decoder；解码后以descendant color variance/ROI权重切树，仿射操作直接作用μ和Σ。",
+    "methodFlow": [
+      "标准latent→GPMM预测16k有界RGB Gaussian",
+      "按实际coverage归一化splat并施加coverage floor",
+      "2×2守恒mass、mean和spread合并为四层树",
+      "coarse-to-fine监督兼顾叶细节与合并层一致性",
+      "冻结latent prior采样→一次decode获得整树",
+      "按LoD/ROI切割，或解析变换μ、Σ→再rasterize"
+    ],
+    "experimentsZh": "ImageNet-1K 256²的50k reconstruction/sample评估，AFHQ/Imagenette固定43.1M SiT对照与2×3seeds；Base AE200k steps、drop-in100k；同VA-VAE encoder和同尺寸pixel CNN分离接口因素；A800统一测时。 作者报告Base PSNR27.27、rFID1.17；VA-VAE26.32/rFID0.29，GPSToken-L256 PSNR29.60；不能仅按PSNR宣称整体更优。（Table1, p.5）；作者报告XL固定latents的NestGS FID1.73，8k自适应FID3.40；同尺寸pixel为1.43，完整VA-VAE为1.28。（Table2, p.7）；作者报告B=32 Base decoder较VA-VAE快5.64倍、decoder peak VRAM低4.61倍；同尺寸pixel vs drop-in仅1.74倍；B=1 adaptive 8k约6.15–6.22ms。（AppendixB Table7 p.13; AppendixD Table11 p.15）；作者报告保护措施把GAN pinholes降低8.1倍但损失约1.0 rFID；progressive改善叶rFID却提高coarse LPIPS。（Table5, Sec.4.5, p.8） 对照：十个公开checkpoints/八类tokenizer统一重评；有同encoder、同尺寸pixel控制及post-hoc 2DGS fit，两阶段与single-stage在AFHQ同static setting基本持平。部分literature FID使用不同采样，需按组比较。 消融：覆盖三措施逐加、去DINO、去merge spread、leaf-only/static/progressive；表15部分run为resumed且σmin不同，不能把所有行当完全同起点；held-out VGG/DINOv2补充暴露训练metric对齐效应。",
+    "insightZh": "主要贡献是标准生成latent与直接RGB Gaussian输出的接口，以及coverage/merge/training recipe的组合；moment-conserving mixture reduction是已有数学。等尺寸像素decoder对照能部分分离表示代价，显式树提供后处理能力而非新的semantic design prior。",
+    "evidenceZh": "GPMM直接预测9参数RGB primitives；actual-coverage normalization、有界几何和coverage loss对应pinholes，merge tree按积分moment合并。（Secs.3.1–3.2, Eqs.1–2, Figs.3–5, pp.3–4）无需末端像素CNN；合并守恒的是Gaussian mixture moment，不是原像素逐点相等。；解码后树可ROI重分配和解析仿射变换，prior与sampler保持不变的drop-in设置只训练decoder。（Secs.3.3–3.4, Eqs.3–5, Algorithm1, pp.4–5）leaf centers仍锚定规则网格，空间自适应主要来自后切树。；作者报告同XL latents下VA-VAE/同尺寸pixel/NestGS FID分别1.28/1.43/1.73，decode分别4.91/1.27/0.73ms。（Table2, p.7; AppendixB Table7, p.13）A800 B=32，仅decode+render；不能外推完整diffusion pipeline加速。；作者报告Tree cuts抑制删叶黑孔，但ROI LPIPS优势依赖backbone，VGG指标仍由pixel crop领先。（Table4 p.7; AppendixD Tables10–12 pp.15–16）训练使用AlexNet LPIPS；held-out VGG与SSIM结果需并读。",
+    "whyRelevantZh": "直接推进explicit 2D Gaussian representation与sampleable latent，coverage保护、moment merge和多层预算控制对structured 2D设计有清楚的方法价值；对Embroidery的迁移仍属待测推断，不额外归类为刺绣论文。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "细文字、远处脸比pixel decoder软；ImageNet训练单seed。；固定128² leaf lattice对应256²原生图像，更高原生分辨率和localized primitive editing仍开放。；B=1 adaptive cut仍约6ms；one-shot生成中prior耗时占主导。；解析可逆仿射保持自身表示，但不是忠实恢复未知高频；一次变换并未胜过高质量pixel resampling。；primitive不具备part/stitch语义，迁移到结构化刺绣或局部编辑尚需验证。；decoder VRAM与latency收益不能等同端到端训练/生成成本同比减少。"
+  }
+}

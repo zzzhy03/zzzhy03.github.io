@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.14925",
+  "slug": "diffsched-closed-loop-semantic-computation-scheduling-for-efficient-compositional-text-to-image-generation-2612-14925",
+  "collectedAt": "2026-12-10",
+  "title": "DIFFSCHED: Closed-Loop Semantic Computation Scheduling for Efficient Compositional Text-to-Image Generation",
+  "authors": [
+    "Hongze Liu",
+    "Zhiyuan Zhang",
+    "Yan Wu",
+    "Mengru Wang",
+    "Jiong Lou",
+    "Chentao Wu",
+    "Jie Li"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "image-generation"
+  ],
+  "keywords": [
+    "design agents",
+    "adaptive computation",
+    "semantic review",
+    "regional diffusion",
+    "value of information"
+  ],
+  "abstract": "Text-to-image diffusion models still struggle with prompts that combine multiple objects, attributes, counts, and relations. Regional control can improve compositional accuracy, but fixed schedules may waste computation on resolved requirements while providing insufficient intervention for difficult ones. We propose , a closed-loop scheduling framework that adapts regional computation and semantic review during generation. Before sampling, role-specialized agents decompose the prompt into objects, relations, spatial regions, and an initial generation plan. During sampling, a lightweight trigger tracks the magnitude and recent trend of disagreement between regional and global denoising predictions. At eligible checkpoints, a low trigger score stops the current regional interventions without invoking semantic review; otherwise, a Review Agent diagnoses unresolved requirements and the Scheduler updates the next intervention interval. The residual guides execution rather than certifying semantic correctness, while high-risk requirements retain mandatory checks. On GenEval~2 and T2I-CompBench++, achieves a better quality--computation trade-off than fixed scheduling heuristics, using approximately 42--56% fewer denoiser evaluations while improving compositional scores. These results show that selectively allocating regional computation and semantic feedback can improve compositional generation without uniformly increasing inference cost.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14925v1",
+  "identifiers": {
+    "arxiv": "2612.14925"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14925v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14925v1 的 35 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、8、27、33。数字均为作者报告，未独立复现。代码状态：promised。 PDF p.2给anonymous.4open.science/r/DIFFSCHED-E1BB/作为source，但本次未成功访问/确认实际公开代码，故不提供Code link。",
+    "ideaZh": "DIFFSCHED 将“继续区域denoising”和“值得调用语义review吗”分别调度：便宜的regional/global residual只决定停止旧干预，VLM再诊断尚未满足的要求。作者在50-prompt受控子集报告37.52 NFE、AM53.11；总耗时42.73s而diffusion只6.07s，适合借鉴agent控制接口，不能宣传普适加速或语义正确保证。",
+    "motivationZh": "在不改generator权重的前提下，role-specific agents把复杂prompt变成requirements、关系组、soft masks和初始短期计划；随后用执行信号筛选语义观察，并按pass/uncertain/fail更新下一interval。正文与附录表明证据是小子集、mixed类别结果和显著controller成本。",
+    "methodZh": "全局与活动regional branches共享当前latent，masked fusion额外prediction；按support归一化的prediction residual及其正向变化形成gate score，避免用control strength机械压低信号。低score停止当前regional续算并跳过review，mandatory检查不受gate影响；其余checkpoint解码clean-latent preview，Reviewer诊断requirements，Scheduler再决定延长、增强、改区域/动作或rollback。理论只在diminishing-return与有效upper-calibration等条件下成立。",
+    "methodFlow": [
+      "Role-specific agents提取对象、关系、risk与可观察阶段",
+      "构建semantic groups、soft spatial masks和下一interval计划",
+      "执行global及active regional branches并复用prediction计算residual",
+      "低residual停止当前干预；mandatory或高score调用preview review",
+      "Reviewer给出pass/uncertain/fail，Scheduler仅更新下一interval动作"
+    ],
+    "experimentsZh": "主受控研究为冻结50条GenEval2 prompts、seed42、SDXL20global steps；CompBench++每类别5条official prompts×3paired seeds，即每方法每类别15图。RTX PRO6000，分别记NFE、diffusion CUDA time、reviews/tokens和prompt-to-image E2E。 作者报告Region-Size64.44NFE/AM51.830，DIFFSCHED37.52/53.106；Visual-Complexity85.38/52.629。（Table5, PDF p.33）；作者报告w/oTrigger reviews2.98/E2E60.23s，full1.40/42.73s；diffusion分别6.79/6.07s。（Tables1–2, PDF p.8）；作者报告CompBench++ numeracy0.667低于uniform regional0.700，complex0.326高于0.317。（Table6, PDF p.34） 对照：直接可比是共享setting的internal schedulers；external methods的runtime只供context。Uniform Regional是MCCD-style proxy而非external MCCD重跑；跨backbone SD3.5仅展示两个qualitative例子。 消融：planning/review/trigger拆分、region-size/visual-complexity/static-semantic、semantic backbone和threshold sensitivity；各变体自然花费不同compute，非等预算因果对照。",
+    "insightZh": "相对固定region-size/complexity调度，贡献是联合调度regional computation与semantic observation，并明确execution residual不等于correctness；理论边界依条件校准，非实际系统无条件最优。",
+    "evidenceZh": "residual不含fusion weight，低值只支持停止当前动作而不认证语义完成。（Sec.3.2, Eqs.6–7, PDF p.5）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；Reviewer仅诊断，Scheduler控制下一interval并可rollback；preview不重编码替代原latent。（Secs.3.3–3.4, PDF pp.5–6）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者报告50-prompt SDXL固定设置中NFE37.52、GM10.708/AM53.106。（Table5, App.D.3, PDF p.33）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；calibration fitting不自动提供pointwise或adaptive-trajectory coverage。（App.B.9, PDF p.27）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。",
+    "whyRelevantZh": "直接命中visual design agents：结构化requirements、低成本execution信号与昂贵visual review分工可用于设计循环中的预算分配。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Abstract明确CompBench类别结果mixed且controller E2E overhead substantial。；App.B.9承认envelope fitting不自动提供未来state或adaptive trajectory保证，数值utility/cost等需另行固定与验证。；Discovery abstract声称广泛改善和42–56%较少NFE；exactPDF摘要已改为controlled子集和mixed结果，本记录以PDF为准。；同一PDF叙述有不一致：p.8称E2E下降40%，但Table2的60.23→42.73约29%；仅引用原表实数，不复述未统一百分比。；匿名source链接本次未能访问并确认代码；无长期用户设计任务验证。"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.14469",
+  "slug": "navicraft-scaling-generalizable-3d-scene-editing-in-native-3d-latent-space-2612-14469",
+  "collectedAt": "2026-12-10",
+  "title": "NaviCraft: Scaling Generalizable 3D Scene Editing in Native 3D Latent Space",
+  "authors": [
+    "Yecong Wan",
+    "Fan Li",
+    "Mingwen Shao",
+    "Wangmeng Zuo"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "native3Dlatent",
+    "scene editing",
+    "GaussianVAE",
+    "semanticdistillation",
+    "flowmatching"
+  ],
+  "abstract": "In this work, we propose \\textbf{NaviCraft}, a generalizable 3D scene editing framework that performs direct scene manipulation in the native 3D latent space. In contrast to existing approaches that typically rely on images or videos as intermediate representations, making it inherently difficult to preserve consistency across viewpoints, NaviCraft operates directly on the underlying 3D representation, enabling more coherent editing with improved instruction fidelity and geometric consistency. In particular, we introduce NaviVAE, a dedicated variational autoencoder that consolidates arbitrary unposed views into a compact native 3D latent representation, further enriched by semantic feature distillation to facilitate subsequent generative modeling. Building upon this representation, NaviCraft adapts a pre-trained diffusion transformer through dedicated mapping modules and flow matching to directly perform text-guided 3D scene editing in the native 3D latent space. We further devise a progressive four-stage training strategy that successively aligns textual semantics with native 3D representations, enables text-guided native 3D manipulation, and refines editing capabilities through reinforcement learning. To facilitate this paradigm, we construct NaviEdit-1M, a large-scale dataset comprising 1M high-quality cross-view-consistent editing samples, along with NaviEdit-Bench for benchmarking scalable 3D editing models. Extensive experiments substantiate the superiority of NaviCraft, demonstrating its effectiveness in achieving precise edits, strong cross-view consistency, and generalization across diverse scenes.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14469v1",
+  "identifiers": {
+    "arxiv": "2612.14469"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14469v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14469v1 的 11 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、5、7、8。数字均为作者报告，未独立复现。代码状态：not-found。 PDF给project page，未确认实际publicimplementation；不提供Code link。",
+    "ideaZh": "NaviCraft 先把多视图汇成可直接解码Gaussians的统一3D latent，再在latent内执行文字编辑，避免每view独立编辑后再融合。作者报告自建200scene benchmark的IF7.40、PRL0.124；核心价值是representation/editor联训接口，但数据和评价都依赖2Dteacher，尚缺独立benchmark、RL阶段消融及交互耗时证据。",
+    "motivationZh": "NaviVAE以learnable query tokens聚合未标定views并解码显式3DGS，额外renderDINOv2特征注入semantics。FLUX2-Klein9B通过Gaussian/Text Mappers适配这组latents，以四阶段训练支持generation+editing。NaviEdit1M来自单view2Dedit→重建object→3Dcomposition→consistentviews，同时提供额外200k单viewglobaledits。",
+    "methodZh": "VGGT visualfeatures经cross/self-attention汇入2048learnable tokens并压到32维VAE posterior；每token解码64个14维Gaussian attributes，renderingMSE/LPIPS+KL+DINOv2 featuredistillation联合训练。Editor把source/noisytarget latents经GaussianMapper、instruction经textmapper进入DiT，flowmatching预测target；mapperadaptation→text3Dalignment→jointgenerationediting→EditScore multi-view reward的FlowGRPO。",
+    "methodFlow": [
+      "将1–16 unposedviews聚合成2048×32统一scene latent",
+      "NaviVAE解码131072Gaussians并用renderedDINO语义监督",
+      "通过Text/GaussianMappers把source与noisytarget latent输入DiT",
+      "依次训练mapper、modalityalignment、generation+editing和rewardrefinement",
+      "直接解码edited3DGS，不生成中间editedview再重建"
+    ],
+    "experimentsZh": "DL3DV/RealEstate10K训练NaviVAE（16A100、两阶段各100ksteps）；editor64GPUs、FLUX2-Klein9B、10k/30k/30k/2ksteps，RL8rollouts。自建NaviEdit-Bench200training-disjointscenes、manualinstructions，GPT6-based IF/VS、PRL及humanrating。 作者报告NaviEditBench平均IF7.40/VS6.30/PRL0.124，Omni3DEdit-FT5.94/5.50/0.281。（Table1, PDF p.7）；作者报告human1–10平均9.3，对照Omni3DEdit-FT7.2；主文未展开rater数量与协议。（Table1, PDF p.7）；作者报告去semantic supervision后IF6.92/VS6.11/PRL0.142。（Table3, PDF p.8） 对照：覆盖多类3D编辑和2Dedit→reconstruct，并给Omni3DEdit同数据FT；但大部分baseline训练和teacher条件不同，metric由自建benchmark和生成式judge驱动。 消融：比较NaviVAE与multi-viewVAE、3DRAE/3D-URAE/GAE及去semanticdistillation；未见四训练阶段/FlowGRPO独立去除或同compute数据规模消融。",
+    "insightZh": "把可直接解码显式scene的native latent、spatial semanticdistillation和编辑数据规模连接；相对multi-viewVAE的对照支持统一latent，但不能仅以native命名保证所有3D几何正确。",
+    "evidenceZh": "NaviVAE跨视图聚合后直接解码N×M Gaussians，DINO特征经同一geometry render监督。（Fig.3, Sec.3.1, PDF pp.3–4）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；FLUX2-Klein经mappers与flowmatching适配，四阶段最终以EditScore多viewreward做FlowGRPO。（Fig.4, Sec.3.2, PDF pp.5–6）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；1M multi-viewpairs由单图edit、AnySplat/SAM3D reconstruction和3Dcomposition建立，另有200k单viewglobal。（Fig.5, Sec.3.3, PDF p.6）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者报告native+semantic IF7.40/PRL0.124优于multi-viewVAE6.24/0.325。（Table3, PDF p.8）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。",
+    "whyRelevantZh": "直接命中3D scene generation/editing：把可编辑native representation与跨viewsemanticfeedback结合，是从图像编辑走向统一3D内容操作的重要接口设计。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "主PDF未给独立limitations节、完整humanprotocol或端到端推理耗时，不能据此声称实时或易复现。；dataset继承2Deditor、SAM3D与AnySplat误差，cross-view渲染一致不等于正确拓扑或真实可制造geometry。；globaledit只单view监督，复杂自由场景和大范围视角泛化仍需独立验证；supplementary未随11页主PDF提供。"
+  }
+}

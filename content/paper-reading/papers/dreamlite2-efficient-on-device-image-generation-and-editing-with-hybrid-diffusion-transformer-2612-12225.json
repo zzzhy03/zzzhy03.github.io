@@ -1,0 +1,74 @@
+{
+  "id": "arxiv:2612.12225",
+  "slug": "dreamlite2-efficient-on-device-image-generation-and-editing-with-hybrid-diffusion-transformer-2612-12225",
+  "collectedAt": "2026-12-10",
+  "title": "DreamLite2: Efficient On-Device Image Generation and Editing with Hybrid Diffusion Transformer",
+  "authors": [
+    "Haoxiang Rao",
+    "Kailai Feng",
+    "Yuxiang Wei",
+    "Bo Chen",
+    "Yang Pan",
+    "Wei Zhou",
+    "Chun Liu",
+    "Xiaoming Li",
+    "Fang Zhao",
+    "Caifeng Shan",
+    "Jagmohan Chauhan",
+    "Yuan Gao",
+    "Daniel K. Du"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v2",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "image-generation",
+  "topicIds": [
+    "image-generation"
+  ],
+  "keywords": [
+    "mobile generation",
+    "multi-image editing",
+    "hybrid DiT",
+    "on-policy distillation",
+    "task-routed experts"
+  ],
+  "abstract": "Despite recent progress in on-device image generation, supporting diverse generation and editing tasks while maintaining high visual quality remains challenging. We introduce DreamLite2, a compact Diffusion Transformer (DiT) that unifies text-to-image generation with instruction-guided single- and multi-image editing on mobile devices. DreamLite2 features a 0.39B-parameter hybrid DiT backbone that combines linear and full attention to balance computational efficiency and visual modeling capacity. A lightweight module further downsamples VAE latents to reduce per-step computation, yielding an overall spatial downsampling factor of $32\\times$ relative to the input image. For training, we first adopt progressive omni pretraining followed by supervised fine-tuning to establish complementary generation and editing capabilities. Task-specific post-training then refines a generation expert through on-policy distillation (OPD) from a strong server-side teacher and an editing expert through reinforcement learning. Their complementary capabilities are consolidated into a unified compact model through task-routed multi-teacher OPD. Finally, a two-stage step-distillation pipeline enables four-step, $1024 \\times 1024$ image generation and editing in under 3 seconds on an iPhone 17 Pro. Experiments show that DreamLite2 outperforms existing on-device models, delivering high-quality, versatile image generation and editing under mobile resource constraints.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.12225v2",
+  "identifiers": {
+    "arxiv": "2612.12225"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.12225v2"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.12225v2 的 24 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、5、11、17、18。数字均为作者报告，未独立复现。代码状态：not-found。 PDF给出project page，未确认本篇公开实现；不把引用的FLUX/TAEF2代码当作DreamLite2 Code。",
+    "ideaZh": "DreamLite2 的价值是0.39B denoiser同时支持手机端生成和多图编辑：hybrid attention与32×视觉压缩控制每步成本，再把generation OPD和editing RL专家合并。作者报告iPhone17Pro的1024² T2I为1.926s、单图编辑2.782s；“三秒内”不适用于多引用，四图编辑5.333s且Android可达44.975s。",
+    "motivationZh": "模型把tiny autoencoder、Qwen3.5-0.8B text encoder和compact hybrid DiT组合，渐进多任务预训练后按任务分别优化专家，再以task-routed OPD与two-stage step distillation得到四步mobile版本。跨八个generation/editing benchmark具竞争性，但portrait/local editing是当前重点，长文本渲染仍差。",
+    "methodZh": "TAEF2将图像降8×，ConvNeXt downsample wing再降4×，target/ref tokens按source-aware3D-RoPE打包；20个blocks用2full–16linear–2full attention，text用独立cross-attention。Generation expert在student轨迹中匹配server teacher velocity，加入FM/VGG约束；editing expert用EditReward ReFL优化，task-routed multi-teacher OPD合并，再用OPD step distillation→DMD2达到四步。",
+    "methodFlow": [
+      "TAEF2编码target及最多四张reference，ConvNeXt wing再压缩",
+      "按source-aware3D-RoPE拼接视觉tokens并混合full/linear attention",
+      "渐进联合generation和editing预训练/SFT",
+      "分别训练generation OPD与editing reward experts后蒸馏合并",
+      "20步→4步OPD初始化，再DMD2 refinement并混合精度部署"
+    ],
+    "experimentsZh": "八个生成与编辑benchmarks；mobile指标是四步版本。部署在iPhone17Pro与Xiaomi15Pro，端到端排除load/compile/warmup/file writing，warmup后3次测量；模型0.39B指denoiser，不含0.8B text encoder。 作者报告mobile GenEval0.72、GEdit7.26、MoI0.70；20-step基础版分别0.75/7.40/0.72。（Table1, PDF p.11）；作者报告iPhone17Pro T2I1.926s/1791MiB，单ref editing2.782s/2458MiB。（Table6, PDF p.17）；作者报告四ref iPhone5.333s、Android44.975s，不能把abstract三秒结论扩展到全部任务。（Table6, PDF p.17） 对照：比较server、lightweight与on-device模型，但各自默认resolution不一致（512/768/1024/2048）；MoI含task coverage，缺任务方法分数受影响。Looped-DiT generation指标更高但延迟更长。 消融：架构、VAE、OPD FM/VGG、teacher query steps、RL vs OPD、two-stage step distillation及部署precision均有对照；two-stage提高T2I细节但editing指标并非全部优于OPD-only。",
+    "insightZh": "不是单一新diffusion理论，而是为多图手机编辑设计的hybrid架构、分任务post-training及能力合并；消融显示同一种RL/OPD并不同时最优于generation和editing。",
+    "evidenceZh": "32×最终空间压缩及2full–16linear–2full布局降低多图sequence成本。（Fig.2, Sec.4.1, PDF pp.5–6）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；两类expert分别采用OPD与ReFL，再task-routed OPD合并；step distillation后DMD2。（Secs.4.2–4.3, PDF pp.7–9）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者报告mobile1024²单图2.782s而四引用5.333s；Android四引用44.975s。（Table6, PDF p.17）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者明确长phrase、多文本区域与stylized typography易缺字替字。（Sec.6, Fig.11b, PDF pp.17–18）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。",
+    "whyRelevantZh": "重要紧凑生成/编辑模型报告，可参考task-specialized能力合并与多reference tokenpacking；对结构化2D/刺绣没有直接输出验证。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "长句、多区域、复杂字体渲染有缺字、替字和畸形字符。；当前重点是portrait与local editing；Android多图latency随reference数显著增加。；0.39B只是denoiser参数，整体部署含text encoder与VAE；三秒结果排除load/compile且为少量warm runs。；不同OS的peak memory定义不同（physical footprint vs PSS），不宜直接横向比较。"
+  }
+}

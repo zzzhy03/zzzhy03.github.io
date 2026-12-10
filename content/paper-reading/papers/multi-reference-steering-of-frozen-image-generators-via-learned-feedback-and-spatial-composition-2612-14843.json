@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.14843",
+  "slug": "multi-reference-steering-of-frozen-image-generators-via-learned-feedback-and-spatial-composition-2612-14843",
+  "collectedAt": "2026-12-10",
+  "title": "Multi-Reference Steering of Frozen Image Generators via Learned Feedback and Spatial Composition",
+  "authors": [
+    "Mahdi Safari",
+    "Mostafa Shamsi",
+    "Zahed Rahmati"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.LG"
+  ],
+  "primaryTopicId": "image-generation",
+  "topicIds": [
+    "image-generation"
+  ],
+  "keywords": [
+    "reference steering",
+    "flow matching",
+    "graph feedback",
+    "spatial composition",
+    "evidence boundary"
+  ],
+  "abstract": "Reference photos let a user say exactly which objects should appear in a generated image, yet generators given several photos often drop an object or replace it with a generic look-alike. We steer a frozen flow-matching generator with the differences between its own predictions with and without each photo, and build two methods on this idea. Learned feedback uses a recurrent graph to strengthen often-missed photos early and respond to individual previews. Without layout instructions, a blind reviewer found all four training photos matched on 13/20 new seeds versus 2/20 without steering. The controller raises the mean match score of the worst-reproduced photo from 0.51 to 0.74. Across 29 requests, restarting low-scoring runs at step 20 raised human-rated successes from 19 to 27; early stopping would add 23% to the controller's backbone calls. Single-photo composition needs no training: no query sees multiple photos, subtracting two predictions with the same text isolates each photo's effect, and spatial masks place each effect in one scene. In a blind human evaluation it succeeds in seven of eight cases, against none for a published layout-aware composition method; on sixteen new photos it matches the unmodified model and always keeps the requested scene. With a short layout instruction, the unmodified model scores 0.931 and both methods 0.935, so learned feedback helps most without a layout. Our analysis writes the velocity of learned feedback exactly as the photos' separate effects plus a joint remainder and bounds how each correction spreads.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14843v1",
+  "identifiers": {
+    "arxiv": "2612.14843"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14843v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14843v1 的 78 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、18、23、24。数字均为作者报告，未独立复现。代码状态：not-found。 PDF p.24明确代码仅可向corresponding author reasonable request，不是public code。",
+    "ideaZh": "这项工作用冻结生成器“有/无某张reference”的velocity差分作为可控动作，再比较learned graph feedback与按box路由的单reference组合。最值得记住的是证据边界：作者报告无layout时四对象成功2/20→13/20，但加一句layout后native已达0.931，对比feedback0.935；收益主要来自特定遗漏模式且多花6–9倍raw calls。",
+    "motivationZh": "在FLUX.2-klein-base-4B的50步shared latent上，StudyI学recurrent graph权重修正joint prediction，StudyII不做joint query而将每张照片的条件差分按空间分配。正文、实现附录、逐seed统计和所有输出展示支持小规模proof-of-concept；未建立跨场景广泛泛化或adaptive feedback优于固定均值schedule。",
+    "methodZh": "同一latent/noise/text下计算joint J、no-reference E、single-reference Qi，graph读取DINOv2 identity-aware preview score、field统计和GRU记忆，输出ai/bi组合Qi−E与Qi−J；经权重范数、correction大小和累计budget约束后更新Euler。Graph通过少量recorded trajectories的response model训练，不反传generator。StudyII同text成对减法去掉prompt差异，attention box和spatial masks路由field，并在共享background保留所有reference影响。",
+    "methodFlow": [
+      "冻结FLUX并在同一状态计算joint/no-reference/single-reference velocities",
+      "从preview匹配分数、field统计与记忆预测逐reference weights",
+      "限制correction再沿一个shared latent更新；低分可step20重启",
+      "可选training-free路径：每次query仅一张reference",
+      "将同text条件差分按box与shared background合成"
+    ],
+    "experimentsZh": "StudyI一个scene和四张reference训练，20个新seeds评估，另9个followup；StudyII四scene×两seed和16新photos的8cases。768²/50steps/CFG4，独立单人盲评；额外comparisons含native、RelDef、scalar、per-photoMLP、regional fusion与LAMIC。 作者报告无layout四对象盲评成功native2/20、feedback13/20；最弱匹配0.5076/0.7431。（Sec.7.2, Table4, PDF pp.17–18）；作者报告layout instruction将native升到0.9313，feedback0.9352；raw calls100/600/900。（Table9, PDF p.24）；作者报告16新photos测试success ours7/8、native7/8、regional1/8；same-model生成时间397.0/91.5/222.8s。（Tables7–8, PDF p.23） 对照：同FLUX2比较paired scene/seed较强；LAMIC则FLUX1-Kontext12B、resolution/steps/precision不同，不能把7/8 vs0/8简单归因算法。单人盲评和训练reference复用限制外推。 消融：scalar/MLP/RelDef/Hybrid、live vs average scores、average weights、attentionmask和layout文本均有对照；live-score mean0.7431低于average-score0.7515且不显著，graph对RelDef差异也不显著；支持schedule有效而非反馈本身已充分证明。",
+    "insightZh": "将reference-conditioned prediction differences显式变成状态相关control basis，并用joint remainder统一解释两条路径；learned feedback的闭环行为确实改变weights，但当前增益主要由重复的photo-specific schedule解释。",
+    "evidenceZh": "StudyI用Qi−E和Qi−J两组field；训练仅经response model，inference读真实preview。（Secs.4.1–4.3, Fig.6, PDF pp.5–12）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；StudyII每个reference的with/without预测使用相同text，避免把prompt变化混入reference effect。（Sec.5.1, Eq.15, PDF p.12）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者报告同四张训练reference的20新seeds最弱匹配0.5076→0.7431，但live feedback不优于跨seed均值score。（Table4, Sec.7.3, PDF p.18）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。；作者报告加layout后native0.9313、feedback0.9352、single-photo0.9346，差异很小。（Table9, PDF p.24）基于本exact-version正文/对应图表；数值为作者报告，未独立复现。",
+    "whyRelevantZh": "对visual design controllers有具体可迁移机制：把生成器条件差分当动作向量，分离image-preview feedback和spatial routing，并显式核算控制成本。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "StudyI仅一个scene/四张reference；其他scene/photo数量只做banana例子且native也成功。；每次人评仅一位reviewer；只测试add/preserve，尚未测试remove。；raw calls增加6倍或9倍，matching head有false positives/negatives；code/data仅reasonable request。；学到的控制可能记住特定photo遗漏规律；layout文本本身大幅解决问题，部署前应先尝试该低成本baseline。；bounded correction和permutation equivariance并不保证身份、object count或语义正确。"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.12538",
+  "slug": "dcgs-diffusion-prior-guided-controllable-style-transfer-for-3d-gaussian-splatting-2612-12538",
+  "collectedAt": "2026-12-10",
+  "title": "DCGS: Diffusion-Prior-Guided Controllable Style Transfer for 3D Gaussian Splatting",
+  "authors": [
+    "Boyu He",
+    "Yunfan Ye",
+    "Xichen Tan",
+    "Zhiping Cai"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "3DGS stylization",
+    "semantic anchoring",
+    "diffusion features"
+  ],
+  "abstract": "3D Gaussian Splatting (3DGS) enables efficient, high-fidelity scene representation, creating new opportunities for interactive 3D content editing and artistic creation. However, high-quality and controllable style transfer for 3DGS remains challenging. Existing approaches often use context-agnostic style supervision or image-level masks for local control. Because these signals do not explicitly align style regions with 3D scene semantics, they can yield mismatched style patterns, structural distortions, and style leakage into nearby regions. To address this, we propose DCGS, a diffusion-prior-guided framework for controllable 3DGS style transfer, supporting both global and local stylization. DCGS combines geometry-aware refinement, primitive-level semantic anchoring, and context-aware style matching. It first stabilizes the reconstructed 3DGS by suppressing abnormally broad, low-opacity Gaussian primitives, then lifts user-specified 2D masks into editable Gaussian regions for local control. Finally, a two-stage process uses diffusion priors for color initialization and style optimization, improving stylization quality. Experiments show that, compared with existing NeRF-based and 3DGS-based style transfer methods, DCGS produces faithful artistic textures, maintains stable geometry, reduces semantic mismatches and boundary leakage, and supports flexible local control.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.12538v1",
+  "identifiers": {
+    "arxiv": "2612.12538"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.12538v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/iiiiiiiword/DCGS"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.12538v1 的 17 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、6、12。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1明确给出URL；2026-12-10联网确认public repo含train.py及实现/安装说明。",
+    "ideaZh": "DCGS以diffusion上下文选择VGG style anchors，再用多视角深度投票把局部mask固定到Gaussian primitives。作者报告ArtFID 35.184、边界leakage 0.0521；优势是局部控制与跨视图稳定，仍受mask传播错误和粗糙3DGS支撑限制。",
+    "motivationZh": "3DGS风格化会把不相关纹理移到错误对象，并暴露大而透明的floaters。DCGS先按scale-opacity ratio清理异常primitive，用SAM2 mask和depth-aware voting确定可编辑3D集合，再进行diffusion-guided颜色warm-up与context-aware sparse NNFM；非目标primitive冻结。",
+    "methodZh": "Reconstructed 3DGS → scale-aware geometry refinement；User mask + SAM2 + depth voting → target Gaussian anchors；Frozen diffusion correspondence → color warm-up；Context-guided sparse VGG matching → local/global stylized asset",
+    "methodFlow": [
+      "Reconstructed 3DGS → scale-aware geometry refinement",
+      "User mask + SAM2 + depth voting → target Gaussian anchors",
+      "Frozen diffusion correspondence → color warm-up",
+      "Context-guided sparse VGG matching → local/global stylized asset"
+    ],
+    "experimentsZh": "LLFF/Tanks&Temples主比较50 global style-scene pairs，三个scene上30 local cases；额外Mip-NeRF360等展示；SD1.5与VGG16，100 warm-up+700 style steps，RTX4090。 作者报告ArtFID 35.184对StylizedGS 38.187；短程LPIPS 0.0642。（Table 1, PDF p.6）；作者报告local leakage 0.0521对ABC-GS 0.0881；50人Likert user study偏好本方法。（Tables 2–3, PDF pp.6–7） 对照：ARF、StyleRF、StyleGaussian、SGSST、StylizedGS、ABC-GS、Stylos；local只与支持局部的两方法比较。 消融：SAGR、Color Warm-up、CAS-NNFM、3D Anchoring、background loss分别移除；K=4096 anchors相较dense降低匹配时间/显存，pruning过强会破坏真实结构。",
+    "insightZh": "新意是diffusion语义上下文用于style anchor选择而非直接style loss，以及无需学习semantic field的depth-aware primitive labeling；核心仍为优化式stylization。",
+    "evidenceZh": "diffusion/RGB仅决定style anchor，texture loss仍是VGG cosine。（Eqs.(7)–(9), PDF p.4）避免把方法误写为diffusion生成式重绘。；局部编辑冻结非目标primitive并约束背景。（3D Semantic Anchoring and Eq.(10), PDF pp.3–4）mask从2D ray经深度投票绑定到表面Gaussian。；作者报告ArtFID 35.184、BG-PSNR 25.683、Eleak 0.0521。（Tables 1–2, PDF p.6）50 global与30 local cases，非实际复现。",
+    "whyRelevantZh": "直接推进3D显式资产局部可控appearance editing；depth-aware voting与contextual matching可借鉴，LEGO/Embroidery迁移未测试。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "大或复杂目标的传播mask错误造成漏风格化或boundary leakage。；当前仍需diffusion features、多视角投票和特征匹配，交互/edge部署效率待改进。；固定二元primitive集合对小/远目标或少Gaussian支撑对象精细控制有限。；风格化保持几何主要来自freeze与regularization，不等于几何/拓扑得到严格保证。"
+  }
+}

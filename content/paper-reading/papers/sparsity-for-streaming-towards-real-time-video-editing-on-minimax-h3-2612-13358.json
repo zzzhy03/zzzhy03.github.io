@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.13358",
+  "slug": "sparsity-for-streaming-towards-real-time-video-editing-on-minimax-h3-2612-13358",
+  "collectedAt": "2026-12-10",
+  "title": "Sparsity for Streaming: Towards Real-Time Video Editing on Minimax-H3",
+  "authors": [
+    "Zhonghao Dai",
+    "Yunfeng Wu",
+    "Songhua Liu"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "streaming video editing",
+    "condition KV reuse",
+    "edit-region computation",
+    "F2Edit"
+  ],
+  "abstract": "Modern video generators built on multimodal diffusion transformers (MMDiTs), such as H3, rely on multimodal attention to flexibly handle text-to-video, image-to-video, and video-to-video generation within a single model. In video editing, however, such full bidirectional attention poses two challenges: target video frames depend on future video frames, preventing streaming, and attention cost grows quadratically with video length, slowing down editing. To address these challenges, we propose F$^2$Edit, a framework toward real-time streaming video editing. Unlike prior methods that typically add source features to target features at corresponding spatial positions, F$^2$Edit at its core leverages a sparse attention mechanism, where each target frame attends only to its corresponding source frame and a bounded window of target key-value tokens. This design achieves the best of three worlds: (1) it removes dependencies on future tokens, enabling streaming without a separate teacher-forcing or self-forcing stage; (2) it makes attention complexity linear in video length, bringing editing toward real time; and (3) attending to the entire corresponding source frame supports a wider range of edits, including changes to spatial layout. Moreover, to further speed up editing, we introduce an edit-region head that identifies the regions to edit after the first denoising step, so that subsequent steps process only the tokens in those regions, and refine the editor by preference optimization on its own samples. Experiments demonstrate that F$^2$Edit achieves editing quality comparable to that of offline editing and, in streaming mode, runs end to end at 2.4 FPS on two A100 GPUs and 24 FPS on eight B200 GPUs.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.13358v1",
+  "identifiers": {
+    "arxiv": "2612.13358"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.13358v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.13358v1 的 23 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、7、9。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "F2Edit 的可迁移点是把source/text条件与target更新断开，使condition KV可精确缓存；target只看对应source frame与有限历史，同时用edit-region head缩减后续计算。它让结构编辑能逐chunk输出，但“无需进一步stream训练”仍叠加已有RAVEN adapter，24 FPS也来自八B200分stage计时且排除跨GPU交接，不能理解成普通设备的实测低延迟实时编辑。",
+    "motivationZh": "模型基于33B MiniMax-H3的public eight-step distilled checkpoint，训练attention LoRA、linear gates和region head；关闭条件到target依赖后，相同closed layout内condition KV跨step不变。target skipping是近似，结合head与生成latent change选择active rows并将稳定区pin回source。streaming保留首帧与上一chunk，去掉双向linear branch并堆叠RAVEN four-step adapter；DPO用自身samples修正回归训练的半透明/形变错误。",
+    "methodZh": "目标每帧可从整张对应source frame取appearance，避免pointwise fusion固化layout；source/text queries只读封闭condition集合且timesteps固定，形成可归纳证明的step-invariant cache。edit head、median/MAD latent change和上一chunk编辑区共同选择active target；后续步只更新该区域，稳定features/KV近似复用，最后RGB feather composite保背景。",
+    "methodFlow": [
+      "Source stream+instruction编码为closed conditions",
+      "同帧target→source attention与有界target history",
+      "缓存step-invariant condition KV",
+      "Edit head+latent change确定active target rows",
+      "Four-step chunk去噪、source composite并commit历史"
+    ],
+    "experimentsZh": "5794 training clips（2225 structural），struct39参与preference checkpoint选择；独立STI-204来自IVE source且未参与training/selection，另test120与IVE-215。单seed，F2Edit两A100或八B200，外部stream editors通常单A100且resolution不同。 作者报告STI-204 streaming完成87/204、offline84、JoyAI67；对JoyAI discordant44对24，McNemar p0.021。Streaming mean judge2.47，offline2.40，但IVE-215 total0.742低于JoyAI0.771。（Table 1, p. 7; Table S2, PDF p. 15; Table S6, PDF p. 19）；作者报告两A100 serial end-to-end2.4FPS，八B200 serial13.4FPS、pipelined24.0FPS；后者按七卡DiT与一卡VAE并发stage时间估计，不含跨GPU latent transfer，decoder还增加一chunk latency。（Table 3, p. 7; Sec. S5, PDF pp. 16–17） 对照：比较JoyAI、SANA-Streaming、LiveEdit、StreamDiffusionV2、StreamV2V及offline PDD；硬件/分辨率/steps不同，不是统一效率排名。官方IVE评估与同一Qwen生成指令/训练偏好/评输出的STI judge互补。 消融：移除memory使seam ratio1.52→4.73而frame judge几乎不变，显示静帧评分漏时序问题；无RAVEN质量/seams退化。offline same-model dense比较验证condition/target reuse收益，但struct39已用于checkpoint selection，独立性主要靠STI/test120。",
+    "insightZh": "精确复用条件行与近似复用target行被明确分开，并以same-frame source attention同时支持layout变化和streaming。真实提升来自结构化attention layout、区域计算及preference refinement组合，不是全模型无训练转换。",
+    "evidenceZh": "condition cache的exactness仅相对于训练后的closed layout，而非unrestricted H3 backbone。（Sec. 3.2, Eq. (2), p. 4; App. S1, PDF pp. 13–14）闭包必须覆盖normalization、gates、linear memory等所有路径。；streaming去掉future windows和bidirectional linear branch，堆叠公开RAVEN adapter；target skipping保留近似误差。（Sec. 3.3–3.4, pp. 4–5; App. S1/S3, PDF pp. 14–15）source pinning和stable-target cache不属于无损复用。；结构编辑完成数增加，但独立IVE评分并非所有指标更好，吞吐有严格硬件与计时边界。（Tables 1–4, pp. 7–8; Table S2/PDF p. 15; Sec. S5/PDF pp. 16–17）DiT-only、serial end-to-end和pipeline stage throughput必须区分。",
+    "whyRelevantZh": "视频设计agent可借鉴逐chunk反馈与局部计算机制；需根据完整latency及编辑成功率判断是否适合交互闭环。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "只保留首帧和上一chunk，没有长期memory。；added object若首步尚未出现会漏region；target reuse/source pinning近似可改变结果或削弱边界编辑。；长stream多数chunks回退full computation，91% chunks为dense，不能假定稀疏比例恒低。；24FPS不包括完整GPU handoff且排除decoder额外chunk延迟；A100 pipelined3.9FPS只是估计未测。；same Qwen model参与data/checker/judge，STI自动评分存在相关偏差，且仅87/204达到完成阈值。；未确认作者public implementation URL，base model和RAVEN开放不等于本工作代码开放。"
+  }
+}

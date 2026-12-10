@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.14370",
+  "slug": "longtermseg3d-online-zero-shot-3d-instance-segmentation-with-long-term-map-updating-2612-14370",
+  "collectedAt": "2026-12-10",
+  "title": "LongTermSeg3D: Online Zero-Shot 3D Instance Segmentation with Long-Term Map Updating",
+  "authors": [
+    "Xinyang Zhu",
+    "Bo Feng",
+    "Li Yao",
+    "Yuanyang Zhang"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "topicIds": [
+    "3d-segmentation"
+  ],
+  "keywords": [
+    "online 3D segmentation",
+    "instance submaps",
+    "change verification",
+    "TSDF"
+  ],
+  "abstract": "Online zero-shot 3D instance segmentation is a challenging task for embodied applications. Existing methods have achieved promising results by leveraging the rich 2D segmentation priors provided by visual foundation models (VFMs). However, these methods generally assume that the scene remains unchanged. In long-term observations, this assumption may no longer hold, as objects can move or disappear, leaving outdated instances and geometry in the reconstructed map. Detecting such changes is challenging due to occlusions, incomplete observations, and continuously updated instance identities. To address these challenges, we propose an online framework that combines open-vocabulary 3D instance segmentation with long-term scene updating. Our framework maintains instance submaps over a shared global map and integrates disjoint merging with multi-observation change verification. It tracks submaps through updates and merges to identify and remove outdated instances and geometry while maintaining consistent 3D segmentation results. Extensive experiments on ScanNet200 and SceneNN demonstrate that our method also improves instance segmentation performance in static scenes. Evaluations on 3RScan and Flat further show its effectiveness in long-term scene updating.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14370v1",
+  "identifiers": {
+    "arxiv": "2612.14370"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14370v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14370v1 的 11 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、6、8。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "LongTermSeg3D 把在线开放词汇分割从只累积静态实例推进到可撤销旧实例：共享 TSDF 上保存 instance submaps，以互斥配对合并抑制错误串联，再跨视角累计 RGB-D 反证后删除实例独占几何。值得借鉴的是实例身份与删除证据的追踪；3RScan 的删除精度仍只有作者报告的 30%，不能理解为可靠的通用动态场景维护。",
+    "motivationZh": "针对物体移动或消失后旧几何残留的问题，方法显式记录实例的 voxels、语义/几何 features 和观测历史，在实例合并期间持续追踪当前 surface。深度区分支持、矛盾与遮挡，颜色提供补充反证；确认变化后整体 retire 实例，但只清除其独占 TSDF 节点，保留共享节点。导出时 ObsRefine 仅修正 instance labels，不更改几何。静态分割与动态删除分开评价，避免 AP 掩盖错误清理。",
+    "methodZh": "RGB-D 与已知 camera poses 先生成 CropFormer 2D masks 并反投影为共享 TSDF 上的 instance submaps；visible overlap、features 与第三视角支持产生候选合并，每轮每实例最多参加一对。跨时间和视角积累颜色/深度反证，跟随更新后的实例 surface 计算 observation/contradiction coverage；变化确认后 retire 整个实例，删除独占 voxels。最后按至少三帧一致投票细化标签。",
+    "methodFlow": [
+      "RGB-D、camera poses 与 2D instance masks",
+      "共享 TSDF + instance submaps/observation history",
+      "Disjoint merge 与跨观测 RGB-D change verification",
+      "Retire 过期实例并清除独占 geometry",
+      "ObsRefine 导出开放词汇 3D instance masks"
+    ],
+    "experimentsZh": "ScanNet200 全部312验证场景、SceneNN选定12场景；动态使用3RScan 110 scan pairs与Flat run1/run2。匹配输入比较使用相同RGB-D、poses与预计算2D masks，ground truth仅用于评价。 作者报告 ScanNet200 AP 为20.1，OnlineAnySeg为18.7；SceneNN为19.3对17.8。3RScan DQ为9.28%、删除precision30.00%、recall18.09%；Flat DQ75.67%、precision98.18%、recall76.75%。（Tables 1–2, p. 6）；作者报告相较OnlineAnySeg运行时间增加76.53%，peak PyTorch allocation减少70.60%。（Computational cost, p. 7） 对照：静态比较OVIR-3D、MaskClustering、SAM3D、EmbodiedSAM与OnlineAnySeg；部分结果沿用OnlineAnySeg文献。动态删除主要比较Panoptic Mapping，其staged策略需已知变化时间，协议不等同自然连续部署。 消融：Table3移除disjoint merge、ObsRefine、多帧确认或完整实例退休分别影响AP/DQ；完整退休对Flat DQ尤重要，但3RScan分割与删除质量仍有trade-off。",
+    "insightZh": "贡献是将 instance association、变化证据与 geometry retirement 在同一在线身份追踪结构中闭合，并防止一次错误关联通过 chain merging 扩散；不是新的基础视觉 encoder，也不是任意移动物体的持续运动重建。",
+    "evidenceZh": "共享 TSDF 的 submap 记录实例几何、features、历史观测与合并身份，disjoint merging 限制每实例每轮最多一对。（Sec. 3.2, Eq. (1)–(3), pp. 3–4; Fig. 2, p. 3）解释实例关联及合并过程中的可追踪性。；变化验证排除遮挡/无效深度，跨观测累计反证，退休时只删除 exclusive TSDF nodes。（Sec. 3.3–3.4, Eq. (4)–(7), pp. 4–5）删除判断以当前实例 surface 为参照，减少局部反证留下残片。；作者报告静态 AP 有改善，而动态删除在 3RScan 明显弱于 Flat。（Tables 1–2, p. 6; Sec. 4.2, p. 7）分割收益和变化清理可靠性必须分别理解。",
+    "whyRelevantZh": "可为需要保持对象身份和可撤销实例结构的3D分割系统提供实现参考；不是LEGO/部件分割的直接验证。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "依赖在线实例分割质量；fragmentation留下旧几何，over-merge可能删除有效几何。；仍需改进计算效率及对噪声深度和不准确2D masks的鲁棒性。；Flat仅一个环境；3RScan删除precision/recall较低，不能从静态AP提升推出稳定长期维护。；正文引用额外supplementary配置/分析，但本exact PDF仅11页且后3页为references，未取得独立补充材料；不据此填写未见的细节。"
+  }
+}

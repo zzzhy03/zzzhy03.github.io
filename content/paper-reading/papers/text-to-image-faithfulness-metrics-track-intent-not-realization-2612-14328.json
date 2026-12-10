@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.14328",
+  "slug": "text-to-image-faithfulness-metrics-track-intent-not-realization-2612-14328",
+  "collectedAt": "2026-12-10",
+  "title": "Text-to-Image Faithfulness Metrics Track Intent, Not Realization",
+  "authors": [
+    "Chayan Malkari",
+    "Pranav Sai Reddi",
+    "Akhil Kuchibhotla",
+    "Grace Zheng",
+    "Ane Zuñiga"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "image-generation",
+  "topicIds": [
+    "image-generation"
+  ],
+  "keywords": [
+    "faithfulness metrics",
+    "prompt-only baseline",
+    "cross-attention audit",
+    "visual verification"
+  ],
+  "abstract": "Text-to-image diffusion models often fail to render what a prompt asks for, and a growing set of faithfulness metrics is used to detect these failures. We show that three widely used metric families (Causal Relevance, cross-attention, VQAScore) agree with human judgment at high rates for the wrong reason: they behave like a predictor that ignores the image and relies on the prompt. This pattern was invisible in prior validation because the baselines used (chance, positional heuristics, attention scrambling) pass whether a metric reads the image or the prompt. We audit cross-attention across two diffusion architectures (UNet via SDXL, MMDiT via FLUX.1-dev), VQAScore (BLIP-VQA-base) on MMDiT, and Causal Relevance on multi-step generation chains (SD1.5), using prompts with person subjects. Our analysis includes an exhaustive sweep over 1,824 head-layer-timestep-quartile combinations (456 head-layer cells x 4 denoising quartiles) in MMDiT enabled by a custom attention extraction pipeline. No aggregation of cross-attention rescues it, and Causal Relevance is confounded by a compositional lock in the generation pipeline. On subject-attribute binding, the tested faithfulness metrics track what the prompt requested rather than what the image rendered on the cases where a faithfulness metric is deployed to detect the difference.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14328v1",
+  "identifiers": {
+    "arxiv": "2612.14328"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14328v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14328v1 的 12 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、3、7、9。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "这项审计给生成式设计的 verifier 提供一个便宜但关键的控制：必须比较完全不看图像的 prompt-only baseline，并单独测量生成器没有遵循指令的子集。作者发现测试中的 cross-attention、BLIP-VQA-base VQAScore 和链式 persistence 不能可靠区分实际产物与文本意图；结论限于人物属性绑定和所测 backbones，不能外推为所有现代 VLM judge 都无效。",
+    "motivationZh": "论文把 intent、human-rendered label 与 metric prediction 显式拆开，在SDXL/FLUX.1-dev人物属性绑定及SD1.5生成链上审计三类指标。通过只复制prompt的baseline、错配attention maps、随机attention以及真实/打乱/替代步骤归因检验指标究竟读到了什么。结果显示整体agreement可由生成器较高的obedience rate解释，而错误生成子集更能暴露信号缺陷。",
+    "methodZh": "为每个属性记录prompt绑定主体与三名人的实际可见主体标注，排除模糊/缺失/共享标签及人数不匹配图像；用检测框、CLIP/Hungarian主体对应构建attention与VQAScore预测，再对同一行数据比较prompt-only baseline。FLUX额外扫19层×24头×4时间quartiles，并在easy选择、hard测试，使用McNemar与Holm校正。",
+    "methodFlow": [
+      "生成带多个人物属性绑定的easy/hard prompts",
+      "三人标注真实属性归属并定义obeyed/disobeyed子集",
+      "构造prompt-only、cross-attention及VQAScore预测",
+      "独立hard集检验attention聚合与显著性",
+      "审计生成链的归因与persistence混淆"
+    ],
+    "experimentsZh": "SDXL与FLUX.1-dev public checkpoints用于人物属性绑定；SD1.5用于chain metric。FLUX easy计267个可评分属性、hard计311个；taxonomy pairing进一步限制为297。VQAScore只用BLIP-VQA-base，三人独立标注。 作者报告FLUX hard consensus上cross-attention 42.8%、VQAScore44.7%、prompt-only80.1%（311属性）；easy分别85.8%、83.5%、95.5%。（Table 5, p. 8）；作者报告hard错误绑定子集上VQAScore正确26/62；cross-attention pooled约28–29%，p约0.03但为exploratory，各原生分层检验未显著。（Sec. 5.5–5.6, p. 8; Table 7, p. 12） 对照：对照包括chance、attribute-map swap、largest-box、CLIPScore及prompt-only；没有评估更强VQAScore backbone或非人物/非属性绑定任务。 消融：扫描1,824 head/layer/quartile组合，在easy选top10后于hard做Holm校正；chain metric随机替换attention后仍有区分力，指出其力量主要来自segmentation deltas。",
+    "insightZh": "主要价值是使intent-only解释成为必须击败的对照，而不是提出更强生成器；attention可用于因果编辑与attention可读出成品内容是不同命题。其cross-attention metric本身部分为作者构造，不能把结果视为对所有已有attention方法的直接复现。",
+    "evidenceZh": "prompt-only baseline从不读图像，其accuracy恰等于所评属性的obedience rate。（Sec. 3.1–3.3, pp. 3–4）为生成器遵从指令造成的表面agreement提供明确空对照。；测试中的attention和VQAScore均落后于同一行的prompt-only baseline。（Table 3, p. 7; Table 5, p. 8）数字不能跨不同过滤子集直接混比。；扫描的top10 attention cells在hard集均未胜过baseline；错误子集的pooled结果仅属探索性。（Sec. 5.4–5.6, pp. 7–8; App. A.6–A.7, p. 11; Table 7, p. 12）细分样本小、multiple testing及不同样本数在补充中有明确说明。",
+    "whyRelevantZh": "可直接用于检查生成—打分—修正设计闭环中的评分器是否真的读取渲染产物，尤其避免prompt adherence高时的虚假成功。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "仅测试人物主体属性绑定、三种T2I模型；不涉及物体/动物等其他主体或对齐任务。；VQAScore仅BLIP-VQA-base，更强VLM是否避免此问题仍开放。；disobeyed子集小，pooled显著性属于探索性。；人数过滤及sentinel排除改变了真实失败分布；只能在保留子集解释准确率。；论文称代码已开放，但核查所印GitHub页面显示repository is empty，API contents为404；不提供Code链接或声称代码可用。；对visual design agents的价值是审计protocol迁移，未直接验证闭环设计任务。"
+  }
+}

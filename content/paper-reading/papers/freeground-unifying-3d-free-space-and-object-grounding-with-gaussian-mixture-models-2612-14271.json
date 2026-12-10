@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.14271",
+  "slug": "freeground-unifying-3d-free-space-and-object-grounding-with-gaussian-mixture-models-2612-14271",
+  "collectedAt": "2026-12-10",
+  "title": "FreeGround: Unifying 3D Free-Space and Object Grounding with Gaussian Mixture Models",
+  "authors": [
+    "Omar Alama",
+    "Rajesh Padgilwar",
+    "Anthony Tan",
+    "Omid Alizadeh",
+    "Sebastian Scherer",
+    "Luca Carlone"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CL",
+    "cs.CV",
+    "cs.RO"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "keywords": [
+    "free-space grounding",
+    "Gaussian mixture density",
+    "geometric VLM",
+    "scene composition"
+  ],
+  "abstract": "Grounding natural language in 3D space is a key enabler for embodied intelligence, augmented reality, and other computer vision applications. Yet 3D grounding methods mostly focus on objects, and fail to ground free space and surfaces (e.g., \"the space behind the sofa\"), which are crucial for search, cleaning, and object placement tasks. The few methods for free-space grounding predict points in a single image, thus failing to reason beyond occlusions. We present FreeGround, a multi-modal large language model that unifies grounding of free space, surfaces, and objects in 3D from multi-view images, by predicting a 3D Gaussian mixture density over the scene. To train FreeGround, we build a scalable data generation pipeline over annotated 3D scans and create a dataset of 3.2M question-density pairs. In extensive experiments, we show that FreeGround provides a unified solution for 3D free-space grounding, object grounding, and 2D pointing. On 3D free-space grounding, FreeGround outperforms strong agentic methods by +22%. It also reaches 63.5 Acc@0.25 on ScanRefer without object proposals, a new state of the art among RGB-only methods.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.14271v1",
+  "identifiers": {
+    "arxiv": "2612.14271"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.14271v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.14271v1 的 28 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、7、9。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "FreeGround 把语言 grounding 的输出从一个对象框变成覆盖物体、空域与表面的 3D Gaussian mixture density，能表达“沙发后面可用空间”及模糊指代的多峰区域。方法的核心是相对几何锚定的密度decoder与3D/2D/ray联合监督，可借鉴到3D场景放置约束；它尚未直接完成资产放置，严格surface精度也明显不足。",
+    "motivationZh": "Qwen3-VL融合冻结Pi3X的几何features，以grounding token和多视图patch tokens共同解码空间密度。每patch沿估计深度前后设置多个bins，预测相对offset、scale、rotation与mixture weight，避免自由坐标回归。FreeGroundKit以人工标注扫描、重建watertight object meshes和语言空间规则生成3.2M question-density pairs，模型统一学习free space、object referring及2D pointing。",
+    "methodZh": "语义encoder与Pi3X通过zero-initialized gates及DeepStack融合；decoder的two-way attention读取query/vision tokens和4个proposal。每superpatch分成2×2patch，每patch4个depth bins，所有Gaussian参数相对ray、depth、footprint锚定。训练对GT密度samples计算3D NLL，同时投影到每view做2D NLL、沿ray做1D NLL，允许2D-only监督并减轻camera估计误差。",
+    "methodFlow": [
+      "多视图RGB + language query/observer view",
+      "Qwen3-VL语义与冻结Pi3X几何融合",
+      "Grounding token、proposals与patch tokens双向attention",
+      "Ray/depth-bin相对锚定GMM解码",
+      "3D+2D+ray监督，输出density/派生box或point"
+    ],
+    "experimentsZh": "3.2M训练对来自1,182室内与130桌面场景；1K人工精选test questions覆盖135场景，3D测试每题32views。backbones为Qwen3-VL-2B/4B+Pi3X（总模型3B/5B）；ScanRefer/Nr3D另以一个GT pose对齐评测坐标。 作者报告FreeGround-5B在free-space test上JSD≤0.6为65.9%，最佳frontier+tools43.7%、工程pipeline45.4%；JSD≤0.33总体26.5%，surface仅1.9%。（Table 1, p. 7）；作者报告无proposal refinement的ScanRefer Acc@0.25/0.5为63.5/40.4，Nr3D为56.0/33.4；采用Mask3D refinement的结果另列，不与RGB-only直接预测混淆。（Table 2, p. 8） 对照：比较frontier agents含/不含工具、GAP-MLLM在同数据重训、FreeGroundKit工程pipeline以及RGB-only/privileged-geometry object grounders；明确区分GT geometry、proposal refinement和输入分辨率。 消融：Table4显示仅2D loss不足学3D，3D loss最有利于3D而2D/ray有助pointing；Table5验证GFM的visual/DeepStack fusion；数据消融显示free-space专用监督不可由object referring替代。",
+    "insightZh": "将occupied/free volume/surface统一为概率密度，而非把空域任务挤进对象proposal分类；同一decoder兼顾多视图3D和单视图2D。数据语义来自可解释但人工规定的空间关系模型，其uncertainty表现不等于校准的真实世界风险。",
+    "evidenceZh": "GMM以patch rays和GFM depth为锚，4个深度bins可保留可见表面前后概率质量。（Sec. 3.2–3.4, Eqs. (2)–(10), pp. 3–5; Fig. 2–3, p. 4）density Gaussians没有appearance，也不采用遮挡式photometric rendering。；数据生成使用几何占用与空间规则，测试集经人工筛选，并非任意人类放置意图的ground truth。（Sec. 4.1–4.3, pp. 5–6; App. C.1–C.4, pp. 10–16）空间术语与距离阈值的定义决定目标区域，需保留该边界。；作者报告free-space与RGB-only object referring有提升，但严格surface指标接近零。（Tables 1–2, pp. 7–8）Table1 surface JSD≤0.33仅1.9%，不能用总体指标替代精确放置可靠性。",
+    "whyRelevantZh": "语言条件的3D free-space density可为场景生成中的布局/物体放置提供候选约束；这属于具体表示迁移，非本论文已完成的生成任务。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "object-frame问题受intrinsic orientation误差影响，behind区域受扫描遮挡与墙面影响，数据生成候选仅61%被评okay或更好。；严格surface JSD对厘米偏移敏感，所有方法在此setting仍很弱。；outdoor transfer仅定性展示。；test labels与FreeGroundKit共享规则生成，人工筛选提升质量但不能代替外部自然语言放置需求验证。；预测满足语言关系的区域不保证给定资产尺寸、collision或support stability；尚未验证实际scene composition闭环。；PDF提供project page但未发现作者public code URL或明确release承诺，code记not-found。"
+  }
+}

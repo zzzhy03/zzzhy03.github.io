@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.12494",
+  "slug": "looped-foundation-transformer-for-video-geometry-2612-12494",
+  "collectedAt": "2026-12-10",
+  "title": "Looped Foundation Transformer for Video Geometry",
+  "authors": [
+    "Zequn Chen",
+    "Zhengyu Zou",
+    "Xiangyu Sun",
+    "Liu Liu",
+    "Dingwen Zhang",
+    "Zhizhong Su"
+  ],
+  "publishedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "geometry foundation model",
+    "looped transformer",
+    "camera feedback"
+  ],
+  "abstract": "3D reconstruction has benefited from recent advances in architecture and training scale, yielding substantial gains in both accuracy and generalization. We focus on video reconstruction because a large proportion of real-world visual data, particularly data from dynamic scenes, takes the form of continuous video. We propose LoFT, a transformer with a two-loop architecture. The first loop aggregates visual features over progressively wider temporal windows, alternating these local steps with attention over the full clip to exploit the temporal continuity prior. The second loop predicts a camera pose and field of view for each frame and explicitly feeds the updated camera state back into the next feature update. Each loop reuses its own weights across iterations, allowing a single model to run at different refinement depths. We train LoFT on a mixture of 80 public dataset sources. On the public reconstruction benchmark SpatialBench and two benchmarks we curated from both public and self-collected data (ClassicBench and VRBench), LoFT achieves strong results across depth, camera pose, and trajectory estimation, while scaling its initial local window radius with clip length at inference further suppresses long-horizon trajectory drift.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.12494v1",
+  "identifiers": {
+    "arxiv": "2612.12494"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.12494v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/HorizonRobotics/LoFT"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.12494v1 的 39 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、9、13。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1给出URL；2026-12-10确认public repo含loft推理实现、scripts与checkpoint说明，未实际复现。",
+    "ideaZh": "LoFT把视频几何重建分成扩张时间窗口的视觉loop和显式相机反馈loop，权重共享并可调迭代深度。作者报告Pooled ATE 0.2585、AbsRel 0.1046；它需要整段全局attention，不能当作恒定内存在线重建器。",
+    "motivationZh": "多数geometry foundation models把输入当无序图像集合。LoFT针对有序视频，在DINOv3特征上交替local/global attention；第二loop预测相机绝对pose/FoV，将damped更新编码回camera tokens，最终DPT解码depth/confidence。训练覆盖80个公共数据源，并构建去重连续视频评测。",
+    "methodZh": "LB1四次局部窗口半径1/2/4/8与full-clip attention交替。LB2每步监督camera head，以SE(3)和log-FoV阻尼更新下一步state；反馈camera values detach，视觉feature仍递归。长片推理按log片长放大初始窗口，global steps仍平方复杂度。",
+    "methodFlow": [
+      "Ordered RGB clip → DINOv3 patch/register tokens",
+      "Shared LB1 local-global loops → temporal visual aggregation",
+      "Shared LB2 + damped camera-state feedback → poses/FoV",
+      "One DPT depth/confidence readout → point-cloud reconstruction"
+    ],
+    "experimentsZh": "约2.97M sequences/961.8M images，80 public sources；SpatialBench Continuous98、ClassicBench169、VRBench207，Pooled去重357；参考帧居中并保留时序。 作者报告adaptive Pooled ATE从default0.3510降至0.2585；DVLT为0.2788。（Table 3, PDF p.9）；作者报告512分辨率500frames约75.09秒、39.39 GiB，public VGGT-Omega约113.30秒/41.86 GiB；retrained416分辨率更便宜但不是同pixel budget。（Table 6, PDF p.12） 对照：MapAnything、VGGT、4RC、Pi3、DA3-Giant、DVLT、Solv3R及VGGT-Omega；public512 checkpoint因潜在训练污染只灰色参考，主排名用retrained416。 消融：受控phase1预算比较feedback/per-step supervision及camera augmentation/loop depth/local-global；最终80-source训练与架构共同影响收益。",
+    "insightZh": "两种shared-weight refinement结合视频时序与显式camera feedback；非首次looped geometry网络，价值在简单耦合及大规模连续视频验证。",
+    "evidenceZh": "camera预测经SE(3)/log-FoV阻尼回写下一loop。（Sec.3.3, Eq.(2), PDF p.5）反馈与最终head output/监督区分明确。；length-adaptive local windows无需重训，global steps仍二次复杂度。（Sec.3.4, Eqs.(3)–(4), PDF pp.5–6）不能误称线性复杂度streaming model。；作者报告Pooled adaptive AbsRel 0.1046、ATE 0.2585。（Table 3, PDF p.9）357个去重连续序列；depth/trajectory各自有scale/Sim3对齐。",
+    "whyRelevantZh": "广泛video geometry foundation model可提供3D生成/编辑的相机与几何先验；当前无特定LEGO或制造任务证据。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "前景运动占满画面时相机/物体运动难分离。；固定damping、depth仅最终读出，尚无adaptive step或dense-state feedback。；长片global attention与大窗口增加activation memory，训练仅到64frames。；多数评估含per-sequence尺度对齐，不能等价metric尺度精准恢复。；仅重建geometry/point clouds，不自动产出语义可编辑/可制造资产。"
+  }
+}

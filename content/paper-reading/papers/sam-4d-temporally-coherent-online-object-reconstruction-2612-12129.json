@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.12129",
+  "slug": "sam-4d-temporally-coherent-online-object-reconstruction-2612-12129",
+  "collectedAt": "2026-12-10",
+  "title": "SAM 4D: Temporally Coherent Online Object Reconstruction",
+  "authors": [
+    "Artur Jesslen",
+    "Berke Ceylan",
+    "León Begiristain",
+    "Adam Kortylewski"
+  ],
+  "publishedAt": "2026-12-07",
+  "updatedAt": "2026-12-07",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "keywords": [
+    "SAM3D",
+    "visibility probing",
+    "partial forcing",
+    "online reconstruction"
+  ],
+  "abstract": "Run frame by frame on a video, a single-image 3D generator such as SAM 3D returns a complete object, with shape, texture and pose, in every frame, but nothing ties these objects together over time. To restore consistency, prior works add external estimators, such as monocular depth or feed-forward multi-view reconstruction models (e.g. VGGT). We hypothesize that this machinery re-estimates externally what the generator already represents internally, since completing an object from a single view plausibly requires telling apart the surfaces it observed from those it has to generate. We confirm this by showing that this knowledge is linearly decodable from SAM 3D's internal representation with no extra pose input, test-time fitting or forward pass, and that it predicts visibility better than the geometric pipeline that supervised it. The architecture tells us what to make consistent: because pose tokens attend to shape tokens but not the reverse, stabilizing the shape is what stabilizes the pose. Building on both observations, we introduce SAM4D, which turns SAM 3D into an online video model, reconstructing each frame from past frames only, following a simple principle: what the video has seen should be preserved, and only what remains unseen should be freely generated. SAM4D starts each frame from the previous frame's latent (warm start) and accumulates decoded visibility over time; through partial forcing, it holds the shape tokens this evidence marks as observed and lets all others be generated freely. SAM4D requires no fine-tuning and no inputs beyond those of SAM 3D. On objects with ground-truth geometry and on in-the-wild videos spanning fifty categories, it returns objects with shape and texture consistent across frames and a stable canonical orientation, improving accuracy over existing approaches while providing an explicit per-voxel record of what the video has observed.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.12129v1",
+  "identifiers": {
+    "arxiv": "2612.12129"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.12129v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.12129v1 的 28 页 PDF 正文及相关补充；实际视觉核验 PDF 页 1、4、6、8、27。数字均为作者报告，未独立复现。代码状态：not-found。 PDF首页给项目页https://genintel.github.io/SAM4D，未给明确公开源码URL。",
+    "ideaZh": "SAM4D从冻结SAM3D内部读visibility，把已见shape tokens保留、未见部分继续生成，作者报告CO3D时序IoU0.991和DTC F@1 67.2%。收益主要是持久对象，不是pose问题消失；约9.7% pose jumps与退化帧拒绝仍存在。",
+    "motivationZh": "单图生成逐帧会重绘形状/纹理并翻转canonical frame。方法先训练一次轻量visibility probe，在正常采样时读取cross-attention queries；积累occupied/free evidence，以weak warm start加partial forcing保留已观测shape和appearance，并可释放冲突token。SAM3D本体不微调，但probe并非无需训练。",
+    "methodZh": "前五帧burn-in选择occupancy medoid。每cell occupied/free counters上限8，occupied更多时视为certain；held token按RePaint式重加噪替换。连续三帧残差异常则释放三帧，degenerate IoU<0.5帧不更新记录。Pose tokens不hold，因为依赖shape。",
+    "methodFlow": [
+      "Image/mask/pointmap → frozen SAM3D warm-start reconstruction",
+      "Internal query probe → per-voxel visibility",
+      "Occupied/free evidence record → certain shape tokens",
+      "Partial forcing/release → persistent object and observed-region map"
+    ],
+    "experimentsZh": "500 CO3D视频/50类，DTC105视频/59扫描对象；cross-dataset probe使用，SAM3D25步每stage；比较online、chunk与offline方法并区别额外camera/depth。 作者报告DTC F@1从per-frame55.7升至67.2，warm start64.0；CO3D texture LPIPS0.025。（Table 4, PDF p.8）；作者报告pose jumps仍9.7%，约6秒/frame；失败示例45%帧因degenerate不更新。（Table 4, PDF p.8; Figure A8, PDF p.27） 对照：Lift4D prior/full、Stream3D、MV-SAM3D、V2M4、ReconViaGen；offline利用全视频更准确，chunk consistency不可直接与逐帧比较。 消融：warm start、partial hold、burn-in以及随机/几何/probe visibility分别消融；随机holding也提高consistency，但probe提升accuracy，证实仅一致不等于正确。",
+    "insightZh": "将生成器内部可解码的visibility接到跨帧证据记录与test-time token holding；比纯warm start更明确地区分观测和幻觉，且不加外部camera model。",
+    "evidenceZh": "保留shape而非pose是稳定性的关键，attention依赖不对称。（Sec.3.3 and Table 2, PDF p.4）latent intervention展示shape carry同时稳住pose，反向不成立。；occupied/free记录可缩可长，partial forcing仅hold shape。（Sec.4.2–4.4, Eqs.(1)–(6), PDF pp.5–6）cap与release减少早期错误永远固化。；作者报告CO3D IoUcons0.991、texture PSNR29.9，DTC F@1 67.2。（Table 4, PDF p.8）consistency与accuracy来自不同数据集，不能混为同一指标。；实际采用stage2 transformer的GT visibility优势不是全readout最强。（Appendix E.5, Table A6, PDF p.18）main Table3为stage1；stage2 transformer对GT弱于linear，作者按pseudo-label calibration选择。",
+    "whyRelevantZh": "对3D生成资产跨视角更新提供观测/生成证据边界和token保持机制；可迁移价值具体，但特定设计任务未测。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "pose jumps仍是in-the-wild主要开放问题。；degenerate frame会被拒绝更新；对称对象pose仍不连续。；初始化需要五帧burn-in，已有early shape错误仍可能持久化。；名字4D不意味着恢复任意非刚体动态资产，实证主要绕对象的几何一致性。；probe不增加forward pass，但本体SAM3D仍每帧数秒；并非实时。"
+  }
+}
