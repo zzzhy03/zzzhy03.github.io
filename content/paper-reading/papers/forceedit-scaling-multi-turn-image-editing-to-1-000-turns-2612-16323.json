@@ -1,0 +1,74 @@
+{
+  "id": "arxiv:2612.16323",
+  "slug": "forceedit-scaling-multi-turn-image-editing-to-1-000-turns-2612-16323",
+  "collectedAt": "2026-12-12",
+  "title": "ForceEdit: Scaling Multi-Turn Image Editing to 1,000 Turns",
+  "authors": [
+    "Chia-Ming Lee",
+    "Ming-Ching Chang",
+    "Xin Li",
+    "Yu-Lun Liu",
+    "Chih-Chung Hsu"
+  ],
+  "publishedAt": "2026-12-10",
+  "updatedAt": "2026-12-10",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR",
+    "cs.LG",
+    "cs.MM"
+  ],
+  "primaryTopicId": "image-generation",
+  "topicIds": [
+    "image-generation",
+    "video-generation"
+  ],
+  "keywords": [
+    "multi-turn image editing",
+    "debiased self-forcing",
+    "progressive anchor",
+    "rectified flow",
+    "long-horizon editing"
+  ],
+  "abstract": "Few-step rectified-flow editors face a sharp stability-plasticity dilemma in multi-turn editing: chaining edits under pixel-space re-encoding compounds reconstruction and guidance drift until scenes collapse, whereas pinning every turn to the source preserves backgrounds only by reverting deletions and stalling global edits. We separate these failures into operator-level error accumulation and a state-level transport conflict, and introduce ForceEdit to address each independently. At the operator level, Debiased Self-Forcing (DSF) subtracts uniform teacher bias over unedited tokens on pixel-space self-rollouts, training a mergeable rank-16 LoRA in <1.5 GPU-hours without paired targets. At the state level, Progressive Anchor Blending (PAB) replaces growing caches with one constant-memory anchor that steers unedited flow trajectories, commits verified local edits via a guarded mask, and resets on global shifts. Across 11 open-weight editors (four families), ForceEdit outperforms filtering, rollout-tuned, KV-cached, and sparse-token baselines at flat cost, scaling preserve-heavy and consecutive active editing to 1,000 turns, composing orthogonally with sparse acceleration, and transferring zero-shot to 3D video editing (Wan2.2-5B, LTX-2.5 22B) through 100 active turns.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.16323v1",
+  "identifiers": {
+    "arxiv": "2612.16323"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.16323v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/ming053l/ForceEdit"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.16323v1 的 45 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、3、8、24、25、38。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1明确给repository；2026-12-12访问public repo确认forceedit/pab.py、debias.py、training.py、video_pab.py等实现与运行说明，另有公开weights链接。",
+    "ideaZh": "ForceEdit 把多轮漂移拆为operator bias与state transport：DSF在重编码self-rollouts上蒸馏去色偏LoRA，PAB用单个持续更新anchor约束未编辑区域。作者报告Add & Preserve背景PSNR明显改善，并演示1,000轮；这很适合迭代设计工具，但强保真不等于全局编辑能力提高，部分COA/IF反而下降，超长主测试仅三场景循环替换。",
+    "motivationZh": "Few-step rectified-flow editor每轮的VAE/8-bit roundtrip误差和guidance色偏会累积；静态source又会撤销已有编辑。方法以origin-conditioned teacher/critic做rank16 DSF，扣除低变化tokens上的uniform bias，再以progressive anchor、late flow geodesic pull、guarded local commits及global resets稳定长程编辑。",
+    "methodZh": "DSF训练时unroll8轮并随机sample可微exit，在原图和累计prompt条件teacher与rollout critic之间做debiased DMD，加keep recovery与late mask loss。Inference先混合previous output与单anchor，末期在low-divergence tokens上沿anchor geodesic拉回；CIE-Lab/latent双参考mask只提交可信局部差异，global edit触发anchor reset。视频扩展到C×T×H×W latent，非显式3D几何生成。",
+    "methodFlow": [
+      "Pixel re-encoding self-rollouts暴露累积误差",
+      "Origin-conditioned teacher减去低变化token色偏",
+      "Rank16 DSF LoRA蒸馏并merge到基础editor",
+      "单progressive anchor混合condition并拉回未编辑flow轨迹",
+      "双参考guard提交局部编辑，global gate重置anchor"
+    ],
+    "experimentsZh": "11个image editors覆盖四架构，四core有完整LME-Local15（20 chains）、MSE5turn（20）、Add & Preserve100×10、23portrait与长stress。DSF用160/240 source chains、无paired edit targets但部分reference仅派生keep mask；claimed<1.5 GPUh。Zero-shot video为Wan2.2的10轮与LTX3clips10轮/单painter100轮。 作者报告Klein9B Turn10 outside-box PSNR32.04dB，Turn5→10仅降0.15dB；vanilla降4.45dB。（Table4, PDF p.8）；作者报告三场景ActiveEdit-1000 T1000 full SSIM0.809、PAB-only0.830；所有方法Edit都100%，连崩塌vanilla也是100%，该edit指标不能单独证明语义质量。（Table19, PDF p.25）；作者报告SenseNova Add & Preserve COA78.00%，低于vanilla83.90%；FLUX4B/9B LME IF也非最优。（Tables11 and18, PDF pp.19,24）；作者报告Klein4B单RTX PRO6000每轮782ms，对vanilla689ms，约1.13倍；LoRAmerge不代表整体零开销。（Table5, PDF p.8） 对照：覆盖RGB/latent/wavelet filters、consistency LoRA、official sparse editors及多轮OPSD/TailSteer/MT Forcing，区分Pixel与Latent passing。但backbone规模、分辨率和steps并非完全相同；多数score来自automatic VLM/features，缺少大规模human preference。 消融：2×2 DSF/PAB、无bias removal、无rollout、keep loss、exit、mask、global reset、Otsu与passing regime控制较广。Prop1的exact recovery依赖uniform bias及可分离低变化背景，不能当一般非线性编辑保证；跨架构需schedule/dual-encoder/discrete-prior适配。",
+    "insightZh": "将operator级debiasing与state级progressive anchoring拆开，并在真实pixel roundtrip而非只latent传递下验证；single-anchor提交/重置和late-flow约束是可复用机制。并非所有backbone无需适配，也没有解决多轮语义规划。",
+    "evidenceZh": "DSF使用origin-conditioned teacher、rollout critic和低变化token bias估计；PAB将local edits写入单anchor并在global shifts重置。（Fig.2 and Eqs.2–8, PDF pp.3–5）；作者报告Klein9B Add & Preserve Turn10背景PSNR32.04dB、SSIM0.929，对vanilla16.13dB/0.447；两组件合用优于各自。（Table4, PDF p.8）；作者报告SenseNova COA@10由vanilla83.90%变为本文78.00%；Klein4B本文11.00%，说明保真增益不能当累计指令执行全面提升。（Table18, PDF p.24）；ActiveEdit-1000主量化为三场景，将50条object replacement指令循环20次；T1000 full PSNR17.57dB低于PAB-only19.57dB。（App.D.2 and Table19, PDF pp.24–25）；超长storytelling仍依赖fine-grained prompts、backbone style prior及task-adaptive mask/anchor/reset调参。（App.G, PDF p.38）",
+    "whyRelevantZh": "直接服务visual design agent的长期图像修改：保留已接受局部编辑、控制背景漂移，并用可解释anchor状态替代无限history。应优先借鉴state update和evaluation tradeoff，不把它当设计规划器。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "长story arc仍需细粒度、无冲突prompt并避免prop clutter。；Style受base editor prior约束，full-body/global edits有不同anchor tradeoff；超长交互需要task-adaptive调参。；T1000可能late mask widening，PAB-only在末端部分保真指标好于full。；Preservation与instruction adherence仍有tradeoff：Table18 COA下降，Table11部分IF下降，不能沿用正文全面优于且零edit suppression的宣传。；1,000轮证据是三场景重复50指令及单stylized story，非1000个独立复杂设计任务。；Video的3D指时空latent，并没有恢复或生成显式3D assets；100-turn video只是一段painter。；Constant-memory指随turn count不增长，仍有基础模型显存、mask/anchor算力和约7–21%跨backbone延迟开销；未独立复现。"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.17323",
+  "slug": "thinking-with-spatial-evidence-3d-grounded-evidence-learning-for-video-spatial-understanding-2612-17323",
+  "collectedAt": "2026-12-12",
+  "title": "Thinking with Spatial Evidence: 3D-Grounded Evidence Learning for Video Spatial Understanding",
+  "authors": [
+    "Deheng Zhang",
+    "Letian Shi",
+    "Sayan Deb Sarkar",
+    "Runyi Yang",
+    "Yuqian Fu",
+    "Lei Sun",
+    "Kanzhi Wu",
+    "Luc Van Gool",
+    "Ajad Chhatkuli",
+    "Danda Pani Paudel"
+  ],
+  "publishedAt": "2026-12-10",
+  "updatedAt": "2026-12-10",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "keywords": [
+    "spatial evidence",
+    "3D boxes",
+    "geometric reasoning",
+    "video VLM"
+  ],
+  "abstract": "Video spatial reasoning requires models to integrate visual information across frames to understand spatial relationships. Models trained with final-answer-only supervision can exploit biases in the training distribution without learning to identify the visual evidence that supports their predictions. This motivates explicit supervision of both what spatial evidence a model should extract and how it should reason from that evidence. We present Thinking with Spatial Evidence, a framework for learning task-driven 3D evidence grounding and spatial question answering by reasoning on the same geometric evidence. Our approach decomposes spatial question answering into two stages. First, the vision-language model (VLM) predicts task-driven object instances as frame-wise oriented 3D bounding boxes. Using estimated camera poses, these predictions are aligned and fused into a shared reference coordinate frame. Second, the VLM answers the question based on both the video and the predicted 3D evidence. We supervise evidence grounding and evidence-conditioned spatial reasoning with stage-specific objectives. For evidence grounding, we combine structured-output supervision with a multi-view reprojection objective that enforces geometric consistency across views. For question answering, we distill geometric computation rules into the answering VLM through chain-of-thought (CoT) supervision, and generate response from the video, question, and boxes. Compared with a direct-answer-only baseline, our model improves performance by 13.1 points on ReVSI. By directly supervising the 3D evidence underlying spatial answers, Thinking with Spatial Evidence teaches models not only to predict the correct answer, but also to identify and reason from the spatial evidence. Our code, checkpoints will be publicly available. Project page: https://insait-institute.github.io/EvidenceThinker/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.17323v1",
+  "identifiers": {
+    "arxiv": "2612.17323"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.17323v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.17323v1 的 12 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、6、8。数字均为作者报告，未独立复现。代码状态：promised。 PDF p.1承诺code/checkpoints；2026-12-12官方EvidenceThinker项目页Code与HuggingFace为不可点击占位，注释明确not released yet。",
+    "ideaZh": "Thinking with Spatial Evidence先从视频与问题预测多帧oriented 3D boxes，用VGGT pose融合，再让VLM按同一boxes推导空间答案。作者报告ReVSI67.4，比direct-answer SFT高13.1点；值得迁移的是可审计几何证据接口，但box质量仍粗，未验证设计编辑任务。",
+    "motivationZh": "仅监督最终答案会使空间VLM走语言捷径。论文监督任务相关实例、跨视box一致性和rule生成的计算链，并区分grounding与reasoning误差；对空间关系检查有工具价值，但支持范围主要是object-centric questions。",
+    "methodZh": "Qwen3.5-9B先序列化instance ID、frame index及camera-local box参数；structured cross-entropy加soft digit expectation构成的reprojection loss训练grounding，几何loss只更新orientation。VGGT从64帧估计pose，把32帧boxes变换到首相机并按实例融合。Stage2以GT boxes产生的rule CoT训练，可共享或独立模型；测试以预测boxes+视频问答，对room size/route planning等不支持任务直接回退box-free answering。",
+    "methodFlow": [
+      "从视频与问题识别所有需要的object instances",
+      "预测带frame index的camera-local oriented boxes",
+      "用VGGT pose对齐并按instance融合到共同坐标",
+      "Stage2读取video、question与boxes生成计算链和答案",
+      "将grounding coverage与reasoning表现分开评估"
+    ],
+    "experimentsZh": "以ReVSI七类任务为主、VSI-Bench八类为辅；Qwen3.5-9B语言参数SFT、视觉encoder冻结。Stage1为6882例，Stage2含10695 text-box CoT与6463 box-free视频QA，两个角色各训2epochs。 作者报告ReVSI67.4，VSI-Bench66.8；direct-answer为54.3/66.9，两基准任务组成不同，差值并非等数据泛化指标。（Table1, Sec.4.1, PDF pp.5–6）；作者报告移除boxes输入使role-specific ReVSI降18.8点，移除CoT降3.2点。（Table1, PDF p.6）；作者报告Stage1 instance F1 90.3、coverage85.0、mIoU13.8，GT-box rule上界94.8。（Table2, PDF p.6） 对照：比较通用、spatial、geometry-fusion模型，但帧率、外部pointcloud/GT geometry不同；部分作者复测。框架主结果来自两个9B角色加VGGT，相对single-model输入/成本不同。 消融：有共享/独立角色、reprojection、CoT、evidence输入、rule替代Stage2以及blind/evidence-frame removal；支持显式证据的必要性，尚未建立设计或非室内场景迁移效果。",
+    "insightZh": "贡献是question-conditioned完整证据集合与rule-consistent推理监督，而非新的3D encoder；外部几何特征不入VLM，但pose仍依赖VGGT，不能称无外部几何系统。",
+    "evidenceZh": "Question决定grounding对象，frame-local boxes以VGGT pose对齐后交给Stage2。（Secs.3.2–3.5, Fig.2, PDF pp.3–5）；Reprojection使用expected digit logits构成可微box，并在优化时固定centre/extent只更新orientation。（Eqs.3–7, Sec.3.4, PDF pp.4–5）；Role-specific在ReVSI67.4、direct-answer54.3；移除reprojection变61.5、移除CoT变64.2。（Table1, PDF p.6）；几何matched IoU16.2%、mIoU13.8%，instance F1 90.3；完整实例集合比单box精度更贴近其推理指标。（Table2, Sec.4.3, PDF pp.6–7）",
+    "whyRelevantZh": "可借鉴为3D设计agent提供可检查的对象集合与几何关系证据，再监督计算规则；论文未实现设计agent，迁移需独立验证。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Box evidence仅覆盖object-centric问题，room size和route planning落后最强基线；box fusion依赖VGGT poses。；GT-box训练与predicted-box测试有分布差异，metric geometry仍粗糙，不能直接用于精密CAD/制造约束。；Code和checkpoints尚未释放，PDF提到supplementary融合细节但当前12页PDF主要为正文及references。；对3D设计agent的迁移是有具体机制的研究启发，尚未经论文实测。"
+  }
+}

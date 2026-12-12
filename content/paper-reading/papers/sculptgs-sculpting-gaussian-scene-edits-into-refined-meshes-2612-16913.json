@@ -1,0 +1,71 @@
+{
+  "id": "arxiv:2612.16913",
+  "slug": "sculptgs-sculpting-gaussian-scene-edits-into-refined-meshes-2612-16913",
+  "collectedAt": "2026-12-12",
+  "title": "SculptGS: Sculpting Gaussian Scene Edits into Refined Meshes",
+  "authors": [
+    "Bingzhi Fan",
+    "Wei Jing",
+    "Yaoteng Zhang",
+    "Zhitong Xiong",
+    "Qi Wang"
+  ],
+  "publishedAt": "2026-12-10",
+  "updatedAt": "2026-12-10",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "2D Gaussian editing",
+    "screened ARAP",
+    "normal priors",
+    "mesh refinement",
+    "multi-view consensus"
+  ],
+  "abstract": "3D scene editing enables users to modify existing 3D content through instructions, providing a convenient way to create 3D assets. Reconstructing edited scenes into refined meshes can further enhance visual realism in game asset creation and shape fidelity in 3D printing. However, existing 2D-prior-guided editing methods fail to translate appearance-level fine details into explicit surface geometry, making it difficult to convert edited Gaussian scenes into refined meshes. To address this limitation, we propose SculptGS, a Gaussian Splatting-based 3D scene editing framework that accurately sculpts local details from the edited appearance into refined meshes. SculptGS first edits the Gaussian scene, leveraging high-fidelity rendering to produce rich visual details, and reconstructs a coarse mesh from the edited scene. Building upon this coarse mesh, we design MegaSculpt to preserve the overall structure while translating local appearance details into vertex displacements, yielding a refined mesh consistent with the edited appearance. We further introduce Gaussian Edit Consensus (GEC) to adaptively modulate Gaussian parameter updates via multi-view supervision reliability, providing more reliable visual guidance for MegaSculpt to sculpt local details. Experimental results demonstrate that SculptGS achieves improvements of 9.3\\% and 28.0\\% in edited appearance quality and mesh quality, respectively, over the corresponding second-best methods, validating the superiority of our approach. Code: https://github.com/fbzahwy/SculptGS",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.16913v1",
+  "identifiers": {
+    "arxiv": "2612.16913"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.16913v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/fbzahwy/SculptGS"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.16913v1 的 10 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、3、5、9。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1提供链接；公开repo可见configs、sculptgs、run_sculptgs.py与MegaSculpt pipeline。",
+    "ideaZh": "SculptGS 先以多视可靠性门控编辑2DGS，再将外观normal prior融入screened ARAP，把纹理细节转成mesh局部位移。作者在20任务报告CDS 0.1982、BER 0.0157；值得参考的是先提mesh再约束normal的分工，但无GT几何指标不能证明真实表面精度或可打印性。",
+    "motivationZh": "Gaussian编辑常把细节吸收到颜色与opacity，提取mesh后缺少对应起伏。SculptGS以GEC减少跨视冲突，TSDF提取coarse mesh，再用Lotus-2多视normal alignment/fusion和分布式anchor保持整体形状，同时雕出局部几何。",
+    "methodZh": "对2DGS的标定视图执行FLUX.2编辑。GEC将edit residual按Gaussian渲染贡献lift，结合SAM3目标mask、可见视图数与跨视variance缩放gradient及Adam状态。TSDF提mesh后，Lotus-2法线经过signed-axis对齐、角度outlier剔除和barycentric fusion，变为顶点target normal。local SVD求rotation，global screened Laplacian求vertices，并按connected component独立稀疏求解。",
+    "methodFlow": [
+      "输入2DGS、标定视图与编辑指令，生成FLUX.2监督",
+      "以target、visibility、conflict门控Gaussian更新",
+      "用TSDF提取coarse mesh",
+      "对齐并融合Lotus-2多视normal priors",
+      "用normal-anchored rotations和screened ARAP更新顶点"
+    ],
+    "experimentsZh": "从LLFF、Instruct-NeRF2NeRF、Mip-NeRF360、DreamEditor选20个任务；单L20 48GB、20views/scene、FLUX.2-klein-9B、统一TSDF参数；60participants偏好研究。 作者报告CDS0.1982较Edit2MeshGS0.1813高约9.3%；BER0.0157较次佳0.0218低约28.0%，这是特定指标而非综合几何准确率。（TableI, PDF p.5）；作者报告全流程约15分钟、38GB；normal mean角误差15.35°。（TablesI–II, PDF pp.5,7）；作者报告四项用户偏好份额78.33%、90.00%、76.67%、83.33%。（Fig.7, PDF p.7） 对照：覆盖GaussianEditor、VcEdit、DGE、EditSplat、VIP3DE、Edit2MeshGS；GaussianEditor/EditSplat添加相同FLUX prior。另比较相同normal prior下Geometry in Style和提mesh前Gaussian refinement；没有GT edited geometry对照。 消融：GEC与MegaSculpt四组合、IP2P/FLUX prior、target/visibility/conflict各项、screen和normal权重均有消融；Hunyuan3D mesh迁移仅定性。",
+    "insightZh": "在2DGS编辑与normal-guided deformation间建立两阶段接口；MegaSculpt相对unscreened dARAP增加分布式screened anchoring，GEC在Gaussian参数级过滤多视证据。ARAP、normal priors与TSDF本身为已有技术，贡献在耦合与稳定化。",
+    "evidenceZh": "GEC分离目标membership与residual，并以visibility和跨视variance构建Gaussian-level gate。（Sec.III-B, Eqs.4–8, PDF pp.3–4）；MegaSculpt保持拓扑，用normal-anchored local rotations和screened Laplacian抑制低频漂移。（Sec.III-C, Eqs.9–16/Fig.3, PDF pp.4–6）；作者报告CDS0.1982、3DC76.93、SCAR0.0019、NV35.67、BER0.0157。（TableI, PDF p.5）；作者报告normal-prior mean angular error由coarse18.90°降至15.35°，Geometry in Style为25.91°。（TableII, PDF p.7）",
+    "whyRelevantZh": "直接面向3D asset editing和显式mesh细节，可参考appearance/geometry分工、normal-confidence fusion及preserve-global/edit-local约束。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "未见独立limitations；mesh评价主要是fragment、smoothness、boundary和优化所用normal prior的一致性，不能确认真实细节正确。；固定拓扑mesh难以产生任意新拓扑，normal model错误可能被雕入几何。；仅20个选定任务；打印只展示slicing preview，没有制造误差、支撑或强度验证。；PDF期刊模板页眉不能单独证明正式录用。"
+  }
+}

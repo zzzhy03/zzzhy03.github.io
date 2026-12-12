@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.16782",
+  "slug": "grog3d-3d-grounded-generation-of-complete-scenes-from-sparse-views-2612-16782",
+  "collectedAt": "2026-12-12",
+  "title": "Grog3D: 3D Grounded Generation of Complete Scenes from Sparse Views",
+  "authors": [
+    "Chinmay Talegaonkar",
+    "Roman Shapovalov",
+    "Andrea Vedaldi",
+    "Tom Monnier"
+  ],
+  "publishedAt": "2026-12-10",
+  "updatedAt": "2026-12-10",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation",
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "3D grounded generation",
+    "point-to-voxel",
+    "local cross-attention",
+    "scene completion",
+    "reconstructor-aligned training"
+  ],
+  "abstract": "Reconstructing a complete 3D scene from images requires recovering what is visible and inferring what is not. Feed-forward reconstructors recover visible parts but leave holes, whereas image-to-3D generators can infer missing geometry but mostly target single objects in single images. We bridge the two with Grog3D, which grounds a 3D generator in the points predicted by a feed-forward reconstructor, turning one or more unposed images into a complete, textured scene mesh. We build on voxel-based generation, introducing a point-to-voxel encoder that aggregates fine geometric details from the points in a voxel, at a cost linear in the number of voxels. We correct the generator's object-centric bias through reconstructor-aligned data preparation while training, eliminating the need for inference-time heuristics, and also improving generalizability. Trained only on synthetic data, Grog3D generalizes to real indoor and outdoor captures, achieving the best F1 on SCRREAM, ScanNet++, and Tanks & Temples in sparse multi-view reconstruction. Project page: https://chinmay0301.github.io/grog3d",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.16782v1",
+  "identifiers": {
+    "arxiv": "2612.16782"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.16782v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/facebookresearch/grog3d"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.16782v1 的 18 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、6、8。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1提供first-party project page，网页Code指向此仓库；已确认公开grog3d/csrc/tests、run.py、install和released model说明。",
+    "ideaZh": "Grog3D 用VGGT-Ω点云约束TRELLIS.2，把稀疏观测恢复与未观测区域生成补全结合，输出textured scene mesh。关键是camera-centric/reconstructor-aligned训练目标和voxel-local point attention；作者报告16-view F1在三套基准为0.896/0.880/0.862，但经过ICP且部分采用hole-aware评价，不能据此宣称全场景真实几何已恢复。",
+    "motivationZh": "单物体3D generator的canonical坐标偏置与feed-forward场景点云不匹配，全球point pooling又会丢细节。Grog3D在训练阶段对齐目标坐标、重建误差和frustum支持范围，用每voxel局部点条件限制生成，同时保留prior补看不见的geometry。场景仍是单体mesh，缺少独立object/part分解。",
+    "methodZh": "冻结VGGT-Ω输出points/cameras/confidence，DINOv3图像tokens加camera embeddings。训练target在参考camera frame归一化，室内GT对齐重建points，室外使用带confidence和flying-pixel扰动的GT-depth points，并按frustum裁剪以控制completion范围。每voxel对最多1024个FPS points做local cross-attention，条件化structure、geometry与material DiTs；多chunk可融合occupancy/flow并做UV baking。",
+    "methodFlow": [
+      "从一或多张未标定图预测points、cameras与confidence",
+      "在camera frame构造reconstructor-aligned/frustum-cropped训练目标",
+      "voxel内FPS采样并局部cross-attend point features",
+      "结合多视image/camera tokens生成structure、geometry和material",
+      "解码修复mesh并bake纹理，必要时合并chunks"
+    ],
+    "experimentsZh": "119398个synthetic reference views，含SAGE、Infinigen与内部artist-made scenes；37个真实场景基准：SCRREAM11、ScanNet++20、T&T6，多种1/8/16view输入。测1% GT diagonal阈值F1/recall，主表使用anisotropic ICP，ScanNet++/T&T采用hole-aware precision。 作者报告16-view F1 0.896/0.880/0.862，优于文中比较方法；单图SCRREAM仍低于专用VolFill，GenRecon在多视SCRREAM recall更高。（Table1, PDF p.6; Sec.4.2, PDF pp.7–8）；作者报告isotropic ICP时16-view F1为0.894/0.873/0.860，仍保持文中multi-view排序优势。（Table10, PDF p.18）；作者报告A100单chunk推理30–60秒、9chunks110–160秒，structure/geometry峰值memory20/22GB。（AppendixD.2, PDF p.16） 对照：比较WorldTracing、VolFill、BuildRome、GenRecon、Surflo、VGGT-Ω以及GPT-6.1 Blender coding；提供point-output、depth-fusion、gravity-alignment和isotropic ICP附加对照。未纳入无公开code的concurrent方法，不能理解为对所有同期工作的完整比较。 消融：逐步加入scene fine-tuning/multiview/points显示grounding是主要增益；alignment最关键，室外数据与真实重建误差训练有帮助。confidence/flying-pixel augmentation不提升synthetic分数，真实室外收益主要定性展示。",
+    "insightZh": "重要贡献不是简单给generator加points，而是训练数据与特定reconstructor的坐标/误差分布对齐，加上局部point-to-voxel接口。local attention与global accuracy接近但成本更低；camera embeddings仅边际收益，不能把全部增益归给多视token设计。",
+    "evidenceZh": "camera-centric targets避免推理gravity heuristic，并把GT与reconstructor points对齐；frustum cropping控制生成补全范围。（Sec.3.2, PDF pp.4–5）；每voxel只attend本地最多1024个points，输出加到noisy voxel tokens，image/camera tokens另做cross-attention。（Sec.3.3/Figs.2–3, PDF pp.4–6）；作者报告16-view F1在SCRREAM/ScanNet++/T&T为0.896/0.880/0.862，recall0.942/0.840/0.804。（Table1, PDF p.6）；作者报告去GT-to-reconstructor alignment后structure F1由0.781降至0.572；local/global encoder为5.6/27.8TFLOPs而F1接近。（Table3, PDF p.8）",
+    "whyRelevantZh": "直接命中3D generation/completion：可参考如何把强几何reconstructor变成生成约束，以及训练target的坐标、误差和补全范围设计；需要object/part结构时还需独立模块。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "户外仍有几何holes；输出monolithic scene mesh，而很多应用需要独立object和components。；生成completion是plausible而非未观测真实内容；评价只覆盖input-frusta相关区域。；主表各向异性ICP可修正轴向尺度误差，hole-aware F1排除不可判部分；T&T reference还以MoGe-3填扫描缺口，需按定义读数。；训练虽为synthetic但部分artist-made data内部持有，公开inference不意味着完整训练可复现。；材质主要训练albedo，仅定性展示纹理；没有part-editability、制造约束或物理有效性评估。"
+  }
+}

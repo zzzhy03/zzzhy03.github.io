@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.15424",
+  "slug": "omnisyntax-code-as-a-unified-multimodal-representation-for-agents-2612-15424",
+  "collectedAt": "2026-12-12",
+  "title": "OmniSyntax: Code as a Unified Multimodal Representation for Agents",
+  "authors": [
+    "Yuanhao Ban",
+    "Hengguang Zhou",
+    "Jiaqi Feng",
+    "Xiaohuan Pei",
+    "Justin Cui",
+    "Cho-Jui Hsieh"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.LG"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "2d-design"
+  ],
+  "keywords": [
+    "executable representations",
+    "coding agents",
+    "analysis by synthesis",
+    "source-free replay",
+    "multimodal fusion"
+  ],
+  "abstract": "Multimodal models typically require a dedicated encoder and alignment training for each new modality. We introduce OmniSyntax, a training-free framework that represents images, video, audio, 3D scans, and robot scenes as executable programs. A coding agent, the reconstructor, writes and revises each program to reconstruct its input, and we verify the reconstruction by running the program without access to the source. A reasoning agent, the solver, can then read programs from multiple modalities together to answer questions or control a robot. To evaluate how well agents can write and interpret code representing multimodal contexts, we propose OmniRead, which tests reconstructors and solvers across five multimodal tasks. We found that OmniSyntax enables perception without a modality encoder, allowing models to reason over modalities they were never trained on: GPT-6-Astra, which cannot accept audio input, achieves 62% accuracy on a video-audio question answering subtask, comparable to the performance of the native multimodal model Gemini 4 Argon at 64%. OmniSyntax also enhances cross-modal fusion: for GPT-6-Astra, it outperforms the original context by 3.0, 4.0 and 16.7 points on image-table, image-3D and image-robot-state fusion, respectively. Together, these results establish executable code as a unified, universal, inspectable medium for multimodal perception and fusion.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.15424v1",
+  "identifiers": {
+    "arxiv": "2612.15424"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.15424v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.15424v1 的 24 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、2、7、9、12、23。数字均为作者报告，未独立复现。代码状态：promised。 PDF p.1项目页https://banyuanhao.github.io/OmniSyntax-Page/于2026-12-12显示Code coming soon，未确认公开实现。",
+    "ideaZh": "OmniSyntax 让 task-blind reconstructor 把图像、视频和3D场景写成可重放程序，再交给独立 solver 读代码推理；source-free replay 阻止复制原图的捷径。作者报告机器人任务13/24对原图9/24，但样本小、编码可耗数小时，价值在可检查的表示与验收协议。",
+    "motivationZh": "每种模态使用现有renderer和工具，agent写程序、执行、看反馈并修订，随后冻结代码并移除来源再验证。Solver只接收程序文本和问题。五个benchmark子集、三种模型的九种pairings分离写代码与读代码能力，也比较程序文本、渲染replay和原始media。",
+    "methodZh": "Reconstructor不见下游问题，针对Canvas/SVG、Blender或DSP/TTS输出源代码。独立sandbox限制媒体拷贝、外部assets和原始输入访问，验收尺寸、帧数、时长和可重放性；代码冻结后按标准tokenizer拼入solver context。视频和多视scene允许长时间工具探索；audio先由Whisper、Audio Flamingo、AST等工具产生transcript/caption/features，再写合成程序。",
+    "methodFlow": [
+      "以task-blind输入和固定工具合同观察source",
+      "Agent编写Canvas/SVG/Blender等程序并执行渲染",
+      "比较source与render，按模态预算修订",
+      "冻结源码并在无source的新sandbox重放验收",
+      "独立solver仅阅读多模态程序文本完成推理或控制"
+    ],
+    "experimentsZh": "OmniRead：AVI50 queries、AV50 clips、image-table100、image-3D100、robot24 tasks；三模型作reconstructor/solver的9种pairings，另做MMSI100多视问题分析。 作者报告GPT-6-Astra读自身audio/video程序AV62%，读Claude程序68%，native Gemini raw64%；50题样本，不是通用能力统计保证。（Table3, PDF p.7）；作者报告机器人raw9/24、encoded13/24、oracle18/24；每task每condition一集，450step上限。（Table6; Supp.B.4, PDF pp.9,16）；作者报告100个高view-count MMSI问题code75%、raw73%、replay63%，编码每题最多2.5小时/150tool calls。（Sec.5.3, PDF pp.8–9） 对照：同solver下raw/code/replay控制较好，但模态能力、编码工具和budget不同，且original-media有N/A，不能无条件比较五项aggregate。Image-table100题中93来自原training split，未提供污染审计或大样本CI。 消融：Audio逐步加入信号features与transcript/caption；source code对rendered replay；robot oracle scene code定位perception限制。没有完整统一等计算预算对照。",
+    "insightZh": "重点是将可执行代码用作跨模型的外部表示，并分离task-blind encoding、source-free replay与code-only decoding。不是消除了整个系统的perception models，也不是新的renderer或训练出的统一foundation model。",
+    "evidenceZh": "Task-blind revision后冻结程序，fresh sandbox移除source重放，solver不看media或renders。（Fig.1, Sec.3.1, PDF pp.2–3）；不同模态用各自executor；audio reconstructor接收已有专用模型的分析而非直接听音。（Table1, Sec.3.2; Supp.B.4, PDF pp.5,16）；作者报告GPT-6-Astra自身代码在image-table/image-3D/robot-state上为76/31/54.2，对raw为73/27/37.5。（Table3, PDF p.7）；24个机器人task中encoded code13成功、raw9、oracle18，说明几何编码误差仍限制控制。（Table6, PDF p.9）",
+    "whyRelevantZh": "可借鉴于设计agent的表示合同与执行验收：保留原生可编辑程序，独立验证能否重放，并区分几何测量、代码语义和下游判断。生成/重建循环是直接可研究机制，不能把QA收益当设计质量。",
+    "relevance": "high",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "因预算仅测试三种agent；context refusal与调用错误按failure记，需进一步研究（Supp.A, PDF p.12）。；无native encoder的结论针对solver接口；audio编码仍调用已有ASR/caption/tag模型，整个系统并非无需模态模型。；视频可用4小时/300tool calls，长程序也会超solver context；不是低成本online替代tokenizer。；Source-free replay证明可执行与合同合规，不保证几何忠实或无语义遗漏；小幅问答提升缺置信区间。；下游主要QA/control，未直接证明通用视觉设计质量优于专门design agent。"
+  }
+}

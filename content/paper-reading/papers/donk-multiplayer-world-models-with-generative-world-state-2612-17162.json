@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.17162",
+  "slug": "donk-multiplayer-world-models-with-generative-world-state-2612-17162",
+  "collectedAt": "2026-12-12",
+  "title": "DONK: Multiplayer World Models with Generative World State",
+  "authors": [
+    "Guian Fang",
+    "Dongyue Lu",
+    "Shengju Qian",
+    "Xin Wang",
+    "Mike Zheng Shou"
+  ],
+  "publishedAt": "2026-12-10",
+  "updatedAt": "2026-12-10",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "shared world state",
+    "multiview video",
+    "joint diffusion",
+    "on-policy distillation"
+  ],
+  "abstract": "Multiplayer world models must synthesize consistent views of a shared environment while preserving the consequences of each player's actions. Existing approaches either leave physical state implicit in visual features or separate its evolution from video generation through an external state model. We present DONK, a multiplayer world model that jointly generates multi-view video and explicit entity states. Shared-state diffusion represents each entity as a token in a shared state row and denoises these tokens together with the video in one network. This formulation couples physical dynamics with visual synthesis, grounds all views in a common world state, and enables state readout and editing throughout a rollout. Shared-state distillation combines flow-map learning with on-policy distribution matching to produce video and state in a single step, and aligns every view with the generated state. On four-player Rocket League, our method achieves state-of-the-art performance, and its one-step model runs in real time while surpassing every compared method in visual quality, control, and cross-view consistency and giving the best one-minute rollouts. Edits of the generated state carry over to all four views, and experiments on Counter-Strike 2 show that the same design transfers to a second multiplayer game.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.17162v1",
+  "identifiers": {
+    "arxiv": "2612.17162"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.17162v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/Enderfga/DONK"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.17162v1 的 19 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、3、6、12、14。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1直接链接该public仓库；本次确认src/donk、configs、scripts和评测lists存在。",
+    "ideaZh": "DONK在多视视频tokens旁增加共享entity-state row，把位置、速度和姿态与画面联合去噪；修改state后再写入KV history，使所有玩家视图接受同一干预。作者报告四视Rocket League单步cross-view error0.990，并在64个clip中97%响应最强kick；这是可编辑world model的重要接口进展，但证据局限于带state标注的游戏环境。",
+    "motivationZh": "隐式多玩家视频容易让不同视图各自描述不同世界，外部state simulator又可能和renderer失配。论文把state当生成模态，并通过joint flow-map与on-policy state/view alignment保留单步生成的一致性。适合作为显式状态控制路线的雷达工作，不直接等于通用3D设计或可靠物理引擎。",
+    "methodZh": "基于MIRA的4.7B causal video transformer，将各玩家latent grid纵向拼接，再加register row与entity row。每个实体的position、velocity、6D rotation、angular velocity归一化后编码为identity-aware token，state与video以同噪声级联合flow matching。推理时先改生成state再缓存，使后续画面受干预。Stage1 joint flow-map学一步采样；Stage2在student自身rollout上做distribution matching，配合teacher state alignment及frozen probe将各视图读出的球/ego-car状态对齐到generated state。",
+    "methodFlow": [
+      "同步编码所有玩家视图、动作与实体状态",
+      "将实体state tokens置于共享row，与video在同噪声级联合去噪",
+      "生成后在写KV cache前应用state干预",
+      "Joint flow-map将teacher压缩为单步student",
+      "在student rollout上以DMD、state alignment和view alignment修复跨视漂移"
+    ],
+    "experimentsZh": "Rocket League四玩家、20FPS、MIRA约1992 match hours；CS2两视角Dust II、30FPS。每game256个4秒test clips，Rocket League64个60秒rollouts与64个干预clips；test matches与training分开。比较MIRA、MultiWorld、Multics及在共同backbone重实现的通信机制。 作者报告matched budget下gFID12.87→11.81、cross-view1.312→1.118。（Table2, PDF p.6）；作者报告full schedule单步gFID12.23、cross-view0.990、最后10秒gFVD206.2；car-contact1.470并不优于MIRA的1.380。（Table2, PDF p.6）；作者报告compiled pipelined decode为26.6–27.0FPS/view，serial uncompiled为10.7FPS/view；四视288×512。（Table S3, Appendix B.4, PDF pp.11–12） 对照：同预算重实现强调communication机制而非各原系统完整配方；Multics有不同codec与pretraining。CS2某些指标仍由Multics领先。State probe既用于Stage2 view-alignment又用于一致性/contact评估，独立physical测量有限。 消融：对照aux head、external simulated state、joint regression及generative state；distillation比较Stage1、PSD、SGF和Stage2。Stage2改善cross-view但Stage1有更低60s gFID，说明图像质量与跨视一致性并非完全同向。",
+    "insightZh": "新意是显式共享state参与联合生成和加速全过程，而非仅auxiliary head或外置dynamics；机制有结构意义，但不是第一个可编辑state world model，论文也列出MultiGen等先例。",
+    "evidenceZh": "State与video共同加噪，entity identity和统一world coordinates把所有视图连接到同一row。（Sec.3.2, Eqs.3–4, Fig.2, PDF pp.3–5）；干预须在state写入KV cache之前进行，才改变所有后续视图的共同history。（Sec.3.2, PDF p.5）；Full schedule单步模型cross-view0.990，MIRA单步1.058；并非所有contact指标最优。（Table2, PDF p.6）；最强3000uu/s kick的方向compliance97%，相对未编辑的四视disagreement仍为1.25。（Table S5, PDF p.12）",
+    "whyRelevantZh": "对可控内容设计可借鉴state-first接口与共同history：先改显式世界变量再生成所有观测。论文未在CAD、mesh或个人主线artifact上评估，应作为world-model架构雷达阅读。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "未见独立limitations节；训练需要带准确entity-state logs，固定游戏与实体schemas不证明现实场景迁移。；State probe同时参与训练和多项评测，指标存在相同测量模型偏好；最强kick后仍增加cross-view分歧。；26.7FPS依赖编译与decode重叠，文中runtime表未明确加速器型号，不能当作通用硬件速度。"
+  }
+}

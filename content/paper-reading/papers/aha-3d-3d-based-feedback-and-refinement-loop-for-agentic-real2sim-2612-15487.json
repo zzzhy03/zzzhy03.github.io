@@ -1,0 +1,71 @@
+{
+  "id": "arxiv:2612.15487",
+  "slug": "aha-3d-3d-based-feedback-and-refinement-loop-for-agentic-real2sim-2612-15487",
+  "collectedAt": "2026-12-12",
+  "title": "AHa-3D: 3D-Based Feedback and Refinement Loop for Agentic Real2Sim",
+  "authors": [
+    "Congrong Xu",
+    "Siyuan Bian",
+    "Jun Gao"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "agentic Real2Sim",
+    "Blender programs",
+    "geometric feedback",
+    "pose optimization",
+    "inverse lighting"
+  ],
+  "abstract": "Frontier coding agents such as GPT-6 Astra can now write a whole room as a Blender program, which makes them a promising route to real-to-sim (Real2Sim) reconstruction from a photo or a video. These agents work in a feedback-refinement loop: they render the scene, compare it with the input and edit the scene program. We systematically study this loop and find a problem in each of its two parts. In feedback, the agent struggles to locate errors: it does not know which objects and frames to inspect, and can overlook small misalignments. In refinement, it predicts numerical values, such as object poses and light powers, by trial and error, which is slow and imprecise. Both, however, are well-studied problems in 3D vision. We present AHa-3D, a harness that brings 3D vision into the agentic loop as tools and leaves the judgments to the agent. For feedback, we leverage 3D-based priority queues and frame proposals to tell the agent what to inspect and from which frames, and X-Ray overlays the depth difference and the object's edges on the input, so that even a few-pixel offset becomes visible. For refinement, numerical solvers fit object poses and light powers, and the agent accepts or rejects each fit. AHa-3D lowers the Chamfer Distance of the best prior method on HARMONY300 by 20% and its photometric loss by half, outperforms all the baselines on two video benchmarks, and builds complete rooms from in-the-wild RGB videos. The project page is at https://kevinxu02.github.io/real2sim-indoor-site/aha3d/.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.15487v1",
+  "identifiers": {
+    "arxiv": "2612.15487"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.15487v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/KevinXu02/aha-3d"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.15487v1 的 18 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、6、8、18。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1项目页Code link指向此repo；2026-12-12确认公开src、tools、configs与安装README。",
+    "ideaZh": "AHa-3D 把可编辑 Blender 房间重建拆为几何证据定位、agent 语义判断和数值拟合：priority queues 与 X-Ray 暴露小误差，pose/light solver 负责精确参数。作者报告 HARMONY300 的 CD 从 0.049 降至 0.039；最值得迁移的是反馈与修订分工。",
+    "motivationZh": "单图或 RGB 视频先经 Pi3X 和 SAM 3 形成参考几何与对象清单，geometry agent 编写 scene program，按物理错误和未解释深度区域迭代，再由 appearance agent 配置灯光和材质。照片、19 个 BVB 视频及 NYC 五房间支持专用 Real2Sim harness，尚不是通用建模或制造保证。",
+    "methodZh": "按碰撞、悬浮及未覆盖深度残差排序，选覆盖大且相机分散的帧，用深度差和边界叠加显示误差。Agent 修 shape/缺失对象，或指定 support plane 后调用受约束多起点 ICP 并验收；灯光利用线性 light transport 预渲染 basis 后联合优化 power，材质从输入投影或 patch tiling 并近似 de-light。",
+    "methodFlow": [
+      "Pi3X/SAM 3 建立相机、深度与对象 reference points",
+      "Geometry agent 初始化 room shell 和 object meshes",
+      "Priority queues 与 frame proposals 定位错误并生成 X-Ray",
+      "Agent 改程序或验收 support-constrained pose fit",
+      "Appearance agent 放灯选材质，solver 联合拟合 light power"
+    ],
+    "experimentsZh": "HARMONY300：100 synthetic 用 GT geometry，300 图评 appearance；BVB 只用19/288 scenes；NYC 五房间，17–56 输入帧、555 held-out frames。 作者报告 normalized CD 0.049→0.039、PL 0.053→0.025，geometry与appearance样本范围不同。（Table2, PDF p.6）；作者报告 BVB latent similarity 89.37→92.33，17/19 scenes 提升；未计算 Dual VQA 或 overall score。（Table3, Sec.5.1, PDF p.6）；作者报告50 synthetic scenes对 pure agent平均成本$3.93→$2.63，但 input tokens 1.52M→2.17M。（Table11, Supp.C.4, PDF pp.17–18） 对照：HARMONY基线主要引用原报告；BVB reference harness agent effort不完全相同。NYC geometry是对Pi3X估计深度而非独立GT；相同工具基线和pure-agent对照帮助分解harness作用。 消融：检验frame proposals、X-Ray、pose/light solvers、完整scene流程与不同agent；各variant在相同case只运行一次，无重复种子稳定性估计。",
+    "insightZh": "新意是 Real2Sim 专用 harness 将找错、呈现误差与参数优化分工；不是新的 3D backbone，也不声称 ICP 或线性灯光拟合本身新颖。",
+    "evidenceZh": "两类 queue 与 X-Ray 把物理/深度误差映射到 agent 可检查视图。（Fig.3, Secs.4.1–4.2, PDF pp.4–5）；Pose solver 受 support plane 约束，agent 检查后才应用；灯光由固定 basis 联合拟合。（Sec.4.3; Supp.B.2–B.3, PDF pp.5,14–15）；作者报告 CD 0.039、F@0.1 91.89，HARMONY 为 0.049/89.82。（Table2, PDF p.6）；注入错误实验中，solver+agent 移除76% pose error，solver 单独会伤害部分未动对象。（Table7, Sec.5.4, PDF p.8）",
+    "whyRelevantZh": "可直接参考于3D/CAD/LEGO设计agent：把实体约束和误差可视化做成稳定工具，再让模型判断形状与接受修订。论文未直接评估LEGO或制造。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "逐对象检查与修订使费用随对象数增长，小物体多的房间尤其昂贵（Supp.D, PDF p.18）。；参考深度在玻璃、镜面等处不可靠；精确注入误差实验比真实形状错误更受控。；BVB仅19场景且不报告完整总分；NYC对估计深度，不能当测量真值。；灯光拟合无model-call成本不代表没有basis渲染或CPU/GPU开销。"
+  }
+}

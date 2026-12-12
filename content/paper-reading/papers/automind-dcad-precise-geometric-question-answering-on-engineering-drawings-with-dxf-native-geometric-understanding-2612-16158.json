@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.16158",
+  "slug": "automind-dcad-precise-geometric-question-answering-on-engineering-drawings-with-dxf-native-geometric-understanding-2612-16158",
+  "collectedAt": "2026-12-12",
+  "title": "AutoMind-DCAD: Precise Geometric Question Answering on Engineering Drawings with DXF-Native Geometric Understanding",
+  "authors": [
+    "Shuiqing Liu",
+    "Ying Jiang",
+    "Yang Yang",
+    "Yuming Li",
+    "Jicheng Zhao",
+    "Fei Wang",
+    "Shunyu Gou",
+    "Changwang Zhang",
+    "Hanling Yi",
+    "Chuang Dai"
+  ],
+  "publishedAt": "2026-12-10",
+  "updatedAt": "2026-12-10",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "2d-design",
+  "topicIds": [
+    "2d-design"
+  ],
+  "keywords": [
+    "DXF",
+    "geo tokens",
+    "geometric QA",
+    "gated cross-attention",
+    "curriculum"
+  ],
+  "abstract": "Vision-language models struggle to recover precise geometry from rasterized engineering drawings. We introduce AutoMind-DCAD, which combines rendered drawings with their native Drawing Exchange Format (DXF) representations for geometric question answering. DXF entities are serialized into compact geo tokens using base-1000 numeric encoding. These tokens enter the backbone's input sequence, while a bidirectional GeoEncoder supplies geometric memory through zero-initialized gated cross-attention. An eight-stage curriculum progressively develops numerical decoding, entity retrieval, and cross-modal grounding. We also construct the DeepGeoCAD benchmark from 904 real drawings, with color-anchored geometric questions and programmatically computed answers. On its 290-question held-out geometric test set, AutoMind-DCAD achieves 82.1% accuracy, compared with 79.0% for a raw-DXF text baseline fine-tuned on the same backbone and data, and 67.2% for zero-shot Qwen3.8-Max.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.16158v1",
+  "identifiers": {
+    "arxiv": "2612.16158"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.16158v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.16158v1 的 10 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、2、3、7、8。数字均为作者报告，未独立复现。代码状态：promised。 PDF p.1称code及benchmark construction pipeline will be released；全文未给repository URL，不提供Code link。",
+    "ideaZh": "AutoMind-DCAD 将 DXF entities 编成 base-1000 geo tokens，再经主序列与双向 GeoEncoder 两路注入 VLM，补足工程图的精确几何。作者报告290题82.1%，比相同数据Text-SFT的79.0%多9题；价值在native structure接口，证据仍限模板化ID问答，不能推成通用CAD设计能力。",
+    "motivationZh": "针对raster工程图丢失精确坐标且raw DXF过长，以typed entities和数值chunk压缩DXF，配合zero-init gated cross-attention及八阶段数值/检索/跨模态curriculum。DeepGeoCAD的904幅图用于训练与held-out drawing-level评估，主要验证color anchoring及几何lookup。",
+    "methodZh": "对line/circle/arc/polyline/dimension等entities序列化，数值量化到0.001mm后base1000编码。geo tokens既进入Qwen3.8-27B原生causal prompt，又经复制前六个full-attention层的bidirectional GeoEncoder形成memory，供八个zero-init gated cross-attention桥读取。P1–P7学习数字和最长50k-token实体定位，P8学习color-anchored QA。",
+    "methodFlow": [
+      "DXF解析为typed entity及base-1000数值tokens",
+      "渲染图、问题与geo tokens进入同一主序列",
+      "Bidirectional GeoEncoder产生共享geometric memory",
+      "Zero-init gated cross-attention注入几何信息",
+      "八阶段curriculum训练数值与跨模态entity retrieval"
+    ],
+    "experimentsZh": "1,077公开图筛为904；782 train与122 held-out drawings无重叠；4,947训练geometric QA，最终290 color-anchored题，程序确定ground truth。27B全量SFT使用16 GPUs，单seed单run。 作者报告82.1%，相对same-data Text-SFT79.0%多9题；对zero-shot Qwen3.8-Max67.2%的优势混入fine-tuning差异。（Table2, PDF p.8）；作者报告same-data单阶段P1–P7混合locate accuracy0.34，逐阶段curriculum0.985。（Table1, PDF p.6） 对照：含image-only与raw-DXF zero-shot、same-backbone same-data Text-SFT。Text-SFT是更有解释力的对照；没有native CAD tool solver。 消融：单阶段混合控制支持curriculum效应；Text-SFT同时移除tokenizer/encoder/bridge，未拆解独立作用。",
+    "insightZh": "将native DXF作为可直接读取的数值通道，联合主序列与contextual geometric memory；主要是表示和课程工程，尚未逐一隔离tokenizer、encoder、bridge效果。",
+    "evidenceZh": "typed entities与base-1000编码将raw-DXF中位166k降为21.6k tokens；只在量化后数值层可逆，结构裁剪并非无损。（Sec.3.2, PDF pp.3–4）；双路geometry injection结合主序列、六层双向encoder及八个zero-init bridges。（Fig.1 and Sec.3.3, PDF pp.2–5）；作者报告82.1%=238/290，Text-SFT79.0%=229/290，差3.1点的bootstrap CI为[0.3,6.2]；几何计算仍仅47.5%。（Table2 and Sec.5.2, PDF pp.7–8）；最终评估为模板化in-distribution问题；超50k截断，丢弃不支持的DXF结构。（Sec.6, PDF p.8）",
+    "whyRelevantZh": "Native DXF的typed numeric interface与几何memory可参考于二维工程图结构理解，适用于精确参数和entity grounding。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "只评估模板化ID问题；丢弃不支持结构并超50k截断。；组件级消融、semantic/OOD问题、低质量图及缺失/错位DXF尚待验证。；只报告单seed；290题中reverse lookup占121，relational仅20，overall不代表复杂工程推理。；几何计算47.5%与Qwen3.8-Max相同；不生成或编辑CAD，价值是结构化2D理解接口。；中位25k上下文、16GPU多日训练成本较高；代码与benchmark只承诺发布。"
+  }
+}

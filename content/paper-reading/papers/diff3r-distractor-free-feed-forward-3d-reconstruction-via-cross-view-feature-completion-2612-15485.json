@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.15485",
+  "slug": "diff3r-distractor-free-feed-forward-3d-reconstruction-via-cross-view-feature-completion-2612-15485",
+  "collectedAt": "2026-12-12",
+  "title": "DiFF3R: Distractor-Free Feed-Forward 3D Reconstruction via Cross-View Feature Completion",
+  "authors": [
+    "Yeji Choi",
+    "Paul Hyunbin Cho",
+    "Claire Kim",
+    "Jaewon Min",
+    "Jin Hyeon Kim",
+    "Jihye Park",
+    "Hyunhee Park",
+    "Park Min Kyu",
+    "Hyungju Chun",
+    "Jeany Son",
+    "Seungryong Kim"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "cross-view completion",
+    "DA3 features",
+    "flow matching",
+    "distractor-free reconstruction",
+    "adaptive inference"
+  ],
+  "abstract": "Distractor-free 3D reconstruction aims to recover static scenes from casually captured images, where transient objects, or distractors, cause occlusions. Existing approaches filter out distractors, either as outliers during per-scene optimization, which requires dense captures, or as low-confidence regions in feed-forward 3D foundation models. Such filtering, however, only removes distractors without recovering the static content they occlude, leaving holes in the reconstruction. We present DiFF3R, a feed-forward framework that approaches distractor-free reconstruction as a completion task, performed directly in the representation space of a 3D foundation model. Our key insight is that this space inherently supports both identifying the distractor-corrupted tokens and retrieving the occluded content from other views. DiFF3R learns a flow-matching model that transports the features of each view toward their distractor-free counterparts, requiring no distractor masks at inference. A novel-view synthesis branch and distractor-aware supervised contrastive loss aid cross-view completion, while token-wise adaptive inference enables efficient sampling. We also construct Distract3D, a paired clean-distractor dataset where inserted objects act as transient distractors or as static objects, forcing the model to distinguish them by cross-view consistency. Experiments on real-world distractor benchmarks demonstrate the effectiveness of DiFF3R.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.15485v1",
+  "identifiers": {
+    "arxiv": "2612.15485"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.15485v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.15485v1 的 29 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、7、22、24。数字均为作者报告，未独立复现。代码状态：promised。 PDF p.1项目页2026-12-12显示Code soon，未确认公开实现。",
+    "ideaZh": "DiFF3R 在冻结 DA3 的几何 feature 空间识别跨视不一致，并用 flow matching 把被瞬态物体遮挡的 tokens 补回静态内容。作者报告 RealX3D 平均点图误差4.22→2.98cm；它恢复其他视图实际看见的内容，无法补全所有视图均遮挡的区域。",
+    "motivationZh": "用 synthetic clean/distractor pairs 训练 feature completion，联合 source 和 target-view placeholders，再经冻结 DA3 解码深度、相机和RGB。静态/瞬态共用asset的训练避免按合成外观乱删物体，adaptive inference把计算集中在未收敛tokens。",
+    "methodZh": "截取DA3-Giant第18层，将source features加噪作为flow起点，target placeholders由相对相机Plücker rays条件化；frame/global attention联合补全。Clean DA3 features提供目标，NVS和distractor-aware contrastive/attention losses约束跨视检索。收敛source token外推到endpoint并缓存KV，target tokens继续迭代。",
+    "methodFlow": [
+      "多视污染图像经冻结DA3提取layer-18 features",
+      "Flow network联合补source tokens与target-view placeholders",
+      "Paired supervision、NVS和SupCon约束静态一致性",
+      "按remaining-motion提前停止收敛source tokens",
+      "冻结DA3后层解码clean depth/cameras/RGB并反投影点云"
+    ],
+    "experimentsZh": "仅用Distract3D synthetic paired数据训练；测试8个RealX3D、12个On-the-go、4个RobustNeRF场景。每组10 views，20/40/60%带distractors，三次采样；geometry经Sim(3) alignment。 作者报告RealX3D平均Overall2.98cm、AbsRel0.026；DA3为4.22cm/0.049。（Tables2–3, PDF p.7）；作者报告distractor区域F-score@5cm80.2%，VGTW66.6%，采用render/backproject与coverage口径。（Table9, PDF p.20）；作者报告RTX5880 Ada、10source+1target、336×504下total23.42秒，比full50step快3.7倍。（Table13, PDF p.22） 对照：含通用feed-forward、VGTW过滤、dynamic reconstruction、给GT mask的inpainting及DA3相机初始化的per-scene3DGS。不同额外输入和geometry/NVS目标须分别比较；3DGS优化后NVS质量更好。 消融：NVS贡献最大；SupCon单独Overall无增益，与NVS组合有益；adaptive既省时又减误差。GARD与VAE对照说明数据适配和feature-space作用。",
+    "insightZh": "基于GARD的representation restoration框架，主要增加瞬态遮挡任务、role-aware paired数据、NVS/SupCon和token自适应停止；不是从零提出DA3 feature flow。",
+    "evidenceZh": "在DA3中间空间完成跨视tokens，无需推理时distractor masks或source camera poses。（Fig.3, Sec.3.1, PDF p.4）；Static augmentation让同类asset可为persistent object或distractor，阻止按外观删除捷径。（Sec.4, Fig.9, PDF pp.6–9）；作者报告RealX3D Overall从DA3的4.22降至2.98cm，completeness2.45略差于DA3的2.39。（Table2, PDF p.7）；Adaptive total87.65→23.42秒，仍含至多50次Euler更新；feed-forward指无per-scene optimization。（Table13; Supp.C.2/D.4, PDF pp.17,21–22）",
+    "whyRelevantZh": "为场景资产构建提供clean几何条件，可借鉴跨视中间feature补全与token预算分配。它依赖其他视图真实可见内容，不等同新内容生成。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "不能恢复所有视图均无clean observation的区域，固定位置物体会被当静态内容。；RGB可模糊、远距离NVS外推退化，继承DA3错误；数据少有deformable distractors或大型室外场景。；多视全局attention flow仍慢于single-pass重建（Supp.F, PDF p.24）。；NVS仅辅助几何且默认target在source hull内，不是高保真自由视点生成保证。；VGTW删除像素depth记零、AbsRel按1处罚，须并读coverage与区域F-score。"
+  }
+}

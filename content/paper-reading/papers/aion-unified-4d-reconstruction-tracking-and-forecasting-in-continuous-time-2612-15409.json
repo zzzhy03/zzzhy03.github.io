@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.15409",
+  "slug": "aion-unified-4d-reconstruction-tracking-and-forecasting-in-continuous-time-2612-15409",
+  "collectedAt": "2026-12-12",
+  "title": "Aion: Unified 4D Reconstruction, Tracking, and Forecasting in Continuous Time",
+  "authors": [
+    "Samuel Li",
+    "Jiezhi Yang",
+    "Pujith Kachana",
+    "Zhengqing Wang",
+    "Saurabh Nair",
+    "Prajwal Chidananda",
+    "Yasutaka Furukawa",
+    "Matthew Brown"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "continuous-time 4D",
+    "geometry foundation model",
+    "3D tracking",
+    "native-time supervision",
+    "metric forecasting"
+  ],
+  "abstract": "The world evolves continuously, yet geometry foundation models reconstruct it only at the instants their input frames were captured, leaving the motion between and beyond them unmodeled. We present Aion, which encodes timestamped RGB frames into a global, continuous-time 4D scene representation. Queried at, between, or beyond the input frames, it locates any observed point at any time by modeling camera and object motion. Trained only on public data, it achieves state-of-the-art 3D tracking, video depth, and camera pose at the input frames, up to scale and in meters. Queried between frames, it learns directly from asynchronous sensor measurements such as LiDAR, and tracks sparsely encoded videos of thousands of frames more accurately and faster than dedicated long-video trackers. Queried beyond the last frame, it forecasts metric 3D tracks, outperforming the strongest baselines by about 30%.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.15409v1",
+  "identifiers": {
+    "arxiv": "2612.15409"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.15409v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.15409v1 的 19 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、3、5、7、8。数字均为作者报告，未独立复现。代码状态：not-found。 PDF p.1项目https://aion-4d.github.io/在2026-12-12可访问，未见公开实现或weights链接。",
+    "ideaZh": "Aion 把 timestamped video 编码一次，以(u,v,t_src,t_tgt)查询连续时间的3D位置，统一重建、tracking与forecasting，并直接利用异步LiDAR原始时间监督。作者报告长序列3D-AJ5.8、13.3FPS；连续时间是实质表示变化，但确定性外推仍会向平均运动回归。",
+    "motivationZh": "模型从VGGT-Ω初始化，采用时空RoPE、独立query decoder及解耦metric scale，训练于38个公开synthetic/real datasets。相同模型在输入帧、帧间与未来查询，覆盖depth、camera、3D tracks与短期motion forecast；未来预测不是生成多种可能运动。",
+    "methodZh": "Encoder交替frame/global attention，用timestamp embeddings和temporalRoPE建立以末帧t=0为原点的scene representation。Decoder把像素和实值source/target时间编码为独立query，cross-attend全局tokens；point、visibility、relative-pose及future-displacement heads读出结果。Clip scale token统一换算meters，native-time labels避免把异步LiDAR强行投到帧时刻；最后40%训练加入2秒内forecast目标。",
+    "methodFlow": [
+      "RGB frames和物理timestamps编码为全局4D scene tokens",
+      "用(u,v,t_src,t_tgt)独立query查询位置与可见性",
+      "Geometry保持relative scale，clip scale token预测meters",
+      "按各数据源实际测量时间监督depth、tracks和camera",
+      "同一query接口执行重建、帧间tracking和未来外推"
+    ],
+    "experimentsZh": "TAPVid-3D full videos、Sintel/Bonn/TUM-dynamics/PD4D depth+pose、Boreas native-time depth；PointOdyssey13条1149–4325帧序列；1.5秒history→1.5秒future的TAPVid-3D-Future。 作者报告TAPVid-3D aligned3D-AJ在ADT/DriveTrack/Panoptic为42.3/20.9/15.7；D4RT只首48帧数字不参与同协议排名。（Table1, PDF p.5）；作者报告长序列3D-AJ5.8、APD3D12.0、OA73.4，13.3FPS；所有方法同一94GB H100 NVL，吞吐不含模型加载和I/O。（Table3; Supp.B.2, PDF pp.6,13–14）；作者报告1.5秒forecast平均ADE/FDE比各subset最强基线低32%/29%；不是每单项都降低相同比例。（Table4, Sec.4.3, PDF pp.7–8） 对照：比较GFM、joint tracking、2D+depth lifting及forecast模型；数据源/训练规模不完全相同，部分模型无长视频模式。相对scale、metric无alignment及camera SE(3)/Sim(3)口径需分开。 消融：相同reduced recipe对比frame index、snapped LiDAR和continuous time；时空RoPE有补充消融。不能把reduced recipe差值直接外推成完整大模型的单组件收益。",
+    "insightZh": "将frame-indexed point-query扩为真实时间，并用原始异步测量监督，是比普通adapter更实质的通用重建变化；encoder初始化与query式结构继承既有GFM，数据覆盖和训练规模也影响结果。",
+    "evidenceZh": "实值source/target时间统一depth、track与forecast，未来位置表达在最后观测相机以避免依赖未知future pose。（Fig.3, Sec.3.1, PDF p.3）；Metric scale与relative geometry解耦，native-time supervision无需运动补偿到输入帧。（Secs.3.2–3.3, PDF pp.4–5）；作者报告13个长视频上3D-AJ5.8、13.3FPS，最强lifting baseline5.1、7.9FPS。（Table3, PDF p.6）；Matched reduced recipe中加入continuous time使aligned3D-AJ6.4→20.0、AbsRel0.176→0.077。（Table5, PDF p.8）",
+    "whyRelevantZh": "作为通用4D geometry表示与native-time学习的实质推进值得精读，可作为未来dynamic3D资产构建的motion prior研究参照；未直接验证设计任务迁移。",
+    "relevance": "medium",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Native-time supervision依赖准确timestamps与calibration。；长视频在固定encoder budget下更稀疏采样，快速运动更难恢复。；确定性预测在未观测意图等歧义下回归平均，需要generative或goal-conditioned方法刻画多种未来（PDF p.8）。；Long-video绝对3D-AJ仍低；使用最多256编码帧并将序列时间线缩到训练区间，不能把13.3FPS理解为在线无限时长实时输入。；公开数据不等于模型可复现；训练100K steps、128H100，当前项目未确认代码或weights。；输出是geometry/motion prior，不直接是可编辑mesh、CAD程序或设计生成器。"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "id": "arxiv:2612.16851",
+  "slug": "planopolis-from-a-single-layout-to-a-realistic-3d-urban-world-2612-16851",
+  "collectedAt": "2026-12-12",
+  "title": "Planopolis: From a Single Layout to a Realistic 3D Urban World",
+  "authors": [
+    "Sangoh Kim",
+    "Jinhyeok Choi",
+    "Soojong Jeon",
+    "Youngjin Shin",
+    "Yoonchan Kim",
+    "Namwoo Kim",
+    "Donghyun Yoon",
+    "Yoonjin Yoon",
+    "Seungryong Kim"
+  ],
+  "publishedAt": "2026-12-10",
+  "updatedAt": "2026-12-10",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "layout-conditioned generation",
+    "semantic mesh",
+    "cascaded semantic conditioning",
+    "TRELLIS.2",
+    "urban generation"
+  ],
+  "abstract": "Generating realistic 3D urban scenes from top-down layouts remains challenging, as existing approaches struggle to produce detailed geometry while faithfully preserving the input layout. Moreover, realistic appearance generation benefits from semantic guidance that is not readily available for newly generated geometry. We introduce Planopolis, a framework that generates detailed semantic urban meshes directly from semantic and height maps. Building upon a pretrained 3D generative model, we propose Cascaded Semantic Conditioning, which progressively integrates semantic conditioning and decoding across generation stages. Height-aware semantic distribution lifting guides sparse structure generation, while predicted voxel semantics guide shape generation and subsequent face semantic decoding. The resulting semantic meshes provide spatially aligned depth and semantic conditions for video diffusion, enabling realistic appearance generation along camera trajectories with flexible text-driven control. Extensive experiments across diverse urban layouts demonstrate that Planopolis achieves state-of-the-art layout adherence and structural coherence while producing realistic and semantically faithful urban appearances.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.16851v1",
+  "identifiers": {
+    "arxiv": "2612.16851"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.16851v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/cvlab-kaist/Planopolis"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.16851v1 的 28 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、6、24、25。数字均为作者报告，未独立复现。代码状态：available。 PDF p.1的Code链接；公开仓库存在planopolis、planopolis_video、infer.py、video.py及安装/推理文档，README确认inference和weights已发布。",
+    "ideaZh": "Planopolis 从semantic/height layout生成带逐面语义的城市mesh：把layout lift成体素分布，逐阶段预测语义并作为TRELLIS.2的shape条件，再用同一mesh渲染depth/semantics控制视频外观。作者报告逐面mIoU84.4%，但该数字使用GT geometry latent；33场景的layout比较主要依赖GPT偏好，不能读成真实城市重建精度。",
+    "motivationZh": "方法将城市layout的可控性与原生3D mesh生成结合，避免只拼独立objects或仅生成neural render。核心资产是带face semantics的mesh；照片级外观由另一个Cosmos视频模型沿相机轨迹合成，不能将其当作已烘焙、一致可复用的mesh纹理。",
+    "methodZh": "基于TRELLIS.2两阶段flow，先把semantic/height map按高度分为空、表面class和未知下层，聚合为voxel categorical distributions并加入SS transformer。SS latent和layout经3D decoder预测occupied voxel semantics，分布再条件化shape SLAT flow。独立feature decoder对mesh表面query并聚合为face label。重叠50m windows共享noise/merge flow扩展场景，depth和semantics render经两个ControlNet引导Cosmos-Transfer2.5。",
+    "methodFlow": [
+      "将semantic/height layout lift为voxel class分布",
+      "条件化sparse structure flow并解码voxel semantics",
+      "以voxel semantics条件化shape SLAT生成mesh",
+      "在mesh surface上查询并聚合face semantics",
+      "重叠chunks生成大场景，render depth/semantic控制视频外观"
+    ],
+    "experimentsZh": "mesh训练来源CARLA/Open3DHK/SUM-Helsinki，30708个50m chunks；33个130x130m场景（13in-domain、20OSM out-domain）。geometry比较Map2World/MajutsuCity，appearance另含CityDreamer、GaussianCity、UrbanWorld、MeSS。 作者报告appearance CLIP-IQA0.609、FID122.1，在所比较方法中最好；FID参考25000张Mapillary图像。（Table2, PDF p.8; AppendixA.5.4, PDF pp.20–21）；作者报告在相同sparse structure下，voxel-semantic shape conditioning平均rank1.65/1.45/1.42，优于layout-only及无semantics。（Table4, PDF p.9）；作者报告相对height-map extrusion，geometry-distribution CD-MMD由1.019m降至0.901m；这衡量分布而非输入真实场景恢复。（Table10/AppendixB.1.1, PDF pp.21–22） 对照：输入按baseline类别支持作映射并对树/灯尺度修正；Map2World不输入height，故未报告height MAE。OSM out-domain没有GT mesh，主要靠GPT五视图pairwise judge；appearance方法生成/渲染形式不同，不能解释为同架构对照。 消融：voxel/face decoder有latent-only和2D lifting对照；相同SS下比较shape semantic条件；appearance移除semantic guidance仅 modest CLIP-IQA/FID变化，并提供语义错位定性例子。",
+    "insightZh": "主要贡献在coarse structure、voxel、shape、face之间级联传递语义分布，并用统一语义mesh衔接geometry和appearance。TRELLIS.2、MultiDiffusion chunking与Cosmos ControlNet为已有组件；不是通用3D foundation model。",
+    "evidenceZh": "Height-aware lifting将layout表面下方设unknown，模型用3D prior补全；voxel class分布进入后续shape generation。（Sec.4.1–4.2, Fig.2, PDF pp.3–5）；独立feature decoder按surface hierarchy查询mesh faces，输出标签，depth/semantics同表面渲染作为视频条件。（Secs.4.2–4.3, PDF p.5; Fig.8, PDF p.16）；作者报告对MajutsuCity的building height MAE为in-domain1.29m、out-domain0.46m；layout偏好为GPT配对判断。（Table1, PDF p.6）；作者报告voxel mIoU79.8%、face84.4%，评价使用ground-truth sparse/shape latent。（Table3及evaluation protocol, PDF pp.7–8）",
+    "whyRelevantZh": "对主线3D generation的具体参考是将结构标签作为生成中间条件并随显式mesh输出，以及同一geometry上的对齐semantic render；城市本身属于外围场景案例。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "薄pole、lamp arm、traffic sign可能低于sparse voxel分辨率而缺失、断开或漂浮。；Rare classes预测较差，建筑样式偏向训练城市；需要更高几何分辨率和更丰富数据。；只有33个benchmark场景，GPT偏好没有独立大规模人评；OSM部分高度由LLM补全，不能当真实高度。；semantic decoder高mIoU是在GT latents上测得，不等同端到端generated mesh的语义准确率。；写真外观是沿路径的视频生成；未验证任意回访视角纹理一致性，未提供真正textured mesh能力。；公开release确认inference和weights，training/data processing尚在release plan。"
+  }
+}

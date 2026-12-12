@@ -1,0 +1,74 @@
+{
+  "id": "arxiv:2612.17336",
+  "slug": "agentic-video-motion-editing-with-point-tracks-2612-17336",
+  "collectedAt": "2026-12-12",
+  "title": "Agentic Video Motion Editing with Point Tracks",
+  "authors": [
+    "Cheng-De Fan",
+    "Mian-Heng Shan",
+    "Ming-Lun Lee",
+    "Kun-Ru Wu",
+    "Yu-Chee Tseng",
+    "Yao-Chih Lee",
+    "Jia-Bin Huang",
+    "Yu-Lun Liu"
+  ],
+  "publishedAt": "2026-12-10",
+  "updatedAt": "2026-12-10",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "video-generation"
+  ],
+  "keywords": [
+    "point tracks",
+    "agentic video editing",
+    "motion programming",
+    "review and revision"
+  ],
+  "abstract": "Many video edits change what happens rather than how things look: a pass should reach another player, or a ball should knock down all ten pins. Such motion edits must change the actions and the events they cause while keeping the rest of the video intact. Yet existing instruction-based editors and video generation models struggle with these tasks. We present an agentic framework for text-driven video motion editing. First, a coding agent measures the motion of the source video as point tracks with vision tools and writes code that turns these source tracks into target tracks for the prompt. We then use a track-conditioned video-to-video model to generate the edited video. The target tracks specify where each tracked point moves, so the model follows the edit instead of inferring it from text. The unchanged tracks preserve the rest of the scene. Finally, a fresh session of the agent reviews the result and, if the user approves, revises the tracks. Experiments on edits to actions, interactions, and physical events show that our method improves edit accuracy and preservation compared with open video editors and commercial video generation models. Project page: https://agentic-video-motion-editing.github.io/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.17336v1",
+  "identifiers": {
+    "arxiv": "2612.17336"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.17336v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/cdfan0627/Agentic-Video-Motion-Editing"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.17336v1 的 26 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、6、8、25、26。数字均为作者报告，未独立复现。代码状态：available。 PDF p.2印有官方project URL https://agentic-video-motion-editing.github.io/；该页Code链接到本public GitHub implementation，已确认有agentic_motion、v2v、tools及LoRA获取说明。",
+    "ideaZh": "该方法让coding agent测量并编程修改point tracks，再由track-conditioned V2V保留原视频外观，另开会话检查与修订动作。作者报告20个编辑的保真分3.97，高于MiniMax-H3的3.25；其编辑准确率87.7%虽均值更高，差值置信区间跨零，核心证据是明确运动接口和保真控制。",
+    "motivationZh": "动作、接触和因果事件难以仅用文本编辑。论文把source/target tracks作为显式契约，将测量、程序化运动和视频渲染拆开，支持用户提示与可选inverse graphics；定量规模很小且几乎全为合成来源，不能据此声称广泛真实视频物理推理已解决。",
+    "methodZh": "Trajectory agent调用SAM3.1分割、AllTracker测量密集轨迹，选择实体landmarks与背景点，再写程序将source tracks变成target tracks，保持背景轨迹和事件发生前的原运动。Wan2.2-A14B上的rank64 LoRA V2V将整段source video作为reference，同一track embedding写入source与target位置以建立外观对应。独立新会话按帧定位错误并区分track或generator原因，经用户批准修轨重生成；复杂碰撞可先建Blender物理场景，再把仿真点投影为tracks。",
+    "methodFlow": [
+      "对源视频分割、追踪并测量实体和背景点",
+      "Agent编写运动程序，将source tracks改为目标事件tracks",
+      "Track-conditioned V2V读取整段源视频及对应tracks生成编辑结果",
+      "新会话逐帧审查事件、轨迹、外观与背景一致性",
+      "经用户批准修订tracks，再生成；复杂碰撞可用inverse graphics"
+    ],
+    "experimentsZh": "20段49帧、832×480视频；补充说明19段来自video generators，仅1段来自web。V2V训练3000 synthetic pairs加约300 real pairs。Gemini4 Argon三次评分，40名参与者每基线800票；比较VideoCoF、Aurora、MiniMax-H3、Seedance2.5与Go-with-the-Track。 作者报告Edit Acc.87.7%、Pres.3.97；MiniMax-H3为81.3%、3.25。保真差显著，编辑准确率差CI跨零。（Tables1/8, PDF pp.6/25）；作者报告user preference对Aurora97.6%，对MiniMax-H3 56.6%；后者95%CI[42.2,70.1]。（Table2, Appendix L, PDF pp.6/24）；作者报告agent初次轨迹平均21分钟、review2分钟、fix7分钟，V2V在RTX PRO6000约13分钟。（Appendix D, PDF p.18） 对照：Closed-model输入相同源视频和prompt，但Seedance失败4例，因此另报共同16例。最接近的Edit-by-Track/MotionV2V无代码未比较。既有editor主要appearance editing，不能据小样本结果笼统宣称全面超越。 消融：VLM直接坐标、coding agent、tools、review、synthetic/real训练与模型/effort有对照；coding和real data对accuracy显著，review整体+5.0的p=0.07。4-frame reference基线及VBench进一步揭示保真与动作改变的权衡。",
+    "insightZh": "主要贡献是自动把语言动作编辑变成可执行精细轨迹，以及相同track identity贯穿source/reference与target generation的V2V适配；review/revision提供可定位修正，不是通用物理仿真保证。",
+    "evidenceZh": "Source与target tracks一一对应，背景位置不改，source中无法定位的点标invalid而不补造。（Secs.3.1–3.2, Fig.3, PDF pp.3–4）；同一个track embedding分别放在reference源位置和generated目标位置，模型读取全源视频并用LoRA训练。（Sec.3.3, Fig.4, PDF p.5）；20 edits的accuracy87.7、preservation3.97；review只对7例各做一次。（Table1, Sec.4.1, PDF p.6）；相对MiniMax的accuracy差+6.4，95%CI[-7.7,22.3]；preservation差+0.72，CI[0.53,0.87]。（Table8, Appendix L, PDF pp.24–25）",
+    "whyRelevantZh": "提供设计agent操作动态视觉产物的明确运动中间表示；可借鉴先测量、再程序化修改、最后针对可修原因反馈的闭环，而非仅依赖文本prompt。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "不能添加源视频里不存在的新对象，小而快速运动的对象可能模糊。；20例中19例为生成视频，真实场景外推有限；定量结果仅约3秒短片。；自动review后的修改需用户批准；长时延和数百万agent tokens限制交互性。；复杂inverse-graphics示例与30个更新设置演示均不在主定量评估。"
+  }
+}

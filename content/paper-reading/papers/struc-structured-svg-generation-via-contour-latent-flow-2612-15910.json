@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.15910",
+  "slug": "struc-structured-svg-generation-via-contour-latent-flow-2612-15910",
+  "collectedAt": "2026-12-12",
+  "title": "StruC: Structured SVG Generation via Contour Latent Flow",
+  "authors": [
+    "Mingrui Zhao",
+    "Pengkai Zhu",
+    "Sunil Hadap",
+    "Seungbae Bang"
+  ],
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "2d-design",
+  "topicIds": [
+    "2d-design"
+  ],
+  "keywords": [
+    "SVG",
+    "contour latent flow",
+    "structured latents",
+    "layer decomposition",
+    "editable vector graphics"
+  ],
+  "abstract": "Recovering editable vector graphics from a raster image requires inferring the shapes, paint assignments, and drawing order underlying its flattened appearance. We present StruC, an image-conditioned SVG generation method that couples the learning of these properties within a spatially structured contour representation. An SVG is represented by coarse contour occupancy across ordered layers, together with local contour fragments carrying geometry and appearance attributes. We represent contour geometry through spatially sampled on-contour points, decoupling geometric learning from authored curve parameterizations. Structured latent flow models generate contour support and its associated local content, which is decoded and assembled into editable SVGs supporting open strokes, closed shapes, and compound fills. Experiments on the SVG-Stack dataset show that StruC outperforms the evaluated baselines in structural recovery and editability, while maintaining strong raster fidelity and efficient inference. Project Page: https://mingrui-zhao.github.io/StruC/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.15910v1",
+  "identifiers": {
+    "arxiv": "2612.15910"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.15910v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.15910v1 的 22 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、3、6、7、10。数字均为作者报告，未独立复现。代码状态：promised。 PDF p.1给https://mingrui-zhao.github.io/StruC；2026-12-12项目页明确Code pending approval，未提供public implementation。",
+    "ideaZh": "StruC 先生成有序layer的contour support，再在稀疏空间latents中生成局部轮廓点、appearance和连接关系，最后组装为可编辑SVG。作者报告SVG-Stack上occlusion order0.7435、selected amodal IoU0.8452、平均2.83秒；看点是把结构与geometry联合学习，仍受support/连接错误和solid-color范围限制，商业agent在部分编辑指标更强。",
+    "motivationZh": "针对raster像素无法确定绘制顺序/shape grouping，以及SVG Bézier参数化不唯一的问题，以空间on-contour三点片段取代直接学curve commands。两级VAE+flow生成coarse structure与fine content，local/global连接、paint grouping及Bézier fitting导出stroke/fill/compound shapes；默认仅做RGB matching。",
+    "methodZh": "将非重叠paint operations合成superlayers，各layer在32×32网格记录contour occupancy。fine1024×1024 cells中每段轮廓用entry/mid/exit三点及paint属性表示，sparse feature VAE编码到support cells。DINOv3-conditioned support flow先预测active cells，feature flow再生成32D local codes；解码后mutual local links、minimum-cost endpoint completion和paint affinity组装，corner-preserving cubic fitting输出SVG。",
+    "methodFlow": [
+      "图像DINOv3特征条件生成有序32×32 contour support",
+      "在active cells生成局部structured feature latents",
+      "解码1024×1024网格轮廓三点与appearance/relations",
+      "局部互选连接、全局endpoint匹配及paint grouping",
+      "Bézier fitting与可选RGB匹配导出可编辑SVG"
+    ],
+    "experimentsZh": "SVG-Stack过滤为solid fills/strokes、deduplicate并保留原split：1.3M train/69k val/3740 test。四模型总0.17B，8×H200共100小时。512×512输入，所有方法quality按valid/evaluable outputs，runtime/success统计全attempts；另在SArena和SGP-Bench各300例zero-shot迁移及100例proprietary subset。 作者报告SVG-Stack VeC0.7183、occlusion order0.7435、amodal IoU0.8452、success100%，平均2.83秒。（Table1, PDF p.6）；作者报告GT support可把stroke IoU从0.2675提至0.6945，表明support误差是主要瓶颈。（Table2, PDF p.7）；作者报告SArena上InternSVG stroke IoU0.2800高于本文0.2111；100例商业比较Astra amodal0.7545高于本文0.6943。（TablesS1–S2, PDF pp.10–11） 对照：比较StarVector、InternSVG、OmniSVG、Dots、LayerTracer、AdaVec、VTracer，并附Recraft/LayerPeeler/Astra子集；valid-output分母不一致，附S4明确各指标样本数。外部benchmark主要icon，不代表任意复杂SVG。 消融：去support、GT support、去RGB及+Geo；去support在matched training time下退化，但dense feature每epoch约慢10倍，不是matched optimization steps。RGB约加1.2秒改善颜色；+Geo均时16.49秒且stroke下降，默认2.83秒不含该选项。",
+    "insightZh": "将TRELLIS式structured latent learning迁移到2D contour及layer order；on-contour采样弱化作者curve subdivisions歧义，结构、geometry、appearance在共享空间联合学习。不是无需后处理的纯端到端XML生成。",
+    "evidenceZh": "Superlayers保持drawing order，entry/mid/exit几何随空间网格采样而非作者Bézier段数。（Secs.3.1–3.2, PDF pp.3–4; Fig.2, p.3）；Local mutual connectivity与global min-cost matching连接片段，再通过paint affinity恢复compound fills及Bézier拟合。（Sec.3.3, PDF p.4; Supp.S3.3, pp.12–13）；作者报告SVG-Stack occlusion order0.7435、selected amodal IoU0.8452、mean2.83秒；VTracer的raster fidelity仍更好。（Table1, PDF p.6）；作者报告100例proprietary比较中Astra在occlusion order和两项editability领先；本文不是所有设置最优。（TableS1, PDF p.10）",
+    "whyRelevantZh": "直接命中layer、stroke与vector geometry恢复；空间contour表示与connectivity可作为结构化2D生成和后续path editing参考，但没有制造/stitch验证。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Support错误会漏/错轮廓，fragment connectivity错误可造成大面积fill错误。；仅支持solid colors，复杂纹理和gradient尚不支持，复杂SVG场景/风格泛化待提升。；结构指标参照原作者SVG而非唯一可行设计；高amodal IoU不等于可制造stitch path。；Strongest proprietary baseline在部分结构/编辑指标更强；main表的最优结论只对所列开源/传统对照成立。；Code pending approval，当前无法复核实现；无需为页面完整捏造Code link。"
+  }
+}

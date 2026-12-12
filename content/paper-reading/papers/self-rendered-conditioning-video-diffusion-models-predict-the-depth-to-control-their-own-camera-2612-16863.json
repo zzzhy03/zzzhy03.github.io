@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.16863",
+  "slug": "self-rendered-conditioning-video-diffusion-models-predict-the-depth-to-control-their-own-camera-2612-16863",
+  "collectedAt": "2026-12-12",
+  "title": "Self-Rendered Conditioning: Video Diffusion Models Predict the Depth to Control Their Own Camera",
+  "authors": [
+    "Ahmed Bourouis",
+    "Savas Ozkan",
+    "Sinan Mutlu",
+    "Yi-Zhe Song",
+    "Mete Ozay"
+  ],
+  "publishedAt": "2026-12-10",
+  "updatedAt": "2026-12-10",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "camera control",
+    "self-rendered conditioning",
+    "depth head",
+    "video diffusion",
+    "dynamic-region masking"
+  ],
+  "abstract": "Camera-controlled image-to-video generation must follow a target camera trajectory while the objects in the scene keep moving. The most accurate methods render the first frame along the trajectory with depth from an external estimator. This depth is not in the units of the trajectory, so its scale has to be estimated for every clip, and it renders moving objects as if they were static. We show that the estimator is not needed: the adapters that steer the camera of a video diffusion transformer (DiT) already encode the geometry of the scene, so the DiT can predict the depth that controls its own camera. In Video Self-Rendered Conditioning (VideoSRC), a lightweight head reads depth through these adapters, the first frame is rendered along the trajectory with this depth, and the rendered frames return to the same DiT through its inpainting input. Camera control and depth share one representation. Compared to a depth head on the frozen DiT, reading depth through the adapters reduces the rotation error by 11% before they receive any depth supervision, and supervising depth through them reduces the depth error by 41%. The known cameras of the training videos fix the unit of depth, so no scale is estimated at inference, and both the camera's distance and the generated frames are closer to the real clip than with an external estimator. Moving objects are masked out of the rendered frames during training and inference, so that the DiT generates their motion. On four benchmarks, VideoSRC reduces the rotation error compared to SCoPE-14B by more than 65%, attains the best visual quality and a higher consistency with the target cameras than every baseline, and holds a static camera while the objects keep moving.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.16863v1",
+  "identifiers": {
+    "arxiv": "2612.16863"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.16863v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.16863v1 的 19 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、3、5、8。数字均为作者报告，未独立复现。代码状态：not-found。 PDF p.1仅给project page；已访问网页，Paper/arXiv/Code按钮均为#，未找到公开implementation。",
+    "ideaZh": "VideoSRC 从视频DiT的camera adapters读取深度，沿目标相机轨迹渲染首帧再回送同一DiT，并在训练和推理都移除动态物体以释放其运动。作者报告静态场景epipolar error1.07px、静态相机测试Hold100%；深度单位实际是归一化相机轨迹单位，并非从单图保证真实米制尺度，长转角与漏分割仍是边界。",
+    "motivationZh": "方法把隐式视频几何变成生成条件，减少外部depth estimator的尺度适配。冻结Wan2.1-Fun-14B-InP，仅训练315M camera adapters及9.6M depth head，联合video flow matching、静态区域重投影和去尺度teacher shape监督。输出仍是视频，未提供持久mesh或闭环一致3D asset。",
+    "methodZh": "一次短窗口DiT pass在camera adapters启用下读取首帧tokens，CDH输出depth与validity。训练camera loss和depth loss共享adapter；photo reprojection确定相机单位尺度，MoGe-2只提供去尺度shape。将首帧lift并z-buffer render到目标路径，Mask2Former移除人/车/动物在首帧及投影位置的pixels，DiT通过inpainting补未知背景并生成动态物体。",
+    "methodFlow": [
+      "用冻结DiT加camera adapters提取首帧features",
+      "CDH预测trajectory-unit depth和validity",
+      "沿目标相机轨迹lift并渲染首帧",
+      "移除人车动物的首帧及投影区域",
+      "同一DiT以rendered frames和camera条件生成视频"
+    ],
+    "experimentsZh": "训练79237个81-frame clips；评估RE10K200、DL3DV140、OmniWorld-Game168、PanShot69 clips，480x832。camera由ViPE估计；静态基准有PSNR/SSIM/LPIPS、SIFT epipolar与TSED，动态测试比较background/object flow。 作者报告RE10K PSNR16.00、FVD84.4；DL3DV PSNR13.78、FVD177.2。PanShot FID/FVD并非全体最优。（Table2, PDF p.5）；作者报告CDH teacher AbsRel由frozen DiT head0.120降至full0.072；GT AbsRel由0.153降至0.107。（Table4, PDF p.8）；作者报告static-camera Hold100%、Motion0.71；去DRM的Motion降至0.01，说明masking释放动态但仍低估真实运动。（Table6, PDF p.8） 对照：在同clips运行SCoPE、LingBot-World、Fun-Control-Camera、Uni3C与Gen3C公开版本；后两者使用外部depth并按training-derived rule适配尺度。Gen3C原分辨率/帧数不同后重采样；不是严格same-backbone比较。 消融：对image-only/frozen DiT/camera adapters/shared-vs-separate adapters/external depth与noDRM作对照。共享adapter改善depth，但external estimator版本camera error仍略优；因此贡献是去外部depth与更好生成保真之间的折中。",
+    "insightZh": "主要区别是depth作为同一DiT的self-rendered条件，而非外部估计或仅attention内的latent geometry；depth和camera共享adapter，DRM同时用于训练和推理。不是首次camera adapters、render-conditioning或geometry heads。",
+    "evidenceZh": "CDH从camera adapters后的tokens读depth，渲染结果经inpainting输入回到同一冻结DiT。（Fig.2, Sec.3.1–3.2, PDF pp.3–4）；重投影提供尺度、去尺度teacher depth提供shape；训练与推理都mask动态类别。（Secs.3.3–3.4, Eqs.3–6, PDF pp.5–6）；作者报告RE10K/DL3DV/OmniWorld-Game/PanShot RotErr0.50/1.62/0.39/0.94度，均显著低于SCoPE-14B。（Table1, PDF p.5）；作者报告Epi1.07px、TSED57.5%；动态测试中Hold100%、object Motion0.71。（Table3, PDF p.6; Table6, PDF p.8）",
+    "whyRelevantZh": "可参考将相机条件与显式depth共享表示、再把几何render回扩散的机制，作为3D生成多视prior的潜在构件；论文未直接验证SVG、CAD或3D asset generation。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "DRM依赖首帧segmenter，漏检物体会冻结；静态相机下物体motion只有real的0.71。；输入若暗示运动相机，可能违背static request；大转角离开首帧后render条件为空。；轨迹单位按real clip near-depth定义，附录明确使用后续帧计算该请求单位；不能宣传为单图恢复真实米制尺度。；四clip拼接的360度circle尚不能回到初始图像，缺少持久场景memory。；单视频约16分钟/53GB A100；没有实际3D生成asset或设计任务评估，迁移价值主要在几何一致prior。"
+  }
+}
