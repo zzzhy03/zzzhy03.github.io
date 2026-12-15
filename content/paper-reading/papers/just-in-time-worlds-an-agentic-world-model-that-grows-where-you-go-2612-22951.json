@@ -1,0 +1,81 @@
+{
+  "id": "arxiv:2612.22951",
+  "slug": "just-in-time-worlds-an-agentic-world-model-that-grows-where-you-go-2612-22951",
+  "collectedAt": "2026-12-16",
+  "title": "Just-in-Time Worlds: An Agentic World Model That Grows Where You Go",
+  "authors": [
+    "Canyu Zhao",
+    "Xunzhi Xiang",
+    "Zhu Yu",
+    "Wenbo Hu",
+    "Kunhao Liu",
+    "Hao Chen",
+    "Mingyu Liu",
+    "Weijie Wang",
+    "Hua Geng",
+    "Duochao Shi",
+    "Liyang Li",
+    "Ying Shan",
+    "Chunhua Shen"
+  ],
+  "publishedAt": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation",
+    "video-generation"
+  ],
+  "keywords": [
+    "agentic world model",
+    "persistent state",
+    "2D box conditioning",
+    "regional attention",
+    "streaming video"
+  ],
+  "abstract": "We aim for a world that is not authored in advance but grows wherever the user goes. Such a just-in-time world must create new regions before the user arrives, respond to interactions, and keep evolving outside the current view. Video models generate realistic detail but keep no explicit world state to preserve such changes, whereas coding agents can build and update explicit worlds but cannot practically model every surface and motion in real time. Combining the two requires an interface that agents can construct fast enough to stay ahead of the user and video models can learn from, yet existing proxies such as coarse meshes are slow to build online and costly to pair with real videos for training. Our key insight is that agents only need to specify object-level spatial intent, leaving detailed geometry, appearance, and motion to video priors. Based on this insight, we propose JiT-World, an agentic world model that connects coding agents and a streaming video model through 2D boxes. Agents build 3D boxes and programs for NPCs on demand, and a world engine executes them and projects the boxes into 2D under the user's camera. The video model generates each clip from these 2D boxes together with past clips retrieved by camera pose. Because 2D boxes can be tracked from in-the-wild videos, the video model learns this without expensive 3D annotations or scene reconstruction. Experiments show that JiT-World brings on-demand world construction, persistent user and NPC interaction, and out-of-sight dynamics into one continuously explorable world, which neither video models nor coding agents achieve alone. By delegating world construction and behavior to coding agents and visual realization to video models, JiT-World can directly benefit from future progress in both, with stronger agents building richer and more interactive worlds and stronger video models rendering them more realistically.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.22951v1",
+  "identifiers": {
+    "arxiv": "2612.22951"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.22951v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/TencentARC/JiT-World"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.22951v1 的 20 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、6、9。数字均为作者报告，未独立复现。代码状态：available。PDF打印官方project URL，GitHub repository URL并非PDF字面文字；本轮访问该官方页并跟随Code链接，以GitHub metadata public及implementation文件确认公开。只确认可获取性，未验证代码可运行或复现结果。",
+    "ideaZh": "JiT-World 用持久 3D boxes 与 NPC programs 维护世界，再将投影 2D boxes、区域文本和按相机检索的历史交给 streaming video model。作者报告 30 场景 box IoU 0.691、构建 chunk 从 mesh 的 14.09 s 降至 1.52 s；值得借鉴的是轻量语义控制接口，细节仍由视频先验补足，不能当精确可编辑几何。",
+    "motivationZh": "视频模型只保存已观察 pixels，agent-built mesh 又难实时覆盖细节；需提前创建区域，并让屏外事件持久改变世界。",
+    "methodZh": "Construction agent 分离区域规划与局部放置，engine 校验支撑、碰撞和通路并维护 entity IDs；NPC 程序与用户动作直接更新状态，包括屏外事件。引擎投影可见 3D boxes，视频模型通过 box-outline tokens 与 regional attention 绑定描述，并以首帧、上一段和两个 pose-retrieved blocks 维持外观。约 100k 视频训练 MiniMax-H3 LoRA，继而 teacher forcing 与 DMD 蒸馏到四步。实验支持 box 跟随与构建成本优势，但 VBench 总质量并非最好，屏外持久性主要为可视化而非长期定量验证。 Regional mask 让区域读取对应 entity 文本，保留跨区域视觉连接；causal mask 防止 history 读取当前块。视频端不直接输入 camera poses 或 3D geometry，articulated details 由生成模型决定。",
+    "methodFlow": [
+      "世界描述与相邻上下文 → agent 规划 region 并生成对象 boxes",
+      "Engine 检查布局约束，维护带 identity 的 3D state",
+      "用户动作与 NPC programs 更新屏内外对象状态",
+      "可见 boxes 投影为 2D outlines，regional attention 绑定描述",
+      "首帧、上一块与两个 pose-retrieved 历史块 → 四步 streaming video"
+    ],
+    "experimentsZh": "约100k Sekai/Sekai2/OmniWorld clips，832×480，冻结MiniMax-H3骨干训练rank128 LoRA；30场景比较5个video baseline，12探索场景比较box/mesh。 作者报告IoU 0.691、action completion 3.80/4、visual quality 3.53/4；VBench quality77.34，低于最高78.95。（Table 1, p. 6）；作者报告96-object场景输出token981.0，对比coarse mesh11214.3（11.43倍）。（Table 2, p. 7）；作者报告四GPU每17帧block总耗时1.255 s；不能解读为单卡实时。（Supplement Sec. D, Table S2, p. 13） 对照：SolarRenderer/LynnReal-Omni/EdenLive使用同box条件；LingBot-World-Fast/SANA-WM仅camera轨迹是参考，非等条件对比。GPT ratings与30场景不等于广域物理能力。 消融：Box+regional attention的keyframe IoU0.960，单box0.874、单regional0.695；pose retrieval在DINO/LPIPS/PSNR/SSIM更好，IoU0.592略低于仅previous block0.600（Tables3–4, pp.7–8）。",
+    "insightZh": "新意在于把 on-demand construction、持久 engine state 和可从真实视频取得监督的 2D box interface 组合；并非新物理模拟器。相对 mesh proxy，boxes 分离空间意图和交给 prior 的细节。",
+    "evidenceZh": "共享 box world 与 engine 持久保存构建和交互，video 接收投影条件。（Sec. 3.1–3.3, Fig. 2, pp. 3–5）；Regional attention 绑定描述与投影区域，history 按 camera pose 检索。（Sec. 3.4, pp. 5–6）；作者报告 box IoU 与action rating最高，VBench quality非最高。（Table 1, p. 6; Sec. 4.2, p. 7）；作者报告chunk构建平均1.52 s，对比coarse mesh14.09 s。（Supplement Sec. B, Table S1, p. 12）",
+    "whyRelevantZh": "为visual design agents提供proxy设计思路：分离可验证结构与生成外观，降低agent建模成本。对LEGO精确任务只能借鉴接口，不能替代brick与assembly约束。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "训练资源限制video model规模，外观与细粒度动作仍有瑕疵（Limitations, p.9）。；Boxes不约束精确表面与关节，不能保证制造、连接或物理接触约束。；屏外更新主要为定性案例，缺长期规模或复杂交互失效率统计。；部分图为pre-distillation output，延迟在四GPU测得。"
+  }
+}

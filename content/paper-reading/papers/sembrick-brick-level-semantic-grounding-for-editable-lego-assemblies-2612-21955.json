@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.21955",
+  "slug": "sembrick-brick-level-semantic-grounding-for-editable-lego-assemblies-2612-21955",
+  "collectedAt": "2026-12-16",
+  "title": "SemBrick: Brick-Level Semantic Grounding for Editable LEGO Assemblies",
+  "authors": [
+    "Dengcheng Tang",
+    "Daqiang Guo"
+  ],
+  "publishedAt": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "lego",
+  "topicIds": [
+    "lego",
+    "3d-segmentation",
+    "visual-design-agents"
+  ],
+  "keywords": [
+    "LEGO",
+    "brick-level semantic grounding",
+    "Brick Text Encoding",
+    "executable selectors",
+    "editable assemblies"
+  ],
+  "abstract": "Editing a LEGO assembly by language requires identifying the individual bricks that realize the requested part. A plausible image region is insufficient: selecting an extra brick changes the object, while missing a target leaves an incomplete edit. We introduce SemBrick, a framework that grounds free-form part queries in the persistent brick identities of an existing assembly. Its central design is to expose exact assembly structure through a language-readable interface. Brick Text Encoding (BTE) describes brick geometry, contact and support relations, and structural candidates with executable selectors. A vision-language model chooses semantically relevant candidates; validation and graph execution resolve its plan into reproducible brick-ID sets. We evaluate on a fixed test split of Anchor GT containing 6,144 queries across 1,425 LDraw assemblies. SemBrick obtains 0.6552 Macro IoU and 0.4989 exact-match accuracy under the name-free, query-level protocol. Controlled comparisons support visual evidence and record organization, while the subsequent processing chain improves aggregate brick-level F1. The resulting groups support recoloring, removal, and relocation directly in the source assembly.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.21955v1",
+  "identifiers": {
+    "arxiv": "2612.21955"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.21955v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.21955v1 的 23 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、3、6、8、20。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "SemBrick 把 LEGO 语义选择拆成 VLM 选候选、确定性 selector 计算 brick IDs：BTE 暴露几何与接触/支撑代理，避免模型复制长ID列表。作者在6,144查询报告Macro IoU0.6552、Exact0.4989；最值得关注的是可执行集合接口，以及候选表达力、选择错误和修复链作用必须分开衡量。",
+    "motivationZh": "语言指定LEGO部件时，图像mask不足以确定应编辑的完整brick集合；漏选和多选会直接改变源装配的错误部分。",
+    "methodZh": "输入为已有LDraw/MPD装配、一张overview render和自由语义query。SemBrick保留每个placement的persistent ID，将raw part ID、颜色、坐标、bbox与几何接触/支撑关系组织成Brick Text Encoding及不带语义名称的candidate cards。Qwen3-VL-8B选择candidate reference或编写selector；validator检查缺失引用、空/过宽选择和冲突，executor在原brick graph上计算可复现集合，再供改色、移除、平移操作直接使用。测试是Anchor GT的6,144查询/1,425模型，不是穷尽式全模型分割；覆盖brick仅9.43%。作者报告Macro F1高于Micro F1，且后处理提升Micro F1却略降Macro IoU，不能把整链收益归给某个graph模块或等同物理可制造编辑。 BTE=(R,H,C)，每candidate=(reference,evidence,selector)。预测端排除catalog titles、model/file/submodel names、comments和GT membership；接触/支撑仅为几何proxy。主协议BF16、greedy，700-token initial、最多700-token JSON retry和520-token repair；图关系、候选和执行链存在不同信息通道。",
+    "methodFlow": [
+      "解析LDraw/MPD为带persistent IDs的brick placements与几何contact/support graph",
+      "组织BTE records、structural anchors和可执行selector候选",
+      "用query、一张overview image与匿名candidate cards驱动Qwen3-VL语义选择",
+      "校验引用与selector，确定性执行并处理group重叠，记录未分配brick",
+      "将输出ID集合直接用于源文件改色、删除和刚性平移"
+    ],
+    "experimentsZh": "Anchor GT共1,735 OMR模型、7,401 human-audited query anchors；310/1,425模型开发/测试划分，测试6,144查询；901-query/200-model subset作matched controls，另有factor协议与paired-chain分析。 作者报告测试Macro IoU0.6552、Exact0.4989、Empty6.33%、Invalid0；Micro F1仅0.3845，显示大集合误差仍明显。（Table 2, p. 6）；作者报告901-query主协议移除image后Macro IoU0.5351、plain records0.5961，对照Full0.6556；paired model-bootstrap区间排除零。（Table 3, p. 6; Table S12, p. 20）；作者在独立factor协议报告Candidates Only Macro IoU0.6566，加入BTE records后降至0.5874；不能据此混算主协议component gain。（Table S10, p. 19） 对照：CLIPSeg/GroundingDINO+SAM/OpenMask3D-style投影与direct VLM raw-ID；OpenMask3D-style为custom adaptation而非官方checkpoint。现行Full与外部系统输入/compute不同；主协议local controls用于较严格组件证据。 消融：image与record organization有paired支持；其他五个模块Macro IoU差异区间含零。去graph-source candidates使Micro F1下降但只是特定信息通道；Candidates Only优于records+candidates，显示更多证据可能干扰规划。",
+    "insightZh": "贡献在把已知离散装配结构组织成VLM可读且可执行的语义grounding接口，并建立query-to-brick-set评估；不是从图像重新检测brick，也不创造新geometry。候选与记录的组合不总优于候选单独使用，论文通过独立factor协议明确暴露这一点。",
+    "evidenceZh": "BTE暴露raw结构和匿名selector候选，VLM负责语义选择，executor负责精确membership。（Secs. 3.2-3.4, Fig. 2, pp. 3-4; Sec. S2, pp. 14-16）；作者报告6,144 test queries上Macro IoU0.6552、Macro F1 0.6966、Micro F1 0.3845、Exact0.4989。（Table 2, Sec. 4.2, p. 6）；候选union≤3的GT oracle达0.8776 Macro IoU，但不是Full系统严格上界或isolated selector accuracy。（Table 4, p. 7; Sec. S3.10, p. 19）；后续validation/repair/assignment链将Micro F1从0.2014升至0.3845，却将Macro IoU0.6570降至0.6552。（Table S11, p. 19; Table S12, p. 20）",
+    "whyRelevantZh": "直接对应LEGO语义分解和可编辑assembly研究，尤其适合比较brick instance grouping、grounded language selection与结构执行的边界。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Anchor GT集中在可审计的重复semantic anchors，仅覆盖部分bricks，不证明任意功能描述或穷尽语义分组。；候选part/color/geometric families可能与title-derived annotation anchors特别匹配；deterministic execution不能纠正错误语义选择。；假定可解析符号装配及part geometry；大模型BTE/context和planning cost增加，未隔离其scaling。；编辑案例只证明源文件操作，不证明物理可行性或完整editing success rate。；Supplement说明既有Anchor GT曾用于早期实验，该split不是回溯意义上的blind test。；记录、候选、graph operations和repair链的因果贡献须按各自协议解释，禁止把巨大system gap全归于BTE。；复现实物说明仅含四个例子和核心模块，不含完整benchmark/weights/外部baselines；未发现可确认的本文public code URL。"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.20310",
+  "slug": "waifu2d-we-animate-illustrations-for-you-2612-20310",
+  "collectedAt": "2026-12-16",
+  "title": "Waifu2D: We Animate Illustrations For You",
+  "authors": [
+    "Hanke Chen",
+    "Bo Zhu"
+  ],
+  "publishedAt": "2026-12-12",
+  "updatedAt": "2026-12-12",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.GR"
+  ],
+  "primaryTopicId": "2d-design",
+  "topicIds": [
+    "2d-design",
+    "visual-design-agents"
+  ],
+  "keywords": [
+    "layered 2D assets",
+    "amodal decomposition",
+    "agentic rigging",
+    "residual physics",
+    "video-to-simulator"
+  ],
+  "abstract": "In VTubing, visual novels and 2D games, illustrated characters are animated through hand-built rigs. An artist cuts the image into layers and keyframes how each deforms. Image-to-video models skip this labor but output fixed clips that cannot react to input. We present Waifu2D, an agentic system that turns one illustration into an executable, interactive 2D character by using a generated video as a motion reference. In Asset Preparation, a harness has VLM and image-model agents build and repair layered textures, a rig and physical parameters until checks pass or a repeated failure reaches the limit, and Rendering & Simulation executes them in real time. The resulting characters follow the motion of the video and respond to interactions beyond it, including face capture. Unlike prior decomposition methods and an agent without our harness, Waifu2D keeps fine line art, completes hidden surfaces and moves naturally under interaction.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.20310v1",
+  "identifiers": {
+    "arxiv": "2612.20310"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.20310v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.20310v1 的 20 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、2、6、8、18。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "Waifu2D把生成视频当motion reference，再由分模块agent harness制作并修复RGBA部件、服装开口、rig、眼/头部资产，交给固定runtime交互播放。关键是可执行分层资产与residual physics，不是视频重建；作者仅测8个生成角色，每角色约500–650万uncached tokens，runtime实时不代表制作实时。",
+    "motivationZh": "将一张插画转换成可编辑分层、带rig/关键帧和物理响应的交互二维角色，而非只能播放的生成视频。",
+    "methodZh": "6个Asset Preparation模块各以fresh-context作者、图像模型、numeric preflight、渲染review和针对性反馈反复修复。显式visible/completion/forbidden polygons规范部件补全与遮挡，garment opening拆成rear/near层保持手袖穿插，骨骼和brush关键帧对齐视频。运行时将深度投影与2D targets混合转头，blink foreground盖住眼球，只对动画之外的位移施加XPBD residual physics，无输入时精确复现基底动画。8角色比较显示较细sharp layers和更好的无harness结果，但Deformable Sprites更忠实复现原视频；两者目标不同。 每次author/reviewer从fresh context按局部契约工作；同类失败8次可带passed:false继续，并非保证所有模块通过。residual在动画triangle deformation下transport，避免把视频已有摆动重复模拟；默认实时runtime禁用joint reaction的two-way coupling以达预算。",
+    "methodFlow": [
+      "单插画生成4秒motion reference并对齐透明参考T",
+      "inventory显式标注visible/completion/forbidden regions与draw order",
+      "图像模型补全parts并修复服装rear/near开口层",
+      "VLM写bones/brushes关键帧，code编译网格skinning并渲染验收",
+      "生成physics cages、depth-based head和blink/gaze assets",
+      "固定runtime执行动画、IK和residual XPBD，响应风/拖拽/face input"
+    ],
+    "experimentsZh": "8个diffusion生成插画角色，Seedance4秒640×640/24fps参考视频，keyframes每12帧、physics120Hz。与See-through、Deformable Sprites及同模型无harness比较；另有placement/openings/head/blink/physics与runtime消融。 作者报告平均60.6层对17.5层，CLIP-IQA aesthetics0.845对0.808；样本仅8角色。（Table 1, p. 6）；作者报告视频reconstruction PSNR Waifu13.30dB，Deformable Sprites23.88dB，无harness11.15dB；Waifu目标是可交互资产而非逐像素拟合。（Table 2, p. 7）；作者报告track误差4.05->1.81px，每帧refine降至1.53但acceleration0.286而非0.074，出现jitter取舍。（Table 3, p. 8）；作者报告one-way runtime在软件WebGL示例28.5–55.6FPS，head turn的two-way例可低至7.9FPS。（Table 12, p. 18） 对照：主要对layer decomposition与without-harness，未直接与完整Bunraku端到端系统按大benchmark比较；Deformable Sprites能拟合视频但缺语义parts/隐藏面，不能据此声称各项都更好。 消融：placement6匹配器在314parts对比；14开口去point/example提高拒绝率；depth/2D/head blending、eye foreground和keyframe density有对照。单context self-review只一个额外角色，不能概括所有agent。",
+    "insightZh": "贡献在可核验模块契约、生成式amodal parts与固定图形runtime的结合，以及以生成视频监督制作可交互程序。不是新图像/视频foundation model，也不是严格从视频恢复真实物理材质。",
+    "evidenceZh": "六模块都采用act-execute-verify-feedback，数值与视觉检查限定错误类别。（Fig. 2, Sec. 3.1, pp. 2–3; App. A, p. 11）；visible/completion/forbidden polygons控制部件；服装开口拆rear/near层保持遮挡。（Secs. 3.2.2–3.2.3, Figs. 3–4, pp. 3–4）；residual physics在无用户输入时精确回到authored动画。（Sec. 3.3.4, Eqs. 8–10, p. 6; App. C.4, p. 16）；作者报告8角色平均60.6层对See-through17.5层；assembled sharpness0.500对0.091。（Table 1, p. 6）；作者报告每角色平均18.1h串行API调用、5.0–6.5M uncached tokens。（Sec. 5, p. 8; Table 11, p. 17）",
+    "whyRelevantZh": "显式layer、completion mask、可编辑rig与验证闭环直接命中2D Design和Visual Design Agents，可借鉴结构化产物schema/feedback。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "服装开口拆分仍会失败。；重新生成parts与稀疏motion approximation不匹配原插画/视频每个像素。；重复检查修复昂贵，每角色约5.0–6.5M uncached tokens。；只8个合成插画，缺真实艺术家样本和大规模user quality验证。；同类失败8次可passed:false继续，系统不是自动完美保证。；默认one-way physics放弃双向joint reaction，实时性能取决于runtime配置。；未找到本文public code URL。"
+  }
+}

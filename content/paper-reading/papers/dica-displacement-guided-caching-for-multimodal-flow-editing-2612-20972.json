@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.20972",
+  "slug": "dica-displacement-guided-caching-for-multimodal-flow-editing-2612-20972",
+  "collectedAt": "2026-12-16",
+  "title": "DiCa: Displacement-Guided Caching for Multimodal Flow Editing",
+  "authors": [
+    "Yubo Dong",
+    "Xu Jingran",
+    "Liang Zhang",
+    "Linjian Mo",
+    "Hehe Fan"
+  ],
+  "publishedAt": "2026-12-13",
+  "updatedAt": "2026-12-13",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "flow editing",
+    "feature caching",
+    "anchored displacement",
+    "native 3D editing"
+  ],
+  "abstract": "Training-free flow editing modifies images, videos, and 3D assets from human instructions without model finetuning. Despite its flexibility, simultaneously evaluating coupled source and target trajectories requires substantial computational overhead. While generation-oriented refresh methods do not explicitly account for the relative evolution of these trajectories, we introduce DiCa (Displacement-Guided Caching), which is built upon the principle of relative displacement anchoring. Specifically, DiCa prioritizes tokens by their net editing-state displacement since the most recent full refresh. At partial-refresh steps, sharing top-K displacement indices across branches concentrates computation on actively edited regions and minimizes the residual displacement energy of unrefreshed tokens. Moreover, DiCa requires no attention-map extraction, integrating into diverse caching hosts with low extra overhead. Experiments across image, video, and 3D editing benchmarks show that DiCa consistently reduces latent and perceptual errors from uncached outputs when integrated with ToCa, DuCa, RAS and BiGain, and transfers to other flow editing methods.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.20972v1",
+  "identifiers": {
+    "arxiv": "2612.20972"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.20972v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.20972v1 的 18 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、5、8。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "DiCa不是新编辑模型，而是让缓存跟随编辑运动：用当前状态相对最近full refresh的净位移选top-K，同步刷新源/目标位置而保留各自cache。作者报告3D RAS在相同4.37倍denoising加速下MSE降低60.6%；适合已有flow 3D编辑管线，不能把更接近dense输出当作更好的语义编辑。",
+    "motivationZh": "双轨迹flow编辑的缓存加速如何选择刷新token，减少偏离未缓存编辑结果的误差。",
+    "methodZh": "源/目标flow分支共享噪声，二者相减后噪声抵消；将该相对状态在最近full refresh处锚定，得到zk-zr净编辑位移。DiCa按token RMS位移选择共享top-K位置，原host继续决定刷新预算、复用规则与各分支feature cache。等成本token下此选择最小化未刷新的位移能量，但理论仍含未被该准则优化的cache residual。作者在FLUX/Wan/Hunyuan3D及FlowEdit、AnchorFlow、FlowAlign上显示在近似相同runtime下更接近dense输出，主要增益是缓存保真而非更强生成语义。直接三维编辑验证使它可作为工程方法略读。 O(MD)评分加top-K，无attention-map extraction；anchor在完整刷新前积分状态重置，包含reuse steps的累计有向变化。对Hunyuan3D的4096 vector-set tokens处理conditioning token offset。BiGain是作者ABM-inspired适配，并非原始实现完全等价。",
+    "methodFlow": [
+      "构建共享噪声的source/target flow输入",
+      "最近一次full refresh保存编辑状态anchor zr",
+      "部分刷新时计算净位移zk-zr并映射到latent tokens",
+      "按RMS净位移选择top-K并在两分支共享indices",
+      "各分支独立更新feature cache、遵循原host调度",
+      "沿原编辑solver更新并输出三维资产/图像/视频"
+    ],
+    "experimentsZh": "FLUX.1-dev PIE-Bench 512图像、Wan2.1-1.3B FiVE-Bench17帧832×480视频、Hunyuan3D-2.1 Eval3DEdit4096token；匹配dense随机噪声与相同host预算。budget sweep200图像/200视频/100三维任务。 作者报告3D ToCa/DiCa在3.92x加速下MSE下降9.3%、LPIPS下降10.0%；DuCa在4.15x下分别下降13.8%/9.3%。（Table 1, p. 5）；作者报告3D RAS在4.37x下MSE下降60.6%，LPIPS下降27.7%。（Table 2, p. 7）；作者报告AnchorFlow100任务latent MSE wins92%/98%；DuCa PSNR稍降，收益不覆盖所有指标。（Table 3, p. 7） 对照：逐对比较ToCa、DuCa、RAS、BiGain适配，并迁移FlowAlign/AnchorFlow。主目标是贴近dense输出；没有证明dense本身符合真实用户期望。 消融：Tables4–5分离共享indices和displacement score，对比random/uniform/value norm/unanchored/path length；20任务两seed。Table11控state/history显示cache residual平均下降约5.39%/6.52%，未被简单理论消除。",
+    "insightZh": "以anchored source-target displacement替代单分支generation-oriented importance，消除共享噪声干扰；理论精确最优的是残余位移能量，不是整个最终编辑误差。",
+    "evidenceZh": "源目标共享噪声相减后，锚定净位移为zk-zr。（Sec. 3.2, Eqs. 8–12, p. 5）；源/目标共享刷新indices但保留独立cache，host预算与执行规则保持。（Fig. 3, p. 4; Algorithm 1 and Sec. 8, p. 12）；作者报告native3D RAS+DiCa MSE1.83238->0.72113、LPIPS0.22948->0.16599，speedup均4.37x。（Table 2, p. 7）；理论上界包含eta cache residual，top-K仅最小化位移项。（App. 7.3–7.5, pp. 11–12）",
+    "whyRelevantZh": "直接在native 3D flow editing中验证，能改善交互式三维编辑的速度/缓存保真取舍。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "full refresh间隔过长仍会累积cache error。；仅评估inversion-free flow editing，inversion-based diffusion编辑留待后续。；dense保真、语义编辑强度与source preservation不等价；若dense失败，逼近dense无益。；latency只计denoising；BiGain为适配实现。；native3D刷新热图是编码query anchors的平滑映射，不是准确语义编辑区域或decoder sensitivity。"
+  }
+}

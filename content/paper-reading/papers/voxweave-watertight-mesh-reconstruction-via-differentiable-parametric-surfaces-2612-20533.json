@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.20533",
+  "slug": "voxweave-watertight-mesh-reconstruction-via-differentiable-parametric-surfaces-2612-20533",
+  "collectedAt": "2026-12-16",
+  "title": "VoxWeave: Watertight Mesh Reconstruction via Differentiable Parametric Surfaces",
+  "authors": [
+    "Dongdong Bai",
+    "Tiantian Liu",
+    "Junyu Liu",
+    "Jupeng Luo",
+    "Chang Liu",
+    "Tianyu Huang"
+  ],
+  "publishedAt": "2026-12-13",
+  "updatedAt": "2026-12-13",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "watertight mesh",
+    "Bézier patches",
+    "topology construction",
+    "differentiable reconstruction",
+    "voxel connectivity"
+  ],
+  "abstract": "Reconstructing watertight meshes from multi-view images is essential for downstream tasks such as physical simulation, 3D printing, and industrial design. Despite substantial recent advances in 3D reconstruction, the reliable recovery of watertight meshes remains challenging. Most existing methods optimize learnable scene representations by minimizing differentiable losses. However, watertightness is inherently a discrete topological property that cannot be rigorously enforced by gradient-based data-driven optimization alone. To address this limitation, we present VoxWeave, a novel approach for modeling and reconstructing watertight meshes from multi-view images. VoxWeave uses a hybrid scene representation that combines the grid-aligned connectivity of occupied voxels with the local geometric expressiveness of Bézier patches. It outputs high-quality watertight meshes through a two-stage training pipeline, in which a rule-based conversion module bridges the two stages. We demonstrate that our method produces watertight meshes for all test objects, whereas no baseline method achieves. Our method also trains substantially faster and achieves reconstruction quality competitive with or superior to that of the baselines. The resulting meshes can be used directly in downstream simulation and fabrication workflows.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.20533v1",
+  "identifiers": {
+    "arxiv": "2612.20533"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.20533v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.20533v1 的 20 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、6、9、13、15、16、17、18、20。数字均为作者报告，未独立复现。代码状态：not-found。Appendix A.3 p.15声称伴随open-source实现，但PDF未给本文repository/project URL；题名检索未确认official public code。参考文献第三方Kaolin/PyVista/PyMeshLab不算本文code。",
+    "ideaZh": "VoxWeave 先从粗NeRF取occupied voxels，再每voxel放一个Bézier patch，用共享boundary control points规则缝合，之后固定connectivity优化几何/纹理。作者报告七个合成对象严格watertight率100%、平均训练4.42分钟；值得精读离散拓扑与连续几何的分工，但不是任意输入保证：转换sweep仅94.3%成功，错误权重仍会自交。",
+    "motivationZh": "低rendering loss不保证mesh闭合、2-manifold、无自交及正确connected components，影响物理仿真和制造；纯连续优化难处理离散拓扑。",
+    "methodZh": "VoxWeave以occupied-voxel grid提供邻接，以bicubic Bézier patches提供低参数的局部曲面。stage1沿NeRF2Mesh/Instant-NGP学习粗density/color，用低分辨MC过滤平滑后建voxel scaffold；规则模块拟合每voxel一片、剔除低可见/低connectivity/冗余patch，按face/edge adjacency配对boundary control-point groups，并以supplementary rules和小hole patch insertion完成连接。stage2固定拓扑，联合优化共享control points及unlit texture，normal/area正则抑制folding和劣质三角形。七个合成RGB对象及三个Myles depth对象支持效率和拓扑质量；一例打印和soft-body案例说明可用性，但closedness、无自交、正确genus和物理可制造性不能混为一谈。 每patch16 control points；共享4点boundary group确保C0连续，同Ns采样避免离散boundary crack。basic stitching三规则加两supplementary rules，3–6边小hole补patch，>6为conversion failure。stage2 topology固定而位置可变，因此self-intersection不是connectivity本身能保证消除。",
+    "methodFlow": [
+      "多视角RGB训练lightweight NeRF，低分辨MC过滤平滑并提occupied voxels",
+      "每voxel以PCA plane初始化一个bicubic Bézier patch，剔除不可见/低连接/冗余片",
+      "以voxel邻接规则配对并共享boundary control points，补小hole并固定control-point pool",
+      "可微渲染优化curve control points与unlit texture，加normal/area regularizers",
+      "按一致parametric sampling输出crack-free mesh，再独立检查BE/NE/NV/SI/connected components"
+    ],
+    "experimentsZh": "自建七个watertight合成对象，genus0–5，1024×1024 unlit renders各100train/val/test；Myles三对象以depth监督比FlexiCubes，stage1另需100RGB。单RTX3080 10GB，3k+12kiterations，Ns4，2048texture；PyMeshLab测topology，Kaolin测CD/F-score。 作者报告七对象strict watertight rate100%，对ExMesh*85.71%；平均4.42分钟、CD0.8269×10^-3、Fscore0.5564，Fscore略低于MILo0.5572。（Tables 3-4, p. 9）；作者报告三个Myles对象均SI0，FlexiCubes仍非零；block上本方法sliver triangle比FlexiCubes多，不能称triangle uniformity全胜。（Tables 5-6, p. 11）；作者报告转换70配置66成功，细voxel与某些旋转会触发patch chain culling failure；不支持任意参数下100%。（Tables 9-10, p. 16） 对照：含2DGS/PGSR/GGGS、DMTet/NVDiffRec、NeRF2Mesh/IMLS/MILo/ExMesh/TopoSurfel，NeuManifold因部分open-source未测。部分baselines降分辨率/批量，ExMesh*与NeRF2Mesh*改初始化，公平性需按Appendix B解释。 消融：Table7对area1/2、normal1/2逐项/组合消融；normal2主要约束patch内folding，area项改善triangle uniformity。删所有正则bob SI47.1774%，但BE/NE/NV/ΔCC仍0。sweep测试voxel与旋转，展示conversion failure而非隐去。",
+    "insightZh": "方法将规则化patch connectivity建立在coarse voxel scaffold上，再用共享Bézier control pool作几何细化，避免直接继承噪声MC vertex layout。新意是conversion与parametric optimization配合；Bézier、control-point sharing、differentiable rendering都有先例，论文并未给任意geometry/参数下无自交的数学保证。",
+    "evidenceZh": "规则转换先建共享control-point pool，stage2只改position/texture不改topology。（Secs. 4.2-4.4, Fig. 5, pp. 6-8; Algorithm 1, p. 15）；作者报告七对象BE=NE=NV=SI=ΔCC=0，平均CD0.8269×10^-3、PSNR40.2993、训练4.42min。（Tables 3-4, p. 9）；鲁棒性测试70个适用configuration中4个failure，成功率94.3%。（Appendix A.5, Tables 9-10, p. 16）；normal/area正则有不同作用；移除normal2可出现自交，而固定connectivity使BE等保持0。（Table 7 and Sec. 5.4, p. 12; Table 15, p. 20）",
+    "whyRelevantZh": "watertightness直接进入表示与conversion rules，可为生成资产到仿真/制造的geometry约束接口提供方法参考；下游打印只是demo，不自动分类为Fabrication生成。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "目标是watertight objects，不原生支持open surfaces或unbounded scenes。；一voxel一patch对薄结构敏感；voxel过粗丢细节/开片，过细可能culling导致conversion失败。；MC分辨率、voxel size和loss weights需调；不当normal权重会自交或表面bumpy。；unlit texture限制复杂material和lighting；real-world capture及large-scale scenes仍为未来方向。；主RGB数据仅七个精心选择合成对象，100% watertight不构成普适保证。；ΔCC只比较connected component个数，不保证正确genus或所有拓扑属性；共享patch边界也不阻止自交。；打印/soft-body仅各一案例，没有制造容差、强度、壁厚等fabrication约束验证，因此不交叉归Fabrication主贡献。；附录称accompanying open-source code但全文无本文URL，检索未确认官方public repo，不能提供猜测Code link。"
+  }
+}

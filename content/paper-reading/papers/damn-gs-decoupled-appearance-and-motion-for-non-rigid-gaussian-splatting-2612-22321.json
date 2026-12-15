@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.22321",
+  "slug": "damn-gs-decoupled-appearance-and-motion-for-non-rigid-gaussian-splatting-2612-22321",
+  "collectedAt": "2026-12-16",
+  "title": "DAMN-GS: Decoupled Appearance and Motion for Non-rigid Gaussian Splatting",
+  "authors": [
+    "Mahtab Dahaghin",
+    "David Svitov",
+    "Alessio Del Bue",
+    "Vittorio Murino",
+    "Bodo Rosenhahn"
+  ],
+  "publishedAt": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation",
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "dynamic 3D editing",
+    "Gaussian splatting",
+    "surface patches",
+    "motion-appearance decoupling",
+    "B-spline trajectories"
+  ],
+  "abstract": "Dynamic Gaussian splatting captures fine appearance detail with dense Gaussians, but querying a deformation field for each Gaussian per frame makes motion computation scale with appearance density. Organizing motion around scene structure allows many detail primitives to share a compact deformation model. We introduce DAMN-GS, a dynamic scene representation built from Quads, each comprising a deformable rectangular parent and nested Gaussians. We first reconstruct coarse geometry with the parents, then initialize Gaussians in their local frames. Each parent receives one deformation-field query per frame for rigid motion, while four learned corner controls define a spatially varying local warp that the Gaussians follow analytically. The same warp mechanism makes a trained scene editable without retraining. When a part is re-posed, the surrounding Quads follow, and each Quad absorbs residual non-rigid motion by warping its corners, allowing surfaces to stretch and bend, with fewer artifacts on average than prior editable methods. DAMN-GS outperforms state-of-the-art methods in average PSNR on D-NeRF with 13.5x fewer deformation queries than Grid4D, and at a matched number of Gaussians renders faster on every scene and is more accurate on average. For compact deployment, fitted cubic B-splines can replace the deformation field after training. The fitted global trajectories occupy 2.5x less storage than the deformation field they replace, with an average PSNR decrease of 0.36 dB on D-NeRF. Project page: https://mahtaabdn.github.io/damn-gs-page/.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.22321v1",
+  "identifiers": {
+    "arxiv": "2612.22321"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.22321v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.22321v1 的 31 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、7、8、9、14。数字均为作者报告，未独立复现。代码状态：promised。PDF第1页project URL；实际project页Code按钮disabled并明示Code: coming soon，未把模板footer第三方GitHub links误当本文code。",
+    "ideaZh": "DAMN-GS 用可变形矩形Quad承载运动，内部Gaussian只承载细节：每parent一次field query，四角双线性warp解析搬运children，并作为重摆姿态的编辑handle。作者报告D-NeRF42.45dB，匹配低Gaussian预算时4.21ms对Grid4D5.82ms；13.5倍是query减少而非整帧加速。",
+    "motivationZh": "动态Gaussian表示中appearance需高密度，而motion更平滑；每个Gaussian独立查询deformation field浪费计算，也缺少局部可编辑的表面控制。",
+    "methodZh": "先用带texture的billboard parents拟合粗几何/运动，再从texture初始化局部Gaussian children，只渲染children并联合优化。每个parent由Grid4D式field给全局刚性pose，四角三次时间轨迹定义局部bilinear warp，children的中心和近似局部旋转解析随动；增加appearance density不增加field queries。编辑时以parents建ARAP graph，将目标角点经Kabsch拆成rigid motion和residual warp，children随之变形，不需重训。训练后可把field采样拟合为per-parent B-splines以network-free播放。量化支持motion/appearance解耦和局部重摆，尚非物理仿真或无限外推；共享warp不能把跨越分离部件的单个Quad拆开。 每parent四角×三维×四次项共48scalars，无额外field query；warp的affine项与bilinear mixed term可独立消融。editing额外含displacement-aware blending、child reattachment及stretch scaling，主editor结果不能全归因单个bilinear term。B-spline默认32control points，适配后可16–80。",
+    "methodFlow": [
+      "两阶段先以textured billboards重建coarse parents，再初始化nested Gaussian children",
+      "每parent查询一次全局motion field，并计算四角cubic-time displacements",
+      "双线性插值局部warp，解析更新children中心与近似旋转后rasterize",
+      "编辑时在parent ARAP graph上施加handle/pinned约束，角点residual写回Quad",
+      "可将全局field采样拟合为cubic B-splines，实现观察时间区间内network-free playback"
+    ],
+    "experimentsZh": "D-NeRF七场景800×800/20test views；HyperNeRF四vrig；Neu3D六场景300frames、heldout camera00。对比4D-GS、DeformGS、D-MiSo、SC-GS、Grid4D；matched Gaussian budgets和单A100 timing。编辑8例/6synthetic scenes，另真实SearSteak。 作者报告D-NeRF平均42.45dB、LPIPS0.007，Grid4D41.96dB/0.008；BouncingBalls为41.36对42.25，仍落后。（Table 1, p. 7）；作者报告Grid4D低预算附近166k children、12.6k queries、4.21ms、42.26dB，对Grid4D171k、5.82ms、41.96dB；matched高预算6.20ms对8.96ms。（Table 3, p. 8）；作者报告32-point spline使global trajectories比field小2.5倍、平均损失0.36dB；整个模型119.4→89.0MiB，不能把2.5倍误写成全模型压缩。（Sec. 11.2, Tables 20-21, PDF pp. 28-29） 对照：D-NeRF各baseline统一重训/评分，HyperNeRF Grid4D同initial points；Neu3D主表部分引用published scores。真实editable baselines另重训但D-MiSo原配置溢出，需20k core cap；编辑无GT，比较完整editor系统。 消融：移除children降3.51dB；移除warp重训降0.47dB，直接freeze已训练warp降5.69dB不能当最佳无warp模型。D-NeRF affine42.44与bilinear42.45几乎相同，Neu3D bilinear比affine平均高0.20dB；controlled edit adjacency支持bilinear residual，但fringe非所有动作一致改善。",
+    "insightZh": "shared motion并非新概念；新增surface-patch carrier及解析的local non-rigid child transport，把密集外观、稀疏motion和editable local warp连在一起。BBSplat父表示、Grid4D field、ARAP/Kabsch均有先例，贡献在几何组织及编辑/显式轨迹转换，而非新基础renderer。",
+    "evidenceZh": "Quad把global rigid field与local corner warp分开，children无独立temporal coefficients并解析随动。（Secs. 3.1-3.2, Eqs. (2)-(9), Figs. 2-3, pp. 3-5）；ARAP parent graph与corner residual支持固定时刻重摆，不重训。（Sec. 3.3, pp. 5-6; Sec. 7, PDF pp. 13-18）；作者报告matched预算整帧4.21ms对5.82ms，query约13.5倍减少但整帧仅1.38倍加速。（Table 3, p. 8; Table 13, PDF p. 25）；作者报告8个编辑平均detached opacity0.02%、fringe8.6%，但二者是无GT的image-space proxies。（Sec. 7.2, Table 6, PDF p. 14）",
+    "whyRelevantZh": "直接提供可编辑动态3D asset的结构化representation与re-posing，局部surface carriers比单纯渲染加速更贴近3D生成/编辑主线。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "收益依赖appearance比motion更复杂；均匀colored squashing balls上silhouette不及Grid4D。；bilinear Quad不能像sphere/cylinder连续弯曲；需要相邻patch近似。；同Quad children共享warp，若跨越两部件分离只能stretch不能split。；splines不能外推观察序列外。；13.5倍减少只指field queries；child transport/rasterization仍随Gaussian数增长。；编辑region与pivot人为给定，artifact proxies不证明语义/物理正确性或普遍topology变化。；成本与真实场景结果需区分published/retrained baselines和各自protocol；code尚未公开。"
+  }
+}

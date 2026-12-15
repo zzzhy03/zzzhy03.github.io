@@ -1,0 +1,76 @@
+{
+  "id": "arxiv:2612.20963",
+  "slug": "dust-small-open-models-that-write-3d-assets-as-code-2612-20963",
+  "collectedAt": "2026-12-16",
+  "title": "Dust: Small Open Models That Write 3D Assets as Code",
+  "authors": [
+    "Thibault Neveu",
+    "Andrea Loy",
+    "Lucy Paureau",
+    "Maëlys Jusseaux",
+    "Glenn Avezoux",
+    "Fadwa Qorchi",
+    "July Rabot"
+  ],
+  "publishedAt": "2026-12-13",
+  "updatedAt": "2026-12-13",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR",
+    "cs.LG"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "Sand3D",
+    "programmatic 3D generation",
+    "part-aware assets",
+    "asset reward",
+    "compact DSL",
+    "plan-first"
+  ],
+  "abstract": "Frontier language models write programs that build 3D assets. Small open models rarely do, and we argue that what they lack is structured training data. We propose a three-part recipe, starting with Sand3D: a compact Python language for 3D modeling, in which we write, with one structure, a corpus of more than 110,000 industrial, hard-surface and organic assets that we release. A model is fine-tuned on this corpus, then trained by reinforcement learning with a reward that checks validity, connectivity and absolute scale on top of appearance and geometry. The resulting models, Dust, have 2B to 9B parameters and write each program in a single attempt. On three 3D generation benchmarks, the 9B model is ahead of every open model we evaluate in rigid F1, up to a mixture of experts of 2.8T parameters, and on 3DCodeBench our models are statistically indistinguishable in shape from two of the frontier models we evaluate. On 3DCodeBench, fine-tuning takes the base models from almost no valid program to valid programs on two thirds of the tasks, and reinforcement learning then makes nearly all programs build and improves their shapes. Controlled studies at equal assets show that the language matters: Blender Python programs are a median 2.8 times as long as their Sand3D programs, and on articulated assets, training in Sand3D nearly doubles the build rate of the SDK they were written in.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.20963v1",
+  "identifiers": {
+    "arxiv": "2612.20963"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.20963v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/Sandflow-ai/sand3d"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.20963v1 的 58 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、7、9、13。数字均为作者报告，未独立复现。代码状态：available。 公开Code为Sand3D建模库；论文写作时训练/评价harness、scorers及per-item outputs未公开，不能当作Dust完整训练开放。",
+    "ideaZh": "Dust 最值得读的是表示与训练目标共同设计：Sand3D把几何操作、命名部件/frames和材料/关节压成短程序，11.6万统一语料先教会写法，再用资产级RL强化有效性、形状、尺寸与连接。作者报告9B在3DCodeBench执行率99.5%、rigid F1 0.475；这未意味着外观追平frontier，也不保证关节功能或制造正确。",
+    "motivationZh": "让2B–9B开放模型从图像/文本单次写出短而可编辑、可执行且有尺寸与连接约束的三维资产程序。",
+    "methodZh": "Sand3D是覆盖CAD、硬表面、自然形态与articulation的Blender Python eDSL，以命名面/frames表达相对placement，并用可行动的runtime warnings暴露silent no-ops。116,151资产程序采用plan-first部件组织，经多输入/多任务SFT训练Qwen3.5 2B/4B/9B，再对57,338生成prompts进行GRPO式RL；reward结合DINO外观、surface/edge形状、绝对尺度、脱离主件距离与warning惩罚。三套benchmarks和2B三seed语言/写法对照支持紧凑代码与训练贡献。关键边界是单次生成而非agent自修复，rigid F1统计平手不等于外观或全部能力平手，且domain内语言优势未稳定外推到OOD照片。 RL使用连续reward的组内均值优势、不除std，flat groups重抽；weak groups可追加32次采样。形状reward先quarter-turn/scale/shift匹配，尺寸另评分。connectivity只抑制float distance，不验证语义parent attachment。预定义materials通过render受奖，无独立材料质量评价。",
+    "methodFlow": [
+      "以closed-vocabulary Sand3D表示命名parts、frames、材料与关节",
+      "Coding agent从公共资产/源码及Nature prompts构建116151程序语料",
+      "将多视图、图纸、文本、编辑和transpile任务混合SFT",
+      "采样程序并在Blender执行，检查有效mesh与runtime warnings",
+      "以外观/几何、绝对尺寸、连接和no-op惩罚组合asset reward",
+      "GRPO式RL提高single-shot构建率并输出可编辑程序"
+    ],
+    "experimentsZh": "3DCodeBench四视图210类别、CADBench灰图1500零件、近训练分布Sand3D-Bench600资产；single-shot无error-feedback。rigidF1先归一尺度/刚性ICP，尺寸compliance独立测试；2B equal-assets语言/写法各3seed。 作者报告Dust9B rigidF1：3DCodeBench0.475、CADBench0.712、Sand3D-Bench0.666；GPT6.2仍三套领先。（Table 2, p. 9）；作者报告Articraft held-out类别构建率Sand3D84.5%对SDK46.0%，主要差在token-limit截断；该试验不评价关节动作。（Table 5, p. 11; App. E Tables A43–A46, pp. 50–51）；作者报告plan-first构建55.4%对plan-last48.5%；every-literal constants在前仅1.8%。（Table 4, p. 11; Table A50, p. 53）；作者报告bytecode将IoU0.465->0.519且缩短约3.3x，但放弃可读命名结构，单seed。（App. F, Table A51, pp. 53–54） 对照：比较多个frontier/open/CAD模型、SFT/RL和bpy/CadQuery/Articraft SDK；官方CADBench执行器有namespace缺陷并重算。rigidF1与官方Chamfer的失败处理和对齐不同；frontier reasoning设置也不完全相同。 消融：强项是equal-assets三语言、六写法、3seed和reference fidelity/leak检查。没有逐reward消融；OOD形状差跨seed变号；编译bytecode单seed。",
+    "insightZh": "贡献是可学习eDSL、统一语料组织和usable-asset reward的整体配方，并有equal-asset语言/写法控制研究。Sand3D相对bpy更短的优势可复现于该数据，但无法单独归因为syntax，训练tokens、reference程序来源与错误处理同时变化。",
+    "evidenceZh": "语料统一为plan-first命名部件结构；Sand3D隐藏cut/modifier等低层Blender步骤。（Sec. 3.1–3.3, Fig. 2, pp. 4–6; App. B, pp. 18–24）；RL reward除外观形状外检查尺寸、连接与warnings。（Sec. 4.2–4.3, Fig. 4, Eqs. 1–2, pp. 7–8; App. C, pp. 26–30）；作者报告Dust9B执行99.5%、rigidF1 0.475；SFT9B执行70.0%、F1 0.287。（Tables 2–3, pp. 9–10）；语言/写法研究显示plan-first比plan-last构建率较高，但OOD形状优势不稳定。（Tables 4–5, pp. 11–12; App. E Tables A41–A42, pp. 48–49）；公开Sand3D库已确认可访问，训练/评价harness和per-item outputs在文中仍未公开。（PDF p. 1 official project link; App. D Reproducibility, p. 34; https://github.com/Sandflow-ai/sand3d）",
+    "whyRelevantZh": "直接推进可编辑、part-aware、programmatic 3D generation；plan-first、frames和可行动warning设计对结构化设计与装配生成有具体参考价值。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "只生成一个程序，无推理/agent纠错；连接reward不保证部件接在正确parent。；语料是单资产、不含生物；Sand3D-Bench近训练分布，CADBench去污染仅source IDs。；未逐reward消融，语言控制仅2B且不能分离短代码、数据pipeline、syntax。；训练/评价harness、scorers和per-item outputs在写作时不公开。；置信区间覆盖任务抽样而非重复generation，未多重比较校正；rigidF1平手不代表完整能力等效。；公开Sand3D库已核实，不能据此宣称Dust整套训练代码已开源。；物理功能、关节准确度和制造约束未由rigidF1证明。"
+  }
+}

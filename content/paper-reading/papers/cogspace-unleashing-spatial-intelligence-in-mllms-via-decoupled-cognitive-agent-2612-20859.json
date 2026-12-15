@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.20859",
+  "slug": "cogspace-unleashing-spatial-intelligence-in-mllms-via-decoupled-cognitive-agent-2612-20859",
+  "collectedAt": "2026-12-16",
+  "title": "CogSpace: Unleashing Spatial Intelligence in MLLMs via Decoupled Cognitive Agent",
+  "authors": [
+    "Haolin Yu",
+    "Yingming Li"
+  ],
+  "publishedAt": "2026-12-13",
+  "updatedAt": "2026-12-13",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "keywords": [
+    "Spatial Mirror",
+    "spatial cognitive primitives",
+    "programmatic spatial reasoning",
+    "reference frames",
+    "metric verification"
+  ],
+  "abstract": "Building upon Multimodal Large Language Models (MLLMs), visual agents have attracted much attention in the 3D spatial intelligence research community. However, existing works typically expose low-level computer vision APIs and complex geometric calculations directly to MLLMs, resulting in severe coupling among perception, reasoning, and computation, and thus limiting generalization performance. To address this challenge, we propose an agent framework CogSpace that adopts a deep decoupling scheme and fundamentally aligns with processes of human spatial cognition. In particular, we first introduce Spatial Mirror, an external, interactively constructed metric-level 3D representation module that explicitly simulates human mental modeling to provide a globally consistent physical foundation. Furthermore, we design a suite of spatial cognitive primitives that abstract away low-level geometric operations and form the required spatial abilities for subsequent reasoning. This empowers the agent to formulate logical planning as programmatic pseudocode in a manner more closely aligned with human cognitive logic, while deterministic computation is delegated to an execution engine. Experiments across seven benchmarks demonstrate that CogSpace, equipped with a novel motion-aware spatially uniform keyframe sampling strategy for optimal multi-view observation, achieves SOTA or highly competitive results, with gains on several evaluated spatial reasoning tasks.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.20859v1",
+  "identifiers": {
+    "arxiv": "2612.20859"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.20859v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/fhfjsd1/CogSpace"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.20859v1 的 29 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、6、14、18、19、20、21、22、23、24、25、26、27、28、29。数字均为作者报告，未独立复现。代码状态：available。PDF p1直接印刷本文GitHub URL，已确认公开且包含mirror、workflow与spatial_tools实现；未实际运行复现。",
+    "ideaZh": "CogSpace把场景几何放到外部Spatial Mirror，VLM只规划perspective/planar/metric primitives，再让独立code agent执行。作者报告matched MindCube-tiny从GCA68.1%到76.2%，多数残余错误仍来自感知。可借鉴为设计agent的几何验证层，论文没有实际视觉产物生成实验。",
+    "motivationZh": "如何避免空间agent把视觉感知、参考系推理和数值几何混在一段语言链中，导致误差与不可核验计算。",
+    "methodZh": "给定多视图/视频和query，感知proposal驱动Pi3X、SAM3、orientation/depth experts构建metric 3D实体镜像；dense几何不放进LLM上下文，仅暴露entity summary。漏检和多实例歧义通过2D point hints与重投影反馈修正。Reasoning agent用set_egocentric_view、turn、distance、relative_direction等高层primitives写伪代码，独立code agent读取真实mirror执行。motion-aware sampling按相机位移/朝向累计距离选关键帧。七类空间QA及matched APIs对照支持抽象接口收益，但这些是空间理解/验证结果，不是新foundation model或设计生成能力证明。 Mirror包含entity位置、朝向、bounding box与相机；perspective操作改变参考系，planar操作建立top-down map，metric操作查询真实坐标。sampling先3FPS并滤运动模糊，再以归一化translation+5×rotation的累积路径均匀采样。",
+    "methodFlow": [
+      "按相机运动轨迹选多视图关键帧",
+      "感知agent提出query相关entities与2D hints",
+      "视觉experts重建/分割/定向，交互修正并建立Spatial Mirror",
+      "仅给reasoner entity summary与认知primitives",
+      "reasoner写参考系/距离/方向的高层伪代码",
+      "独立code agent转成Python读取mirror并确定性执行"
+    ],
+    "experimentsZh": "训练free、zero-shot；Qwen3.5-plus默认API与单A800视觉experts。VSI-Bench、MindCube-tiny1050题、MMSI、BLINK、3DSR、RoboSpatial与CV-Bench；主实验与frame-sampling ablation输入协议不同。 作者报告MindCube-tiny五次run总体76.2±0.4%，matched GCA68.1%；rotation64.4仍落后某些直接VLM。（Table 2, p. 6; Table 12, p. 14）；作者报告oracle下raw geometric API82.9%对cognitive orchestration94.1%；真实mirror无refine67.3%，有refine76.2%。（Table 5, p. 7）；作者报告matched资源平均9.8K API tokens/question对GCA21.1K；P90 call turns≤5对≤8。（Table 8, p. 13） 对照：对general/3D-specific VLM和spatial agents，包含matched GCA；部分表格只评估subtasks，如3DSR排除height，不能写成全benchmark所有子任务SOTA。 消融：GT镜像分离perception，raw APIs与cognitive abstraction共享底层geometry；真实镜像refinement及sampling λ、frame modality都有对照。5次run锁定snapshot但仍有0.4pp波动。",
+    "insightZh": "价值是perception/reasoning/computation的接口与状态隔离，加交互mirror修正；与同一底层geometry APIs但不同抽象接口的oracle对照相对有说服力。不是训练新模型，也未直接验证设计agent迁移。",
+    "evidenceZh": "Spatial Mirror经proposal-execution-feedback建成，并把dense几何隔离在LLM上下文之外。（Methodology, Fig. 2, pp. 3–4）；高层primitives编排伪代码，独立code agent执行几何计算。（Methodology, pp. 4–5; Figs. 17–19, pp. 27–29）；作者报告matched GCA68.1%，CogSpace76.2±0.4%。（Table 2, p. 6; Table 12, p. 14）；作者报告VSI失败88.1%、MindCube失败74.0%归因为perception。（Tables 3–4, pp. 6–7; App. B, pp. 13–14）",
+    "whyRelevantZh": "可将visual design agents对物体相对位置、朝向和尺寸的检查交给外部metric镜像与确定性primitives，具体接口可复用；不自动表示已验证设计性能。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Spatial Mirror主要针对静态场景，移动物体和时间建模有限。；大尺度室外重建的细节与一致性受expert限制。；物体内部结构与细粒度part geometry理解有限。；deterministic execution保证给定mirror计算，不保证感知/伪代码的事实正确。；设计迁移是接口层推断，未在设计生成或制造任务实际评测。；多轮API和多个视觉expert仍有成本，部分效率数字依赖缓存与网络。"
+  }
+}

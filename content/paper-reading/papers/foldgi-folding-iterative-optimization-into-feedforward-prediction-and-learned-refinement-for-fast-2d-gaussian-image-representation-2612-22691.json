@@ -1,0 +1,71 @@
+{
+  "id": "arxiv:2612.22691",
+  "slug": "foldgi-folding-iterative-optimization-into-feedforward-prediction-and-learned-refinement-for-fast-2d-gaussian-image-representation-2612-22691",
+  "collectedAt": "2026-12-16",
+  "title": "FoldGI: Folding Iterative Optimization into Feedforward Prediction and Learned Refinement for Fast 2D Gaussian Image Representation",
+  "authors": [
+    "Yicui Shi",
+    "Wenxuan Yu",
+    "Yuhan Chen",
+    "Ying Fang",
+    "Zhanhua Zhang",
+    "Hao Sun",
+    "Jie Li",
+    "Guofa Li"
+  ],
+  "publishedAt": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "2d-design",
+  "topicIds": [
+    "2d-design"
+  ],
+  "keywords": [
+    "2D Gaussian",
+    "learned optimizer",
+    "rendering feedback",
+    "self-rollout",
+    "optimization folding",
+    "call-count extrapolation"
+  ],
+  "abstract": "2D Gaussians offer an explicit image representation that is fast to render, but existing methods still need seconds of iterative optimization per image to reach high quality. To address this limitation, we propose FoldGI, which reaches high quality in less than one second by folding the iterative optimization into one feedforward pass followed by a few calls to a learned optimizer. The feedforward pass constructs an initial Gaussian representation by anchoring Gaussians on a regular grid and directly predicting their geometry and color with a fully convolutional network, thereby avoiding the nondifferentiable position sampling used in some existing methods. The initial representation is subsequently refined by the learned optimizer, which jointly updates all Gaussians based on rendering feedback. At each call, the image residual and Gaussian parameter gradients computed from the current rendering are fed into a shared update network that predicts bounded parameter updates. The cost of repeated rendering and gradient computation motivates our optimization folding strategy, which uses a frozen base optimizer trained with many small steps as the teacher and trains the student optimizer to reproduce the effect of multiple teacher steps in a single update. By treating the call index as a token position, we further adapt length extrapolation from large language models, allowing a single model to keep improving beyond the number of calls used in training. Experiments on four benchmark datasets demonstrate that FoldGI achieves the best MS-SSIM and LPIPS on every dataset, with competitive or superior PSNR and substantially shorter reconstruction times than existing methods.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.22691v1",
+  "identifiers": {
+    "arxiv": "2612.22691"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.22691v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.22691v1 的 14 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、10、12。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "FoldGI 将图像变成规则anchor grid上的2D Gaussians，再让共享U-Net读取state、rendering residual与参数梯度，联合做少量bounded updates；多步teacher distillation与call-count extrapolation进一步压缩优化。作者报告八次更新在四数据集0.18–0.84 s，MS-SSIM/LPIPS均最佳，但PSNR并非全胜；可读作explicit primitive learned optimization的完整配方。",
+    "motivationZh": "显式2D Gaussians渲染快，逐图优化构建却慢；feedforward初始化的重叠primitive误差需要能联合调节邻域、且在相同wall time胜过传统optimizer的更新方法。",
+    "methodZh": "ConvNeXt/FPN在stride3 grid预测每个Gaussian的offset、covariance与color，避开不可微位置采样；covariance再转为无轴交换歧义的log-size/anisotropy state。SPADE-conditioned U-Net联合处理当前state和归一化gradient，并用image/residual作空间条件，tanh与projection限制更新、保持正定。先在自身rollouts上训练八步teacher，再把2/4个teacher steps蒸馏为一次student update，最后用phase clamping、衰减step bound和随机长度训练支持更多calls。实验证明gradient反馈、自rollout与时间公平比较的重要性；并未验证语义可编辑性或矢量路径/刺绣转换。 每个Gaussian八维state，网络处理state+gradient16通道；image/residual经独立CNN注入SPADE。训练逐call detach state与feedback，避免二阶renderer导数。teacher从student实际访问状态开始产生多步目标，distillation state loss权重逐渐降到0。",
+    "methodFlow": [
+      "输入图像 → ConvNeXt/FPN预测规则anchor grid上的Gaussians",
+      "转换为offset/log-size/anisotropy/color canonical state",
+      "渲染当前state，计算residual与normalized parameter gradients",
+      "SPADE U-Net联合预测bounded updates，projection保持covariance正定",
+      "自rollout训练与multi-step distillation缩减calls",
+      "phase clamp+decaying step bounds支持按预算继续细化"
+    ],
+    "experimentsZh": "DIV2K及其2/3/4倍下采样版本训练；DIV2K×3/Kodak/CLIC2022/Tecnick测试。多数Gaussian baselines平均count在3.1%内，Instant-GI保留自适应count；总览使用相同两RTX4090D，大图独立tile处理。 作者报告K8在DIV2K/Kodak/CLIC/Tecnick耗时0.18/0.22/0.84/0.47 s，LPIPS0.022/0.033/0.034/0.024。（Table II, p. 10）；作者报告512² feedforward31.40dB/0.023s；同时间优化对比中K8为35.63dB，Adan32.36、Adam32.38。两个表的分辨率/tile协议不同，不混用。（Table I, p. 8; Table IV, p. 10）；作者报告随机长度fine-tune在单tile消融中K4→32使DIV2K34.76→36.93dB。（Table VI, p. 11） 对照：覆盖GaussianImage/LIG/Image-GS/Instant-GI/Fast2DGS以及SIREN/WIRE/NeuRBF；既报告limited-iteration质量，也有equal-time、equal-quality对比。传统optimizer使用既定GI超参，未证明所有调参后最优。 消融：2k更新预算下self-rollout33.94dB，path+reconstruction33.31、path velocity27.50；移除gradient降至31.66，完整33.87，移除residual33.65。蒸馏每阶段提升四call表现，重复原schedule在更多calls会崩溃（TablesV–VIII）。",
+    "insightZh": "Learned optimizer不是首次用于renderable representation；本文具体贡献为image-aligned Gaussian grid的联合state更新、针对自身访问状态的折叠蒸馏，以及支持训练calls以外继续改进的调度/随机长度训练。与仅增加Gaussians或回到传统迭代的预测器区别明确。",
+    "evidenceZh": "规则grid预测与canonical anisotropy state避免sampling和ellipse参数冗余。（Sec. III-B–III-C, Fig. 2, pp. 3–4）；联合state/gradient U-Net以rendering feedback给bounded updates。（Sec. III-D, Eqs. 16–24, p. 5）；作者报告八call四数据集MS-SSIM/LPIPS最佳，PSNR存在落后。（Table II, p. 10）；自身rollout与gradient反馈是改进的主要证据。（Tables VII–VIII, p. 12）",
+    "whyRelevantZh": "直接属于explicit 2D primitive representation；其render-and-correct learned update、canonical state与自rollout训练可供结构化2D优化系统设计参考。向刺绣或SVG迁移仍需另行验证表示和约束。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "论文未设独立limitations节；Sec. IV-C明确传统逐图优化在充分迭代下仍可得到更高质量。；显式primitive并不等于语义结构；未展示path/layer编辑、SVG或machine-ready embroidery输出。；模型固定stride3 allocation；大图tile独立优化，跨tile结构和域外图形鲁棒性未单独检验。；训练1500+300 predictor epochs及多阶段optimizer成本未纳入单图秒数；不能把推理加速当整体训练更便宜。；PDF为IEEE期刊模板但未给本文DOI/卷期或早期发表日，按arXiv v1首次时间记录，不推断正式发表。"
+  }
+}

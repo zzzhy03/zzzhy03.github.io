@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.20292",
+  "slug": "coloring-plato-s-cave-generative-single-view-3d-reconstruction-from-rgb-and-two-bounce-lidar-2612-20292",
+  "collectedAt": "2026-12-16",
+  "title": "Coloring Plato's Cave: Generative Single-View 3D Reconstruction from RGB and Two-Bounce LiDAR",
+  "authors": [
+    "Eli Underwood",
+    "Tzofi Klinghoffer",
+    "Leslie M. Collins",
+    "Ramesh Raskar"
+  ],
+  "publishedAt": "2026-12-12",
+  "updatedAt": "2026-12-12",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "two-bounce LiDAR",
+    "Gaussian ray tracing",
+    "measurement-constrained generation",
+    "3D cache",
+    "occluded geometry"
+  ],
+  "abstract": "Occlusions make single-view 3D reconstruction fundamentally ambiguous: RGB-based generative models can synthesize plausible unseen content, but their novel views may lack photometric consistency and physical grounding. In contrast, LiDAR can exploit indirect light to constrain occluded geometry, yet reconstruction becomes underconstrained with sparse, noisy, or low-resolution measurements. We introduce Plato Gaussian Ray Tracing (PlatoGRT), which combines a single RGB image with co-located two-bounce LiDAR measurements to leverage their complementary strengths. We first reconstruct coarse geometry from two-bounce LiDAR measurements using 3D Gaussian ray tracing, then use this geometry to guide a video diffusion model for novel-view synthesis. LiDAR-derived geometry guides generation to be physically accurate, while visual priors synthesize plausible content where geometry is noisy or missing. A 3D cache improves photometric consistency across generated views, allowing these views to be used to refine geometry and texture the scene. The refined geometry, in turn, guides subsequent rounds of generation, progressively improving scene structure and appearance. Across synthetic and real-world scenes, PlatoGRT achieves up to 7.6 dB higher PSNR than RGB baselines and up to 47% lower depth L1 error than LiDAR baselines.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.20292v1",
+  "identifiers": {
+    "arxiv": "2612.20292"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.20292v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.20292v1 的 18 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、6、8、9、16。数字均为作者报告，未独立复现。代码状态：promised。App.B p12承诺publication后公开；已读取官方project HTML，其Code为coming soon，无公开repository。",
+    "ideaZh": "PlatoGRT把间接ToF/阴影约束保留在Gaussian重建中，再用depth-conditioned视频与3D cache生成新视图、反复蒸馏回几何。值得借鉴的是measurement约束与prior补全的交替；作者仅测6模拟场景/2实拍，完全遮挡的OOD对象会被生成prior改错，隐藏纹理是plausible生成而非测得真值。",
+    "motivationZh": "用单RGB视图和间接two-bounce LiDAR约束遮挡几何，同时为缺失表面生成一致的外观与几何。",
+    "methodZh": "3DGRT为primary/secondary rays渲染深度和visibility，用two-bounce路径长度与shadow labels初始化显式Gaussians。改造Wan1.3B以噪声depth和visibility-aware RGB cache控制短arm生成，逐轮扩大相机orbit、把新视图与原RGB/ToF共同优化Gaussians，再做full-orbit外观refinement。作者在稀疏/低分辨率LiDAR条件下显示prior可补足测量，但真实图像没有novel-view RGB GT，且LiDAR只约束geometry、不观测隐藏纹理。可迁移的思路是物理测量始终约束生成补全，而不是把生成视图当全部事实。 ToF loss包含distance与secondary transmittance shadow；RGB loss含LPIPS、DAV2 inverse-depth correlation与opacity entropy；Gaussian scale/anisotropy正则防thickening。DiT在5400模拟场景noisy underfit depth上finetune；cache追加16 channels，depth一致阈值10cm。",
+    "methodFlow": [
+      "单RGB与SPAD two-bounce transients、照明点输入",
+      "3D Gaussian ray tracing拟合路径长度和阴影，恢复初始geometry",
+      "按rendered depth与可见性一致的3D RGB cache条件化视频DiT",
+      "短arm自回归生成novel views并逐轮扩展orbit",
+      "保持原ToF/RGB监督，将生成视图蒸馏回Gaussian geometry/texture",
+      "模拟场景再用full-orbit DiT refinement后交付textured reconstruction"
+    ],
+    "experimentsZh": "5400synthetic scenes训练DiT；6模拟场景、99novel RGB views/100depth views，24–32illumination points；2真实captures，只有Geometric有几何GT，均无novel-view RGB GT。另有4成功OOD/2失败OOD与3个three-bounce椅子。 作者报告6模拟场景PSNR19.04–21.81dB，均高于RGB-only和同depth Wan baseline；hidden RGB appearance仍是prior合成。（Table 1, p. 6）；作者报告Geometric16点full-orbit L1下降24.1%，occluded-half下降29.7%相对PlatoNeRF。（Table 3 and Sec. 5.2, p. 7）；作者报告完整pipeline单L40S约6h36min；ToF-only43min，100views render16s对PlatoNeRF88min，重建时间与渲染时间不可混淆。（Sec. 5.2, p. 7; App. F, Table 10, p. 17） 对照：PlatoNeRF同ToF数据；7 RGB-only NVS方法和同LiDAR depth的Wan，另替换GEN3C cache depth。新方法测rendered reconstruction，部分baseline直接测生成帧；真实RGB只能qualitative。 消融：去depth/cache/autoregression、减传感分辨率/照明点、逐轮distillation、3sampler seeds；sim清晰ToF下geometry多与ToF-only持平，RGB有时使depth PSNR更差。",
+    "insightZh": "把two-bounce隐式可见几何引入显式Gaussian ray tracing，并持续约束video-prior补全；3D cache和交替distillation本身已有先例，贡献在传感约束及相互耦合。不是只凭单张普通RGB就可恢复真实隐藏物体。",
+    "evidenceZh": "3DGRT拟合two-bounce路径和secondary-ray shadow，之后RGB distillation仍保留原ToF监督。（Sec. 4.1, Fig. 3, Eqs. 2–6, pp. 3–5）；visibility-aware cache与short-arm autoregression维持跨视点RGB一致。（Sec. 4.2, p. 5; App. C, p. 13）；作者报告Geometric16照明点full-orbit L1从PlatoNeRF17.4mm到13.2mm；单点25.8->20.6mm。（Table 3, p. 7）；完全遮挡的OOD elephant/teapot可被RGB prior抹掉真实薄结构。（App. E, Fig. 12, pp. 15–16）",
+    "whyRelevantZh": "measurement约束持续保留、深度可见性cache和prior补全相互迭代的机制，可启发三维生成中对未观测区域的物理约束设计。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "RGB与LiDAR模型假设diffuse reflectance，specular留待后续。；显著OOD场景会失败，完全遮挡OOD prior会抹去正确薄结构。；依赖SPAD和known illumination points，不能直接套到普通RGB采集。；隐藏纹理未被传感器观测，生成合理不等于真实还原。；真实验证只有2场景，RGB无GT；Geometric GT依据给定尺寸在Blender重建。；完整重建耗时约6.6h，不因Gaussian渲染快而实时。"
+  }
+}

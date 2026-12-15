@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.22592",
+  "slug": "shinysdf-neural-surface-rendering-for-anisotropic-reflectance-2612-22592",
+  "collectedAt": "2026-12-16",
+  "title": "ShinySDF: Neural Surface Rendering for Anisotropic Reflectance",
+  "authors": [
+    "Albert Barreiro",
+    "Roger Marí",
+    "Rafael Redondo",
+    "Gloria Haro",
+    "Carles Bosch"
+  ],
+  "publishedAt": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "anisotropic reflectance",
+    "SDF",
+    "ASG2vMF",
+    "material editing",
+    "tangent frame",
+    "coarse-to-fine geometry"
+  ],
+  "abstract": "Reconstructing objects with anisotropic reflective materials is challenging because their appearance depends jointly on surface geometry, local tangent-frame orientation, and spatially varying specular properties. Density-based neural rendering can reproduce view-dependent effects, but volumetric geometry often yields fuzzy surfaces and unstable normals, limiting accurate anisotropic reconstruction. We introduce an interpretable anisotropic reflectance representation compatible with both density-based and surface-based neural rendering, instantiated by ShinyNeRF and the proposed ShinySDF. The framework uses an Anisotropic Spherical Gaussian (ASG)-based directional encoding parameterized by tangent orientation, specular concentration, and anisotropy strength. A pretrained ASG2vMF module approximates each ASG lobe as a compact mixture of von Mises-Fisher distributions, enabling efficient directional encoding and direct control of highlight orientation, sharpness, and elongation. ShinySDF couples this shared appearance model to a coarse-to-fine signed distance function (SDF) representation. A coarse SDF provides a smooth geometric anchor, while a residual SDF recovers fine-scale surface detail. Surface normals are derived from the refined SDF and, together with the predicted tangent orientation, define coherent local reflection frames that tie anisotropic appearance to the reconstructed geometry. Experiments on synthetic and real-world anisotropic objects show that ShinySDF achieves the most consistent overall performance across rendering and geometry metrics, including the lowest normal errors on all synthetic benchmarks, while remaining competitive in novel-view synthesis. The recovered material parameters also support coherent post-training editing of anisotropic appearance.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.22592v1",
+  "identifiers": {
+    "arxiv": "2612.22592"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.22592v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.22592v1 的 25 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、5、12、16、17。数字均为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "ShinySDF 把可编辑的anisotropy、specular concentration和tangent orientation绑定到coarse-to-fine SDF normals，再用ASG→vMF mixture构造directional encoding。作者报告三个合成集normal MAE均最低，并展示固定几何后的高光形状/方向编辑；真实物体RGB优势混合，恢复的参数不是唯一物理解，单物体优化约17小时。",
+    "motivationZh": "各向异性高光与geometry、normal、tangent frame耦合，density拟合可得到好RGB却不稳定surface，也难解释和编辑材质。",
+    "methodZh": "外观网络预测diffuse、tint、bottleneck及κ/e/φ，用冻结ASG2vMF近似各向异性lobe；按SDF normal和tangent angle将vMF components转入reflection frame，组合成72维IDE喂directional MLP。geometry为低容量coarse SDF加hash-grid residual，normal直接取final SDF梯度。Hash-feature smoothness、bottleneck gate与coarse/fine consistency共同抑制geometry/material shortcuts。17场景覆盖三合成集和两真实集，合成normal改善稳定，真实surface主要为定性比较；Figs12–13支持post-training appearance editing，但不等于recovering calibrated BRDF或任意relighting。 ASG2vMF预训练KL+JS匹配，采用29个vMF components但只合成一个compact IDE与一次directional MLP query。Bottleneck与IDE有共享softmax gates，对bottleneck gate惩罚减少不受控view-dependent shortcut。",
+    "methodFlow": [
+      "多视图RGB与object masks → coarse SDF及hash-grid residual",
+      "Final SDF gradient定义normal，预测tangent angle构造local frame",
+      "预测κ/e形成ASG lobe，冻结ASG2vMF转换为对称vMF mixture",
+      "将lobes旋转到reflection frame并组合anisotropic IDE",
+      "Directional MLP预测specular，与diffuse/tint合成ray颜色",
+      "多项geometry/appearance regularizers联合优化；训练后编辑κ/e/φ"
+    ],
+    "experimentsZh": "五数据集17场景：ASD4、ASPH4、CHAO2、DHUB4、AERO3；合成68train/33test views，真实不同capture splits。比较RefNeRF/SpecGaussian/AniSDF及ShinyNeRF；每object在V10032GB约17±2h。 作者报告normal MAE：ASD15.26°、ASPH0.86°、CHAO6.67°；AniSDF对应16.23/1.11/7.75。（Table 1, p. 12）；作者报告DHUB PSNR21.91 vs AniSDF21.95，AERO22.73 vs22.27；两真实集LPIPS均未优于AniSDF。（Table 2, p. 13）；作者报告三正则逐加使normal MAE5.93→5.69→5.58→5.47°，RGB非单调。（Table 3, p. 16） 对照：合成对比多类表示较全，真实仅与closest AniSDF比较；没有真实几何或物理材质GT。参数与Blender reflectance模型不同，κ/e只定性比较空间结构，tangent方向才可量化。 消融：Lh平滑hash feature改善RGB与normal；Lb压缩unconstrained bottleneck虽略损RGB仍降normal误差；Lcf主要改善coarse normal。未拆分所有loss组合的全因子消融。",
+    "insightZh": "本文明确扩展已发表ShinyNeRF：共享可解释ASG外观，但新增SDF surface coupling、coarse/fine与hash/bottleneck正则、完整消融和DHUB/AERO真实数据。不能把既有density formulation当全新贡献；新surface版本有实质geometry与editing支持。",
+    "evidenceZh": "SDF gradient与预测tangent angle把anisotropic appearance绑定到surface。（Sec. 3.2–3.3, Fig. 2, pp. 5–9）；作者报告合成三个数据集normal MAE最低，RGB并非全胜。（Table 1, p. 12）；训练后改变κ/e/φ可控制高光锐度、伸长与方向。（Sec. 4.3, Figs. 12–13, pp. 14–16）；真实物体无GT normals/mesh，material参数有多解。（Table 2, p. 13; Sec. 4.4, pp. 17–18）",
+    "whyRelevantZh": "具体价值是可解释材质参数与surface frame绑定后支持3D appearance editing；为可编辑资产提供方法参考。不同于只提高NVS指标的常规rendering论文。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "geometry、illumination与material参数耦合且多解。；有限vMF mixture难表达极尖锐/高频各向异性高光。；不显式建模多次反射与间接光照，且依赖masks。；多loss weights与COLMAP/calibration、摄影者反射或光照变化影响结果（Sec.4.4）。；Editing只表明参数有可控效果，不足以证明真实BRDF校准或跨照明泛化。；Sphere tangent方向恢复不全面领先：ASPH tangent1.99°差于ShinyNeRF1.36°。；向刺绣丝线外观迁移仍需独立实验，本次不据材质例子归入Embroidery。"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.22925",
+  "slug": "genmap-scaling-feed-forward-3d-reconstruction-with-video-generative-priors-2612-22925",
+  "collectedAt": "2026-12-16",
+  "title": "GenMap: Scaling Feed-Forward 3D Reconstruction with Video Generative Priors",
+  "authors": [
+    "Qi Wu",
+    "Tarasha Khurana",
+    "Deva Ramanan",
+    "Khiem Vuong"
+  ],
+  "publishedAt": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "video generative prior",
+    "feed-forward reconstruction",
+    "direct geometric decoding",
+    "backbone scaling",
+    "metric geometry"
+  ],
+  "abstract": "Most multi-view feed-forward 3D reconstruction models build on image encoders pretrained through self-distillation (e.g., DINO). We show that video diffusion models offer a stronger foundation for scaling 3D reconstruction, delivering greater gains in geometric accuracy as pretrained model capacity increases. Video generation provides scalable self-supervision for learning relationships across observations, but transferring these priors to multi-view geometric prediction requires an effective architecture. We introduce GenMap, a feed-forward model that combines pretrained video diffusion transformers with direct geometric decoding to jointly predict scene geometry, camera poses, intrinsics, and metric scale from sparse, unposed images in a single forward pass. Using the same training data, geometric supervision, and training schedule, video diffusion backbones ranging from 1.3B to 14B parameters exhibit substantially steeper accuracy improvements than DINO-initialized MapAnything models spanning 0.3B to 6.7B. After further training on the same datasets as MapAnything (Apache), our 14B model achieves the best pointmap accuracy in MapAnything's published benchmark, surpassing VGGT-$Ω$, Depth Anything 3, and MapAnything in both two- and four-view reconstruction. It reduces average pointmap error by over 30% relative to MapAnything (Apache) while seeing substantially fewer training images. These results establish video generative pretraining as a practical foundation for scaling feed-forward 3D reconstruction. Project page: https://gen-map.github.io/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.22925v1",
+  "identifiers": {
+    "arxiv": "2612.22925"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.22925v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/szqwu/GenMap"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.22925v1 的 18 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、6、10。数字均为作者报告，未独立复现。代码状态：available。PDF打印官方project URL，GitHub repository URL并非PDF字面文字；本轮访问该官方页并跟随Code链接，以GitHub metadata public及implementation文件确认公开。只确认可获取性，未验证代码可运行或复现结果。",
+    "ideaZh": "GenMap 将 Wan video DiT 改成单次干净输入的几何回归器：每视图独立VAE编码，DPT直接解码depth，额外tokens预测camera与metric scale。作者报告双/四视图平均pointmap误差0.091/0.116，对比同六数据集MapAnything的0.135/0.166；真正值得读的是生成预训练如何迁移到精确回归，而非多步采样生成几何。",
+    "motivationZh": "现有feed-forward重建多从DINO迁移；需判断更大video generative backbone能否在固定3D监督下提供更好的多视图几何先验。",
+    "methodZh": "模型独立编码稀疏无姿态图像，避免causal VAE把不同视角压在一起；在t=0、empty prompt下运行video DiT一次，预训练temporal attention变为cross-view attention。DPT-style head在pixel space预测depth/confidence/mask，camera与scale tokens输出pose、intrinsics、全局scale，以MapAnything相同几何损失训练。受控ScanNet++实验支持video backbone扩大到14B时持续改善，完整模型六数据集平均pointmap更准确；但ETH3D上VGGT-Ω仍更强，14B延迟更高，且表1并非所有camera/scale指标都领先。 不使用VAE decoder生成depth：pixel-space解码支持valid-depth masking与联合pointmap监督。Wan5B以输入2倍上采样恢复576 tokens/view；14B以rank256 LoRA适配，1.3B/5B full fine-tune。",
+    "methodFlow": [
+      "稀疏unposed images → 每视图独立冻结VAE编码",
+      "视图latents串接，加入camera tokens与global scale token",
+      "在clean timestep运行video DiT一次，temporal attention变cross-view attention",
+      "DPT直接输出pixel-space depth，MLP输出pose/intrinsics/scale",
+      "factored geometry组合为metric world-frame pointmaps"
+    ],
+    "experimentsZh": "受控实验在ScanNet++ v2以同loss、50 epochs、140K双视图sets/epoch训练，4000固定验证sets；完整14B在MapAnything Apache六数据集上训练，测试ETH3D/ScanNet++/TartanAir。 作者报告平均pointmap relative error双视图0.091 vs0.135、四视图0.116 vs0.166；相对下降约33%/30%。（Table 1, p. 6）；作者报告14B双/四视图一次前向393/786 ms，MapAnything60/114 ms，单RTX6000 Ada、30次median。（Table 7, p. 15）；作者报告full-network训练所见images64.5M，对比MapAnything1046.7M；不包括video backbone预训练成本。（Table 6, p. 15） 对照：含VGGT/VGGT-Ω/DepthAnything3/两种MapAnything、DINO多规模、V-JEPA与FLUX.2；固定的是重建post-training而非pretraining数据/总成本，不足以因果归因纯video generation objective。 消融：直接解码pointmap inlier69.0% vs VAE60.8%；5B由144增到576 tokens提升AUC68.3→77.5；LoRA与full tune深度接近而pose略弱；多步采样反而增误差（Tables3–4）。",
+    "insightZh": "video diffusion用于geometry本身已有先例；本作重点是面向sparse unordered views的joint metric reconstruction架构，以及在相同post-training data/loss/schedule下的backbone scaling比较。DPT直接几何解码与token分辨率消融使迁移结论更具体。",
+    "evidenceZh": "模型以干净输入一次DiT、直接几何head预测depth/cameras/scale。（Sec. 3.1–3.3, Fig. 2, pp. 3–4）；作者报告六数据集模型双/四视图平均pointmap误差领先。（Table 1, p. 6）；在相同ScanNet++ post-training下Wan14B达到AUC@5 82.5与pointmap0.044。（Table 2, p. 7）；生成多步会更锐却更不准确，direct regression更好。（Sec. 4.4.2, Table 4, Fig. 5, p. 8）",
+    "whyRelevantZh": "属于重要feed-forward reconstruction模型；对3D生成/分解流程中需要可靠camera、depth与metric scale的前端有基础价值，尤其是生成先验与精确几何监督的分工。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "14B比现有feed-forward模型延迟高，完整模型只在六数据集和最多四视图评估（Sec.5, p.8）。；更强VAE压缩损失空间细节，简单输入上采样会反向增加成本（p.10）。；ETH3D未进入训练时VGGT-Ω仍最强，平均领先不等于跨分布全面领先。；Scaling比较不同家族的预训练数据、架构与最大容量不相同。；Table1显示rays/scale存在持平或退步，不能照写every metric改进。"
+  }
+}

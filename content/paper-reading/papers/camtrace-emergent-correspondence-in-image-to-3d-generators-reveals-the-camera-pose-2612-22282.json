@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.22282",
+  "slug": "camtrace-emergent-correspondence-in-image-to-3d-generators-reveals-the-camera-pose-2612-22282",
+  "collectedAt": "2026-12-16",
+  "title": "CamTrace: Emergent Correspondence in Image-to-3D Generators Reveals the Camera Pose",
+  "authors": [
+    "Oscar Breiner",
+    "Angela Dai",
+    "Ronald Clark"
+  ],
+  "publishedAt": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "image-to-3D",
+    "emergent correspondence",
+    "cross-attention",
+    "camera pose",
+    "scene composition"
+  ],
+  "abstract": "Voxel-based image-to-3D generators such as TRELLIS produce complete objects in their own coordinate frames, leaving their placement in the input scene unresolved. We show that their cross-attention already encodes the camera pose needed for placement. This pose emerges from attention heads that learn to link generated 3D voxels to their projections in the input image, without explicit correspondence supervision. We introduce CamTrace, a training-free readout that recovers the camera from these emergent 2D-3D correspondences during generation. First, we rank attention heads by how consistently their links agree with a single camera projection. This search is performed once per generator, requires no pose labels, and about 20 images suffice. Second, during generation, we pool correspondences from top-ranking cross-attention heads across flow steps and recover the camera with a PnP-RANSAC-based estimator. This readout works across all five tested voxel-based generators. On the real-world benchmarks SA-3DAO and Aria Digital Twin, CamTrace beats all four external pose estimators on every metric with every tested generator. It reduces rotation error by 11-35% relative to the strongest of them. CamTrace also improves on the trained pose output of SAM 3D, our most interesting comparison. CamTrace requires no rendering and takes 0.5-0.6 s per object on a single CPU thread, making it appropriate for large-scale or on-device applications.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.22282v1",
+  "identifiers": {
+    "arxiv": "2612.22282"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.22282v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/oscarbreiner/camtrace"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.22282v1 的 24 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、3、5、8、9。数字均为作者报告，未独立复现。代码状态：available。PDF字面印出project URL而非repository URL；project HTML明确链接本repository，GitHub metadata确认visibility public。",
+    "ideaZh": "CamTrace 从现成 voxel-based image-to-3D generator 的少数cross-attention heads直接读出2D–3D对应，无需训练pose head：无标签筛head、互检过滤、跨flow steps汇聚，再PnP-RANSAC拟合。作者在ADT/SAM3D报告10.3° ICP-Rot、0.5秒CPU readout；对生成资产放回原场景很实用，但该时间不含生成/深度估计。",
+    "motivationZh": "image-to-3D generator生成完整canonical object，却常不知道其在输入场景的pose；事后mesh-to-image pose estimator对不精确生成几何昂贵且脆弱。",
+    "methodZh": "CamTrace保留TRELLIS、TRELLIS.2、Amodal3R、Hi3DGen、SAM3D冻结权重，利用固定3D voxel位置与图像patch cross-attention中涌现的投影关系。先在少量带mask但无pose标签的图像上，用RANSAC inlier fraction给每个head评分；运行时取8 heads×4 flow steps的互相匹配对应，结合MoGe-2 depth和已知或估计intrinsics，以AP3P-RANSAC及LM拟合R/t/scale。主实验对同一生成mesh比较外部pose estimators，五seed SA-3DAO与ADT显示placement优势；贡献是读出已有几何线索，而不是新生成器或新PnP算法。主结果使用真intrinsics、共同depth尺度校正和所有方法有效结果的交集，重遮挡、pitch/yaw及无固定位置latent仍是边界。 Head selection以2D→3D links拟合EPnP-RANSAC并按inlier fraction排名；readout对attention做column normalization降低sink，并允许reverse match相差1voxel。2000 RANSAC trials、1.5patch reprojection阈值与estimated extent10% depth阈值。CamTrace-S用silhouette替代depth，通常更弱。",
+    "methodFlow": [
+      "每个冻结voxel generator在无pose标签小样本上搜索projection-consistent camera heads",
+      "生成时读取top8 heads、前半flow的4个steps的attention maps",
+      "双向voxel–patch mutual check与object mask过滤，去重复并汇聚correspondences",
+      "用MoGe-2 depth、intrinsics和AP3P-RANSAC联合检验2D reprojection与depth error",
+      "经LM refinement输出camera rotation/translation与尺度，将生成对象放回场景"
+    ],
+    "experimentsZh": "SA-3DAO90对象、五生成seed，五个voxel generators；ADT独立1,031 instances split，Amodal3R/SAM3D，真intrinsics与object mask。所有depth方法用MoGe-2，按共同depth规则校尺度；ICP-Rot/ADD-S/3DIoU，CPU EPYC9455或GPU H200计readout。 作者报告SA-3DAO/SAM3D平均ICP-Rot16.9°、ADD-S@0.1 0.78，SAM3D pose18.8°/0.72；五generators在两项指标均超过四外部estimators。（Table 1, p. 5）；作者报告ADT/SAM3D ICP-Rot10.3°、0.946 ADD-S@0.1，camera readout中位0.5s CPU；GigaPose15.9°/0.902、33.7s GPU。（Table 2, p. 5）；作者报告50个单seed generator×metric组合中45次第一，其余第二。（Fig. A4, p. 17） 对照：同一生成mesh比较MegaPose、GigaPose、FoundationPose、SAM-6D及SAM3D训练pose；appendix用同CamTrace fit比较CUPID。生成器自身mesh质量不同，CUPID比较不完全隔离correspondence监督；主表非SAM3D原论文官方protocol。 消融：Table3隔离mutual filtering、pooling和depth；Appendix A.2比较无标签/真pose head ranking及domain shift，A.3变head/steps，A.4五seed。depth帮助pitch/yaw；pool范围稳健但不是每个设置最优。",
+    "insightZh": "新意是发现并无标签选取现成3D generator中可靠的2D–3D cross-attention对应，跨五个voxel生成器复用；PnP/RANSAC与mutual matching本身是既有几何工具。相对CUPID无需为correspondence重训，相对外部pose估计避免对生成mesh重新匹配。",
+    "evidenceZh": "固定voxel位置使generator attention可被解释为2D–3D对应，无标签inlier fraction可选出camera heads。（Secs. 3.1-3.2, Fig. 2, pp. 3-5）；作者报告ADT/SAM3D CamTrace ICP-Rot10.3°、ADD-S@0.1 0.946，超过SAM3D自身pose11.5°/0.925。（Table 2, p. 5）；mutual filtering与depth降低error，pooling主要降低head排名敏感性。（Table 3, Sec. 4.3, p. 8; Fig. A3, p. 17）；读出局限于具有固定3D位置的latents，重遮挡下优势缩小。（Sec. 4.4, Fig. 5, pp. 8-9）",
+    "whyRelevantZh": "直接解决image-to-3D生成资产的scene placement，可用于多对象composition及editable scene pipeline；不用为每个生成器单独监督pose。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "pitch/yaw和视线方向位移比roll难恢复；depth提供额外线索。；重遮挡导致可用correspondence减少，>20%遮挡时对SAM3D pose优势缩小。；必须有固定3D位置latent，不能直接用于unordered vector-set generators。；0.5–0.6s只计camera readout，不包括generator、MoGe-2及head-search成本。；测试用真intrinsics与mask，并共享depth scale correction；未知intrinsics误差和绝对尺度准确性未由主表独立验证。；共同有效结果交集会排除部分困难失败对象；已如实报告，不能当全数据鲁棒性。"
+  }
+}

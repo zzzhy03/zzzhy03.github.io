@@ -1,0 +1,76 @@
+{
+  "id": "arxiv:2612.22924",
+  "slug": "surround-camera-controllable-360-video-generation-from-sparse-views-via-persistent-3d-conditioning-2612-22924",
+  "collectedAt": "2026-12-16",
+  "title": "Surround: Camera-Controllable 360° Video Generation from Sparse Views via Persistent 3D Conditioning",
+  "authors": [
+    "Khiem Vuong",
+    "Nikhil Keetha",
+    "Johannes Schönberger",
+    "Lorenzo Bertoni",
+    "Christian Richardt",
+    "Samuel Rota Bulò",
+    "Deva Ramanan",
+    "Srinivasa Narasimhan",
+    "Peter Kontschieder",
+    "Peter Hedman"
+  ],
+  "publishedAt": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "360 video",
+    "persistent 3D conditioning",
+    "view prefix",
+    "camera control",
+    "3DGS distillation"
+  ],
+  "abstract": "Generating camera-controllable 360° video from a few perspective images enables immersive exploration of real-world scenes. Existing novel-view synthesis (NVS) methods often combine 3D reconstruction with video diffusion priors, but generate perspective videos with a narrow field of view. Current 360° generative models either perform only panoramic outpainting or require a panorama as input, so they cannot use multiple unordered perspective images. We propose Surround, which generates camera-controllable 360° video from a variable number of unordered perspective images by fine-tuning a pretrained video diffusion model with minimal changes. Like recent perspective methods, Surround conditions on point-cloud renders instead of Plucker rays for more accurate camera control with less post-training. Perspective renders become empty when the camera leaves the input field of view, but 360° renders tend to keep the reconstructed points in view and thus continue to guide Surround. As the renders are sparse and lack appearance detail, Surround also takes the input images as context. We further distill Surround into a few-step autoregressive generator that streams long 360° video at up to 6.8 frames per second. Surround outperforms perspective NVS methods as well as a perspective version of itself, and produces temporally consistent videos, which we attribute to generating the whole scene at once. It also surpasses existing 360° generative methods in video quality and camera control, and its videos yield better 3D Gaussian Splatting reconstructions than those of perspective methods.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.22924v1",
+  "identifiers": {
+    "arxiv": "2612.22924"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.22924v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/facebookresearch/surround"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.22924v1 的 22 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、3、7、8。数字均为作者报告，未独立复现。代码状态：available。PDF打印官方project URL，GitHub repository URL并非PDF字面文字；本轮访问该官方页并跟随Code链接，以GitHub metadata public及implementation文件确认公开。只确认可获取性，未验证代码可运行或复现结果。",
+    "ideaZh": "Surround 以稀疏图像重建point cloud，沿任意camera path渲染360°条件，并保留原始views作appearance prefix；全景输出让已知几何在转向时仍持续可见。作者报告生成视图蒸馏到3DGUT后PSNR20.47dB，对比ArtiFixer-3D19.38；适合借鉴到场景补全，但重建错误会传递，长遮挡内容仍可能遗忘。",
+    "motivationZh": "稀疏无序照片条件的perspective视频在camera转离输入视野后失去几何约束；现有360模型又常要求输入panorama位于路径起点。",
+    "methodZh": "模型从Cosmos3 Nano微调：point-cloud panoramic renders及coverage经adapter注入每个transformer block，独立VAE编码的perspective views作clean prefix，负责几何与外观的互补。训练数据来自6704条清洗360视频和600合成场景；用rig COLMAP和MapAnything构造views/cloud/target triplets。再经Diffusion Forcing、Self Forcing与DMD蒸馏成四步causal generator，cache只保留text、prefix、first/previous chunk。实验覆盖perspective NVS、on/off-path panorama、camera控制和生成视图→3DGS；对应方法收益有明确验证，但不是精确真实geometry恢复保证。 Point cloud先去掉最低10%confidence点，经六cubefaces渲染并重采样全景；circular VAE避免wrap seam。Render features与noise timestep组成per-token condition，通过adaptive normalization的scale/shift进入attention和FFN。",
+    "methodFlow": [
+      "稀疏无序views → feed-forward reconstruction得到point cloud/cameras",
+      "沿用户6-DoF路径渲染equirectangular panoramas与coverage",
+      "原图独立VAE编码为clean view prefix，render adapter提供空间几何条件",
+      "Video DiT联合生成完整360°视频",
+      "Self Forcing+DMD蒸馏为固定cache四步流式生成",
+      "可选：将生成panorama重采样perspective views，蒸馏至3DGUT scene"
+    ],
+    "experimentsZh": "11 Replica场景354路径、10 Sekai2场景150路径、4 ScanNet++场景310测试views；额外30 panoramas×19 paths测试camera control。Cosmos3 Nano16B中微调generation tower等7.3B，训练48GB300。 作者报告Surround-3D PSNR20.47/SSIM0.759/LPIPS0.362，对比ArtiFixer-3D19.38/0.742/0.424。（Table 4, p. 7）；作者报告camera rotation error0.88°、ATE0.35% path length，对比Matrix3D0.95°/0.47%。（Table 3, p. 6）；作者报告单B2001920×960四步AR6.8FPS，40步版本0.25FPS；不是消费级设备实时指标。（Sec. 4.6, p. 8） 对照：含FixAnything/SEVA/AnyRecon/ArtiFixer及Matrix3D/OmniRoam/PanoWorld，输入views与几何尽量共享；ScanNet++仅4场景，外部baseline backbone不同。3D评估主要为rendering而非ground-truth完整几何。 消融：去view prefix时Replica PSNR21.87→19.58、Sekai20.92→16.82；same-data perspective为21.05/19.66。10%点仍较稳，1–2%点严重退化。GT geometry进一步提升，说明重建是瓶颈（Tables5–8）。",
+    "insightZh": "核心是把persistent panoramic render与unordered original-view prefix组合，容许camera path不经过输入views；并以same-backbone/data的perspective版本验证全景方案。消融同时改变render condition与output，因此不能单独归因output field of view。",
+    "evidenceZh": "几何来自panoramic renders，appearance由独立view-prefix提供。（Sec. 3.1–3.2, Fig. 2, pp. 3–4; Supplement Fig. S1, p. 14）；作者报告生成视频用于3DGS后改善held-out rendering。（Sec. 4.4, Table 4, p. 7）；同backbone/data的全景版本优于perspective版本。（Table 5, p. 7; Supplement Sec. C, p. 16）；固定cache对长期遮挡内容仍有限。（Limitations, p. 8）",
+    "whyRelevantZh": "通过生成完整一致的views改善3D scene资产，是video prior向3D generation的具体迁移；重要机制是让已知结构持续留在全景条件中，而非仅camera embedding。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "重建几何错误会传播到video。；360生成较perspective更昂贵，尤其高分辨率。；固定cache可能丢失长期遮挡内容（p.8）。；生成不可见区域是plausible completion，不可当真实测量或fabrication-ready几何。；对全景优势的控制实验同时改变condition与output；没有拆分二者因果贡献。；长rollout示例249帧约训练3倍，不能推断无限长稳定。"
+  }
+}

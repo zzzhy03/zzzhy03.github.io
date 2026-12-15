@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.22443",
+  "slug": "beyond-observed-surfaces-grounding-complete-object-geometry-in-4d-scene-reconstruction-2612-22443",
+  "collectedAt": "2026-12-16",
+  "title": "Beyond Observed Surfaces: Grounding Complete Object Geometry in 4D Scene Reconstruction",
+  "authors": [
+    "Lei Yang",
+    "Yingchen Tian",
+    "Li Wang",
+    "Ziying Song",
+    "Shaoqing Xu",
+    "Haibao Yu",
+    "Jiahuan Zhang",
+    "Kaicheng Yu",
+    "Chen Lv"
+  ],
+  "publishedAt": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "keywords": [
+    "object-complete 4D",
+    "canonical geometry",
+    "scene grounding",
+    "shared scale",
+    "correspondence lifting",
+    "SAM3D"
+  ],
+  "abstract": "Embodied systems require dynamic scene representations in which objects retain complete geometry, scene-relative size, and temporal state, rather than only the surfaces visible in each frame. Existing 4D reconstruction recovers increasingly coherent geometry and motion, but its completeness remains bounded by input-supported surfaces. We present COG4D, an object-complete 4D reconstruction framework that represents a scene as an observation-supported environment and persistent object entities, each with one prior-completed canonical geometry, one scene-relative scale, and time-varying poses. Given only RGB video and object queries, Object-Aware Scene Decomposition recovers the environment and track-indexed partial observations, Track-Level Object Completion instantiates one canonical geometry per track, and Correspondence-Guided Object Grounding anchors these objects in the scene using frozen, off-the-shelf models. A completed object is scale-ambiguous and canonical, whereas its observations are already registered to the scene; our framework bridges them by lifting render-indexed matches into object-to-scene 3D correspondences, and Track-Level Joint Grounding jointly estimates one shared scale and a temporally regularized pose sequence. Across tabletop, robot manipulation, and outdoor driving (Multi-Object, RH20T, and V2X-Real), our method achieves the highest F-score under both object-aligned and scene-grounded evaluation, improving scene-grounded F-score by up to 22% relative over the strongest baselines. Controlled analysis further shows that object completion more than doubles object-aligned recall (0.3707 to 0.8946) and raises F-score to 0.9174, while Track-Level Joint Grounding raises scene-grounded F-score from 0.6770 to 0.8939.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.22443v1",
+  "identifiers": {
+    "arxiv": "2612.22443"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.22443v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.22443v1 的 14 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、6、7。数字均为作者报告，未独立复现。代码状态：promised。PDF含指向yanglei18/COG4D的实际超链接；本轮确认public repository，但根目录只有README而无实现文件，故保持promised且不发布Code link。",
+    "ideaZh": "COG4D 将scene evidence与object completion分层：SAM3/π3提取tracks和观测场景，SAM3D每track补全一次，render-to-image匹配提升为3D对应，再交替选择假设、联合优化共享scale与时序poses。作者报告Multi-Object scene-grounded F-score0.8939，对比frame-wise0.6770；新意在生成对象的持续grounding，不可把未见表面当真实测量，也不提供碰撞/接触约束。",
+    "motivationZh": "动态重建的geometry受输入可见表面限制；object generator虽能补全却在canonical frame且scale不定，需要把完整对象一致地放入scene并保持track级尺度。",
+    "methodZh": "环境只融合观察支持的背景，动态对象保留单份canonical mesh、一个scene-relative scale和有证据时间点的pose序列。候选参考帧按mask内有效3D点排序，冻结SAM3D完成一次；多个virtual-view render由MASt3R与当前masked observation匹配，render index和scene pointmap将2D对映射成weighted canonical-to-scene 3D pairs。Track-Level Joint Grounding交替选择几何残差最小的候选与robust scale/pose refinement，弱temporal prior约束速度变化。实验用object-aligned与scene-grounded分开评估完整度和placement，支持track级联动，仍限近刚体和evaluator-supported surfaces。 每track优化一个正scale，poses只分配给有valid candidate support的observations；candidate cost按confidence总和归一化，防止仅凭match count偏好。Temporal prior作用于相邻translation/rotation increments，不直接评分candidate index，但通过state影响下一轮selection。",
+    "methodFlow": [
+      "RGB video与object queries → SAM3 tracks、π3 pointmaps/cameras",
+      "分离静态observed environment与mask-lifted partial objects",
+      "每track选reference，SAM3D生成一份canonical complete mesh",
+      "多视角render与masked observation匹配，索引提升为3D pairs",
+      "交替candidate selection与shared-scale/temporal-pose联合优化",
+      "按各时刻pose实例化完整对象，与observed environment组合"
+    ],
+    "experimentsZh": "Multi-Object7序列、RH20T100个形状稳定序列、V2X-Real12序列；所有方法只看同一RGB stream，evaluator使用四校准视角。OA逐object/frame Sim3对齐，SG只静态背景sequence-level Sim3；前两数据OA1cm/SG3cm。 作者报告Multi-Object OA F-score0.9174、SG0.8939，对比最强baseline4DPM0.7948/0.7298。（Table 1, p. 6）；作者报告RH20T OA0.9095、SG0.8954；V2X-Real0.8827/0.7939，后者阈值0.2m/0.4m不能跨集直接比较。（Table 2, p. 6; Table S3, p. 11）；作者报告完成geometry使OA recall0.3707→0.8946；同候选track优化使SG F-score0.6770→0.8939。（Table 3, p. 6） 对照：含π3 foreground、St4RTrack、4DPM、POMATO、TraceAnything。OA/SG的alignment自由度和阈值不同，不能横向比较数值。主要grounding消融相对公平，但没有用相同completion的更多替代注册solver或独立watertight GT验证。 消融：Table3拆分completion与grounding：SG observed0.4722→complete0.6014→frame-wise0.6770→track0.8939；固定canonical geometry与candidate correspondences后track收益明确。未完整消融每个temporal权重或foundation模型。",
+    "insightZh": "冻结现成模型，创新不在SAM3D或π3本身，而是canonical-to-scene correspondence interface、state-conditioned hypothesis选择与track级共享scale/pose优化。相对仅传播已见geometry的4DPM，此处补入先验未见表面；相对静态object-complete mapping，引入动态track持久state。",
+    "evidenceZh": "对象canonical geometry与scale固定，pose随时间变化，背景只保留观测支持几何。（Sec. 3.1–3.3, Eqs. 1–5, pp. 3–4）；Render索引与pointmap提升匹配，交替优化track state与候选。（Sec. 3.4, Fig. 2, Eqs. 6–11, pp. 4–5）；作者报告same geometry/correspondences下track grounding显著优于frame-wise。（Table 3, p. 6）；评估pseudo-GT由四camera π3 pointmaps和depth/LiDAR校准构造，仅评价被参考支持表面。（Supplement Sec. S2.1–S2.2, pp. 9–10）",
+    "whyRelevantZh": "直接解决生成完整对象的scene-relative placement和persistent scale，可用于3D generation/scene composition的接口设计；保留生成补全与观测证据的分层对精确对象任务尤其有用。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "仅近刚体对象；未见表面是plausible prior completion，环境不补全（p.2）。；Grounding不施加contact/support/collision约束（p.4）。；若某观测无有效3D对应，不分配该frame pose；未查询动态区域会污染静态背景（pp.3–5）。；Reference geometry也使用π3，虽有外部多视角和传感器校准，仍可能具有shared-model bias。；没有watertight完整GT，分数只支持reference可观测表面的agreement，不证明所有生成背面准确。；未报告系统latency与失败case分布；实际可运行成本和复杂非刚体扩展尚待验证。"
+  }
+}

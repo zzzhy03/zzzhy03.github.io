@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.20635",
+  "slug": "artilogic-manual-grounded-generation-of-3d-appliances-with-physically-executable-logic-2612-20635",
+  "collectedAt": "2026-12-16",
+  "title": "ArtiLogic: Manual-Grounded Generation of 3D Appliances with Physically Executable Logic",
+  "authors": [
+    "Jinze Wu",
+    "Yurun Chen",
+    "Minchao Jiang",
+    "Xun Zhang",
+    "Chengtai Li",
+    "Wentao Zhu"
+  ],
+  "publishedAt": "2026-12-13",
+  "updatedAt": "2026-12-13",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation",
+    "visual-design-agents"
+  ],
+  "keywords": [
+    "functional 3D assets",
+    "BDL",
+    "manual grounding",
+    "assembly constraints",
+    "verification during use",
+    "design agents"
+  ],
+  "abstract": "Existing 3D generation methods model geometry, articulation, and physical properties to provide interactive assets for training and evaluating embodied agents in simulation. However, correctly executing device functions also requires control logic that specifies operating modes and dependencies on assembly states. Such logic is typically programmed manually for each device, making functional assets costly to generate at scale. To address this problem, we present ArtiLogic, which automatically generates 3D appliance assets with executable control logic from user manuals and product images. Each asset includes movable parts, detachable accessories, and a control program written in the Behavior Description Language (BDL). BDL reads part states and issues actuator commands, while the physics simulator computes the resulting part motion. ArtiLogic uses a multi-agent construction process in which agents collaborate on requirement extraction, asset construction, and verification feedback. We generate a dataset of 200 assets covering 33 types of household devices, with a substantially higher executable function rate than the baseline methods. Using these assets, we also construct TINKER, an embodied benchmark that evaluates agents' ability to predict device behavior and execute tasks. This evaluation demonstrates the value of generated assets for analyzing the gap between prediction and execution in embodied agents.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.20635v1",
+  "identifiers": {
+    "arxiv": "2612.20635"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.20635v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.20635v1 的 17 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、5、6、9、11。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "ArtiLogic 从说明书和产品图联合生成geometry、assembly relations与BDL state machine，逻辑只能读取实际部件状态、发出actuator命令，运动由Isaac Sim决定；独立测试在使用中的状态回报失败并驱动agent修复。作者报告25设备EFR81.5%，同base coding agent49.9%；它把功能验证纳入资产生成，但这是模拟中的机械/控制执行，不是制造认证或完整电热物理。",
+    "motivationZh": "能动的articulated mesh不等于能工作的设备：装配依赖、interlocks、阶段控制与部件物理运动必须联合生成并在使用过程验证。",
+    "methodZh": "独立proposer/reviewer从manual提取带出处的requirements与tests，先冻结测试、对builder隐藏完整内容。Builder用SDK部件生成geometry、joints、可拆assembly interfaces和BDL bindings，逻辑通过sense→state transition→actuator与simulation闭环。Verifier先运行逻辑轨迹，再在相应assembly/control状态做geometry、physical hold、collision和visual review；失败step与measurement指导修复，共享dimension冲突可写为linear constraints联合最小调整。作者生成200资产/33设备类型，并在TINKER用full traces区分正确终态与合规过程。贡献是功能资产生成与验证，不只是机器人控制benchmark。 Functional asset由(P,J,R,I,δ)组成。BDL可读part state、操作predefined actuator/display，不能直接把geometry摆成目标结果；power/load/temperature等conditions可与geometry分开输入。BDL tests与physical reproduction分开检查，避免“motor issued command”代替“attachment actually moved”。",
+    "methodFlow": [
+      "User manual与product images → 独立agent提取requirements并冻结hidden functional tests",
+      "Builder联合编写parts/joints/assembly interfaces和BDL state machine",
+      "绑定sensing与actuators；Isaac Sim根据结构计算运动",
+      "沿tests运行logic、assembly、hold、collision和visual checks",
+      "将failing step与measurement反馈builder；联合修复共享尺寸约束",
+      "通过检查的functional asset → 可执行任务与full-trace evaluation"
+    ],
+    "experimentsZh": "200资产33设备类型，平均8.1joints/14.8controls，78%含detachable parts。主对比25 RealAppliance devices：两base models与generic coding agent匹配预算/inputs；另有3个articulated generators按其原pipeline。TINKER205tasks/30appliances。 作者报告Astra EFR81.5%、interlock pair correctness81.6%、ISR85.9%、hold93.3%、collision1.2%；coding agent对应49.9/47.2/68.9/81.0/8.9。（Table 2, p. 6）；作者报告移除physical checks使EFR36.6%、collision20.0%；仅取消verification during use使EFR78.8%、pair correctness72.6%。（Supplement Table S1, PDF p. 11）；作者报告820执行中572通过endpoint，148/572(25.9%)未过full-trace；Astra每资产约$8.20/68min，coding agent$3.51/17min。（Table 3, p. 8; Supplement Table S2, PDF p. 12） 对照：功能对比主要依赖同base/同manual coding agent；其他articulation methods不生成logic，故function metrics不评估而非记零。预算上限相同但实际调用和时间不同；test naming映射经human review，真实评估有人类辅助。 消融：固定base/spec/tests/budget，每device生成一次；同时从construction和acceptance移除component。结果支持physics feedback的重要性，但无multiple seeds/confidence intervals，也未拆分每个SDK或BDL设计贡献。",
+    "insightZh": "相对Articraft/Artisan的articulation/physical validity，本作把manual-grounded device logic、可拆assembly state和实际物理执行联到一个生成对象；独立hidden tests及verification during use是核心。BDL与test-driven agent组合具实质方法价值，基础模型、Isaac Sim与SDK不是新贡献。",
+    "evidenceZh": "BDL读取实际状态、仅以actuator命令影响motion，physics决定运动。（Sec. 3, Eq. 1, Fig. 2, pp. 3–4）；requirements/tests先冻结，builder据failed measurements修复geometry、assembly或program。（Sec. 4, Fig. 3, pp. 4–5）；作者报告在25设备上相对matched-base coding agent更高功能成功。（Table 2, p. 6）；物理检查的消融损失远大于只移除使用中验证。（Supplement Table S1, PDF p. 11 (supplement p. 1)）",
+    "whyRelevantZh": "直接推进带assembly和executable function的3D asset generation；对LEGO/可制造设计的约束生成与agent verification loop有具体方法启发，但不能假定其家电SDK直接适用于brick connectivity。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "论文未设独立limitations节；Sec.3.1明确power/load/temperature等operating conditions可与geometry分开表示。；没有真实制造验证、传热/电路全物理或现实mechanism durability保证；simulated functional behavior不能等同真实可生产设备。；Tests取自manual且覆盖有限，pass不能证明所有未知状态安全；hidden test与requirement source仍共享manual。；Generic baseline有相同预算上限但实际耗时少，收益与更多计算及SDK先验无法完全拆分。；25设备每variant一次build，统计稳健性和更广设备类型泛化尚未给出。"
+  }
+}

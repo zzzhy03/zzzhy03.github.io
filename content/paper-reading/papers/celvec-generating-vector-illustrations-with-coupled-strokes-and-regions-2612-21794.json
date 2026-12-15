@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.21794",
+  "slug": "celvec-generating-vector-illustrations-with-coupled-strokes-and-regions-2612-21794",
+  "collectedAt": "2026-12-16",
+  "title": "CelVec: Generating Vector Illustrations with Coupled Strokes and Regions",
+  "authors": [
+    "Xingyue Lin",
+    "Shuai Peng",
+    "Linchuan Gan",
+    "Jin Jiang",
+    "Liangcai Gao"
+  ],
+  "publishedAt": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "2d-design",
+  "topicIds": [
+    "2d-design"
+  ],
+  "keywords": [
+    "vector graphics",
+    "stroke-region coupling",
+    "Bézier graph",
+    "differentiable rendering",
+    "editable SVG"
+  ],
+  "abstract": "Vector graphics generation aims to create scalable and editable graphics from text descriptions or reference images. In many illustrations, strokes define contours and details, while flat color regions convey shape and color. Despite these distinct roles, existing methods often represent both using filled shapes, matching the target appearance but failing to preserve coherent strokes and complete color regions for editing. To address this limitation, we present CelVec, a vector generation framework built on a Coupled Line-Color Graph (CLCG). CLCG connects strokes and filled regions through three geometric relationships: contour sharing, endpoint binding, and region containment. CelVec constructs the graph from coarse to fine and jointly optimizes strokes and filled regions through differentiable rendering while preserving their geometric relationships. Experiments on simple graphics and complex illustrations demonstrate that CelVec produces visually faithful results with compact vector structures and supports region recoloring, stroke restyling, and coupled stroke-region deformation.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.21794v1",
+  "identifiers": {
+    "arxiv": "2612.21794"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.21794v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.21794v1 的 11 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、4、6、7、8。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "CelVec 让轮廓 stroke 与填色边界共享 Bézier geometry，再绑定细节端点、裁剪局部色块。作者报告在 64-path 复杂图像矢量化中 SSIM 0.698、LPIPS 0.287，自交率 1.98%；值得精读其“几何共享但外观独立”的图表示与可微约束。",
+    "motivationZh": "现有矢量生成把黑色线条也近似成细碎 filled paths，渲染虽相似，却难以独立改线宽、填色或轮廓而保持连接和局部阴影关系。",
+    "methodZh": "CelVec 将 cel-style illustration 表达为 Coupled Line–Color Graph：curve geometry 与 stroke/region appearance 解耦，边界可被多个区域和轮廓线共享。文本先经 DiffSketcher 和 Qwen-Image-Edit 形成线稿/颜色参考；图像输入则提线，再以颜色分割和线条匹配建立主色区域、共享轮廓、绑定细节线与包含局部区域。随后在 DiffVG 内联合优化 Bézier control points、线宽与颜色：共享控制点聚合梯度，细节线按端点 chord similarity transform 随动，局部填色通过可微 mask 保持包含，导出 SVG clipPath。实验覆盖128文本prompt和128合成cel图，显示结构简洁与复杂插画重建优势；编辑和模块消融主要是定性案例，没有真实用户任务效率或真实手绘分布验证。 CLCG G=(C,R,S,E) 使用piecewise cubic Bézier curves，region由带方向的boundary cycle引用curve；三种E分别为contour sharing、endpoint binding、rendered containment。文本损失为SDS+CLIP，图像损失为pixel L2，加curve smoothness/drift regularization。Containment保证的是渲染区域，不保证局部边界几何本身始终在parent内。",
+    "methodFlow": [
+      "文本生成线稿/颜色参考，或从 raster 图像提线形成统一 cues",
+      "按颜色分割主区域，将 stroke 与边界匹配并共享 Bézier curve",
+      "合并并绑定 detail-stroke 端点，加入受 parent region 裁剪的局部色块",
+      "通过 coupled DiffVG 联合优化几何、颜色和线宽，保持共享/绑定/包含关系",
+      "导出可独立重着色、改 stroke style 和耦合形变的 SVG"
+    ],
+    "experimentsZh": "128 VectorFusion prompts（52简单、76复杂）；128张FLUX.1-schnell生成的512×512 cel图（64简单、64复杂）。用CLIP/SigLIP、SSIM/LPIPS、path count和自交率；PyTorch+DiffVG，NVIDIA L40S。 作者报告64-path复杂图像：CelVec SSIM0.698、LPIPS0.287、自交1.98%；LayerVec为0.655、0.352、18.82%。（Table 2, p. 7）；作者报告≤64-path复杂文本生成SigLIP15.13、平均41.5paths、自交0.03%；VectorFusion的SigLIP12.51、64paths、自交22.01%。（Table 1, p. 6） 对照：文本含OmniSVG/IntroSVG/InternSVG、VectorFusion/SVGDreamer/NeuralSVG；图像含VTracer、OmniSVG/InternSVG、LIVE/LayerVec。预算匹配与unbounded分开；缺真实编辑任务、用户研究和运行时间比较。 消融：Fig10比较reference-only outlining与直接combination；Fig11比较同一reference及initialization下的uncoupled表示；Fig12逐项移除sharing、deformation、containment，有局部视觉支持但无量化消融表。",
+    "insightZh": "相较 LIVE/LayerVec 等 filled-region vectorization，新增显式stroke和region共享曲线的生成表示，并把关系贯穿初始化与优化；共享几何概念有Vector Graphics Complexes先例，贡献在自动构建和可微关系保持的结合。",
+    "evidenceZh": "stroke与region共享curve geometry，appearance仍可独立修改；包含关系用SVG clipPath表达。（Sec. 3, Fig. 3, p. 3）；共享控制点、端点chord变换与soft mask分别保持轮廓、绑定和包含。（Sec. 4.3, Eqs. (4)-(8), p. 5; Fig. 4, p. 4）；作者报告64-path复杂图像矢量化 SSIM 0.698、LPIPS 0.287、自交1.98%。（Table 2, p. 7）；移除sharing、bound deformation或containment分别产生开缝、端点脱离和颜色溢出。（Sec. 5.3, Figs. 10-12, p. 8）",
+    "whyRelevantZh": "直接命中结构化可编辑二维表示；curve sharing与stroke/region层分离可为stitch/path或图形编辑研究提供具体表示参考，但论文未验证刺绣制造。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "论文未单列limitations；cel-style且图像benchmark为合成数据，不能外推到照片或复杂真实手绘输入。；初始线稿、颜色分割与stroke-contour matching的错误可能进入固定图关系；未报告结构修复成功率或复杂拓扑鲁棒性。；依赖逐输入优化及多种外部生成模型，未给端到端时间/成本；编辑可用性主要靠案例展示。；更低自交率与像素指标不等价于语义正确的part decomposition；简单图像高预算时SSIM不总优于LayerVec。"
+  }
+}

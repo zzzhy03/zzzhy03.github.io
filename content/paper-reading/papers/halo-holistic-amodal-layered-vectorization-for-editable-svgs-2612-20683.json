@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.20683",
+  "slug": "halo-holistic-amodal-layered-vectorization-for-editable-svgs-2612-20683",
+  "collectedAt": "2026-12-16",
+  "title": "HALO: Holistic Amodal Layered Vectorization for Editable SVGs",
+  "authors": [
+    "Jianhuang He",
+    "Min Lu",
+    "Yuanfeng He",
+    "Zheng Gu",
+    "Zhida Sun",
+    "Daniel Cohen-Or",
+    "Hui Huang"
+  ],
+  "publishedAt": "2026-12-13",
+  "updatedAt": "2026-12-13",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "2d-design",
+  "topicIds": [
+    "2d-design"
+  ],
+  "keywords": [
+    "amodal SVG",
+    "occlusion graph",
+    "semantic grouping",
+    "Bézier",
+    "layered vectorization"
+  ],
+  "abstract": "Image vectorization converts raster images into scalable vector graphics, yet reproducing an image's appearance by itself does not ensure meaningful editing. Most methods vectorize only visible regions, leaving objects fragmented by occlusion: moving or deleting one exposes holes and broken shapes. Recent layer-peeling approaches recover hidden content by progressively removing foreground layers. We instead take a holistic view and introduce holistic amodal layered vectorization, which reconstructs the entire scene as a coherent set of complete, semantic objects with consistent stacking, and present HALO, a framework that realizes it. HALO decomposes the image into semantic objects and their internal parts, and organizes them in a scene-level occlusion graph inferred from depth and semantic cues. Guided by this graph, we cast amodal completion as in-context visual prompting: each object is completed independently by a generative model conditioned on the scene, its direct occluders, and its visible extent, so that the reconstruction of one object does not depend on that of others. The completed objects are then assembled in a globally consistent drawing order and converted into compact vector paths. Our experiments show that HALO outperforms state-of-the-art layered vectorization methods in amodal completion accuracy, and layer-ordering correctness, with the largest gains on scenes with many overlapping objects, and enables objects to be freely removed.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.20683v1",
+  "identifiers": {
+    "arxiv": "2612.20683"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.20683v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.20683v1 的 24 页 PDF 正文及其实际包含的补充；视觉核验 PDF 页 1、3、7、9。数字均为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "HALO 先用VLM/SAM3解析对象与部件，并以局部contact-band depth校正全场景occlusion DAG；再按固定graph独立补全各对象，最后分组、排序并拟合Bézier SVG。作者报告shared subset amodal IoU0.8263、PERE-MSE0.0074；它把“可编辑”拆成完整度、语义归属和drawing order，但hidden shapes仍是合理猜测，PSNR与order F1并非全部最优。",
+    "motivationZh": "Raster-to-vector只拟合可见pixels会留下被遮挡对象的缺口；移走前景后shape不完整。顺序layer peeling又会传播早期排序/补全错误。",
+    "methodZh": "Scene objects与internal parts分层解析；VLM提议front/back edges，再用Illustrator Depth预测的layer index在六像素contact bands比较median，较强depth证据覆盖冲突并拒绝cycles。每个目标通过三panel visual prompt提供带直接遮挡者轮廓的原图、visible mask和空输出，LoRA FLUX Fill独立恢复amodal mask。按DAG排序并把parts归入父对象，adaptive Bézier初始化与DiffVG优化RGB、smooth joins和detail containment。100个flat-style scenes及213个object completion tests支持结构与编辑质量；reference由GPT生成后人工修正，标注不是唯一真实隐藏内容。 三panel各512²，FLUX Fill rank16 LoRA、20steps；只接受覆盖至少80%visible target的补全。Detail paths从CIELAB残差提取，保留语义父shape约束。800 training samples包括SVG重组、part-level和人工修正scene数据。",
+    "methodFlow": [
+      "扁平插画 → VLM识别scene objects及internal parts，SAM3得到visible masks",
+      "VLM occlusion proposals + contact-band layer-depth → acyclic partial-order graph",
+      "原图/直接occluder轮廓/visible mask组成三panel prompt",
+      "LoRA FLUX Fill按固定graph独立完成各object/part amodal mask",
+      "DAG back-to-front排序并保留object-part grouping",
+      "Adaptive Bézier初始化 + DiffVG的RGB/tangent/containment优化 → editable SVG"
+    ],
+    "experimentsZh": "100个flat-style scenes有人工检查GPT生成的amodal/reference SVG；500候选配置筛出213 object-level tests。比较LIVE/O&R/LIVSS/AdaVec/Illustrator Depth/LayerPeeler/Qwen，部分baseline匹配path budget、其余按原stopping。 作者报告shared test subset HALO amodal IoU0.8263、hidden IoU0.4829、orderAcc0.8705、PERE-MSE0.0074。（Table 1, p. 7）；作者报告213 object tests A-mIoU90.34%、H-mIoU73.77%、H-BF1@3px65.69%；SDAmodal对应88.57/69.12/51.11。（Table 2, p. 7）；作者报告平均510.18s/image，LayerPeeler544.39、AdaVec41.27、Illustrator17.71；不能声称所有baseline更快。（Supplement Table S1, p. 14） 对照：排除无public implementations的方法，agent系统仅有两个定性例子。Precision仅有semantic labels的HALO/Qwen可比；视觉指标与path复杂度有tradeoff，主表shared subset大小未在表题明确，不擅自写全部100图均量化。 消融：移除occluder highlight使A-mIoU90.34→84.13、H-mIoU73.77→60.94；fullgraph OrderF1 90.99 vs VLM77.28、band89.97。Tangent smoothness另有定性例，未完整拆分每个模块因果贡献。",
+    "insightZh": "相比sequential peeling，新意是先固定scene-wide occlusion evidence，再parallel独立补全，并把语义ownership与全局drawing order分开。组件多为既有模型，贡献在结构化接口、occluder-aware completion训练和编辑导向优化，而非提出新foundation model。",
+    "evidenceZh": "Depth-aware graph先固定，再独立完成各shape，避免依赖前一层生成内容。（Secs. 4–5.1, Fig. 2, pp. 3–5）；Structure-preserving fitting同时控制RGB、smooth joins和parent containment。（Sec. 5.2, Eqs. 2–3, pp. 5–6）；作者报告amodal/editability更优，visual fidelity与order F1仍有更强baseline。（Table 1, p. 7）；直接occluder highlighting提升object completion。（Table 2, p. 7; Sec. 6.3, p. 8）",
+    "whyRelevantZh": "直接命中structured/editable 2D和part-aware decomposition：移动/删除对象后的正确内容比仅raster保真更接近可制造设计前端需要的语义结构。是否用于刺绣path仍需独立约束转换。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "完整语义对象与细节保真仍有冲突，复杂场景的local/global协调待研究（p.9）。；Amodal reference是plausible rather than unique completion（p.6）。；Reference由GPT生成再人工修正，不能当隐藏真实几何的测量；语义/occlusion模型错误会共同影响结果。；仅flat-style illustration，photo、透明交叠、复杂纹理和跨风格泛化未证明。；用DAG避免sequential dependency不等于消除所有错误传播；错误graph仍会影响多个对象。；运行约8.5分钟每图，且部分baselinepath budget/stopping不同。"
+  }
+}
