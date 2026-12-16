@@ -1,0 +1,71 @@
+{
+  "id": "arxiv:2612.23742",
+  "slug": "learning-affinities-optimizing-identities-minimum-cost-multicut-for-3d-object-mapping-2612-23742",
+  "collectedAt": "2026-12-17",
+  "title": "Learning Affinities, Optimizing Identities: Minimum Cost Multicut for 3D Object Mapping",
+  "authors": [
+    "Yutong Chen",
+    "Shaoxuan Yuan",
+    "Nikolai Kalischek",
+    "Sergey Prokudin",
+    "Siyu Tang"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "topicIds": [
+    "3d-segmentation"
+  ],
+  "keywords": [
+    "minimum-cost multicut",
+    "IDFormer",
+    "identity association",
+    "open-vocabulary 3D segmentation",
+    "signed graph partition"
+  ],
+  "abstract": "3D object mapping---parsing multi-view RGB observations of a static 3D environment into persistent, localized object entities---is central to spatial intelligence. Recent research efforts increasingly train large end-to-end models on curated 3D instance annotations, yet these models often struggle to generalize to unseen environments. Even proprietary frontier vision-language models can miss objects or fail to consistently associate identities across views in cluttered scenes. Instead of relying on monolithic end-to-end learning, we show that the core of this task can be formulated as a structured combinatorial problem. Specifically, given per-frame object masks extracted by off-the-shelf image detectors, we establish consistent identities by framing multi-view association as a Minimum Cost Multicut problem: solving for a globally coherent partition over an undirected graph whose nodes represent individual masks and whose edges are weighted by pairwise affinities. To supply the multicut optimization with unbiased affinity estimates, we introduce a novel transformer model that jointly processes appearance and geometric cues from multi-view 2D observations. Despite being trained solely on synthetic indoor data, this model generalizes reliably to out-of-domain scenes. Optimizing multicut over the predicted affinities achieves significantly better clustering than prior heuristic-based methods. Finally, pairing our identity association method with modern off-the-shelf image detectors achieves state-of-the-art zero-shot performance on downstream 3D instance segmentation and bounding box estimation, even outperforming a frontier VLM-based pipeline. Our results demonstrate that when a task possesses clear mathematical structure, combining learned local perception with principled global optimization offers a compelling alternative to scaling up end-to-end 3D training.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.23742v1",
+  "identifiers": {
+    "arxiv": "2612.23742"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.23742v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://multicut-3dobjmap.github.io/"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.23742v1 的 38 页 PDF 及其中的相关补充；视觉核验 PDF 页 1、2、6、7、22、35。数字为作者报告，未独立复现。代码状态：available。 PDF p.1和官方project写Yutong Chen；arXiv metadata/候选首作者Yuong Chen疑为拼写错误，canonical建议以primary PDF为准。",
+    "ideaZh": "将跨视图mask关联拆成可学习的identity affinity与minimum-cost multicut：吸引/排斥边加cycle consistency，避免greedy一次误并拖垮实例身份。作者在相同GT masks上报告Hypersim/InfNature B3 F1由greedy75/11升至94/89。值得精读全局离散目标与合成训练，但geometry才是主信号，去掉DINO或global attention有时更好；它只分组静态观测，不能修复漏检或噪声表面。",
+    "motivationZh": "跨视图mask身份不确定且对象数未知，greedy positive-edge contraction会把局部误匹配传播为全局误并；手工几何阈值常牺牲小对象与少视图召回。",
+    "methodZh": "从多视图proposal几何/context学习对称identity logits，再以signed minimum-cost multicut及cycle consistency同时协调吸引/排斥边；将partition lift到实例点云并融合amodal boxes。重点是局部学习与全局组合优化解耦，非复制全部appearance/attention模块。",
+    "methodFlow": [
+      "RGB keyframes与open-vocabulary类别query",
+      "Gemma4 boxes + SAM3 masks及camera/depth估计",
+      "IDFormer按类联合编码多视图proposal geometry/context",
+      "预测对称identity affinity logits形成正负加权图",
+      "RAMA近似minimum-cost multicut与cycle-consistent partition",
+      "lift实例点云，融合amodal boxes；保留上游观测误差边界"
+    ],
+    "experimentsZh": "1,344条Infinigen Indoors合成序列、112k frames、12k steps，作者报告8×GH200约3h训练。测试50 ScanNet、50 ScanNet++、23 Hypersim、24 Infinigen Nature；identity实验用随机半数scene的GT masks，下游用共享predicted proposals/geometry。 作者报告GT-mask B3 F1为94/97/94/89；同affinity greedy为93/91/75/11。（Table 1, p. 6）；作者报告四数据集point mAP45.8/60.2/46.8/96.1，box mAP35.0/40.2/29.0/65.7。（Table 2, p. 7）；作者报告identity模块加multicut典型室内序列<1s且IDFormer<8GB；全pipeline中位3.1/3.1/3.2/10.6分钟，主要成本来自上游模型。（Supp. S2, Table S1, p. 17） 对照：MASA、OnlineAnySeg、Boxer、MaskClustering做association；end-to-end 3D模型、modular方法和GPT-6 Astra做下游；共享lifting/box fusion且in-domain trained结果不纳入zero-shot ranking。评价自定义59/23类映射，部分难count类别与2个Hypersim大hall被排除；不能直接横比官方完整benchmark。 消融：同logits greedy/multicut直接比较支持cycle约束价值；geometry-only与without-global-attention不劣，3D cues移除影响最大。proposal来源、BA和amodal box fusion亦有消融，表明上游质量与几何落点仍决定end-to-end表现。",
+    "insightZh": "核心推进是将RGB多视图mask身份关联明确定义为无预设对象数量的signed graph partition，并配套学习适合吸引/排斥约束的affinity；不是泛称multicut或foundation segmentation首创。同affinity的greedy对照较好隔离优化贡献；architecture消融提示appearance/global attention并非必要，应学习表示与目标的分工而非机械复制完整堆叠。",
+    "evidenceZh": "每类mask为图节点，logit为cut cost，cycle inequalities保证有效partition；RAMA为GPU近似求解。（Sec. 3.3, Eqs. 5–6, p. 5; Fig. 4; Supp. S1.3.3, p. 16）；IDFormer联合编码geometry、crop appearance与context，以register attention/covisibility传递多视图信息。（Sec. 3.2, Fig. 3, p. 4; Supp. S1.3, pp. 14–15）；作者报告同GT masks与相同affinity下，Hypersim B3 F1 75→94，InfNature11→89。（Table 1, p. 6; Supp. Table S2, p. 22）；作者报告predicted-mask point mAP在ScanNet/ScanNet++/Hypersim/InfNature为45.8/60.2/46.8/96.1。（Table 2, p. 7; Supp. S4.4, pp. 31–32）；去除3D使B3 F1大降，geometry-only可匹配或超过default；移除global attention也常持平或更好。（Supp. Table S2, pp. 22–24）；上游false/missed/under-segmented proposals、崩溃geometry和未校准cluster confidence仍限制输出，dynamic scenes未训练。（Sec. 5, p. 8; Supp. S6, pp. 34–35）",
+    "whyRelevantZh": "直接推进object-level open-vocabulary 3D instance segmentation的跨视图一致性，并提供学习局部证据与全局离散约束的可迁移设计模式；不因使用VLM就交叉归入通用VLM。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "只关联预提取masks，无法恢复漏检或拆开under-segmented proposal；错误会进入最终实例。；严重reconstruction collapse或disjoint views使geometry不可用时会失败；输出仅visible surfaces且含floaters。；无calibrated per-object confidence，按observation count proxy排序；动态物体被排除在训练之外。；测试子集、类别合并/排除和dataset-level AP使数值不能当官方benchmark；真实outdoor只有定性展示，quantitative outdoor是合成静态animals。；approximate RAMA与最长4-cycle搜索不提供最优性保证；跨chunk pair processing仍随mask数增加。；106M/3小时只算affinity训练，整条系统依赖大型pretrained detector/geometry与高显存硬件。"
+  }
+}

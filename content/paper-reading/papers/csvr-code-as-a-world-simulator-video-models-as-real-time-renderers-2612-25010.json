@@ -1,0 +1,80 @@
+{
+  "id": "arxiv:2612.25010",
+  "slug": "csvr-code-as-a-world-simulator-video-models-as-real-time-renderers-2612-25010",
+  "collectedAt": "2026-12-17",
+  "title": "CSVR: Code as a World Simulator, Video Models as Real-Time Renderers",
+  "authors": [
+    "Junhao Chen",
+    "Saining Zhang",
+    "Weiqing Xiao",
+    "Mingjin Chen",
+    "Yuanbo Lyu",
+    "Ke Gui",
+    "Henghaofan Zhang",
+    "Mingze Sun",
+    "Jiawei Weng",
+    "Renkai Luo",
+    "Rui Qian",
+    "Jiarui Guo",
+    "Zichen Dang",
+    "Zongzheng Zhang",
+    "Chaojian Li",
+    "Hao Zhao"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "simulator-conditioned rendering",
+    "state-prioritized attention",
+    "causal video rendering",
+    "browser frame age"
+  ],
+  "abstract": "An action outside the camera view can determine what a player should do next. CSVR maintains a persistent 3D simulation and projects its state into shaded coarse RGB video for each camera. We train a causal LTX-2.5 renderer on paired engine videos, prioritize incoming guides early in denoising, and overlap generation with decoding. Across six worlds, motion endpoint error on sites where two simulator renders agree is 0.70 pixels with shaded RGB, 0.87 with white mesh and 1.03 with a structural proxy. On WorldDraft, the true timing ranks first among 15 alignments with a separate render in 40 of 48 scenes with simulation guides and 19 with abstract guides. After a viewpoint change, a controller using only displayed frames responds correctly to both action outcomes in seven of eight settings with current RGB guides and none with frozen target poses. A two-step renderer presents 24.01 FPS on one H800 at a median frame age of 1.62 s. With pre-encoded guides, two H800s deliver 25.45 FPS.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.25010v1",
+  "identifiers": {
+    "arxiv": "2612.25010"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.25010v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://yisuanwang.github.io/CSVR"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.25010v1 的 196 页 PDF 及其中的相关补充；视觉核验 PDF 页 1、3、6、61、169。数字为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "CSVR让显式simulator保存物理状态，video model只负责根据当前coarse RGB渲染；去噪早期加强新guide，避免旧history压过画面外事件。作者报告当前guide在8组隐状态测试中7组双结局成功、冻结pose为0；24 FPS仍有秒级延迟，且训练旧评估有capture overlap，适合作为设计预览机制参考而非通用物理智能证据。",
+    "motivationZh": "画面外动作会改变未来可见状态，单靠视觉history容易保持旧pose，设计预览需要忠实跟随可执行状态。",
+    "methodZh": "显式程序与物理solver维护shared state；每view rasterize coarse RGB并用image editor创建固定appearance anchor。LTX-2.5 22B以rank32 LoRA学习paired UE外观、causal visibility与teacher velocity。SPCR在attention logits加log guide multiplier，早期(4,1)/(4,4,1)偏重当前证据，bounded K/V含2sinks/5chunk window。PSE分离codec和denoise或共享GPU streams；实际测browser callbacks和action结果。PDF p1项目链接公开指向yisuanwang/CSVR，GitHub API确认public且包含csvr/examples/benchmarks实现；Code链接保留PDF印出的入口。",
+    "methodFlow": [
+      "显式程序执行动作并持续维护共享3D物理状态",
+      "按camera将状态投影为shaded coarse RGB，保留contact附近geometry",
+      "在paired UE视频训练LTX-2.5 appearance adapter与causal学生",
+      "当前guide attention早期放大，后期恢复appearance refinement，可选局部state更新",
+      "重叠编码、去噪、解码并测browser frame age及后续动作成功"
+    ],
+    "experimentsZh": "18915个89-frame paired windows约19.48小时，1004 pairs/340 capture groups；匹配guide/seed/camera的动作—idle、隐状态回看、WorldDraft、WorldModelBench、WMLE、Physics-IQ和PROWBench。 作者报告current RGB在8配置中7组双结局成功，white mesh8组，frozen-object0组。（Table 3, p. 6）；作者报告preencoded guides两H800由14.04提升25.45FPS；不包含实时guide编码。（Table 1b, p. 6）；作者报告两步单H800在24 offered FPS达到24.01FPS/median age1.62秒；三步同负载21.94FPS/3.61秒。（Table S53, PDF p. 80 (S64)）；作者报告WorldDraft真实timing在15offset中排第一40/48，abstract guides19/48；两guide在外观与几何均不同。（Sec. 4.3, p. 5） 对照：匹配EdenLive及guide ablations；外部模型参数规模与可用条件不同；WorldModelBench frozen-frame分数甚至高于CSVR，指标不能代替action control。 消融：比较training stages、early/late/current guide权重、bounded cache、局部blend、几何/色彩/阴影与实际transport；多数小规模机制测试，不存在统一全指标胜者。",
+    "insightZh": "核心在simulator-state-conditioned causal rendering、当前证据优先级与实际交付测量的组合；物理规则来自显式程序与solver，LTX-2.5及其sampling adapter是继承组件。",
+    "evidenceZh": "每个view单独保留anchor/history，共享显式state，SPCR早期提高当前guide注意力。（Secs. 3.1-3.4, Fig. 2, pp. 3-4）；作者报告当前RGB的8配置双结局成功7组，frozen-object为0；white mesh也达8组。（Table 3, p. 6）；旧interaction suite与3508训练windows共享capture parent，strict subset存在不证明部署student没见过。（App. B.3, Table S34, PDF pp. 61-62 (S45-S46)）；作者区分preencoded两H800 throughput和live browser latency，后者仍秒级。（Table 1b-c, p. 6; Table S53, PDF p. 80; App. F.11-F.12, PDF p. 169）",
+    "whyRelevantZh": "显式3D design/simulation状态与neural rendering分工，以及当前state override旧appearance history的机制，可用于设计预览；未验证CAD或LEGO。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "动作到显示仍有秒级延迟；旧benchmark训练capture overlap及部分训练历史无法完全核对。；自动program初始化仅71/350可执行；通用预测不总优于pretrained LTX，PROWBench落后EdenLive。；物理正确性属于simulator输入，不等于video model具备因果物理能力。；预编码guide、offline replay和live arriving input必须区分。；训练和评估legacy capture overlap限制泛化解读，部分AI-assisted qualitative评估未blind。；196页PDF含大量补充案例；本结论定位到正文及训练/交付/关键干预部分，不将未独立复现的作者审计当作本项目复现。"
+  }
+}

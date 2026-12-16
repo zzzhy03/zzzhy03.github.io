@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.23921",
+  "slug": "rulezero-rule-first-self-play-for-visual-reasoning-2612-23921",
+  "collectedAt": "2026-12-17",
+  "title": "RuleZero: Rule-First Self-Play for Visual Reasoning",
+  "authors": [
+    "Yuan Zhang",
+    "Junwen Pan",
+    "Qizhe Zhang",
+    "Tao Huang",
+    "Jinchang Xu",
+    "Kuan Cheng",
+    "Wen Zhou",
+    "Shanghang Zhang"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "keywords": [
+    "rule-first self-play",
+    "execution-verified labels",
+    "Modality Mirror Views",
+    "Visual Bridging Reward",
+    "GRPO"
+  ],
+  "abstract": "Self-play has emerged as a key paradigm for large language models to achieve recursive self-improvement through self-generated reasoning tasks. However, existing self-play methods for vision-language models rely on external image collections or pseudo-labels. The reliance on pre-collected images inherently constrains the scope of generated tasks, while majority-voted pseudo-labels restrict the model's learning to collective consensus, ultimately bottlenecking its improvement potential. In this work, we present RuleZero, a Rule-first Self-Improvement framework that enables VLMs to boost their reasoning capabilities via verified labels, requiring zero pre-collected visual data or human intervention. Specifically, RuleZero employs three co-evolving roles initialized from a single base VLM: a Proposer that plans task rules, a Synthesizer that programmatically renders rule-governed visual tasks (e.g., grid transformations) with code-verified golden labels, and a Solver that resolves challenges through multimodal reasoning. Furthermore, the rule-first formulation enables Modality Mirror Views: information-equivalent textual and visual encodings of the same task. Based on these views, we introduce a Visual Bridging Reward that prioritizes instances solvable through textual descriptions but challenging when presented visually, reducing reliance on modality-specific shortcuts. Finally, the three roles are trained using Group Relative Policy Optimization, with visual bridging rewards for the Proposer and Synthesizer and correctness rewards for the Solver. Experiments show that RuleZero achieves substantial gains in spatial intelligence, mathematics, and code with absolute zero data, demonstrating generalization beyond its self-generated visual reasoning tasks.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.23921v1",
+  "identifiers": {
+    "arxiv": "2612.23921"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.23921v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://yuanzhang.cc/RuleZero"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.23921v1 的 20 页 PDF 及其中的相关补充；视觉核验 PDF 页 1、3、6、8。数字为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "RuleZero 先写rule再渲染题目，并由同一可执行规则算答案，用text/visual mirror的成功率差距挑“文字会、视觉不会”的可学任务，三角色共享VLM做GRPO。作者报告Qwen3.5-9B六领域宏均值54.3→58.4、LiveCodeBench64.7→70.4；最有价值的是可核验监督与跨模态reward，但zero-data仅指这轮post-training不收集外部图片，仍依赖预训练模型、手工task families和trusted DSL。",
+    "motivationZh": "现有VLM self-play或依赖已有图片、或让模型投票产生伪标签，难以扩展到真正超出当前视觉能力的可信训练任务。",
+    "methodZh": "在三类可执行rule space中共享policy生成规则与程序，先计算golden answer再渲染图像；以信息等价text/visual mirrors测成功率差，用visual bridging reward更新generation并以visual correctness训练Solver，迭代记忆。",
+    "methodFlow": [
+      "从预训练Qwen3.5初始化共享policy；用三种已定义task family与空task memory提示Proposer生成可实现规则。",
+      "Synthesizer用受限DSL/API写程序；trusted executor在多seed生成configuration与答案，再渲染visual task并过滤invalid/duplicate。",
+      "同一configuration编码为textual和visual mirror；Solver各采样8次，计算at/av并以Visual Bridging Reward偏向存在视觉差距但仍可解的任务。",
+      "保留visual成功1–6次的task并按family平衡；先用generation rewards、再用visual correctness做共享policy GRPO，更新verified memory进入下一轮。"
+    ],
+    "experimentsZh": "Qwen3.5-4B/9B/27B共享单一全参数policy，三轮每轮12 global steps；每family每轮4000 candidate预算，三类平衡。9B最终selected tasks按轮1272/1185/741；32 A100-80GB，9B全过程16.5h。17 benchmarks分六领域，每项三次评测均值，比较base、VisPlay、MMZero。 作者报告4B/9B/27B六领域macro scores分别50.1→53.3、54.3→58.4、57.2→60.9；9B所有17benchmarks较base提高，但并非每scale每任务均胜所有baseline。（Table 1, PDF p. 6）；作者报告9B BabyVision24.7→28.4，MMSIBench30.9→36.9，LiveCodeBench64.7→70.4；视觉训练带来code迁移，但未独立归因到全部生成机制。（Table 1, PDF p. 6）；作者报告100个human-validated relational tasks中program label error为3%，majority voting随K1–32仍为59–68%；这是该task family上的诊断。（Sec. 5.2, Fig. 6, PDF p. 7）；作者报告9B本reward整体58.4，相比difficulty-only56.5、VisPlay-style57.1；冻结Synthesizer时Visual Math/Code为63.1/70.6，共演化为65.0/73.5。（Tables 2–3, PDF p. 8） 对照：主要对照VisPlay与MMZero两类self-play，generation-reward ablation保持其他设置；没有统一算力下覆盖所有RSI/VLM training方案，也没有证明天然图像/开放设计任务的可靠监督。报告三次evaluation均值，未给完整训练seed方差或置信区间。 消融：比较difficulty与modality-gap reward、冻结/共演化Synthesizer，支持reward与coder更新的作用；rule-first label comparison仅100 relational tasks，不是全面逐模块factorial ablation，三种family/trusted verifier的必要性未单独隔离。",
+    "insightZh": "区别于image-conditioned自博弈和image-first SVG+majority-vote，规则同时定义实例、render与program-computed label，使生成监督能绕开模型自己看图投票；mirror views进一步让难度与视觉差距可分。它是受限可程序验证任务空间内的post-training范式，不证明无限开放视觉任务能自主产生可靠labels。",
+    "evidenceZh": "reference answer由rule/configuration在render之前计算，program与instance多seed核验。（Sec. 3.2, Eqs. 2–4, PDF pp. 4–5; App. A, pp. 11–12）；visual bridging reward针对text可解而visual不足的中等难度task，text trajectories不进Solver训练。（Sec. 3.3–3.4, Eq. 7, PDF p. 5; Algorithm 1, p. 13）；作者报告跨三scale的benchmark提升，同时program labels仍有非零human-check error。（Table 1, PDF p. 6; Fig. 6, p. 7）；zero-data的适用范围由task family与pretrained policy构造限定。（Sec. 3.2.1, PDF p. 4; App. A–B, pp. 11–12）",
+    "whyRelevantZh": "作为VLM/MLLM训练机制值得精读：先用可执行结构产生可审计视觉监督，再对齐text/vision信息差，比直接让模型评自己生成的图更有明确边界；未来迁移到design primitives仍需新的task定义与实验，不能写成已证实的设计效果。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "无独立limitations section；规则空间与trusted renderer/DSL由研究者定义，Geometric仅11类metrics与hidden affine rules，zero-data不意味着无人工结构先验。；program execution labels仍在人查样本出现3%error，rule validity/可见信息唯一性与render ambiguity不能只靠代码成功保证。；从Qwen3.5预训练checkpoint出发且仅三轮，未证明长期自改进、跨基础模型架构或自然设计工作流泛化；benchmark增益不等于领域通用智能突破已验证。；公开repo含training/evaluation实现，但README将large datasets/weights/trajectories另存，未在本项目复现。"
+  }
+}

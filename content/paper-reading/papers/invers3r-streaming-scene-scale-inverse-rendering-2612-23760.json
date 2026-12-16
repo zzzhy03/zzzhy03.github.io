@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.23760",
+  "slug": "invers3r-streaming-scene-scale-inverse-rendering-2612-23760",
+  "collectedAt": "2026-12-17",
+  "title": "Invers3R: Streaming Scene-scale Inverse Rendering",
+  "authors": [
+    "Jinnyeong Kim",
+    "Yonghee Oh",
+    "Hoon-Gyu Chung",
+    "Seung-Hwan Baek"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "streaming inverse rendering",
+    "PBR pointcloud",
+    "appearance memory",
+    "material decomposition",
+    "RGB-NIR"
+  ],
+  "abstract": "Inverse rendering recovers scene geometry and spatially varying reflectance from images. Conventional inverse rendering pipelines first capture all images and then process the collected data to reconstruct geometry and reflectance. This separation makes the results available only after the acquisition session. We address this limitation by proposing Invers3R, the first scene-scale streaming inverse rendering method, which updates reconstruction results as new observations arrive. This allows intermediate results to be inspected during acquisition and enables online applications. Invers3R takes unposed image streams as input and estimates an updated pointcloud with each incoming image, assigning albedo, surface normal, metallicity, and roughness to each 3D point. Invers3R extends a multi-layer 3D memory with appearance features. To train and evaluate Invers3R, we built and released a large-scale, realistic synthetic dataset and collected a real-world evaluation dataset. We found that Invers3R not only estimates accurate reflectance parameters but also improves 3D reconstruction accuracy. Using Invers3R, we demonstrate new applications in future-view relighting and material-aware robotic reasoning.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.23760v1",
+  "identifiers": {
+    "arxiv": "2612.23760"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.23760v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.23760v1 的 26 页 PDF 及其中的相关补充；视觉核验 PDF 页 1、3、5、8、9、23、24。数字为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "Invers3R 把MUSt3R几何tokens与DINOv3/ResNeXt外观features写入多层memory，逐帧输出带albedo、roughness、metallicity、normal的3D pointcloud，可直接支撑asset重光照。作者报告47个合成takes主表albedo18.78 dB，但这是all-view decoding；真正causal online为18.62 dB，128帧约0.42s/update且memory仍增长。材质主要synthetic supervision，不估光照、不处理透射，导航收益也不能归因于memory。",
+    "motivationZh": "把scene捕获与inverse rendering从事后处理改为可随观测更新，输出同时带geometry和可重光照材质的3D表示。",
+    "methodZh": "MUSt3R几何token融合DINOv3与ResNeXt appearance，写入多层memory后联合global/local pointmaps和四个DPT PBR heads；用连续合成数据监督并区分causal online与all-view global refinement。",
+    "methodFlow": [
+      "输入静态scene的unposed RGB stream，不需camera intrinsics/poses；MUSt3R、DINOv3与ResNeXt冻结encoders提取几何、语义与多尺度appearance。",
+      "FUSE残差对齐feature dimensions后写入MUSt3R多层memory；当前tokens cross-attend已存scene context。",
+      "3D head输出global/local pointmaps与confidence；PBR DPT heads结合memory state和ResNeXt bypass，输出albedo、normal、roughness、metallicity。",
+      "将normal转到global frame并为每个point附PBR attributes；causal online只完成当前frame，也可另用all-view decoding统一refine已见frames。",
+      "训练用合成PBR/geometry supervision；应用阶段提供外部lighting做重光照，或使用显式材质作查询/agent辅助；RGB-NIR为独立扩展。"
+    ],
+    "experimentsZh": "主定量为47个held-out takes（21 HSSD、26 Infinigen），各first10 frames，384²；主表all-view decoding。另有真实phone captures作qualitative、五条128-frame HSSD streams作long-sequence，及RGB-NIR synthetic clean/dark条件。Final training stage5000步、3 RTX8000，前置训练stages不同；baselines共享1000 windows约3906views的一次短fine-tune，不等于与本文完全同预算重训。 作者报告all-view主表albedo PSNR18.78 dB、roughness/metallic MAE0.137/0.044、normal10.91°；MVInverse17.90、0.164/0.048、11.97°。（Main Table 1, PDF p. 5; Supp. Table 7, p. 23）；作者报告真正online为18.62 dB、normal11.26°、depthAbsRel0.090；all-view为18.78、10.91°、0.074；online CD0.260m，对比all-view0.255m。（Supp. Table 11, PDF p. 24; Supp. F, p. 25）；作者报告128frame online(full memory)约0.42s/update、8.2GB；full all-view在64frame OOM。长stream depthAbsRel从L24的0.083增至L128的0.143，存在drift。（Supp. Table 12, PDF p. 24; Supp. F/Fig.15, p. 25）；作者报告GT geometry上的future-view relighting PSNR23.68，对比MVInverse23.05，但自身geometry时20.64；MVInverse的SSIM0.660/LPIPS0.447优于本文0.645/0.472。（Supp. Table 1, PDF p. 13）；作者报告68episodes×3runs的material-assisted navigation SR由25.5升到43.1%，无memory PBR42.2%；差别主要来自material cues，而非memory。（Supp. Table 2 and B.2, PDF p. 15） 对照：PBR含MVInverse、Marigold-IID、RGB-X、DiffusionRenderer，补充另有IDArb；geometry含VGGT/MUSt3R/CUT3R。所有baseline仅同data一次短fine-tune，各训练参数/原生loss不同且LR未逐方法调优；real captures无PBR ground truth。主表non-streaming与supp causal results需分开。 消融：same-initialization短2500步重训去除appearance memory、全部memory、各encoder与ResNeXt bypass，支持context和detail paths的分工；多数是all-view模式。无memory深度变差不等于navigation memory收益，后者对照实际上近似持平。",
+    "insightZh": "本文不重新发明MUSt3R memory或MVInverse DPT head，而是让外观evidence进入几何memory并联合解码scene-level PBR pointcloud，辅以连续合成场景与streaming/online评测。对editable/relightable assets的接口具体，但不是直接texture/material generation，也未解决illuminant/BRDF联合物理测量。",
+    "evidenceZh": "appearance features被写入多层memory，shared states同时解码geometry与PBR。（Sec. 3, Fig. 2, PDF pp. 2–4; Supp. C.1–C.3, pp. 16–18）；主表对比使用10帧all-view decoding，causal online另报告；memory K在主文与补充定义不同。（Supp. C.3, PDF p. 17; Tables 7, 9, 11–12, pp. 23–24）；显式PBR点云可支持future-view relighting，但材料与几何贡献分开。（Supp. B.1, Table 1, PDF pp. 12–13）；navigation小研究显示PBR cues作用，未证明memory作用或严格在线感知。（Sec. 5.3, PDF p. 8; Supp. B.2, Table 2, pp. 13–15）；真实material、NIR与opaque assumptions构成来源边界。（Limitations, PDF pp. 8–9; Supp. D, Table 6, pp. 19–21）",
+    "whyRelevantZh": "显式albedo/roughness/metallicity/normal绑定global geometry，给3D asset appearance编辑与重光照提供具体可复用表示；可学习geometry与appearance memory共用方法。本文属于faithful scene reconstruction，资产生成任务的实际迁移仍需独立实验。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "合成material supervision无法充分覆盖真实reflectance，可考虑真实BRDF/material measurements。；假设opaque surface，不建模transmission/refraction；不估illumination，relighting依赖外部光源。；NIR stand-in albedo无真实spectral behavior，InteriorVerse近似NIR无cast shadows；仅评估其对RGB/PBR/depth结果的帮助。；长stream有camera jumps时online geometry drift，累计memory使GPU用量增长。；主表all-view质效、主文近期K重decode与补充attention-memory K是不同协议，若只读abstract易把noncausal质量与online成本拼为同一系统表现。；HSSD约一半roughness/metallicity labels来自规则或prior，而非实测；few-real qualitative无法验证物理参数的唯一性。；Navigation包含GT object map与全scene预计算材质summaries，主要是材料提示utility study，不能宣称已实现完全在线机器人perception闭环。；未来view relighting剔除未见区域，且主高分使用GT geometry；不代表新场景完整可见性或物理渲染accuracy已验证。"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.24299",
+  "slug": "countrng-make-every-training-sample-count-in-unified-3d-reconstruction-2612-24299",
+  "collectedAt": "2026-12-17",
+  "title": "CountRnG: Make Every Training Sample Count in Unified 3D Reconstruction",
+  "authors": [
+    "Zhelun Shen",
+    "Junpeng Jing",
+    "Shangchen Zhou",
+    "Jiankang Deng"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "unified 3D reconstruction",
+    "RAE latent prediction",
+    "representation alignment",
+    "Equivalent-Sample Law",
+    "training compute"
+  ],
+  "abstract": "Unified feed-forward 3D models recover complete 3D objects from sparse images by jointly predicting geometry and appearance, yet training them is expensive and 3D data are limited. To use data and compute efficiently, we present CountRnG to make every training sample count in two ways. First, rather than learning appearance from scratch with a dense head, we predict novel views in a pretrained image latent space to incorporate 2D priors. This design lets the network focus on cross-view mapping so each sample contributes more. Second, existing 3D scaling work counts only total training samples at a fixed batch size, whereas we find that not all processed samples contribute equally during training. Based on this finding, we propose the Equivalent-Sample Law to convert batch size and steps into equivalent samples, showing that this single count governs pose, depth, and rendering accuracy. The law predicts final accuracy within 2.6% error up to 3x the fitted budget and transfers to a new resolution or dataset from one short run. Experimentally, CountRnG outperforms leading unified and specialized methods, improving pose accuracy over the second best method by 9%, lowering source- and novel-view depth error by 28% and 25%, reducing LPIPS by 24%, and decreasing 3D reconstruction error by 15%. Project page: https://countrng.github.io/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.24299v1",
+  "identifiers": {
+    "arxiv": "2612.24299"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.24299v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/gallenszl/CountRnG"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.24299v1 的 24 页 PDF 及其中的相关补充；视觉核验 PDF 页 1、4、7、19。数字为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "CountRnG 用 frozen RAE decoder 接入2D appearance prior，但把监督留在decoded image并补中间DINO alignment，让pose、depth与novel-view prediction共享收益；另以Equivalent-Sample Law分开batch和steps预算。作者报告GSO四视图LPIPS 0.0740、pose AUC@30 94.511，cooldown外推误差不超过2.6%；规律只在同架构固定模型规模验证，不能当普适scaling law。",
+    "motivationZh": "统一pose、depth和appearance的3D模型既受限于少量3D训练数据，也常把batch增加等同于有效数据增加，难以预算最终精度。",
+    "methodZh": "用frozen RAE decoder引入预训练图像先验，在decoded RGB和中间DINO特征上监督并共享几何loss；将BS经随训练增长的critical batch折为equivalent samples，按任务拟合power-law与cooldown，用早期轨迹预测更大预算。",
+    "methodFlow": [
+      "输入任意数量unposed images与target-view camera rays；frozen DINO提取图像tokens，与ray tokens经global/frame attention融合。",
+      "camera/depth heads恢复输入几何；target tokens线性映射到RAE latents，经frozen image decoder得到novel RGB，并预测target depth。",
+      "用decoded-image MSE/perceptual、depth/camera losses及中间DINO representation alignment联合训练，避免直接latent监督与几何任务冲突。",
+      "从多batch训练轨迹拟合Equivalent-Sample Law与cooldown term，分开估计BS有效样本、最终性能和重复对象预算。",
+      "查询source/novel views，做confidence与跨视图过滤、surface fusion和screened Poisson，形成完整pointcloud/mesh。"
+    ],
+    "experimentsZh": "主模型在113.5K filtered Objaverse上16 H200、119K steps、batch64，共7.62M样本；GSO 1030对象，256²，四input和十target。Scaling用五batch(16/32/64/96/192)、99 constant-LR checkpoints及九cooldown branches，448²；另用新resolution/108K对象分布迁移。真实结果在12731个uCO3D视频fine-tune60K steps后测held-out uCO3D1000与CO3D-v2 997。 作者报告GSO pose AUC@30 94.511，source/novel depth Rel 0.419%/0.539%，NVS LPIPS 0.0740、CD0.0057；RnG分别86.942、0.584%/0.717%、0.0975、0.0067。（Table 1, PDF p. 7）；作者报告cooldown后up-to-3×拟合预算的pose/depth/NVS预测ARE为0.29%/2.60%/0.28%；跨resolution+data refit后为1.84%/2.04%/1.93%。（Tables 4–5, PDF p. 11）；作者报告60K步real fine-tuning后CO3D-v2 pose AUC@30 91.52、NVS LPIPS0.1048；LagerNVS LPIPS0.1021更好，因此真实NVS并非所有指标最佳。（App. A.1, Table 6, PDF pp. 15–17）；作者报告10%对象+六固定view combinations维持效果，限制到一种组合后novel depth Rel增加15.5%；1%对象重复超过400 passes后逐步偏离scaling law。（Fig. 3, PDF p. 6; Table 7, p. 18） 对照：包括RnG、VGGT/VGGT-Omega、MUSt3R、LVSM/LagerNVS、LSRM、Matrix3D、ReconViaGen；有posed/unposed能力区分。LagerNVS用同数据重训；真实protocol区分原始/GT-scale-aligned VGGT-Omega，部分旧模型没有同等real fine-tuning。 消融：15K步小预算逐组改变RGB decoder、latent-vs-image监督、depth head和中间alignment，显示RAE、image-only supervision、DPT与alignment的分工；顺序组用前组最佳配置，未构成全部组合因子试验，也未在最终119K训练全量复核各ablation。",
+    "insightZh": "实质贡献是image-prior解码与统一几何任务的监督空间设计，以及共享equivalent samples描述同网络多任务训练进程。不是首次统一reconstruction与view synthesis，也不是直接生成完整implicit3D representation；model-size扩展仍为未验证公式。",
+    "evidenceZh": "将RGB预测移到RAE latent但只监督decoded RGB，中间层alignment补直接训练信号。（Sec. 3.1, Fig. 2, Eqs. 1–4, PDF pp. 4–5）；同一equivalent-sample count被用于pose/depth/NVS，另建cooldown correction。（Sec. 3.2, Eqs. 6–7, PDF pp. 5–6; Tables 3–5, pp. 10–11）；作者报告GSO统一任务收益与同网络预算预测；真实数据结果使用额外fine-tuning。（Table 1, PDF p. 7; Table 4, p. 11; App. A.1 and Table 6, pp. 15–17）；规律范围和最终3D输出都有明确边界。（App. D, PDF pp. 19–20; App. F.4, p. 22）",
+    "whyRelevantZh": "统一appearance/geometry预测和训练预算估计对3D资产恢复、conditional3D方法的数据与compute规划有直接启发。最有迁移价值的是loss-space与共享backbone的协调，以及让batch/steps成为可审计预算变量；本文主要任务是faithful reconstruction。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Equivalent-Sample Law仅在本文网络及固定模型规模验证，其他架构和Eq9模型规模扩展未实证。；完整3D reconstruction仍要积累per-view predictions并postprocess，尚不能从单一implicit representation直接解码完整mesh。；输入少时未见区域平滑且会受prior影响，faithful recovery不能等同于真实隐藏geometry已被观测。；可重复150–400 passes是当前多视角数据/采样的经验范围，不是所有3D数据通用dataset size保证。；真实泛化包含专门uCO3D fine-tuning；GSO均值提升与scaling规律不能直接外推到大场景或不同architecture。；code仓库公开且有inference.py/model/configs等实现，已核查；本项目未复现作者结果。"
+  }
+}

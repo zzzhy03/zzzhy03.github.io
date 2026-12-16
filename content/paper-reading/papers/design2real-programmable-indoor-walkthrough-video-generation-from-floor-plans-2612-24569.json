@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.24569",
+  "slug": "design2real-programmable-indoor-walkthrough-video-generation-from-floor-plans-2612-24569",
+  "collectedAt": "2026-12-17",
+  "title": "Design2Real: Programmable Indoor Walkthrough Video Generation from Floor Plans",
+  "authors": [
+    "Chenxi Song",
+    "YuJie Yan",
+    "Jiuyun Zhang",
+    "Zirui Li",
+    "Minghui Hu",
+    "Chi Zhang"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation",
+    "video-generation"
+  ],
+  "keywords": [
+    "visual design agents",
+    "scene programs",
+    "geometric verification",
+    "regional conditioning",
+    "object-centric memory"
+  ],
+  "abstract": "Video generation models show strong potential for architectural visualization and interior design, motivating floor-plan-conditioned indoor walkthrough generation from 2D layouts, style prompts, and optional furniture references. However, existing layout- and reference-conditioned generators rely on sparse 2D cues that suffer 3D layout drift under large viewpoint changes, incur cross-object interference under multi-reference conditioning, and lose historical object appearances beyond finite context windows. To address these challenges jointly, we present Design2Real, coupling a coding agent with a pretrained reference-to-video model around a verifiable, editable 3D scene program. First, to enforce view-consistent 3D geometry, agent-driven 3D scene programming converts 2D floor plans into deterministically verified 3D box programs rendered into Depth-UV-Front (DUVF) proxy videos (depth, surface semantics, and front-face orientations), enabling accurate camera/layout control and localized edits. Second, to customize furniture appearances without cross-object interference, region-routed reference conditioning adapts the backbone via LoRA, keeping reference image tokens globally readable while routing each object's text line and reference binding to its 2D projected region under regional supervision. Third, to prevent cross-clip appearance drift, a training-free object-centric revisit memory caches generated furniture appearances by persistent 3D IDs and re-injects them as references upon revisit. Across real indoor captures and 36 floor-plan designs, Design2Real cuts camera pose errors by 42% to 46% and doubles 3D layout mIoU (0.400 vs. 0.199) over the state-of-the-art layout-conditioned generator LIFT, raises floor-plan layout mIoU by up to 48%, and substantially improves multi-object reference fidelity and revisit consistency.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.24569v1",
+  "identifiers": {
+    "arxiv": "2612.24569"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.24569v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://chenxi-song.github.io/design2real/"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.24569v1 的 24 页 PDF 及其中的相关补充；视觉核验 PDF 页 1、3、6、20、24。数字为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "Design2Real让coding agent把floor plan写成可验证3D box program，再用DUVF几何proxy、region-routed object text/reference binding和persistent-ID外观记忆生成walkthrough。作者在CA-1M报告layout mIoU0.400对LIFT0.199；值得精读的是程序约束与生成外观分工，但mIoU实为单帧投影框评测，模型只覆盖静态单层室内，FVD优势不显著。",
+    "motivationZh": "floor-plan video generation在大视角变化时layout漂移，多家具reference会互相污染，物体超出有限context后回访又丢失外观。需要同时可编辑、可校验的空间控制面和对象级外观记忆。",
+    "methodZh": "coding agent生成米制3D box scene并接受四阶段deterministic verifier反馈，再render depth/semantics/front-face DUVF及object regions。rank128 LoRA把H3适配到proxy条件，对每对象text/reference binding做regional routing，以visibility-gated regional loss强化小对象；按persistent IDs缓存并回注SAM2.1外观crops。",
+    "methodFlow": [
+      "coding agent读取带尺寸floor plan和设计要求，生成meter-scale room、家具oriented boxes与camera keyframes，记录dimension ledger。",
+      "deterministic verifier检查尺寸一致性、建筑结构、家具containment/collision及camera clearance/velocity，向agent返回diagnostics并修复。",
+      "把验证程序render为DUVF proxy、object projected regions和逐对象text/reference bindings；外部image generator生成并经VLM核查初始frame。",
+      "冻结H3，用rank128 LoRA、逐object text-line regional attention与visibility-gated regional flow-matching训练，reference image tokens保持全局可读。",
+      "按persistent object IDs缓存生成外观cutouts，物体离开起始frame后在后续clip回访时检索并重新注入reference。"
+    ],
+    "experimentsZh": "CA-1M 360 scene groups的3835 clips训练1000 updates/16 H200，约310 GPU-hours；held-out主集合210 windows/14 groups，另97 windows/29 groups无reference，94 windows含47 references。36 floor-plan designs、三route tiers、196条7类camera motions；还有两/三clip回访与53次局部edit。 作者报告CA-1M mIoU0.400对LIFT0.199，FVD198.8对214.8的差异不显著(p=0.53)，不能声称整体视觉质量显著更好。（Table 1, PDF p. 6; Supplement Table S5, PDF p. 17）；作者报告47个初始不可见目标的Ref-Sim0.431、Placed0.749、Margin0.112；无reference版本为0.325、0.657、0.052。（Table 2, PDF p. 8）；作者报告Mid2 layout mIoU0.489对LIFT0.330；slow1上相机误差反而较差(1.83度/0.0182m，对1.31度/0.0169m)，虽然layout改善。（Table 4, PDF p. 8; Supplement Table S7, PDF p. 18）；作者报告单H200的56-frame 1024x768 sampling+decode median89.7s/80GiB，cold-start condition encoding另约77s，scene edits重新验证/render小于8s。（Supplement Table S4 and S3.1, PDF pp. 16-17） 对照：对LIFT distilled/dense teacher、native H3、无LoRA、routing off、无facing及无reference做对照；共同初始frame与camera，另审计LIFT prompt及相同targets subset。backbone规模/原生输出分辨率不同，FVD按统一crop评测，不能以采样步数直接比较端到端成本。 消融：相同400-step训练预算的routing ablation改善layout/ref transfer；front-face帮助朝向，详细描述对layout作用较小。memory对DINO有配对收益，但3clip只有11 objects/5 captures，最小可达p为0.0625。",
+    "insightZh": "相较CWM/PWM的程序proxy，新增从metric floor plan到经几何验证室内程序的闭环；相较LIFT的稀疏2D boxes，DUVF显式提供depth、surface class与front orientation。多对象ref绑定依赖region routing与训练监督，长期记忆以object identity索引而非仅frame chaining。不是新的基础video model，且未证明完整动态世界或精细3D几何生成。",
+    "evidenceZh": "程序生成与确定性检查形成最多5轮反馈修复，检查metric ledger、architecture、furniture collision和camera feasibility。（Sec. 3.2, PDF p. 4; Supplement S2.1, PDF pp. 14-15）；regional routing约束对象text line及其reference binding读取位置，图像reference VAE tokens本身仍全局可读。（Sec. 3.3, PDF pp. 4-5; Fig. 2, PDF p. 3）；作者报告CA-1M layout mIoU0.400、RotErr5.00度、TransErr0.0522m，LIFT为0.199、8.67度、0.0975m。（Table 1, PDF p. 6）；作者报告60度回访29设计中memory将object DINO similarity由0.548升至0.588，CLIP0.849升至0.870。（Table 3, PDF p. 8; Supplement Table S11, PDF p. 20）；作者报告36个blind floor-plan parses全部通过verifier，144 fault cases中142个第一轮faithful repair；53次edit的非目标区域变化小于换seed。（Supplement Tables S13-S14, PDF p. 21）",
+    "whyRelevantZh": "直接体现Visual Design Agents如何用可执行3D中间表示、确定性工具反馈和对象级状态维持可编辑设计；region binding及identity-indexed memory也可为其他3D设计流程提供机制参考。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "仅静态、单层室内与oriented boxes；articulated furniture、多层stairs、动态lighting尚未覆盖。；透明/高反射材料会被backbone常见室内prior替代；透明acrylic chair变为wicker texture。；front face被遮挡的细小in-place yaw编辑很难从box silhouette/generic faces区分，生成朝向变化可能很弱。；layout mIoU是frame50的VLM projected-box checker，并非full 3D geometry准确率；DA3 camera估计及Sim(3)对齐也存在测量边界。；coarse program验证不保证生成video像素严格服从geometry，初始frame需要外部image generator及VLM gate，且推理成本高。；revisit只覆盖有限clip/少量objects，未建立任意长时一致性；公开实现README中的windowing/reference路由已与论文设置有所差异，不能把当前软件默认参数等同所评版本。"
+  }
+}

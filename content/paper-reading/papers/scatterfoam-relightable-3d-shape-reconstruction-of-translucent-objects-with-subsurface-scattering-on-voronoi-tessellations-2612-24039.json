@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.24039",
+  "slug": "scatterfoam-relightable-3d-shape-reconstruction-of-translucent-objects-with-subsurface-scattering-on-voronoi-tessellations-2612-24039",
+  "collectedAt": "2026-12-17",
+  "title": "ScatterFoam: Relightable 3D Shape Reconstruction of Translucent Objects with Subsurface Scattering on Voronoi Tessellations",
+  "authors": [
+    "Yu Fan",
+    "Briac Toussaint",
+    "Jean-Sébastien Franco",
+    "Christian Theobalt",
+    "Edmond Boyer",
+    "Diego Thomas"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "Voronoi tessellation",
+    "subsurface scattering",
+    "inverse rendering",
+    "finite-volume diffusion",
+    "editable materials"
+  ],
+  "abstract": "We present ScatterFoam, a physically-based approach for reconstructing and relighting translucent objects from multi-view images under known point lights. Translucent appearance depends on light scattering inside the material, so an opaque reconstruction mistakes the scattered light for shape, while neural rendering methods learn the appearance without modeling light transport or recovering accurate geometry. ScatterFoam represents the object as a signed distance field on an adaptive centroidal Voronoi tessellation, whose cells both define the geometry and discretize light diffusion inside the object. While the surface forms, the scattered light is a diffusion of the irradiance along the surface cells, and the image loss is back-propagated through this diffusion to the SDF; on the recovered shape, the same cells become the finite-volume mesh of the volumetric diffusion equation, through which a physical material is fitted without any network. Geometry, material and illumination are explicitly separated, so the object is relit under unseen point lights and environment maps without retraining. Experiments show that ScatterFoam recovers surfaces several times more accurate than those fused from relightable Gaussian splatting and generalizes better to new lighting.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.24039v1",
+  "identifiers": {
+    "arxiv": "2612.24039"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.24039v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.24039v1 的 17 页 PDF 及其中的相关补充；视觉核验 PDF 页 1、3、6、8。数字为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "ScatterFoam 用同一 Voronoi cells 承载 SDF 与散射光扩散：先让表面 diffusion 帮助恢复凹陷，再固定形状、用 finite-volume solve 拟合物理材质。作者报告五个合成对象 held-out-light PSNR 38.47 dB、真实三对象 26.65 dB；它最值得精读的是可编辑的几何/材质解耦，但依赖已知相机和点光源，真实细纹理与局部高光并非全面领先。",
+    "motivationZh": "将半透明物体的散射光与真实shape/material区分，避免opaque reconstruction把受散射照亮的凹陷错误填平。",
+    "methodZh": "以adaptive Voronoi cells同时表示SDF和有限体积光扩散；先在surface graph扩散irradiance优化shape，再固定shape以adjoint differentiable linear solve估计per-cell与global physical material，重光照仅变source。",
+    "methodFlow": [
+      "输入已标定多视图照片、object masks与已知点光源位置，初始化sphere SDF和adaptive Voronoi tessellation。",
+      "Stage 1：在surface-cell graph扩散入射irradiance，通过NeuS-like rendering将图像误差反传到SDF，避免把散射误认为几何。",
+      "固定形状，以interior cells离散volumetric diffusion；per-cell颜色/extinction与global mean free path等参数经adjoint solve拟合。",
+      "合成surface reflection、subsurface scattering与thin transmission；更换point light或environment map时只改source并重解，直接编辑显式材质。"
+    ],
+    "experimentsZh": "五个SSS-GS合成半透明对象，每物体500 train/500 test images、224点灯、256²；另有physalis/pixiu/cat真实照片，512²。标准protocol测试灯接近训练灯；固定112.5° azimuth wedge后排除70灯、所有方法重训，补充另一个wedge与environment maps。 作者报告合成对象平均PSNR为40.28 dB（标准）和38.47 dB（held-out），同测试样本的Drop 1.89 dB；SSD-GS对应38.72/30.32 dB、Drop 8.27 dB。（Table 1, PDF p. 6）；作者报告原生surface Chamfer distance均值0.192% bbox diagonal，NeuS2为0.360%；统一TSDF fusion协议下为0.605%，ground-truth fusion本身为0.534%。（Table 2, PDF p. 7）；作者报告真实三对象held-out mean PSNR 26.65 dB，对比最优baseline均值23.94；标准测试27.72，低于GS3的28.00，不能宣称真实所有设置最佳。（Table 3, PDF p. 7）；作者报告不做surface diffusion时Chamfer从0.192升到0.352，held-out PSNR从38.47降至35.84；Stage1-only held-out为32.66。（Table 4, PDF p. 8） 对照：SSS-GS、GS3、RNG、SSD-GS用官方代码同数据重训；NeuS2作geometry baseline。VolS-GS、NeuralTO、GTSR当时无公开代码而未比较。真实捕获无reference geometry；Gaussian TSDF surface与原生SDF结果分别列，未混为直接同协议比较。 消融：逐项去除surface diffusion、volumetric stage、per-cell material/extinction、re-entry、thin transmission并重训后续步骤；Stage1 diffusion主导geometry收益，Stage2主导appearance；几何固定使Stage2 variants Chamfer相同，不能据此认定材质不影响真实几何。",
+    "insightZh": "创新不在单独的Voronoi SDF或diffusion equation，而在同一可微cell structure先服务scattering-aware shape，再成为物理材质finite-volume求解域；无需neural appearance residual即可将shape/material/lighting解耦。它比per-Gaussian light-conditioned appearance更适合未见光照和显式材质编辑，但不是无约束通用inverse renderer。",
+    "evidenceZh": "同一Voronoi cells连接SDF几何、surface diffusion与后续volumetric solve。（Sec. 4.1–4.2, Fig. 2, PDF pp. 3–5）；重光照只更改linear-system source，材质可直接编辑。（Sec. 4.3 and Sec. 5.3, Fig. 6, PDF pp. 5, 8）；作者报告未见光照的优势大于标准近邻光照测试，真实对象并非所有标准指标最优。（Tables 1–3, PDF pp. 6–7; Tables S5–S6, PDF p. 15）；已知光源、固定Stage-1形状和surface-only albedo限制了物理解释与泛化。（Sec. 4.1–4.2, Limitations, PDF pp. 4, 8）",
+    "whyRelevantZh": "为3D Generation提供具体可编辑translucent asset表示：同一几何cell structure支持appearance参数拟合、颜色/透光性编辑和新光照渲染。可借鉴其representation与inverse-design loss，但本文主要仍是faithful reconstruction，不额外交叉归入生成方向。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "Stage2固定Stage1几何，joint volumetric refinement收益不足以抵偿成本。；albedo仅定义在表面，内部opaque parts如candle wick仅作近似；interior albedo variation留给未来。；surface diffusion假设locally flat/thick medium，宽度由K与lambda设定，并非从物理材质导出。；需已知camera、masks与点灯位置，训练每对象约半小时；不应外推到未标定自然视频。；真实对象细纹理/窄高光可小于cell尺度，标准光照下pixiu/cat落后部分Gaussian；只有三个真实对象且无几何GT。；物理材质包含per-cell normal offsets/diffuse shares等自由度，图像拟合优越不等于所有估计参数均被独立物理测量验证。"
+  }
+}

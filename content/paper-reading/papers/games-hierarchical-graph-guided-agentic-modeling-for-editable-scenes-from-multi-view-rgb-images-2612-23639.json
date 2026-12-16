@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.23639",
+  "slug": "games-hierarchical-graph-guided-agentic-modeling-for-editable-scenes-from-multi-view-rgb-images-2612-23639",
+  "collectedAt": "2026-12-17",
+  "title": "GAMES: Hierarchical Graph-Guided Agentic Modeling for Editable Scenes from Multi-View RGB Images",
+  "authors": [
+    "Li Lv",
+    "Shijie Wang",
+    "Bofeng Wu",
+    "Yu Chen",
+    "Haoxuan Zhao",
+    "Jianfei Ge",
+    "Jiangjian Xiao"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "hierarchical scene graph",
+    "agentic modeling",
+    "control-lattice deformation",
+    "editable scene",
+    "dependency-aware refinement"
+  ],
+  "abstract": "Reconstructing interactive, editable scenes from multi-view RGB images requires accurate object geometry, appearance, and spatial relationships, together with individually manipulable objects. Existing methods often struggle to faithfully recover object shapes and layouts. We present GAMES, an agentic framework that turns spatial dependencies into an explicit reconstruction schedule. Specifically, GAMES combines predicted geometry with multi-view instance evidence to construct a hierarchical scene graph encoding support and attachment relations. We combine procedural modeling with image-to-3D generation to initialize the scene, accommodating both interactive structures and complex geometry. Guided by the hierarchy, the agent refines object geometry and layout against the original observations in parent-to-child order, with subsequent corrections informed by the updated scene context. Geometric corrections take the form of part-parameter edits for procedural assets and control-lattice deformations for generated meshes. The framework further recovers missed objects as independent assets, corrects contact gaps and interpenetration, and alternates material and lighting refinement. The resulting scenes closely match the observed geometry, layout, and appearance. On ScanNet++ and Replica, GAMES achieves lower Chamfer distance and higher F@5cm than all evaluated baselines, and leads on PSNR, SSIM, and LPIPS on held-out views.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.23639v1",
+  "identifiers": {
+    "arxiv": "2612.23639"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.23639v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.23639v1 的 23 页 PDF 及其中的相关补充；视觉核验 PDF 页 1、3、7、16、18、19。数字为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "GAMES把support/attachment graph变成agent的修改顺序：先改parent并写回shared scene，再用part参数或control lattice修child，避免局部几何更新破坏依赖。作者报告Replica/ScanNet++ CD为3.70/5.14cm；五场景同预算消融中加入hierarchy使F@5cm由67.08升至73.29。值得精读调度与可编辑资产接口，但单对象只选一种建模路线，静态contact correction不保证关节完整运动空间。",
+    "motivationZh": "局部几何修改会改变支撑/附着约束，父对象更新后继续按旧场景编辑child易造成空间不一致；形状修复也需要不同可编辑资产接口。",
+    "methodZh": "从multi-view evidence构建support/attachment DAG，初始化procedural关节资产或TRELLIS.2 mesh；agent用几何测量/渲染反馈按parent-first顺序改部件参数或control lattice，每次写回scene，再补漏、校正接触并交替材质灯光。",
+    "methodFlow": [
+      "posed RGB与Pi3X/Boxer/SAM3形成object evidence",
+      "推断并视检support/attachment DAG",
+      "隔离参考图初始化procedural articulated asset或TRELLIS.2 mesh",
+      "用多视图几何与DINOv3对齐orientation/layout",
+      "parent-to-child agent编辑部件参数或control lattice并写回shared scene",
+      "根据原图补漏实例、传播contact修正，再交替material/lighting refinement"
+    ],
+    "experimentsZh": "15 ScanNet++与5 Replica单室场景，每scene通常180 input frames并有held-out views；数据集给camera intrinsics/poses，Pi3X以此估geometry。500k surface samples做metric geometry；远程GPT-6 Astra/GPT-Image-2，local4090，procedural最多2次、mesh最多3次refinement。 作者报告Replica CD3.70cm、F@5cm79.94、PSNR16.3469；ScanNet++ CD5.14cm、F@5cm70.76、PSNR16.7206。（Table 1, p. 7）；作者报告五场景GR→GR+HG使CD5.2207→4.7633cm、F@5cm67.0757→73.2863；再补漏到CD4.6417、F73.8383。（Table 2, p. 8; Supp. Table 4, p. 18）；作者报告object completion新增61个实例、平均coverage74.0%→91.1%，只判断实例存在。（Supp. Sec. 11, Table 5, p. 19） 对照：Fire3D、GenRecon与RGB-only/RGB+depth GPT-6 Astra；均用matched posed frames，depth variant共享Pi3X。LiteReality-Agent因LiDAR/RoomPlan输入不同未直接比，CoDimRecon因实现未公开未复现；NC非最优。 消融：五scene共享初始化与budget，GR only用lexicographic顺序，HG改parent-first，两者都更新shared scene；省略contact与appearance refinement。不是完整end-to-end每模块成本消融。",
+    "insightZh": "关键是把空间依赖显式变成有状态的refinement schedule，协调两类资产可编辑接口；并非第一次VLM建Blender scene或第一次hybrid procedural/generative modeling。五场景在相同shared-scene updates、编辑工具和iteration budget下只改变排序，提供较清晰的hierarchy贡献证据。",
+    "evidenceZh": "原观测与几何保留为证据；生成isolated reference只用于asset初始化，DAG指导依赖编辑。（Secs. 3.1–3.2, p. 4; Fig. 2, p. 3; Supp. 8.1–8.2, pp. 14–15）；Agent按parent-to-child更新shared scene；procedural asset改尺寸/相对位置同时保留joint，generated mesh用trilinear control-lattice。（Secs. 3.3.1–3.3.2, pp. 5–6; Fig. 4; Supp. Algorithm S1, p. 16）；作者报告Replica CD3.70cm/F@5cm79.94，ScanNet++ CD5.14cm/F@5cm70.76；rendering指标在所比方法中最好。（Table 1, p. 7）；作者报告加入hierarchy后五场景CD5.2207→4.7633，F@5cm67.0757→73.2863。（Table 2, p. 8; Supp. Table 4, p. 18）；作者报告补回61/356个GT实例，逐场景平均coverage74.0%→91.1%。（Supp. Sec. 11, Table 5, p. 19）；静态closed configuration的contact校正不覆盖完整开合轨迹clearance。（Supp. Sec. 9.2, p. 18）",
+    "whyRelevantZh": "对visual design agents最有用的是依赖驱动的修改调度和针对不同资产的可执行编辑接口，避免改父对象后child约束失效；faithful recovery作为secondary Reconstruction，不当成新内容生成突破。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "limited view coverage、segmentation/box错误会传播，生成参考偏差可能超出后续修复能力。；单室graph，单对象仅选procedural或mesh一种路线；curved+articulated对象难兼顾。；closed-state support/interpenetration检查不涵盖full-motion clearance。；依赖已知camera calibration及多个远程proprietary模型，全文未完整量化每场景API/token/runtime成本。；20场景且刻意选择关系丰富的单室，不能外推到multi-room/outdoor或任意场景分布。；coverage将compound资产中的实例计存在，不检验shape/pose质量；应与CD/F-score分开读。"
+  }
+}

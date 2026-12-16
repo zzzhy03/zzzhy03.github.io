@@ -1,0 +1,81 @@
+{
+  "id": "arxiv:2612.23178",
+  "slug": "numbers-matter-rethinking-numerical-reasoning-for-cad-generation-2612-23178",
+  "collectedAt": "2026-12-17",
+  "title": "Numbers Matter: Rethinking Numerical Reasoning for CAD Generation",
+  "authors": [
+    "Zhenshan Tan",
+    "Kesen Zhao",
+    "Zhouli Yu",
+    "Xianyi Chen",
+    "Ran Chen",
+    "Qi Cui",
+    "Qi Guo",
+    "Tianrun Chen",
+    "Deyi Ji",
+    "Qi Zhu",
+    "Lanyun Zhu",
+    "Xingyu Zhu",
+    "Yi Tan",
+    "Cheng Chen"
+  ],
+  "publishedAt": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "keywords": [
+    "numeric structure-aware loss",
+    "Numeric Blueprint",
+    "parametric CAD",
+    "geometry feedback",
+    "self-distillation"
+  ],
+  "abstract": "Recent advances in multimodal large language models have enabled the generation of executable parametric CAD programs from images, combining modeling operations with numerical parameters. Yet, knowing which operations to perform is not enough to reconstruct the correct geometry; the numerical parameters determine what these operations actually construct. Unlike ordinary text, CAD numbers are continuous and spatially interdependent, jointly defining the final 3D shape. While existing methods largely focus on planning modeling operations, numerical parameters are still commonly predicted as text tokens, without fully capturing their underlying structure. To address this, we propose NumCAD, which models numerical structure both across parameters and within individual values. First, we propose a Numeric Structure-Aware Loss that incorporates numerical proximity and place-value information into token-level supervision through digit-wise interval distances. Second, we introduce a Numeric Blueprint that establishes the coarse spatial layout of each construction step in a canonical coordinate system, guiding precise parameter generation. Furthermore, we leverage the executability of CAD programs to develop geometry-feedback-guided self-distillation, which selects high-quality construction trajectories through geometric verification and distills them back into the model. Experimental results show that our method outperforms existing approaches conditioned on both multi-view images and point clouds, despite using only a single image as input. Project link: https://tanxserious.github.io/NumCAD/.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.23178v1",
+  "identifiers": {
+    "arxiv": "2612.23178"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.23178v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://tanxserious.github.io/NumCAD/"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.23178v1 的 13 页 PDF 及其中的相关补充；视觉核验 PDF 页 1、4、6、7、10、11。数字为作者报告，未独立复现。代码状态：available。",
+    "ideaZh": "NumCAD把CAD数值错误拆成digit-level距离与跨步骤空间依赖：NSA loss惩罚当前数字导致的不可挽回区间误差，Numeric Blueprint先给canonical空间范围，再用执行/几何筛选轨迹做self-distillation。作者报告DeepCAD-only mean CD由3.1363降至1.7741；值得精读其数值监督，但Fusion360 invalidity为9.9%，且offline蒸馏用GT几何筛选，不能等同于无监督test-time优化。",
+    "motivationZh": "正确operation sequence仍可能因坐标、尺寸和offset不协调而生成错误几何；普通CE忽视数字距离与位值。",
+    "methodZh": "NSA以digit interval distance监督四位小数参数，先用canonical construction-step blueprint建立coarse layout，再生成CAD代码；K=8候选执行后，以silhouette和训练GT CD过滤并加权self-distill，将搜索收益转移到single-pass generation。",
+    "methodFlow": [
+      "单张RGB与canonical CAD训练程序",
+      "NSA loss加入digit interval distance和place value",
+      "生成operation/sketch/one-decimal spatial extent blueprint",
+      "按blueprint生成four-decimal CAD参数与程序",
+      "执行K=8候选，以silhouette及训练期GT几何筛选",
+      "加权self-distill轨迹；最终单次blueprint-code解码"
+    ],
+    "experimentsZh": "Qwen3-VL-8B-Instruct、frozen visual encoder、8×A800 80GB；DeepCAD标准splits，并比较仅DeepCAD与加入约1M CAD-Recode/Fusion360训练；8,192 surface points、bounding-box normalized CD，invalid输出IoU=0。 作者报告combined DeepCAD mean CD1.16、median0.18、IoU87.94%、IR0.5%；Fusion360 median CD0.30、IoU70.33%但IR9.9%。（Table 1, p. 6）；作者报告Plain SFT CD3.1363→NSA2.6264→Blueprint1.9729→self-distill1.7741；匹配预算hard-example SFT为1.9829。（Table 2, p. 7） 对照：比较CADCrafter、Cadrille、CAD-SIGNet、CAD-Recode、GACO-CAD等，但inputs/training data/protocol不全相同，表注明采用published baseline values。 消融：Table2逐步加入模块，独立value-level MSE变差，匹配additional training budget的hard-example SFT不及distillation；顺序消融不构成完整factorial交互分析。",
+    "insightZh": "不同于只加重number-token loss或预测完整连续数值，NSA度量某个digit选择之后无法由后续位数挽回的区间误差；Blueprint把分散的workplane/profile/extrusion参数绑定到共享coarse spatial layout。价值在数值表示、规划和执行反馈的组合，不能把已有CAD反馈或CoT本身说成首创。",
+    "evidenceZh": "NSA按候选digit剩余可完成数值区间计算不可避免误差，保留原token head与解码。（Sec. 3.1, Eqs. 1–3, pp. 4–5; Fig. 2）；Blueprint在canonical world frame记录每construction step的operations、axes、sketch summary和粗范围。（Sec. 3.2, Eqs. 4–6, p. 5）；offline蒸馏结合GT CD与silhouette筛选候选，test-time verification仅用image silhouette。（Sec. 3.3, Eqs. 7–10, pp. 6–7）；作者报告DeepCAD-only mean CD 1.77、IoU82.54%、IR0.78%；combined data mean CD1.16、IoU87.94%、IR0.5%。（Table 1, p. 6）；作者报告Fusion360 mean/median CD4.24/0.30、IoU70.33%，但IR9.9%。（Table 1, p. 6; Sec. 4.2, p. 8）；作者报告顺序加NSA、Blueprint、self-distillation后CD由3.1363降到2.6264、1.9729、1.7741。（Table 2, p. 7; Sec. 4.3–4.5, pp. 8–10）",
+    "whyRelevantZh": "数值token监督、共享空间blueprint和可执行几何反馈直接服务CAD程序生成；对结构化可编辑3D资产有明确方法价值，归类primary Reconstruction遵守忠实恢复目标。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "正文承认Fusion360 IR较高；drawing interpretation、multi-part assembly和interactive editing仍为未来工作。；single-view geometry不可辨识且silhouette不保证隐藏结构；canonicalization去除真实尺度，不代表恢复工程尺寸。；固定数值格式、teacher-forced digit prefix和blueprint作为软context仍可能产生syntax/solid invalidity。；offline轨迹筛选依赖训练GT几何；不可宣称该提升完全来自无需3D标签的test-time反馈。"
+  }
+}

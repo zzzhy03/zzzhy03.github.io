@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.25016",
+  "slug": "idedit-identity-preserving-post-training-for-faithful-video-editing-2612-25016",
+  "collectedAt": "2026-12-17",
+  "title": "IDEdit: IDentity-Preserving Post-Training for Faithful Video Editing",
+  "authors": [
+    "Yidong Huang",
+    "Subhojyoti Mukherjee",
+    "Krishna Kumar Singh",
+    "Trung Bui",
+    "Branislav Kveton",
+    "Yong Jae Lee",
+    "Mohit Bansal"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "edit-conditioned preservation",
+    "regional leakage",
+    "depth rank correlation",
+    "preservation-guided RFT"
+  ],
+  "abstract": "Instruction-based video editing requires executing the desired transformation while preserving the underlying content, structure, and motion of the source video. However, existing evaluation and reward signals struggle to distinguish intended edits from unintended changes. Vision-language models often overlook subtle spatial and temporal distortions, while pixel-based metrics penalize legitimate appearance transformations. To address these limitations, we introduce IDEdit, a task-aware, 4D-informed preservation score that explicitly evaluates regional appearance preservation and spatiotemporal structural consistency. By leveraging spatial masking, monocular depth estimation, and optical flow, IDEdit provides preservation signals that remain reliable under substantial appearance transformations. Moreover, beyond evaluation, we leverage these signals to improve video editing through preservation-guided data curation and reinforcement fine-tuning (RFT), where our 4D preservation score serves as a reward alongside instruction-following feedback. Across roughly 2,000 edited videos, IDEdit achieves the highest preservation failure detection AUROC among automatic metrics (0.835 overall), while showing stronger alignment with human preservation judgments across local and global edits. At the same training budget of 200K video pairs, filtering with IDEdit raises Kiwi-Edit's FiVE-Bench editing accuracy from 42.4% to 58.2% and reduces perceptual error in unedited regions. As an RFT reward, IDEdit nearly halves structure distance relative to base Kiwi-Edit (85.48 to 43.57). Human evaluators also favor the resulting edits for preservation, with a net preference margin of 35.8 percentage points over the base model.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.25016v1",
+  "identifiers": {
+    "arxiv": "2612.25016"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.25016v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.25016v1 的 29 页 PDF 及其中的相关补充；视觉核验 PDF 页 1、3、6、27。数字为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "IDEdit按edit类型切换背景leakage、depth rank和flow-direction一致性，把“该改什么/该保留什么”变为筛数据与RFT的可计算反馈。作者在固定200K样本报告Kiwi编辑准确率42.4→58.2%，RFT结构距离85.48→43.57；但指令分数3.89→3.74，AUROC优势部分未显著，不能把preservation当成功编辑。",
+    "motivationZh": "VLM评分会忽略结构漂移，pixel相似度又惩罚合法重着色和style，编辑质量需要任务相关的保持要求。",
+    "methodZh": "逐帧edit masks来自VLM定位+SAM3；对变化图阈值化后算区域外变化比例，以避免背景大量不变像素淹没leakage。DA3 depth rank与RAFT flow cosine各0.5构成4D proxy；object edit只pixel、local attribute各半、global style只4D。SFT独立筛instruction/quality/preservation，RFT用0.75保持+0.25首帧VLM指令reward及DiffusionNFT在线group-relative训练。",
+    "methodFlow": [
+      "VLM定位edit对象与任务类型，SAM3生成逐帧mask",
+      "以区域外变化占所有变化的比例计算pixel exclusiveness",
+      "比较DA3 depth Spearman和RAFT flow cosine得到4D consistency",
+      "按任务切换pixel/4D权重，与instruction/quality分别阈值过滤SFT样本",
+      "全局style RFT结合0.75 preservation和0.25 instruction reward"
+    ],
+    "experimentsZh": "2000条human-rated edited videos，每条3人；SFT在Kiwi/JoyAI各200K样本、3125 steps；RFT 5600指令、200 steps、每prompt8rollouts，在193个global style cases评估。 作者报告preservation AUROC0.835，对照Gemini3.1为0.816；部分默认阈值差异统计不显著。（Table 1, p. 5; App. B.3, p. 19）；作者报告相同200K预算Kiwi raw42.4%→filtered58.2%；base为53.5%。（Table 2, p. 6）；作者报告RFT结构距离85.48→43.57，但instruction3.89→3.74；human保持net win+35.8百分点。（Table 3, p. 6; Table 18, p. 25） 对照：SSIM/maskedSSIM/DINO、多个VLM scorer、两种video editor和matched VLM-reward RFT；human LOO因离散评分不构成严格上界。 消融：同mask区域基线、depth/flow、task weights、MSE阈值、200K I+Q控制、RFT reward比例及controlled photometric/structural perturbations，区分机制与偏好。",
+    "insightZh": "贡献是任务条件化的保持分解及评价—筛选—训练闭环；未提出真正动态3D重建，depth/flow均为现成估计器代理。",
+    "evidenceZh": "任务类型决定哪些属性应不变，object替换不强制geometry相同，global style不使用pixel保持。（Secs. 3.1-3.4, Fig. 2, pp. 3-5; App. A, pp. 14-15）；作者报告固定200K和3125 steps过滤收益，并补充instruction/quality-only控制。（Table 2, p. 6; Table 15, p. 22）；默认3.5阈值91%为正例，部分AUROC差异区间跨零。（App. B.3, p. 19; Table 8, p. 20）；RFT有保持/指令trade-off且依赖mask/depth/flow可靠性。（Table 3, p. 6; Table 19, p. 25; App. E.5, pp. 27-28）",
+    "whyRelevantZh": "可将edit-conditioned preservation作为visual design agent的独立反馈机制，明确允许的外观改变和不可改的结构；未验证SVG/CAD迁移。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "VLM/SAM3定位错误会误罚；强style/遮挡/快速运动使depth/flow失真。；保持与执行指令有trade-off，仍可能保守编辑或reward exploitation。；RFT只测试global style，不外推所有geometry-changing edits。；flow cosine主要看方向，不能保证运动幅度和真实3D结构。；human默认阈值失败样本少，部分领先未显著；0.835不是普适可靠性证明。；SFT filtered同时筛instruction/quality，需以Table15隔离preservation收益。；作者项目页Code按钮明确Coming soon，未确认已发布实现。"
+  }
+}

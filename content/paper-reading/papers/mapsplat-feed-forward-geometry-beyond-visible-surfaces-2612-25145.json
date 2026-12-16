@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.25145",
+  "slug": "mapsplat-feed-forward-geometry-beyond-visible-surfaces-2612-25145",
+  "collectedAt": "2026-12-17",
+  "title": "MapSplat: Feed-Forward Geometry Beyond Visible Surfaces",
+  "authors": [
+    "Mehar Khurana",
+    "Nikhil Keetha",
+    "Khiem Vuong",
+    "Marcel Schreiber",
+    "Tarasha Khurana",
+    "Deva Ramanan"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "Gaussian splatting",
+    "depth supervision",
+    "occluded geometry",
+    "feed-forward reconstruction"
+  ],
+  "abstract": "Multi-view feed-forward networks have revolutionized the field of geometric reconstruction, typically by predicting depth (or point) maps and cameras for each of N input views. These methods are inherently 2.5D in that they are trained to predict only visible surfaces in each input view, with no signal to infer occluded geometry. We introduce MapSplat, an approach for extending feed-forward geometry engines to predict partially-occluded surfaces, or \"2.6D\" reconstructions. Our key insight is that instead of supervising individual 3D point predictions, we can instead predict 3D (Gaussian) primitives that can be differentiably rendered into depth maps and supervised with depth map losses beyond the visible extent. Because our 3D primitives are no longer individually supervised via a 1:1 mapping, they can potentially learn to model occluded geometry. To encourage this behavior, we train our models with rendering losses across N input views and K additional nearby views. From this perspective, differentiable rendering can be seen as a mechanism for \"cheaply\" scaling multi-view geometry predictions from N views into as if it were N+K inputs. In practice, we train MapSplat by adding a lightweight Gaussian prediction head to an existing N-view geometry predictor (MapAnything) and efficiently applying N+K depth rendering losses via splatting. While only requiring a small-scale training on ScanNet++V2, MapSplat achieves a 24% improvement in novel-region depth estimation over existing geometry estimators when evaluated on ScanNet++V2, ETH3D, and TartanAirV2.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.25145v1",
+  "identifiers": {
+    "arxiv": "2612.25145"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.25145v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.25145v1 的 17 页 PDF 及其中的相关补充；视觉核验 PDF 页 1、3、6、8。数字为作者报告，未独立复现。代码状态：promised。",
+    "ideaZh": "MapSplat冻结MapAnything骨干，将pointmap head扩为geometry-only Gaussian，以输入和额外视角的depth rendering loss学习局部遮挡表面。作者报告非共视区域平均rel从0.95降至0.37、严格inlier从0.9%升至22.5%；值得借鉴的是监督方式，80%共视训练、无RGB和低共视失效边界意味着它还不是完整生成资产模型。",
+    "motivationZh": "像素对齐feed-forward geometry仅受可见表面监督，额外相机看不到已预测点时出现空洞；能否只改变监督而不重建骨干，学习有限遮挡表面？",
+    "methodZh": "在MapAnything DPT旁新增Gaussian covariance/opacity分支，冻结骨干并联合微调原heads。用GT cameras把Gaussians投到N+K视角，以log-depth及gradient losses训练；额外视角至少80%共视，最终输出无RGB的2.6D geometry。",
+    "methodFlow": [
+      "输入N张未标定位姿的场景图像，由冻结MapAnything encoder和multi-view transformer提取几何特征。",
+      "原depth/ray/pose/scale heads给出metric Gaussian centers；并行convolution branch预测anisotropic scale、rotation和opacity。",
+      "用GT cameras将Gaussians splat到N个输入和K个高共视额外视角，计算log-depth与multi-scale gradient losses，不直接监督Gaussian参数。",
+      "输出geometry-only 2.6D Gaussians，供可见及局部遮挡区域的depth rendering。"
+    ],
+    "experimentsZh": "ScanNet++V2训练10K iterations，4张A6000 48GB；N=4输入、K=4额外视角。评价ScanNet++V2、ETH3D、TartanAirV2的rel与1.03阈值inlier，区分共视/非共视，另报Sim(3)/不对齐metric protocol。 作者报告非共视区域平均rel0.37、inlier22.5%，骨干为0.95、0.9%；共视平均rel0.11，骨干0.14。（Table 1, PDF p. 6）；作者报告images-only设置下输入与新视角平均rel由0.16降为0.12，但平均inlier由44.2%变43.6%，收益并非所有指标一致。（Table 2, PDF p. 6）；作者报告无alignment时非共视平均rel0.40，骨干0.94；ETH3D低共视区域仍有明显外推误差。（Supplement Tables 4-5 and Sec. 11, PDF pp. 13-14） 对照：覆盖VGGT/DA3/MapAnything几何预测、AnySplat/ReSplat等RGB GS、DepthSplat/ZipSplat depth GS；按原生camera inputs分组。未提供完整生成模型或asset usability统一评价。 消融：分析N=2至16的test-time views、optional intrinsics/poses、不同alignment及解冻范围；没有大规模数据或多backbone等价训练实验。",
+    "insightZh": "核心新意是用novel-view depth rendering objective释放已有判别式骨干中的隐藏几何先验，而非改造scene-query架构。与RGB-supervised GS区分外观拟合与geometry；与ZipSplat区分轻量head适配与复杂decoder。未证明广泛骨干通用性、完整3D生成或RGB能力。",
+    "evidenceZh": "Gaussian中心由原几何heads初始化，但rendering loss不再逐点绑定，使中心可移出可见表面。（Sec. 3 and Fig. 2, PDF pp. 3-4）；额外视角训练要求至少80%像素与输入共视，目标是有限遮挡补全而非任意不可见几何hallucination。（Sec. 3.2, Covisibility-based view sampling, PDF p. 4）；作者报告非共视区域平均rel为0.37、inlier22.5%，MapAnything为0.95、0.9%。（Table 1 and Sec. 4.3, PDF p. 6）；作者报告进一步解冻transformer/encoder反而变差，默认freeze配置平均rel0.12。（Supplement Sec. 12, Table 6, PDF p. 14）",
+    "whyRelevantZh": "多视角depth监督可用于3D生成中的局部遮挡几何和asset scaffold；当前证据只覆盖reconstruction，尚未验证生成迁移。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "低共视、极稀疏输入转为生成任务，当前判别式骨干不适合；训练刻意限制80%共视。；只预测geometry，无RGB；室内单数据集训练，户外sky与metric scale存在失效。；Gaussian数量随N·H·W线性增长，重叠视图产生冗余。；GT camera与对齐protocol下的深度改善不等于watertight、editable或fabrication-ready完整几何。；ETH3D某些baseline平均rel更低，MapSplat以inlier优势为主；camera metadata差异应结合supp一起看。"
+  }
+}

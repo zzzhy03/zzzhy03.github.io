@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.24861",
+  "slug": "jody-joint-dynamic-actor-graph-and-scene-reconstruction-2612-24861",
+  "collectedAt": "2026-12-17",
+  "title": "JODY: Joint Dynamic Actor Graph and Scene Reconstruction",
+  "authors": [
+    "Filippo Ghilotti",
+    "Lili Gao",
+    "Julian Ost",
+    "Mario Bijelic",
+    "Felix Heide"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "actor graphs",
+    "Gaussian reconstruction",
+    "persistent identity",
+    "optimal transport",
+    "lifecycle completion"
+  ],
+  "abstract": "Dynamic scene reconstruction requires the reconstruction and tracking of dynamic objects. The first must aggregate observations of each actor over time while tracking determines which observations are fused, where the actor is placed and when it should be visible. This factorization is fragile: fragmented identities, missing actor states, and biased poses split observations of the same actor across multiple assets, blur dynamic objects, and let image reconstruction optimize an incorrect actor graph. Since reconstruction can be used to correct the tracks that determine the scene factorization, the two problems should be solved jointly. We therefore introduce Joint Dynamic Actor Graph and Scene Reconstruction (JODY), a method that jointly reconstructs dynamic Gaussian scenes and optimizes their actor graphs. JODY treats input $3$D tracks as hypotheses of latent physical actors rather than fixed supervision. It consolidates compatible track fragments into persistent actor roots and uses renders to verify associations, optimize temporally coupled trajectories, and recover missing lifecycle states. Across noisy human tracks, controlled corruptions, and automatically generated pseudo-tracks, JODY improves dynamic PSNR by over 4dB, recovers 42.6% of missing observations, reduces translation and yaw errors by 47.6% and 68.0%, and improves identity consistency by 51.3 IDF1 points. JODY thus enables scalable dynamic reconstruction without assuming reliable actor graphs.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.24861v1",
+  "identifiers": {
+    "arxiv": "2612.24861"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.24861v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.24861v1 的 9 页 PDF 及其中的相关补充；视觉核验 PDF 页 1、3、5、7。数字为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "JODY先把碎裂tracklets合并为persistent actor roots，再用actor-only renders与持续mask/ID/depth观测做可信匹配，联合修正轨迹并验证缺失生命周期。作者在TruckDrive pseudo-tracks报告动态PSNR23.96、gap precision/recall0.892/0.426；值得精读的是离散身份结构与连续重建互相修正的闭环，证据仍限于有camera/track初始化的驾驶场景。",
+    "motivationZh": "固定不可靠tracks会把同一物体拆成多份canonical assets，连续pose fitting无法修复离散identity和缺失生命周期，重建还可能强化原错误。",
+    "methodZh": "用video IDs/语义/motion/geometry先构建persistent actor roots，联合Gaussian scene和actor trajectories；独立actor renders与观测通过可信OT匹配并更新身份记忆，只有重复多视角验证的缺帧状态才进入RGB reconstruction。最后将render pose与semantic-box pose分离优化。",
+    "methodFlow": [
+      "从已标定RGB/可选depth、3D tracklets和SAM3 persistent masks/IDs构造class-compatible、时间不重叠的候选连接。",
+      "以身份、运动、尺寸和几何一致性将tracklets合并为actor roots，在共享坐标系初始化一个canonical Gaussian asset。",
+      "重建时独立render每个actor，以silhouette/depth/置信度做带dustbin的optimal-transport匹配，只接受可信的一对一观测。",
+      "可信匹配监督temporally coupled translation/yaw残差；缺失状态须通过跨时间/相机identity/location/depth验证才激活visibility。",
+      "联合更新Gaussian重建和actor graph后，使用独立trajectory-guided分支修正导出的semantic boxes。"
+    ],
+    "experimentsZh": "TruckDrive与nuScenes驾驶数据，比较GT原始tracks、人工corrupted tracks和UniLiPs pseudo-tracks；统一使用相同corruption/views。指标含full/dynamic PSNR/SSIM、translation/yaw MAE、IDF1、fragments/GT和缺失状态precision/recall。 作者报告TruckDrive corrupted setting动态PSNR27.30，对OmniRe20.74；GT为29.35对25.08，pseudo为23.96对20.86。（Table 1, PDF p. 5）；作者报告TruckDrive translation/yaw MAE0.98m/8.39度，对HUGSim1.93m/25.71度；nuScenes为0.89m/7.16度。（Table 2, PDF p. 7）；作者报告association-only换为GRAE-3DMOT后IDF1从27.3到49.5，JODY到78.6；这项control仅固定boxes比较association，不是完整tracker leaderboard。（Association-Only Control, PDF pp. 6-7） 对照：比较4D-GS、OmniRe、HUGSim、BezierGS，另设相同repaired graph/observations/initialization的control及association-only control。未给出通用object-level assets、室内动态设计或生成任务结果。 消融：逐步移除persistent IDs、root map、mask-LiDAR initialization和lifecycle activation；另固定修复graph仍有动态PSNR收益，支持joint optimization不只是graph preprocessing。",
+    "insightZh": "区别于只平滑pose的HUGSim/BezierGS，核心是把离散actor identity/visibility结构也放进重建闭环；不是把更强tracker前处理接到渲染器。canonical actor roots让同一物体跨碎片共享观测，对保持可编辑3D对象身份有具体启发，但未验证新的场景/资产生成任务。",
+    "evidenceZh": "tracklet consolidation先于Gaussian初始化，让同一actor的fragment共享canonical asset与trajectory。（Sec. 3.1 and Fig. 2, PDF p. 3）；actor-only render在visibility应用前产生，即使当前隐藏actor也能被观测定位；可信OT配对监督trajectory和缺失状态。（Sec. 3.3, Eqs. 5-7, PDF p. 4）；作者报告TruckDrive pseudo-tracks动态PSNR23.96，OmniRe20.86；nuScenes对应25.74与21.81。（Table 1, PDF p. 5）；作者报告完整模块将fragment/GT从5.12降到1.69，missing-state precision/recall达0.892/0.426。（Table 3 and Ablation Experiments, PDF p. 7）",
+    "whyRelevantZh": "对3D生成/编辑中的动态canonical assets，stable actor roots与经render验证的identity/lifecycle修正可保留对象级结构；这是具体表示和反馈机制迁移，尚未在生成任务验证。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "论文没有单独limitations段；第7页为ablation/conclusion，因此未虚构作者明确承认的限制。；依赖camera calibration、初始tracklets、persistent segmentation与depth cues；低置信或身份错误仍可能阻止真实missing state恢复，当前gap recall仅0.426。；验证限于两个驾驶数据集，没有通用动态asset编辑、生成或物理一致性验证；缺少公开code和完整运行成本说明，复用工程成本不明。"
+  }
+}
