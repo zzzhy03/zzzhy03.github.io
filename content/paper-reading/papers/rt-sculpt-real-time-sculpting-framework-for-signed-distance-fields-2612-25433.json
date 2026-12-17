@@ -1,0 +1,63 @@
+{
+  "id": "arxiv:2612.25433",
+  "slug": "rt-sculpt-real-time-sculpting-framework-for-signed-distance-fields-2612-25433",
+  "collectedAt": "2026-12-18",
+  "title": "RT-Sculpt: Real-Time Sculpting Framework for Signed Distance Fields",
+  "authors": [
+    "Muhammad Anas",
+    "Brian Budge"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.GR"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "SDF sculpting",
+    "analytic residual",
+    "gradient scaling",
+    "sparse displacement cache"
+  ],
+  "abstract": "Interactive sculpting of neural implicit surfaces commonly incorporates edits by fine-tuning network parameters, making each edit dependent on an optimization process whose weights act globally over the represented field. We instead represent sculpting operations as explicit local residuals evaluated directly over an unchanged implicit representation. The residual magnitude is scaled using the local field gradient so that artist-specified brush depth corresponds approximately to geometric surface displacement even when the underlying field is not an exact signed distance function. This allows edits to remain spatially localized to the support of the stroke while avoiding per-stroke neural retraining. To bound evaluation cost as editing history grows, recent strokes remain analytic while older residuals are accumulated into a sparse sampled displacement cache. The same formulation operates on neural implicit fields and TSDF (Truncated Signed Distance Fields). Compared with the prior state of the art, our implementation achieving more than 1000x lower edit latency while preserving better intended surface displacements. Strokes remain individually editable after baking. When an earlier stroke is toggled, we reproject subsequent strokes in order and update the mesh and picking cache in the affected region.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.25433v1",
+  "identifiers": {
+    "arxiv": "2612.25433"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.25433v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.25433v1 的 4 页 PDF（含所附补充），视觉核验 PDF 页 1、2、3、4。数字为作者报告，未独立复现。全文未给本项目public code URL；不将引用中TurboSquid等资源当成代码。",
+    "ideaZh": "RT-Sculpt 把neural SDF笔刷编辑从反复fine-tuning改成固定base field上的局部解析残差，并按梯度模长把brush depth近似换成几何位移；旧笔触可bake到稀疏cache但仍可重放。作者报告field-ready延迟约0.19–0.37ms，对照约1s；该数值不包含完整remesh/picking，长历史端到端交互仍缺量化。",
+    "motivationZh": "neural implicit surface的笔触fine-tuning会改变全局共享weights，导致每次编辑昂贵且需preservation约束。",
+    "methodZh": "project stroke centerline onto当前surface，存normal与gradient magnitude；query时寻找最近线段，评价带法向/端点compact support的scalar residual。早期笔触prefix bake进稀疏displacement grid，新笔触解析计算，toggle早笔触则重放suffix并局部重建mesh/cache。",
+    "methodFlow": [
+      "保持可微base implicit field或TSDF不变",
+      "把stroke centerline投影到当前surface并存normal/gradient magnitude",
+      "局部frame中评价brush profile与compact-support falloff",
+      "以梯度模长缩放残差并从base field扣除",
+      "将旧笔触prefix bake到sparse lattice，保留少量live analytic entries",
+      "toggle后按时间重放受影响笔触并局部更新mesh/picking cache"
+    ],
+    "experimentsZh": "六shape sphere/bunny/bust/pumpkin/torus/frog，使用相同初始SIREN权重和stroke/brush参数。timing在sphere变sample count；accuracy每shape10paired edits，12centerline samples，radius0.08/intensity0.06，129³提mesh并采10万points。 作者报告field-ready analytic0.000187–0.000368s，对照INST-Sculpt0.939–1.035s；speedup2549–5179×。（Table1, p.4）；作者报告whole-surface CD×1000均值7.22 vs7.61，stroke-tube6.63 vs15.19。（Table2, p.4） 对照：量化仅比较INST-Sculpt，timing50epochs、accuracy100epochs。paper提到field-ready与picking-ready两终点，但表1实际只呈现field-ready列；不能把倍率描述成完整交互加速。 消融：仅centerline sample count变化，未提供gradient-scaling、baking resolution、长history或toggle成本消融。",
+    "insightZh": "在INST-Sculpt局部笔触参数化上，以直接gradient-scaled scalar residual替代network refit，并提供history baking/replay机制。公式简洁且有实用意义，但不是任意大变形的精确SDF更新或新的learned shape prior。",
+    "evidenceZh": "一阶Taylor近似说明几何位移应乘pre-edit gradient norm换到field单位；残差在support之外为零。（Sec.2.3, Eqs.10–14, p.3）；旧prefix bake为稀疏grid，live entries少于K；早笔触toggle重投影后续笔触并重算旧/新support覆盖bricks。（Sec.2.4–2.5, Eqs.15–17, pp.3–4）；作者报告field-ready speedup2549–5179×，比较的是固定sphere笔触、INST-Sculpt50epochs。（Sec.3.1, Table1, p.4）；作者报告六shape每个10paired edits，stroke-tube CD×1000平均6.63，对照15.19。（Sec.3.2, Table2, p.4）",
+    "whyRelevantZh": "直接改变implicit geometry的可编辑机制，可用于生成资产后的局部雕刻与可撤销历史表示。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "early",
+    "caveatZh": "gradient scaling仅是一阶几何位移近似，baking grid spacing控制离散插值误差。；早期history toggle可能重放很长suffix，并更新所有移动/重算笔触support区域。；4页preprint仅六shape和一个量化baseline；未量化长笔触历史的picking/remesh端到端延迟。；表1caption提last column含remeshing/cache但实际表无该列；应只引用可见field-ready数值。"
+  }
+}

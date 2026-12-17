@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.26059",
+  "slug": "aligndeformer-learning-aligned-deformation-spaces-for-3d-shapes-2612-26059",
+  "collectedAt": "2026-12-18",
+  "title": "AlignDeformer: Learning Aligned Deformation Spaces for 3D Shapes",
+  "authors": [
+    "Dale Decatur",
+    "Honglin Chen",
+    "Karran Pandey",
+    "Anna Frühstück",
+    "Rana Hanocka",
+    "Niloy Mitra",
+    "Paul Guerrero"
+  ],
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "relative deformation",
+    "shape-conditioned decoder",
+    "aligned latent space",
+    "motion transfer"
+  ],
+  "abstract": "Current 3D generators simplify the creation of high-quality assets, but deforming them remains difficult: a deformation found on one shape cannot be directly reused on another. We introduce AlignDeformer, a feed-forward model that learns aligned deformation spaces: per-shape spaces of plausible deformations whose coordinates are shared; one deformation code produces analogous deformations on new shapes both within and across categories. Our key insight is to encode the deformation, not the deformed shape: codes are relative to a base shape, and a decoder, conditioned on a target shape, maps them to target deformation fields. Semantic alignment emerges on its own, even though every training pair shows two poses of the same shape and we use no correspondences, rigs/skeletons, or semantic labels. The resultant spaces are dense, codes transfer between shapes, and can be scaled or composed near the origin, enabling fast motion transfer, variation exploration, text-driven sliders, and drag-based editing. AlignDeformer is the only evaluated representation that is aligned: its alignment within a category is preferred by humans and VLMs roughly two to three times as often as baselines and cross-category roughly 10 times as often. It also improves deformation space interpretability while maintaining reconstruction accuracy. Project page: https://threedle.github.io/aligndeformer/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.26059v1",
+  "identifiers": {
+    "arxiv": "2612.26059"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.26059v1"
+    },
+    {
+      "label": "Project",
+      "href": "https://threedle.github.io/aligndeformer/"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.26059v1 的 16 页 PDF（含所附补充），视觉核验 PDF 页 1、3、4、6、8、15。数字为作者报告，未独立复现。本PDF未印出本项目code URL；未将arXiv abstract的project链接等同已验证public implementation。",
+    "ideaZh": "AlignDeformer 用相对 deformation code 而非完整形状 latent，让同一方向能跨资产表达近似语义动作：identity统一归零，decoder再看目标shape。作者的人类transfer排名分数为0.810，NeuROK为0.120；值得读表示解耦，但测试经过对齐筛选，刚性部件后处理仍假设已有part segmentation。",
+    "motivationZh": "global shape latent中的offset容易改变identity或产生噪声，局部pose空间的坐标又常随shape变化。",
+    "methodZh": "以TripoSG全局tokens和MeshFM局部语义特征作为base shape representation，用conditional encoder减去identity encoding，得到64维相对deformation space；shape-conditioned decoder输出NJF或displacement field。仅同一对象两pose训练，可把source code应用到另一target shape。",
+    "methodFlow": [
+      "提取TripoSG tokens与PCA降维MeshFM局部特征",
+      "条件encoder处理同形状两pose，减去identity encoding",
+      "以reconstruction、sampling consistency和KL训练64维相对deformation code",
+      "目标shape条件decoder把code解为NJF或3D displacement field",
+      "将同一code迁移到新shape，或在原点附近组合/缩放",
+      "可由text编辑后的3D endpoint定义slider，或优化code满足drag约束"
+    ],
+    "experimentsZh": "ViPS3170/334和PartNetMobility3050/372训练/测试动画，独立Objaverse51 test动画；主要transfer test共60个同类tuple和20个cross tuple，VLM辅助筛选并人工移除残余artifact。训练organic与human-made两模型，跨organic/human-made用ViPS模型。 作者报告human overall transfer LSR0.810、plausibility0.715；cross transfer0.962。LSR是排序分数，不是直接成功率。（Table2, p.6）；作者报告60个deformation的平均L1 CD×100为3.44，对照ViPS3.71/NeuROK3.86；并非每类别最好。（Table4, p.8）；作者报告SMAL2100次transfer的CD×100平均1.19，NeuROK3.09。（Supp.Table7, PDF p.13） 对照：主对照TripoSG/ViPS/NeuROK；supp补ARAP、AnimateAnyMesh和SMAL几何GT。VLM筛选和部分评测共享模型，需结合人类study而非只看VLM。 消融：relative coordinates、shape conditioning、TripoSG和MeshFM均有消融；fixed base frame也更差。支持identity与target geometry分工，但不构成跨所有类别的普适对齐证明。",
+    "insightZh": "核心是identity归零的relative encoding加shape-conditioned decoding将shape identity与变形解耦，使跨类别语义对齐涌现；并非不使用预训练语义先验，也不提供无限幅度、任意姿态的线性组合保证。",
+    "evidenceZh": "relative code为两个conditional encodings之差，identity恒为原点，decoder利用目标shape局部特征。（Sec.3.2–3.3, Eqs.3–5, Fig.4, pp.3–4）；训练仅同对象pose pair并监督vertex displacement；TripoSG与MeshFM作为预训练shape特征，KL形成局部可探索空间。（Sec.3.1,3.4, pp.3–5）；作者报告human LSR transfer总分0.810，cross0.962；NeuROK为0.120/0.038。（Table2, pp.6–7）；part-wise rigid inference后处理假设给定input part segmentation；不是整个流程完全不需部件信息。（Supp.Sec.11, PDF pp.14–15）；测试tuple经VLM筛掉artifact和rest-shape严重错位；人类23位，另以同一VLM评测。（Sec.4, p.5; Sec.4.1, p.7; Supp.Sec.12, PDF p.15）",
+    "whyRelevantZh": "直接提供可组合、跨资产复用的3D deformation representation，是3D generation/editing中控制空间设计的有用模式。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "latent directions没有语义标签，需示例/text endpoint/探索寻找；变形场不显式保证part-wise rigidity。；人工物体推理时以给定part segmentation拟合刚体变换；无法直接声称全流程无需segmentation。；测试只保留base shapes合理对齐、artifact较少的80tuples，跨类别任意资产的稳健性仍待检验。；局部linear arithmetic近原点成立；幅度大时的拓扑/碰撞与rigid约束没有保证。"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.26339",
+  "slug": "panoworld-2-0-closing-the-loop-for-whole-house-reconstruction-and-generation-2612-26339",
+  "collectedAt": "2026-12-18",
+  "title": "PanoWorld 2.0: Closing the Loop for Whole-House Reconstruction and Generation",
+  "authors": [
+    "Jinrang Jia",
+    "Yifeng Shi",
+    "Zhenjia Li",
+    "Mingwei Xing",
+    "Xinliang Wang"
+  ],
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation",
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "whole-house assets",
+    "room-centric queries",
+    "3D Gaussian",
+    "white model",
+    "geometric drift"
+  ],
+  "abstract": "Generating diverse, renderable, and editable 3D assets from sparse observations of a single home remains challenging. Synthesized scenes often lack the explicit spatial structure needed for editing and reuse. We present PanoWorld 2.0, a framework that closes the loop between whole-house reconstruction and generation. At its core is PanoWorld-Inverse, a room-centric feed-forward network that jointly reconstructs a renderable 3D Gaussian scene and its explicit spatial structure from sparse posed panoramas. Sparse panoramas leave parts of the home unobserved, and occlusions across rooms can make feature associations ambiguous during multiview fusion. To address these challenges, we organize spatial reasoning around rooms, which link local objects to the overall architecture. Predicted Gaussian centers anchor reconstruction and semantic features in a multiscale voxel pyramid. Entity-specific queries retrieve evidence from this pyramid, and room-centric relation attention uses predicted geometry to guide information exchange between room queries and queries for building elements and scene contents. From the recovered structure, we assemble an untextured white model that can be edited with PanoWorld-Edit. Conditioned on the resulting geometry and style references, PanoWorld synthesizes multiple whole-house panorama sequences. PanoWorld-Inverse reconstructs each sequence into a distinct 3D asset that can guide further generation. We introduce a benchmark of 3,118 homes furnished by professional designers. On 500 held-out homes, our fine-tuned model achieves an input-view PSNR of 30.37 dB. At an IoU threshold of 0.50, F1 scores are 87.47%, 53.69%, and 23.56% for room regions, building elements, and scene contents, respectively. An eight-round study on ten homes reveals cumulative geometric drift, particularly for building elements and major furnishings.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.26339v1",
+  "identifiers": {
+    "arxiv": "2612.26339"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.26339v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.26339v1 的 12 页 PDF 及相关补充；视觉核验 PDF 页 1、4、7、10。数字为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "PanoWorld2.0 用同一个room-centric重建网络把“观测全景→Gaussian+显式room/box→white model→生成新全景→新资产”闭环，兼顾可渲染外观与可编辑结构。作者在500homes报告input-view PSNR30.37dB，但10homes八轮后major furniture F1从40.00%降至0.33%。值得精读结构作为再生成条件的接口；不能把视觉合理等同于长期几何稳定。",
+    "motivationZh": "从稀疏整屋全景生成多个可编辑3D资产时，仅有逼真渲染无法保留room boundaries、建筑结构和对象布局；跨room遮挡导致feature association混淆。",
+    "methodZh": "LRM与frozen DINOv3 features用预测Gaussian centers lift进0.1/0.4/1.6m voxel pyramid；room/content/building queries检索不同空间证据，后半decoder用room-box geometry bias做双向attention。输出Gaussian与多层结构后procedural assembly/retrieved object proxies构成white model，以L0–L3几何保留/编辑层级驱动已有PanoWorld generator并重建。",
+    "methodFlow": [
+      "输入稀疏posed ERP panoramas",
+      "Gaussian centers将LRM/DINOv3特征lift到multiscale voxels",
+      "entity-specific queries与room-centric relation attention联合预测Gaussian/room polygons/boxes",
+      "procedural geometry和retrieved object proxies构建white model",
+      "L0–L3选择保留/移除/编辑几何，配合style reference生成panorama sequence",
+      "同一PanoWorld-Inverse重建新asset，可继续下一轮"
+    ],
+    "experimentsZh": "3118个professional designer furnished homes，2618 SFT/500evaluation，108fine-grained classes/15categories；另外50万private simulated homes pretraining。0.65B网络；10home分层随机样本、固定camera和8style序列检查8round drift。 作者报告SFT后input-view PSNR30.37dB，room/building/content F1@.50为87.47/53.69/23.56%。（Table2, PDF p.7）；作者报告10homes round0→8的room F1为93.69→41.30%、building58.09→3.63%、major furniture40.00→0.33%。（Table3, PDF p.8; Sec.6.3, pp.9–10） 对照：比较DA3、Splatter360、MVP、AdaptSplat、PanoWorld-LRM的input-view rendering和DA3+RoomFormer/PolyRoom/VDETR/SpatialLM等可支持的结构任务；不同模型支持输出不同。未量化完整novel-view/物理或仿真资产有效性。 消融：在相同5万private pretraining subset上独立训练ablation：fixed local anchors、no relation attention、no geometry bias、detached LRM outputs。geometry bias主要益于room/building，content几乎不变；跨模块误差累积未被孤立归因。",
+    "insightZh": "新意在reconstruction–generation asset loop与room-centric结构decoder，不是首个场景重建或全景生成器；generator沿用PanoWorld，明确结构是接口而非保证。",
+    "evidenceZh": "房间多边形、building/content boxes与Gaussian共享metric coordinate frame，可组装white model作为生成控制。（Sec.3.1–3.2, PDF p.3）；Gaussian-guided feature lifting、entity-specific query sampling与几何bias relation attention构成新decoder。（Sec.4, Fig.2, PDF pp.3–5）；作者报告500homes输入视图与结构成绩，同时八轮闭环几何大幅漂移。（Tables2–3, PDF pp.7–8; Sec.6.3, pp.9–10）",
+    "whyRelevantZh": "直接推进可编辑whole-house资产生成；显式room/box与renderable Gaussian分工可借鉴，但无需将其当工程可用的长期world model。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "小物件像素少且遮挡，content F1较低；共享正交frame不适合non-Manhattan layout。；white model用retrieved proxies近似物体形状；generation与reconstruction误差可跨轮累积。；30.37dB是input-view fidelity，不能表述为novel-view rendering质量。；private50万pretraining数据与仅10home循环实验限制可重现与泛化判断；不能因宣称public benchmark便写代码已开源。；多资产生成与编辑展示主要定性，结构drift是整链条指标，不定位单一模块因果。"
+  }
+}

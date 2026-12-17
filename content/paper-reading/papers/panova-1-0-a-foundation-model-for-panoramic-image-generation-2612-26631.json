@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.26631",
+  "slug": "panova-1-0-a-foundation-model-for-panoramic-image-generation-2612-26631",
+  "collectedAt": "2026-12-18",
+  "title": "Panova 1.0: A Foundation Model for Panoramic Image Generation",
+  "authors": [
+    "Xinliang Wang",
+    "Yifeng Shi",
+    "Mingwei Xing",
+    "Weiwei Tan",
+    "Zhenjia Li",
+    "Jinrang Jia"
+  ],
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "image-generation",
+  "topicIds": [
+    "image-generation"
+  ],
+  "keywords": [
+    "panoramic generation",
+    "ERP",
+    "sphere-aware LoRA",
+    "on-policy distillation",
+    "seam protection"
+  ],
+  "abstract": "A full-sphere panorama captures the complete 360° horizontal and 180° vertical field of view from a single viewpoint and is typically stored as an equirectangular projection (ERP). ERP images must keep the left and right boundaries periodic, absorb latitude-dependent scale distortion, and stay coherent across viewing directions. We present Panova 1.0, a foundation model for panoramic image generation, together with a framework for scalable data curation, ERP-aware post-training, and multidimensional evaluation. From 12,201,444 multi-source candidates, an ERP-aware pipeline selects approximately one million captioned training panoramas. Building on FLUX.2-klein-base-9B, we combine circular positional encoding, circular latent encoding and decoding, and projection-aware flow matching into a strong baseline, then add Sphere-aware Detail LoRA and Step- and Region-aware On-Policy Distillation (SR-OPD) so that pretrained visual detail can be transferred while better preserving spherical consistency. Panobench scores eight objectives: global image-text alignment, fine-grained question answering, target-style adherence, visual quality, aesthetics, seam continuity, cross-seed diversity, and agreement with a real-world panorama distribution, and it checks those metrics with controlled diagnostics. On this benchmark Panova 1.0 leads the compared panoramic generators in text alignment, fine-grained instruction following, visual quality, aesthetic performance, and style control, while remaining competitive in seam continuity. The Panova framework further supports 8-step sampling for faster generation, panorama inpainting and outpainting, and high-resolution detail enhancement. The project page is available at https://fyting.github.io/Panova-1.0.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.26631v1",
+  "identifiers": {
+    "arxiv": "2612.26631"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.26631v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://fyting.github.io/Panova-1.0"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.26631v1 的 50 页 PDF及相关补充；视觉核验PDF页 1、10、15、35、42、46。数字为作者报告，未独立复现。代码状态：available。 PDF p.1所印project页链接公开fyting/Panova。已核查infer/panova/panobench实质代码和README：现公开inference与prompt sets，training code、完整evaluation pipeline和native8K weights尚未包含。",
+    "ideaZh": "Panova在FLUX.2上组合ERP adaptation、Sphere-aware Detail LoRA和保护seam/poles的step-region OPD，从12.2M来源筛选1M全景训练。作者在Panobench报告VQA92.63%、style85.40；但seam仅第三/第四、cross-seed diversity偏低且Matterport FID落后四个对照。适合skim球面prior迁移，不能等同显式3D scene consistency。",
+    "motivationZh": "常规image generator不处理ERP的经度周期、极区畸变；直接移植原模型细节prior可能破坏球面接缝。",
+    "methodZh": "circular RoPE/VAE与yaw/cube residual losses构成baseline；low-rank depthwise conv用球面padding建模local detail，随noise降低增强。OPD在student自身trajectory按step及离seam/pole距离加权teacher velocity监督，联合real-data flow matching。",
+    "methodFlow": [
+      "多来源ERP质量/语义筛选与caption生成，构建约1Mpanoramas",
+      "冻结FLUX.2 backbone，以circular RoPE/VAE和projection losses适配ERP",
+      "Sphere-aware Detail LoRA通过低秩local convolution及noise gate补充细节",
+      "沿student trajectory计算原FLUXteacher velocity，按step/region保护球面边界",
+      "混合post-training并渐进1K–8K训练；另训8step distillation branch",
+      "生成/编辑全景或增强细节，分别评价seam、alignment、diversity与distribution"
+    ],
+    "experimentsZh": "12,201,444候选筛选约1Mpanoramas，训练集约79.62%indoor；FLUX.2-klein-base-9B冻结，LoRA r64、detail r16，32H200、一epoch。Panobench含6promptsets/8评价目标，native4K主评测，各baseline采用默认resolution后统一metric输入。 作者报告Panobench VQA92.63%、style85.40，G1/G2接缝排名第三/第四，FID24.21高于DiT360的17.37。（Table 11, p. 35）；作者报告singleH200 native4K Student8step37.9s，Teacher50step409.9s，Q-ReAlign0.8992对0.9033。（Table 13, p. 43） 对照：HunyuanWorld、DiT360、PAR、SMGD、Matrix3D的公开模型默认配置；训练分布与native resolutions不同。VLM/proxy metrics经作者controlled diagnostics，仍不能替代几何或沉浸式userstudy。 消融：Table12比较detail w/wo conv、SR-OPD、standard OPD及联合；联合提高visual/aesthetic，但cross-seed diversity下降，SR-OPD alone接缝指标甚至优于联合。",
+    "insightZh": "主要创新为noise-aware spherical local detail adaptation和step-region selective on-policy transfer，避免直接搬用非ERP prior；baseline大量借用已有circular/yaw/cube设计，不能泛称首个全景模型。",
+    "evidenceZh": "circular RoPE和VAE接缝上下文、yaw/cube residual loss适配球面ERP。（Sec. 4.1, Fig. 4, pp. 9–11）；Detail LoRA在低秩空间DWConv加球面padding；OPD对step及seam/pole邻域减权。（Secs. 4.3–4.4, Eqs. 8–17, pp. 14–17）；作者报告VQA92.63%、style85.40、G1 0.8337、Horizon8-FID24.21，diversity DINO0.1425。（Table 11, p. 35）；8step Student在单H200生成4K为37.9s，50step为409.9s；二者CFG也不同。（Table 13, p. 43）",
+    "whyRelevantZh": "球面周期、极区保护和detail transfer可用于3D scene/environment generation的全景先验；必须与显式3D一致性区分。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "cross-seed diversity和特定real-world distribution匹配仍有改进空间，seam并非最佳（pp.35–36）。；Student8step与Teacher8step的CFG不同，效果反映整个inference configuration（p.43）。；模型只输出single-view full-sphere image，不证明跨位置3D scene geometry或物理正确性。；训练数据强indoor偏置；公开repo目前缺训练与完整evaluation pipeline，native8K权重尚待发布。"
+  }
+}

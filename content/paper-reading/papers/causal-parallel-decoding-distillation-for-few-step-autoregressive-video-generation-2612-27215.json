@@ -1,0 +1,75 @@
+{
+  "id": "arxiv:2612.27215",
+  "slug": "causal-parallel-decoding-distillation-for-few-step-autoregressive-video-generation-2612-27215",
+  "collectedAt": "2026-12-18",
+  "title": "Causal Parallel Decoding Distillation for Few-Step Autoregressive Video Generation",
+  "authors": [
+    "Chao Liu",
+    "Ying Shen",
+    "Shaowei Liu",
+    "Julius Berner",
+    "Amirmojtaba Sabour",
+    "Liyuan Zhu",
+    "Alex Trevithick",
+    "Rafał Karp",
+    "Enting Liu",
+    "Shalini De Mello",
+    "Ismini Lourentzou",
+    "Arash Vahdat"
+  ],
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.LG"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "causal distillation",
+    "parallel decoding",
+    "marginal distribution matching",
+    "KV compression",
+    "viewpoint revisit"
+  ],
+  "abstract": "Autoregressive, few-step video diffusion models enable low-latency streaming by generating frames chunk by chunk, conditioned on a key-value (KV) cache of previous frames. Such causal generation, however, can suffer from visual drift and large context requirements over long time horizons. While existing methods try to mitigate error accumulation by matching the distribution of a pretrained teacher on self-rollouts, they rely on additional distillation stages and trade sample diversity for quality. To tackle these, we introduce Causal Parallel Decoding Distillation (Causal PDD), a single-stage distillation framework that achieves superior quality and diversity by matching the chunk-wise trajectory of a causal teacher and the window-wise distribution of a bidirectional teacher. To bound the attention cost over long horizons while preserving distant details, we introduce a learnable KV compressor and selector that compress older frames and retrieve relevant history. Across text-to-video, camera-controlled image-to-video with viewpoint revisits, and depth-conditioned video-to-video generation, our method achieves state-of-the-art performance and long-horizon consistency in real time. Project Page: https://research.nvidia.com/labs/genair/causal-pdd",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.27215v1",
+  "identifiers": {
+    "arxiv": "2612.27215"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.27215v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.27215v1 的38页PDF及相关补充；视觉核验PDF页1、3、5、7、9、31。数字为作者报告，未独立复现。代码状态：not-found。PDF p.1所印project页的Code指向NVlabs/FastGen；已查公开完整tree，存在通用PDD/self-forcing框架，但未确认本论文联合Causal PDD及learned KV compressor/selector实现，故不发布Code链接。",
+    "ideaZh": "把同一student rollout的chunk-wise轨迹与whole-window分布分别交给causal/bidirectional teacher，并用两级KV压缩与learned top-k retrieval找回远期场景。作者在319个VACE-Bench-XL clips上报告judge 2.87、depth error 0.71。最值得读的是监督分工与回访记忆；“固定成本”仅指每chunk attention，压缩cache本身仍增长。",
+    "motivationZh": "Few-step causal video的self-rollout会漂移，单纯distribution matching又可能牺牲跨seed多样性；full-history KV使长期相机回访昂贵。",
+    "methodZh": "Causal PDD在一个distillation阶段联合PD、marginal VSD和GAN：每chunk仅四次网络evaluation，student在自己的历史上训练。额外memory SFT学习fine/coarse compressor与chunk selector，之后蒸馏冻结memory模块；camera模型可加frustum overlap作为selector监督。",
+    "methodFlow": [
+      "初始化causal teacher/student及bidirectional teacher",
+      "student在自身生成历史上rollout窗口，随机选择共同block",
+      "causal teacher监督chunk轨迹；bidirectional teacher监督window marginal distribution",
+      "memory SFT以dense attention及camera overlap训练两级KV压缩和top-k selector",
+      "冻结memory模块蒸馏四步student，保留sink/recent tokens并检索远期chunks",
+      "按chunk解码视频；区分attention成本和持续增长的压缩cache"
+    ],
+    "experimentsZh": "Wan2.1 1.3B/14B T2V、MiniMax-H3 T2VA、Wan2.1-I2V-14B camera control、VACE-14B depth-conditioned V2V；VBench、60s VBench-Long、WBench、WorldMemBench、held-out Isekai3D-Real revisits及319 clips的VACE-Bench-XL。 作者报告VACE-Bench-XL judge 2.87、depth SI-RMSE 0.71；15s Isekai3D-Real revisit average 0.837。（Table 4, p. 8）；作者报告单GB300、Wan decoder、60s camera-controlled rollout为16.24 fps；压缩memory在15/30s相对full KV下降约58%/72%。（Table 13, p. 32; Sec. F.6, p. 31） 对照：Self Forcing、CausVid、Causal Forcing、AnyFlow等T2V对照；14个camera/action world models；VACE等官方checkpoint。动作到camera路径转换、分辨率、训练数据和教师不同仍影响横比。 消融：Table 5逐项去除PD/VSD/GAN、更换DM teacher和history；无PD使dynamics/diversity大降。Table 10区分冻结/训练memory与SGF replay；Table 11比较相近token budget的memory机制。",
+    "insightZh": "推进在同一block heads上同时匹配causal teacher轨迹和bidirectional teacher的中间边缘分布，并把learned compression/selection用于视频回访；不是首个PDD、self-forcing或memory retrieval。",
+    "evidenceZh": "PD回归各chunk teacher velocity，VSD/GAN作用于整window block endpoint，使用同一student rollout。（Sec. 4.1, Fig. 2, pp. 3–5）；fine tokens用于实际attention、每chunk一个coarse token用于top-k检索，selector与dense attention对齐。（Sec. 4.2, Fig. 3, pp. 5–6）；作者报告VACE-Bench-XL judge 2.87、motion error 0.73、depth SI-RMSE 0.71，优于表内四步基线。（Table 4, p. 8; Table 12, p. 31）；压缩KV cache仍会随更长horizon增长，60秒real-time用GB300及优化engine。（Sec. 6, p. 9; Sec. F.6, pp. 31–32）",
+    "whyRelevantZh": "camera-conditioned回访和depth-conditioned视频可迁移为3D场景生成的跨视角一致性先验；目前证据仍是视频与几何proxy，未输出或评测可制造3D资产。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "更长horizon仍需cache eviction或进一步压缩；强causal teacher缺乏使初始化/causal SFT仍必要（p.9）。；Isekai3D authored revisits对部分baseline可能少见；VACE-Bench只有20clips且分数噪声高（pp.6,30）。；不把VLM judge、特征距离或pose proxy等同真实3D几何正确性。；GB300优化engine的real-time结论不能外推到普通消费卡；compressed cache不是严格常量空间。"
+  }
+}

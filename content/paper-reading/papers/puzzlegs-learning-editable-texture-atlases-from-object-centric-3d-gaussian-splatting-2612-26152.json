@@ -1,0 +1,76 @@
+{
+  "id": "arxiv:2612.26152",
+  "slug": "puzzlegs-learning-editable-texture-atlases-from-object-centric-3d-gaussian-splatting-2612-26152",
+  "collectedAt": "2026-12-18",
+  "title": "PuzzleGS: Learning Editable Texture Atlases from Object-Centric 3D Gaussian Splatting",
+  "authors": [
+    "Chengkun Li",
+    "Kai Chen",
+    "Shi Qiu",
+    "Jason Ying-Kuen Chan",
+    "Qi Dou"
+  ],
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "venue": "arXiv v1 · AAAI 2027 accepted",
+  "venueIds": [
+    "aaai"
+  ],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "editable atlas",
+    "Gaussian surfels",
+    "UV parameterization",
+    "appearance factorization"
+  ],
+  "abstract": "3D Gaussian Splatting (3DGS) supports high-quality reconstruction and real-time rendering, but its appearance is stored in unstructured per-primitive attributes rather than a coherent texture map, making object-level texture editing difficult. We present PuzzleGS, an editable representation that organizes surface-aligned Gaussians as adaptive puzzle pieces in a shared canonical texture atlas. Starting from a pretrained 3DGS, we learn a distortion-aware bidirectional mapping between its frozen reconstructed geometry and the atlas domain. A customized rasterizer performs per-pixel atlas queries within each surfel footprint using a Jacobian-based texture-coordinate approximation. PuzzleGS factorizes appearance into shared albedo, per-surfel shading, and view-dependent spherical-harmonics residuals, while local alpha textures control surfel support. A residual surfel layer recovers localized details that are poorly represented by a single atlas. Texture replacement and painting therefore modify only the global atlas, preserving geometry and the remaining appearance factors without retraining. Experiments demonstrate more coherent multi-view editing and visibly lower texture distortion than Texture-GS, while retaining rendering fidelity close to reconstruction-oriented Gaussian baselines.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.26152v1",
+  "identifiers": {
+    "arxiv": "2612.26152"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.26152v1"
+    },
+    {
+      "label": "Project",
+      "href": "https://chengkunli96.github.io/PuzzleGS/"
+    },
+    {
+      "label": "Code",
+      "href": "https://chengkunli96.github.io/PuzzleGS/"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.26152v1 的 9 页 PDF（含所附补充），视觉核验 PDF 页 1、3、4、7。数字为作者报告，未独立复现。PDF p.1印project URL；官网指向公开GitHub chengkunli96/PuzzleGS，已核查含train_pipeline.py、edit_texture.py、src及extensions实质代码。",
+    "ideaZh": "PuzzleGS 把 Gaussian appearance 改造成共享 editable atlas：先固定重建几何学习低畸变双向 UV，再用局部 alpha/shading 与 SH residual 保持细节和阴影。作者报告 DTU PSNR 30.08 dB，接近 3DGS 的30.30；真正价值是一次编辑跨视角复用，但复杂拓扑会留下未被 atlas 控制的残余原纹理。",
+    "motivationZh": "per-primitive颜色/SH难以做一致的对象纹理编辑，且Texture-GS球面映射会产生畸变。",
+    "methodZh": "对象中心 calibrated views先得到冻结3DGS surface，再学习3D↔UV映射；texture surfels按每像素交点采样共享albedo，分开局部shading与view residual，最后残差surfel补重建。texture swap/painting不重训，仅改变global atlas。",
+    "methodFlow": [
+      "多视图RGB预训练3DGS并冻结几何",
+      "从depth/normal采样表面，学习带cycle/coverage/distortion正则的双向UV",
+      "用inverse UV初始化surface-aligned texture surfels",
+      "Jacobian近似每像素atlas query，分离共享albedo、局部alpha/shading、SH residual",
+      "冻结texture layer后加入residual surfels补局部误差",
+      "只改global atlas完成跨视角纹理替换或绘制"
+    ],
+    "experimentsZh": "20个object-centric场景：DTU10、BlendedMVS5、NeRF Synthetic5，均先foreground mask隔离。DTU用single chart，另两组four charts；held-out view NVS和DTU共享参考mesh的UV指标。 作者报告DTU PSNR30.08/SSIM0.9099/LPIPS0.1196；Texture-GS为29.51/0.8992/0.1443。（Table1, p.4）；作者报告DTU平均训练88.18分钟，对照54.00分钟；UV优化69.75分钟是主要开销。（Table4, p.7） 对照：NVS对照3DGS/2DGS/Texture-GS；UV metrics另比较UVGS的continuous spherical projection。编辑对照仅Texture-GS，因其他per-primitive texture方法无单一replaceable atlas。 消融：DTU去shading导致PSNR降1.35dB，去alpha降0.76dB；residual/SH消融量化重建贡献。shading regularizer的LPIPS并非最好，不证明物理可辨识的intrinsic decomposition。",
+    "insightZh": "在已有neural UV/Texture-GS基础上，把低畸变双向parameterization与共享albedo、局部alpha/shading及双层surfel组合为可编辑表示；不是新的物理材质分解或任意拓扑无缝展开。",
+    "evidenceZh": "固定3DGS几何，cycle consistency与conformal/stretch等loss学习双向UV；seam点只从局部distortion loss排除。（Sec.3.1, Eqs.1–5, Fig.2, pp.3–4）；atlas在ray-surfel交点按局部Jacobian查询；retexture保持shading/SH不变，第二层残余surfel不受共享atlas完整控制。（Sec.3.2–3.3, Eqs.7–13, p.5）；作者报告DTU渲染PSNR30.08，Texture-GS29.51、3DGS30.30；四chart实验并非在所有数据集都接近3DGS。（Table1, p.4）；单chart非零genus会产生seam/overlap/distortion；残差层可保留原纹理。（Sec.4.4, Fig.8, p.7）",
+    "whyRelevantZh": "直接支持可编辑3D appearance资产，把rendering representation变成可操作的2D纹理接口；适合研究2D/3D编辑表示分工。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "复杂拓扑single chart可畸变或断裂，残差surfel保留未替换原纹理；four chart仅量化渲染质量，跨chart编辑连续性仍未解决。；UV优化使训练慢于Texture-GS；每像素atlas sampling和local textures增加计算/存储。；仅20个foreground-isolated对象且编辑一致性主要为定性；不应外推复杂全场景或透明材质。；albedo/shading分离是photometric约束加regularization，不是物理唯一分解。"
+  }
+}

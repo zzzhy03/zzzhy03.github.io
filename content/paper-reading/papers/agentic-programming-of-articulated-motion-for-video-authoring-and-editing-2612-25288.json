@@ -1,0 +1,76 @@
+{
+  "id": "arxiv:2612.25288",
+  "slug": "agentic-programming-of-articulated-motion-for-video-authoring-and-editing-2612-25288",
+  "collectedAt": "2026-12-18",
+  "title": "Agentic Programming of Articulated Motion for Video Authoring and Editing",
+  "authors": [
+    "Maxwell Jones",
+    "Ashley Hu",
+    "Ruslan Salakhutdinov",
+    "Jun-Yan Zhu",
+    "Fabian Caba Heilbron",
+    "Josef Sivic",
+    "Cusuh Ham",
+    "Bryan Russell"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation",
+    "video-generation"
+  ],
+  "keywords": [
+    "persistent motion program",
+    "Blender agent",
+    "render feedback",
+    "procedural motion retrieval",
+    "articulated video editing"
+  ],
+  "abstract": "Recent video generation models can produce compelling motion from images and language, yet following precise sequences of articulated actions within a scene remains challenging. Existing motion controls such as 3D bounding boxes do not specify the relative motion of articulated parts, while direct video editing can alter motion and scene content that should remain unchanged or simply fail to perform the edit. We present a method that represents the scene and motion as an executable 3D program and retains it across edits. Given a scene photograph, an actor image, and a motion description, a vision tool-aided LLM agent constructs the scene and authors the actor's articulated motion. A video model synthesizes the final video from a render of the program and a scene reference. Subsequent instructions revise the same program before rendering the video again, enabling localized changes to the underlying motion. To help the agent write motions with appropriate contact and timing, we retrieve procedural motion code as in-context examples, which the agent adapts to the actor and scene. To evaluate our method, we present ComplexMotionIndoors, a new benchmark for scene-based motion generation and successive editing with diverse articulated subjects. In a user study, our method improves generation prompt following from 81.9% to 91.5% and edit success from 21.0% to 78.1% over direct video generation and editing, while better preserving unaffected video content. Compared with bounding-box control and neural motion authoring, our method achieves substantially higher geometric control adherence and motion naturalness, respectively.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.25288v1",
+  "identifiers": {
+    "arxiv": "2612.25288"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.25288v1"
+    },
+    {
+      "label": "Project",
+      "href": "https://maxwelljon.es/agentic-motion/"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.25288v1 的 43 页 PDF（含所附补充），视觉核验 PDF 页 1、4、6、7、8。数字为作者报告，未独立复现。PDF p.1列project；已抓取官网，Code按钮href=#且title=Coming soon，故仅promised不发布Code link。",
+    "ideaZh": "这篇把video编辑的state放在可执行3D motion program：agent量测单图场景、搭articulated actor、检索procedural motion code并看render改程序，再让video model负责外观。作者报告同first-frame条件下edit成功77.7%对17.3%；但人/动物动作自然度明显输直接video model，程序可执行不等于物理有效。",
+    "motivationZh": "单次video生成难精确遵循articulated多步motion，pixel edit会破坏未目标的动作与scene；box controls又无法表达部件相对运动。",
+    "methodZh": "scene/actor照片及motion prompt经vision-tool aided coding agent生成Blender场景与运动程序，渲染gray motion reference后与固定composite first frame条件驱动Seedance。新instruction修订持久program，不把上一RGB视频当唯一state；114个procedural motion entries提供contact/timing结构。",
+    "methodFlow": [
+      "scene/actor图生成composite first frame并获取depth/intrinsics",
+      "agent用detection/segmentation/backprojection测量scene与支撑/遮挡几何",
+      "构建articulated meshes/pivots并检索适配procedural motion code",
+      "增量执行program，数值检查及render overlay/contact sheet反馈修订",
+      "gray motion render +共享first frame驱动video model生成外观",
+      "后续编辑保留program，仅修改目标motion，再render/生成"
+    ],
+    "experimentsZh": "ComplexMotionIndoors42generation tasks，主文称126planned edits，但supp说明一task API flagged、41chains×3=123planned edit steps，119completed sessions；235generation subparts来自41tasks。GPT-6-Astra agent+Seedance，over100participants/>5000responses；另47task retrieval study及30GT scene views。 作者报告同composite first frame下generation prompt-part Yes91.5% vs86.1%，edit application77.7% vs17.3%。（Table2, p.6）；作者报告articulated geometry相对tight boxes，Seedance visible-mask IoU0.543 vs0.337，H3为0.472 vs0.329。（Table6, p.7）；作者报告human/animal motion naturalness对E2E-SD只获12.5%偏好，对Neural-Mot78.9%；retrieval相对无retrieval获59.9%。（Table5, p.7）；作者报告shared23chains的root PSNR28.719 vs E2E23.518，但parent LPIPS0.0979略差于E2E0.0950。（Supp.Table17, PDF p.29） 对照：比较direct Seedance、自动化LCV boxes、TRELLIS+UniRig+UniMate neural motion；对照保持same first frame、same-plan tight-box/H3并提供shared subset。Neural-Mot仅35/42成功且15场景沿用早pipeline，不能忽略coverage差异。 消融：edit vs reauthor支持持久program（motion IoU0.845 vs0.339、较少turn/cost）；same-frame与geometry ablation隔离部分控制收益；47task retrieval改善自然度，但17个baseline沿用早期无retrieval runs，非所有组件统一从零配对。",
+    "insightZh": "重点是scene-and-articulation program作为跨编辑持久state，加vision测量、render feedback与可改写motion-code retrieval；不是新video backbone，也不是仅让LLM一次输出Blender脚本。",
+    "evidenceZh": "program保留camera、scene、actor与motion，edit只修相关code；appearance reference跨代共享。（Sec.3.1–3.3, Eqs.1–3, Fig.2, pp.3–4）；vision tools用于测量，worker仅接受执行成功block，agent可检查render/overlay/contact sheets；检索114entries/14bodyplans的procedural code。（Sec.3.3–3.4, p.4; Supp.A.2–A.5, PDF pp.16–18）；作者报告matched first-frame generation91.5% vs86.1%，editing77.7% vs17.3%。（Table2, p.6; Supp.J.1, PDF p.27）；自然度比较中作者方法对E2E-SD在人/动物仅12.5%获偏好；control adherence与neural motion在shared tasks不显著不同。（Table5, p.7; Supp.M.1, PDF p.29）；kinematic program执行成功并不保证contact/physics/no interpenetration；video生成可改变程序未改区域外观。（Sec.5, pp.8–9; Supp.L, PDF p.28）",
+    "whyRelevantZh": "直接命中能操作视觉artifact、执行工具并读取render反馈的Visual Design Agents；持久program将可验证几何状态与video外观分开，适用于结构化3D/视频创作。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "depth、segmentation、geometric reasoning误差会导致placement/scene尺寸错误，kinematic执行不保证physics/contact/no penetration。；直接video generation对人/动物自然度更好，video model可改变非编辑区域；agent与render增加成本。；42个curated indoor tasks、短5–14秒编辑范围不等于任意长视频；benchmark有API过滤与不完整baseline/edit coverage。；preservation masks来自本方法motion envelope，其他方法actor落在mask外会被计误差；shared subset parent LPIPS并非全胜。；generation median21.8min、editing12.9min及API成本不含video call；不能称实时自动video authoring。"
+  }
+}

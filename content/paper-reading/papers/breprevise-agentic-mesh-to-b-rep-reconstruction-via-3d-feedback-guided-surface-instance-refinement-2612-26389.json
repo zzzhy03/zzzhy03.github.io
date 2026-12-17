@@ -1,0 +1,74 @@
+{
+  "id": "arxiv:2612.26389",
+  "slug": "breprevise-agentic-mesh-to-b-rep-reconstruction-via-3d-feedback-guided-surface-instance-refinement-2612-26389",
+  "collectedAt": "2026-12-18",
+  "title": "BrepRevise: Agentic Mesh-to-B-rep Reconstruction via 3D Feedback-Guided Surface Instance Refinement",
+  "authors": [
+    "Zhiwei Dong",
+    "Hengji Li",
+    "Liangyu Chen",
+    "Qirui Wang",
+    "Yuanqi Li",
+    "Xiang Li",
+    "Jie Guo",
+    "Wenping Wang",
+    "Yanwen Guo"
+  ],
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents",
+    "3d-segmentation",
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "B-rep",
+    "3D execution feedback",
+    "surface partition",
+    "point prompting",
+    "GRPO"
+  ],
+  "abstract": "Reconstructing geometrically accurate and topologically consistent boundary representations (B-reps) from meshes remains a key challenge in CAD reverse engineering. Local geometric cues alone are often insufficient to reliably distinguish smoothly connected surface instances, leading to erroneous merging or over-segmentation. Moreover, prior segment-and-fit pipelines lack a feedback-based error correction mechanism, allowing early partitioning errors to propagate through the reconstruction pipeline and compromise reconstruction quality. To address these challenges, we propose BrepRevise, an agentic mesh-to-B-rep reconstruction framework that directly refines surface instance assignments on native meshes. A multimodal agent integrates geometric information with multiview visual observations to autonomously generate point prompts and invoke a segmentation tool for iterative refinement. To assess the global impact of local refinements, we introduce a novel 3D execution feedback mechanism that compares the complete current and candidate 3D partitions, guiding the agent's partition update and termination decisions. Furthermore, we construct a dataset of multi-round tool-interaction trajectories for supervised fine-tuning (SFT) and subsequently optimize the agent's point-prompting policy via group relative policy optimization (GRPO) with 3D execution rewards. Extensive experiments demonstrate that BrepRevise outperforms state-of-the-art methods in both surface instance segmentation accuracy and B-rep reconstruction quality.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.26389v1",
+  "identifiers": {
+    "arxiv": "2612.26389"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.26389v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.26389v1 的 20 页 PDF 及相关补充；视觉核验 PDF 页 1、3、6、8。数字为作者报告，未独立复现。代码状态：not-found。",
+    "ideaZh": "BrepRevise 把mesh surface partition当作agent状态：点提示调用SAM3后，先形成完整3D候选partition，再决定ACCEPT/KEEP与STOP，避免局部mask变好却破坏其他surface。作者报告mIoU81.57、instance F1 78.49；相同reconstruction backend下拓扑F1较NVDNet高6.22 pp。关键是离散分区可回退的执行反馈，而非让VLM一次写CAD代码。",
+    "motivationZh": "早期surface实例误并/碎裂会传入连续拟合与拓扑恢复，后续调surface参数无法纠正固定的离散标签。",
+    "methodZh": "face adjacency GNN初始化native mesh partition；Qwen3-VL-8B在12固定view的partition/normal maps与3D文本描述上生成正点提示。SAM3 masks反投影、跨视图匹配/投票后，仅在被提示触及的当前instance区域更新；SFT selector比较完整候选与现态。GRPO仅训练point-prompting LoRA，保留selector/termination SFT权重。",
+    "methodFlow": [
+      "native triangle mesh由topology-aware GNN得到coarse surface partition",
+      "多视图partition/normal maps与3D描述进入agent状态",
+      "agent生成correction anchors并调用冻结SAM3",
+      "mask反投影与跨视图融合，构造region-constrained完整候选partition",
+      "SFT selector选择ACCEPT/KEEP与CONTINUE/STOP，最多3轮",
+      "将最终surface support交给analytic/freeform fitting与trimming/topology assembly"
+    ],
+    "experimentsZh": "ABC中10–100 faces单体CAD去重22130件，另654 ModelNet10；17966/2409/2409训练/验证/测试。8652轨迹、23793QA；8×A100训练。另1500生成mesh仅定性，不参与训练/量化。 作者报告mIoU81.57%、F1 78.49%，DualBrep为76.86/72.10；Topology-F1FE77.43，NVDNet共享backend为71.21。（Table1, PDF p.6）；作者报告非agent coarse+SAM3 mIoU63.47，低于coarse65.86；base agent68.12，SFT79.43，GRPO81.57。（Table2, p.7; Supp.TableF1, p.16）；作者报告B-rep有效率78.12%，DualBrep72.52%，NVDNet61.73%。（Supp.TableE2, PDF p.15） 对照：SED-Net+Point2CAD、NVDNet、DualBrep；NVDNet用相同reconstruction backend。主表SED原point-domain，Supp.TableE1才统一native triangles。CAD reference仅评估用，不向推理agent提供。 消融：同point policy/tool/budget更换feedback选择机制时，3D较2D最终mIoU+2.34 pp；各自选态与停止轨迹不同且呈现信息不同，不能归因于单一几何数值。非agent SAM3退化支持候选筛选必要性。",
+    "insightZh": "把agent的动作空间落在既有mesh离散surface assignments，而非建模程序；可拒绝候选并以3D完整状态反馈。trajectory SFT与execution-reward GRPO分工明确，局部提示得分发生在selector之前。",
+    "evidenceZh": "region-constrained updates保持未触及实例标签，可在受影响区域拆并；selector可KEEP后继续或接受后STOP。（Sec.3.2, Eqs.2–3, PDF pp.4–5）；GRPO reward评估候选partition质量增益、已有实例退化及query成本，只优化point-prompting adapter。（Sec.3.3, Eq.4, pp.5–6; Supp.D, pp.13–14）；作者报告统一backend下几何与拓扑改进，补充给出watertight valid B-rep rate。（Table1, p.6; Supp.E.3/TableE2, p.15）",
+    "whyRelevantZh": "直接对应CAD reverse engineering与surface segmentation的设计工具闭环，可借鉴可回退的离散候选状态与几何执行结果核验。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "固定view未见的凹面难以定位；generated mesh不规则三角化和geometry defects仍导致残余分区错误，标签修正不能修geometry。；generated meshes的downstream B-rep仍需量化验证（Sec.4.4–4.5, p.8）。；训练与量化主要是受控CAD/ModelNet，不能把1500例定性图当成真实单图生成资产的成功率。；最多3轮、12固定正交views，observability和tool能力仍构成上限；无公开code链接可核实。"
+  }
+}

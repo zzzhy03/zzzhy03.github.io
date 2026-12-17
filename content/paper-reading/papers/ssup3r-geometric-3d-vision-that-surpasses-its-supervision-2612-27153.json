@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.27153",
+  "slug": "ssup3r-geometric-3d-vision-that-surpasses-its-supervision-2612-27153",
+  "collectedAt": "2026-12-18",
+  "title": "SSUP3R: Geometric 3D Vision That Surpasses Its Supervision",
+  "authors": [
+    "Junyu Xie",
+    "Tengda Han",
+    "Viorica Pătrăucean",
+    "Maks Ovsjanikov"
+  ],
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "self-calibrating BA",
+    "geometric distillation",
+    "two-view pointmap",
+    "closed-loop supervision",
+    "DINOv3"
+  ],
+  "abstract": "We present a novel method for 3D reconstruction, which lifts image features into dense 3D pointmaps and two-view correspondences without relying on 3D ground truth, known camera intrinsics, or pre-trained 3D networks. To achieve this, we distill a self-calibrating multi-view solver operating on self-supervised 2D vision features into a two-view 3D reconstruction network. We further feed the trained network's correspondences back into the solver to close the loop. Crucially, we show that the resulting model far exceeds its own training signal, enabling dense depth reconstruction, two-view pose estimation and pairwise image correspondences with quality surpassing its initial multi-view teacher. Separately, we also show that in a wide range of indoor and outdoor benchmarks, classical 3D solvers already match or exceed published appearance-based self-supervised networks when many views are available, highlighting a blind spot in previous evaluations. Finally, we demonstrate that our approach yields stronger reconstruction and cross-domain transfer than rendering or photometric methods, and that our method outperforms both state-of-the-art self-supervised models and classical solvers by a wide margin, predicting accurate poses and dense depth from just two uncalibrated views while scaling with unlabeled video and encoder size.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.27153v1",
+  "identifiers": {
+    "arxiv": "2612.27153"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.27153v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.27153v1 的 20 页 PDF及相关补充；视觉核验PDF页 1、3、5、6、8、9。数字为作者报告，未独立复现。代码状态：promised。 PDF p.2明确Our code will be released upon publication；未发现已确认public source code URL。",
+    "ideaZh": "SSUP3R用DINOv3对应关系的自校准16-view BA训练two-view pointmap/matcher，再把student matches送回BA刷新teacher。作者在held-out ScanNet报告未tracked像素AbsRel从teacher0.207降到0.082。值得精读几何监督的去噪与闭环，而不能把默认pose结果写成纯solver-free：多视图仍依赖test-time BA。",
+    "motivationZh": "无3D标注的appearance-based训练难稳定学习几何，classical multi-view BA虽可自校准但稀疏且两视图易失败。",
+    "methodZh": "只有2D DINOv3预训练，decoder/heads/LoRA从random/zero开始；teacher生成certified tracks、poses/focal/depth监督pointmap、pose、track、focal四项loss。StageII以bounded XMatch改进subpixel matches后重做BA再训练。",
+    "methodFlow": [
+      "16-frame未标定静态clips提取DINOv3 matches和cycle-consistent tracks",
+      "self-calibration、registration和BA生成certified sparse3D监督",
+      "two-view DINOv3+LoRA及cross-view decoder学习pointmap/matching/pose/focal",
+      "用StageI XMatch替代原始matches刷新16-view BA伪标签",
+      "继续训练StageII student",
+      "两视图输出dense geometry；pose可solver-free或post-refine，多视图另做BA聚合"
+    ],
+    "experimentsZh": "默认ViT-H+在ScanNet/RE10K/DL3DV等比混合、480×640未标定16frame clips训练16ksteps；same-data ViT-L对照。两视图与10视图pose、single/two/multi-view depth、多种out-of-domain和dynamic测试。 作者报告ScanNet-1500未标定two-view AUC@20为60.2（post-refined）和57.3（solver-free），DINOv3+BA为22.6。（Table 1, p. 5）；作者报告refresh在相同12kstep ViT-L设置使NYUv2 AbsRel0.121→0.099，DL3DV10-view RPA@5为75.8→82.8。（Table 6, p. 8） 对照：COLMAP、GLOMAP、RootSIFT/DINOv3+BA与NAS3R/E-RayZer等无3DGT方法；DUSt3R/VGGT为3D-supervised reference；Tables2/4控制训练data。不同baseline预处理与K条件已区分。 消融：closed-loop refresh、video/encoder scaling、minimal/noisy labels等；Appendix Table12显示极少track仍可bootstrap，但同步破坏pose和3D correspondences会失败。",
+    "insightZh": "无需external3D ground truth、已知intrinsics或3D-pretrained network，把self-calibrating solver蒸馏为两视图几何并用student反馈改善teacher；不是无预训练，也不是所有指标都无需solver。",
+    "evidenceZh": "teacher基于DINOv3 tracks执行self-calibration/BA/certification，student只用四类几何loss。（Sec. 3.1–3.3, Fig. 3, pp. 3–4）；默认pose评估包括geometric post-refinement；multi-view由pairwise predictions加BA获得全局一致。（Sec. 3.3–4.1, p. 4; Table 1, p. 5）；作者报告16-view BA仅覆盖26%像素，未tracked depth AbsRel0.207对StageII0.082。（Table 5, p. 7）；纯rotation pan的focal/scale歧义和moving objects outlier仍限制teacher；ten-view pose依赖BA。（Sec. 5, pp. 8–9）",
+    "whyRelevantZh": "几何监督闭环有望减少3D视觉资产获取对标注和3D预训练的依赖；当前实证是faithful reconstruction，未独立推进content creation。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "two-view架构的全局multi-view pose仍要test-time BA；rigid BA跳过pure rotational pans并把moving objects当outlier（p.9）。；严重且互相矛盾的pose/depth错误损坏全部对应时不能bootstrap（pp.7,18）。；不是无先验训练：依赖强2D DINOv3及静态场景video，default metrics与calibrated references不能混称。；single/two-view depth采用median scaling；不等于已证明absolute metric-scale recovery。"
+  }
+}

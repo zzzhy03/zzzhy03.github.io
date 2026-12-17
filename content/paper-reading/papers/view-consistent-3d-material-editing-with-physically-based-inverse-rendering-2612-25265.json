@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.25265",
+  "slug": "view-consistent-3d-material-editing-with-physically-based-inverse-rendering-2612-25265",
+  "collectedAt": "2026-12-18",
+  "title": "View-Consistent 3D Material Editing with Physically Based Inverse Rendering",
+  "authors": [
+    "Wen Cao",
+    "Zeyang Huang",
+    "Daniel Jönsson",
+    "Jonas Unger"
+  ],
+  "publishedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.GR",
+    "cs.HC"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "PBR material editing",
+    "UV grouping",
+    "inverse rendering",
+    "view consistency"
+  ],
+  "abstract": "We present a framework for view-consistent 3D material selection and editing from calibrated multi-view images. We reconstruct a UV-parameterised mesh from a signed distance field. We then use differentiable inverse rendering with a learned material-similarity prior to recover spatially varying base colour, metallicity, and roughness, along with the environment illumination. The recovered reflectance parameters serve as both editable surface attributes and physically motivated descriptors for material grouping. Using per-attribute similarity tolerances, we partition the shared UV atlas into reusable material groups that can span spatially disconnected surface regions. Once the groups are computed, a single click selects all surface regions in the corresponding group. The resulting selection supports persistent material edits across viewpoints without query-dependent optimisation. Quantitative comparisons across three prepared assets demonstrate competitive selection accuracy, with mean intersection over union (IoU) values ranging from $95.78\\%$ to $99.29\\%$ and online click-to-mask latencies of $1.56$--$1.72$\\,ms. Qualitative results illustrate view-consistent material editing and relighting under novel illumination. The results show that recovered reflectance parameters help distinguish materials and that precomputed grouping enables fast interactive selection.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.25265v1",
+  "identifiers": {
+    "arxiv": "2612.25265"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.25265v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.25265v1 的 11 页 PDF（含所附补充），视觉核验 PDF 页 1、4、7、8。数字为作者报告，未独立复现。正文提supplementary interactive demo，但未印本项目public source code URL；submitted to CGF不是已发表venue。",
+    "ideaZh": "这篇把inverse-rendered PBR参数同时用作可编辑属性与material grouping descriptor：一次按base colour/metallicity/roughness预分UV groups，后续点击直接lookup并跨视图编辑。作者报告三prepared assets的click-to-mask仅1.56–1.72ms；收益来自离线摊销，Hot Dog还使用reference材质，不能理解为端到端重建或任意选择都更快更准。",
+    "motivationZh": "单张图的appearance受shading与viewpoint影响，同材质跨不连通/遮挡region难被稳定选中。",
+    "methodZh": "采用DiffReg的SDF与material prior恢复固定geometry/UV及PBR parameters，按各属性similarity tolerance缩放descriptor，用farthest-first与K-means分group。image click映到UV label，选择所有同group texels并替换材质参数；spatially disconnected/occluded regions可以共享label。",
+    "methodFlow": [
+      "calibrated多视图以SDF重建并提UV mesh",
+      "固定geometry，以material-similarity prior约束PBIR恢复PBR和environment map",
+      "按base colour/metallicity/roughness tolerances缩放UV descriptor",
+      "farthest-first初始化并K-means生成可复用material-group label map",
+      "点击ray intersection映到UV，lookup并生成同group mask",
+      "只改选中PBR channels，再渲染或更换illumination"
+    ],
+    "experimentsZh": "red-blue block、Stanford-ORB gnome、Synthetic4Relight Hot Dog，RTX6000/Mitsuba3、1024²UV；每场景16trials、四prompt views、两target materials，held-out views分别14/10/66。Hot Dog atlas使用67源视图reference albedo/roughness、metallicity=0。 作者报告mean IoU99.29/97.03/95.78%，click-to-mask1.715/1.559/1.584ms；Graph Seed在gnome/hotdog精度高0.76/1.70pp。（Table3, pp.7–8）；作者报告gnome固定K16时full PBR IoU95.54%，basecolour52.91%，fusedRGB35.99%；occluded subset96.47%。（Table2, p.7） 对照：共享reconstructed asset、UV、prompt和click，对照SAMa与15px brush Graph Seed。SAMa用basecolour/depth renders；our用PBR参数，均以验证view调参数。online timing不含asset recovery/grouping，也未测break-even。 消融：gnome分别adaptive clustering和fixed K16对比RGB/basecolour/fullPBR，控制group count后仍提升；但仅一个真实对象，无法证明跨材质/照明广泛鲁棒。",
+    "insightZh": "新增贡献主要是把已有PBIR输出转成可重复查询的surface-domain material groups，并以物理属性tolerances控制粒度；重建方法明确沿用DiffReg，不应把它称为新inverse-rendering范式。",
+    "evidenceZh": "geometry与PBIR沿用DiffReg，固定mesh后优化material/lighting；输出参数兼作group descriptor。（Sec.3.1–3.3, Eqs.1–4, p.3）；按tolerances缩放PBR后farthest-first/K-means，click仅UV group lookup，group可跨不连通surface。（Sec.3.3–3.4, Eqs.5–8, pp.4–5; Fig.1, p.4）；作者报告三场景mean IoU99.29/97.03/95.78与online latency1.715/1.559/1.584ms，排除可复用preprocess。（Table3, Sec.5.1, pp.7–8）；Hot Dog材质由reference albedo/roughness投影构建，隔离selection而非检验端到端material recovery；fixed K的gnome ablation仍支持PBR descriptor。（Sec.5, Table2, p.7）",
+    "whyRelevantZh": "为3D appearance编辑提供物理属性驱动的持久选择表示，可参考如何把一次性恢复结果转成低成本重复编辑接口。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "early",
+    "caveatZh": "依赖calibrated views、static object、近似恒定illumination与固定geometry；反射/照明歧义和geometry错误会传入grouping。；groups限制selection flexibility，可能merge相似材质或split同材质；opaque isotropic reflection/distant lighting，不含transmission/anisotropy/SSS。；仅三个prepared assets且Hot Dog用reference材质；高IoU不能外推一般end-to-end reconstruction。；毫秒结果是新selection lookup，不是完整reconstruction、render或跨视图显示的总耗时；离线成本未完整对照。"
+  }
+}

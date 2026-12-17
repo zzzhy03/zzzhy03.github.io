@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.26381",
+  "slug": "measure-don-t-memorize-scale-equivariant-metric-grounding-for-3d-large-language-models-2612-26381",
+  "collectedAt": "2026-12-18",
+  "title": "Measure, Don't Memorize: Scale-Equivariant Metric Grounding for 3D Large Language Models",
+  "authors": [
+    "Zimo Xu",
+    "Xiuxi Pan"
+  ],
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "topicIds": [
+    "vlm-mllm",
+    "3d-segmentation"
+  ],
+  "keywords": [
+    "metric grounding",
+    "Caliper",
+    "Mask Readout",
+    "scale equivariance",
+    "3D-LLM"
+  ],
+  "abstract": "3D large language models (3D-LLMs) answer metric questions such as \"how long is the couch?\" from point clouds. We test whether they measure or recall: rescaling a scene by $α$ multiplies every correct size by $α$, yet the answers of five open 3D-LLMs barely move, with mean scale slopes between -0.12 and 0.35 where a model that measures has slope 1. Part of the cause lies in the training data: masks lifted from 2D segmentations usually cover only part of the object (only 29% of ScanNet masks are correct), so measuring the whole object is scored as an error. We repair the masks with an LLM agent, Caliper, which finds the right mask for 90% / 91% of ScanNet / ScanNet++ instances, and tighten their boundaries with SAM 2. We release the result as Caliper-3D Dataset. Correct labels stop penalizing measurement, but a model measures only if it can see metric geometry and has learned it. The Mask Readout module exposes the geometry of the model's own predicted mask in a scale-equivariant form, and training on scenes rescaled together with their answers makes reading it necessary. The resulting model, ARMA, follows the scene (slopes 0.80 / 0.77), is the most accurate at every scale on ScanNet, and leads Ground3D-LMM by more than 15 pp on rescaled ScanNet++ scenes, by 5.6 pp on the repaired ScanNet ground truth, and on the independently annotated VSI-Bench and ReVSI. Metric answers become measurements once the labels are correct, the geometry is readable, and recall stops paying off.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.26381v1",
+  "identifiers": {
+    "arxiv": "2612.26381"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.26381v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.26381v1 的 27 页 PDF 及相关补充；视觉核验 PDF 页 1、4、5、7、8。数字为作者报告，未独立复现。代码状态：promised。 PDF p.9/p.22仅承诺代码、数据及weights发布，无可确认URL。",
+    "ideaZh": "ARMA 用“缩放场景时答案是否同比变化”区分测量与类别记忆：Caliper先修不完整实例mask，再让语言模型读取自己预测区域的metric geometry tokens，并同步缩放训练问题与答案。作者报告ScanNet尺度斜率0.80/0.77，而Ground3D-LMM近0。值得精读标签、表示与训练三者配合；这不是新通用VLM，也不是证明真实场景测量已可靠。",
+    "motivationZh": "3D-LLM即使输出正确mask也可能用典型类别尺寸回答；由2D masks lift出的3D标注截断对象，反而惩罚完整几何测量。",
+    "methodZh": "Caliper通过多视图工具检查每个instance，KEEP/REPAIR/VOID后由SAM2收紧边界并重算数字答案。ARMA两pass先预测mask，再读取该区域的attention/covariance/directional extent tokens；encoder坐标归一化使scale主要通过readout进入，同步缩放场景、问题数字、答案与voxel size训练，打破类别尺寸捷径。",
+    "methodFlow": [
+      "Caliper多视图检查点云实例并KEEP/REPAIR/VOID",
+      "SAM2 boundary tightening；用同一定义重算metric QA并移除无效项",
+      "Ground3D-LMM初始化的第一pass预测grounded mask",
+      "从该soft mask计算attention/covariance/extent geometry tokens",
+      "第二pass依据region readout生成metric答案",
+      "训练同步缩放点云、问题与答案，使类别典型尺寸失效"
+    ],
+    "experimentsZh": "547个ScanNet唯一类别对象、1094问题作α=.5/1/2干预；Caliper处理ScanNet/++共91786实例，随机100/数据集human audit。ARMA从Ground3D-LMM fine-tune，评估80/48验证scene和VSI/ReVSI选定size/distance questions。 作者报告547对象上尺度斜率0.80/0.77、α=2 Acc@1.25为30.47%，Ground3D-LMM为2.50%。（Tables1/5, PDF pp.4,7）；作者报告repaired ScanNet Acc36.47%，Ground3D-LMM30.85%；ScanNet++31.42与31.51基本持平。（Table3, PDF p.7）；作者报告100随机实例审计中Caliper object正确90%/91%；tight boundary在SAM2后两集均84%。（Supp.TableS2b/Fig.S9, PDF p.21） 对照：对比5个开放3D-LLM；统一对象/问题但输入形态不同，部分模型有answer prefix。VSI/ReVSI主表包含训练已见scene，应结合Supp.TableS5的unseen/seen分项；不是完整官方video benchmark。 消融：无scale training的readout斜率仍近0，单独scale training准确率下降；covariance token置零在原尺度准确率近似不变但斜率大降，支持模型确实利用metric channel。label repair改变排名，不代表所有segmentation指标提升。",
+    "insightZh": "贡献是已知正确变换的counterfactual诊断、几何标签修复和end-to-end mask readout与scale training的配合；单独readout或augmentation都不能保证读几何。",
+    "evidenceZh": "统一缩放保持appearance/category而metric答案应乘α，可直接测量scale slope。（Sec.3, Eqs.1–2, PDF p.3; Tables1–2, p.4）；readout将预测mask的covariance与directional extents作为geometry tokens，第一pass grounding与第二pass回答连接。（Sec.5.1–5.2, Eqs.4–6, PDF pp.5–6）；作者报告联合readout与scale training恢复缩放响应；两者单独均不足。（Tables7–8, PDF p.8）；独立annotation的QA不等于scene独立：151 VSI/92 ReVSI问题来自训练已见scene，另列60/118验证问题。（Supp.TableS5, PDF p.26）",
+    "whyRelevantZh": "实例mask repair与metric geometry readout可直接服务3D分割标注/输出度量核验，是具体主线迁移；不把QA准确率视作分割能力全面提升。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "训练/评估为单RGB-D frame，未覆盖跨frame完整对象；distance questions仍落后baseline；无part-level numeric QA训练（Sec.6.7, p.8）。；human audit各100，候选带来源标签且显示agent理由，不是blind独立全量重标（Supp.Fig.S9, p.21）。；VSI/ReVSI主表混有training-seen scenes；应优先看Supp.TableS5的真正unseen subset，不能直接声称全量跨scene泛化。；Caliper只恢复frame可见points，不能当amodal completion；code、dataset、weights仅承诺发布，未给可确认public URL。"
+  }
+}

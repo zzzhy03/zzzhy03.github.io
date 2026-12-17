@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.26568",
+  "slug": "cameras-inside-my-heads-in-head-ray-encoding-for-video-diffusion-transformers-2612-26568",
+  "collectedAt": "2026-12-18",
+  "title": "Cameras Inside My Heads: In-Head Ray Encoding for Video Diffusion Transformers",
+  "authors": [
+    "Samuel Rota Bulò",
+    "Lorenzo Bertoni",
+    "Denis Rozumny",
+    "Duncan Zauss",
+    "Peter Kontschieder"
+  ],
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "camera control",
+    "relative ray encoding",
+    "attention values",
+    "world-frame invariance",
+    "video diffusion"
+  ],
+  "abstract": "Camera control is commonly added to a pretrained video diffusion transformer by fine-tuning it to follow a prescribed camera trajectory. Existing fine-tuning methods add relative camera encodings through a separate attention branch, which must learn its own attention from scratch, or absolute rays to the pretrained queries and keys, which ties attention to an arbitrary world frame. Pretrained heads, however, already attend along cross-frame correspondences, so we let them carry the camera. InHeRE (In-Head Ray Encoding) gives a few of these heads extra value channels expressed in per-token ray cameras, so that their attention delivers the relative camera transform of every match. The camera never enters the attention logits, the model is unchanged at initialization, and its output is invariant to the world frame. Across experiments on text-to-video, image-to-video and multi-image-to-video generation with three video backbones, InHeRE consistently follows the requested camera trajectories more closely than state-of-the-art camera encodings and adapts faster, without degrading video quality.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.26568v1",
+  "identifiers": {
+    "arxiv": "2612.26568"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.26568v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.26568v1 的 21 页 PDF及相关补充；视觉核验PDF页 1、3、6、8、9。数字为作者报告，未独立复现。代码状态：not-found。 所读PDF未提供本工作public code URL；SCoPE/UCPE等基线的公开code不能当InHeRE代码。",
+    "ideaZh": "InHeRE只给部分pretrained heads增加per-token ray-camera value通道，沿原attention把相对camera transform带给query，初始输出严格等于原模型且不改camera logits。作者报告I2V RE10K pose AUC@5从UCPE28.7到38.2；值得精读“geometry放在哪”而非堆新branch，但仍需已知camera model和适配attention kernels。",
+    "motivationZh": "在pretrained video DiT加camera control时，parallel branch须从头学correspondence attention，absolute ray injection又引入world-frame依赖。",
+    "methodZh": "每token建立沿patch ray的SE(3)camera，先将camera values转到共享world再在query输出转回，相对D_aD_b^-1使world-frame不变。zero output projection保留预训练初始化；可把四个source-frame cameras分组以补VAE temporal compression。",
+    "methodFlow": [
+      "指定camera trajectory与camera model，计算每token ray camera",
+      "保留pretrained Q/K及attention logits",
+      "少量head追加camera value channels，按key/query坐标变换聚合",
+      "zero-initialized output projection写入residual stream",
+      "以共享data/schedule fine-tune camera channels及可选backbone",
+      "生成I2V/T2V/multi-image video，评价pose/position、quality与适配速度"
+    ],
+    "experimentsZh": "5B I2V在RE10K、DL3DV、PanShot训练10ksteps；1.3B T2V frozen/finetuned；Cosmos3-Nano multi-image task训练5ksteps，DL3DV134 test scenes×5seeds。评测pose AUC、robust-scale-fit position AUC、FID/FVD与CLIP。 作者报告I2V RE10K AUC@5=38.2对UCPE28.7，PanShot23.4对17.5，video quality统计持平。（Table 1, p. 6）；作者报告Cosmos3-Nano off-trajectory AUC@5=67.7对UCPE57.9，camera参数94M对604M。（Table 3, p. 8） 对照：CameraCtrl-style Plücker、UCPE、PRoPE、SCoPE、ReRoPE在共享recipe下对比，并单列baseline原recipe。pose estimators有上限，real-test videos作reference；尺度需robust fit，不等同absolute metric accuracy。 消融：相同encoding placement、per-frame cameras、camera Q/K logits、attention-to-correspondence与camera removal probes；per-frame variant在I2V反而差，在部分T2V/multi-image更好。",
+    "insightZh": "在已有pretrained correspondence heads的values内放relative camera geometry，而不新建attention或注入绝对ray；相同encoding的placement消融比单纯换encoding更清楚。",
+    "evidenceZh": "In-head camera values沿原attention聚合D_aD_b^-1，zero output projection保持初始模型，camera不进logits。（Sec. 3.3, Eqs. 2–3, pp. 3–4; Fig. 2, p. 3）；作者报告I2V RE10K AUC@5为38.2、UCPE28.7、SCoPE12.7；camera params70.8M对UCPE141.7M。（Table 1, p. 6）；相同ray encoding从parallel branch移到pretrained values，AUC和position均提高。（Table 4, p. 8）；需要已知camera model和支持widened value-head/explicit softmax scale的kernel；fine-tuning而非scratch。（Sec. 5, Limitations, pp. 8–9）",
+    "whyRelevantZh": "相对ray几何与pretrained correspondence的分工，可迁移到多视角3D内容生成中的camera control；当前结果主要是video camera-following。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "依赖pretrained attention，目标fine-tuning而非from-scratch；known camera model必需（pp.8–9）。；widened heads需特定kernel/scale，训练step比UCPE约慢3%；推理比无camera module慢2–6%（p.9）。；视频pose following不等于输出可编辑3D geometry；遮挡与hallucinated内容可能不被对应关键点评测覆盖。；无发布源码确认；摘要的泛化不能超出三backbones和已测试camera settings。"
+  }
+}

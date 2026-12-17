@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.27192",
+  "slug": "perceptually-uniform-sliders-for-3d-editing-2612-27192",
+  "collectedAt": "2026-12-18",
+  "title": "Perceptually Uniform Sliders for 3D Editing",
+  "authors": [
+    "David Serrano-Lozano",
+    "Duygu Ceylan",
+    "Yannick Hold-Geoffroy",
+    "Iliyan Georgiev",
+    "Javier Vazquez-Corral",
+    "Anna Frühstück"
+  ],
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "3D editing",
+    "endpoint anchoring",
+    "perceptual uniformity",
+    "TRELLIS",
+    "independent morph generation"
+  ],
+  "abstract": "Instruction-based methods let users edit 3D assets from a text prompt but return a single edited asset, leaving users no control over how strongly the instruction is applied. We present perceptually uniform sliders for 3D editing, a training-free method that turns a 3D asset and a text instruction into a continuous sequence of assets, where equal slider steps produce equal perceptual change. Our method has two parts. First, an image-guided editor builds the maximum-strength endpoint. We lift the edited render of the asset to 3D and merge with the input, so that only the regions touched by the edit are regenerated. Second, we recast 3D morphing as a slider rather than interpolation. Each intermediate asset is generated independently and anchored to both endpoints. Reproducing both endpoints exactly preserves object identity and removes jumps between adjacent steps. Because each intermediate asset is generated independently of its neighbors, stops can be placed at perceptually uniform intervals. We further introduce the first benchmark for continuous 3D editing, where our sliders show improved uniformity and monotonicity over existing methods, while achieving the highest edit fidelity among compared 3D editors. Finally, our sliders are composable, meaning several instructions can be combined, and can be easily ported to other 3D generators.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.27192v1",
+  "identifiers": {
+    "arxiv": "2612.27192"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.27192v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.27192v1 的 10 页 PDF及相关补充；视觉核验PDF页 1、4、6、9。数字为作者报告，未独立复现。代码状态：promised。 PDF p.1 project URL已访问；页面显示Code (soon)，未发布Code链接。",
+    "ideaZh": "先把edited render lift成局部修改终点，再用双端点attention与latent初始化独立生成中间3D资产，按DreamSim进度重采样均匀slider。作者报告100资产/190 edits上LPIPS单调违例0.014、用户均匀性胜率89.2%。端点精确是构造保证；未见面、全局大改与最初2D编辑错误仍限制它。",
+    "motivationZh": "单次3D instruction editor只给终点；普通latent interpolation/morphing易漂移、端点不一致且等参数步长不对应等感知变化。",
+    "methodZh": "TRELLIS editor对齐direct lift与原资产，分类shape/color/preserved voxels并施加空间不同noise；morph的self-attention读取两端点KV而非前一帧，局部regen保留不变区域，最后以单调PCHIP反解均匀perceptual stops。",
+    "methodFlow": [
+      "渲染input asset并做文本/参考图引导的2D edit",
+      "TRELLIS lift编辑图，对齐原资产并识别shape/color/preserved区域",
+      "区域化latent blend和noise构造保留身份的3D终点",
+      "双端点latent/KV锚定并独立生成各morph parameter资产",
+      "在渲染view上估计perceptual progress，PCHIP重采样slider stops",
+      "组合多指令或切换3D backbone，输出连续可编辑资产序列"
+    ],
+    "experimentsZh": "100个GSO/Poly Haven真实开放资产，排除TRELLIS训练集重叠，190个appearance/geometry/addition/identity edits；8个固定评测view，20人pairwise study，并在BenchUp与TRELLIS.2/Idol扩展。 作者报告VLP 0.014、CVLP 0.495，整体质量/均匀性用户胜率85.9%/89.2%；endpoint gap为构造上的0。（Table 1, p. 6）；作者报告RTX3090 editor median30s、九站slider240s；TRELLIS.2与Idol上也降低endpoint gap和CVLP。（Table 3, Sec. 5, p. 8） 对照：MorphAny3D、Interp3D、SemanticSlider3D、IMPUS/UniSlider+lift以及SLat lerp；editor对比ShapeUP、Nano3D、VoxHammer等。主要共享由本方法editor产生的端点，隔离slider但不验证任意端点。 消融：Table 1底部依次加endpoint attention、blended initialization、uniform sampling：blend带来质量/单调性大部分改善，perceptual stops主要改善uniformity。",
+    "insightZh": "把连续编辑建模为endpoint-anchored independent generation再做感知均匀采样，避免递归previous-frame attention积累误差；image-guided局部edit构造和跨backbone移植是配套贡献。",
+    "evidenceZh": "shape/color/preserved voxel分区决定初始化来源和noise level，未编辑部分不整体重生。（Sec. 3.3, Fig. 3, pp. 3–4）；每中间资产独立读取两端点KV；等感知进度用PCHIP反解，而非等u。（Sec. 3.4, Fig. 4, pp. 4–5）；作者报告CVLP 0.495、VLP 0.014、uniformity用户胜率89.2%；20位参与者。（Table 1, p. 6; Sec. 5, p. 7）；初始image编辑错误、渲染view不可见区域及覆盖几乎全物体的edit是作者列明限制。（Sec. 6, Limitations, p. 9）",
+    "whyRelevantZh": "直接推进editable 3D asset的连续控制和局部identity保留；独立双端点锚定可用于生成设计参数路径，但未验证LEGO或fabrication constraints。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "初始image edit错误会传到slider；以有限rendered views放置stops不能保证遮挡区域uniformity（p.9）。；大范围edit剩余anchor少，接近global interpolation；并非训练即原生可控的3D模型（p.9）。；需要访问backbone attention KV/latent接口；编辑时间以分钟计，不是拖动即实时生成。；用户研究与自建benchmark支持相对比较，不能证明所有新资产或physical/拓扑约束正确。"
+  }
+}
