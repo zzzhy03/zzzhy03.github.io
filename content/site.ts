@@ -58,7 +58,7 @@ export const publications: Publication[] = [
       { name: "Jiahao Ge", mark: "*" },
       { name: "Runsong Zhu" },
       { name: "Hao Xu" },
-      { name: "Chi-Wing Fu", mark: "†" },
+      { name: "Chi-Wing Fu" },
     ],
     venue: "International Conference on Learning Representations (ICLR), 2027",
     year: 2027,
@@ -75,8 +75,8 @@ export const publications: Publication[] = [
       zh: "同一 LEGO 房间的原始模型和 LEGO-SAM 语义分割结果",
     },
     note: {
-      en: "* Equal contribution. † Corresponding author.",
-      zh: "* 表示共同第一作者；† 表示通讯作者。",
+      en: "* Equal contribution.",
+      zh: "* 表示共同第一作者。",
     },
   },
   {
