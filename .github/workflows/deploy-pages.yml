@@ -36,6 +36,19 @@ jobs:
       - name: Build static site
         run: npm run build
 
+      - name: Include verified LEGO-SAM project page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: lego-sam-v1.0.0
+          ZIP_SHA256: 5d2ac844eaa51d53d63ec8729bb0f85d52743c695a925642a9041be279b2a1ea
+        run: |
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern lego-sam.zip --dir "$RUNNER_TEMP"
+          archive="$RUNNER_TEMP/lego-sam.zip"
+          echo "$ZIP_SHA256  $archive" | sha256sum --check -
+          unzip -q "$archive" -d out
+          chmod -R u=rwX,go=rX out/lego-sam
+          test -s out/lego-sam/index.html
+
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

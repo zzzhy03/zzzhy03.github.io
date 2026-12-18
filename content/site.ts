@@ -25,6 +25,7 @@ export type Publication = {
   links: PublicationLink[];
   selected?: boolean;
   image?: string;
+  comparisonImage?: string;
   imageAlt?: LocalizedText;
   note?: LocalizedText;
 };
@@ -40,15 +41,44 @@ export const profileLinks = [
 
 export const news = [
   {
-    date: { en: "Aug 2026", zh: "2026 年 8 月" },
+    date: { en: "Dec 2026", zh: "2026 年 12 月" },
     text: {
-      en: "I launched my personal homepage.",
-      zh: "创建了我的个人主页。",
+      en: "Our paper LEGO-SAM has been accepted to ICLR 2027!",
+      zh: "我们的论文 LEGO-SAM 已被 ICLR 2027 接收！",
     },
   },
 ] as const;
 
 export const publications: Publication[] = [
+  {
+    slug: "lego-sam",
+    title: "LEGO-SAM: Segment Any LEGO® Model through Chain of Disassembly",
+    authors: [
+      { name: "Hanyou Zheng", mark: "*" },
+      { name: "Jiahao Ge", mark: "*" },
+      { name: "Runsong Zhu" },
+      { name: "Hao Xu" },
+      { name: "Chi-Wing Fu", mark: "†" },
+    ],
+    venue: "International Conference on Learning Representations (ICLR), 2027",
+    year: 2027,
+    description: {
+      en: "LEGO-SAM segments 3D LEGO models into semantic parts by iteratively identifying and removing parts from the assembly. Explore the results in an interactive 3D viewer.",
+      zh: "LEGO-SAM 通过逐步识别和拆解三维 LEGO 模型中的部件，实现语义分割。项目页支持交互式查看和对比三维分割结果。",
+    },
+    links: [{ label: "Project", href: "/lego-sam/" }],
+    selected: true,
+    image: "/lego-sam/results-indoor-selected/indoor-003_input_az135_e60%201.webp",
+    comparisonImage: "/lego-sam/results-indoor-selected/indoor-003_output_az135_e60%201.webp",
+    imageAlt: {
+      en: "A LEGO room and the same room with semantic parts colored by LEGO-SAM",
+      zh: "同一 LEGO 房间的原始模型和 LEGO-SAM 语义分割结果",
+    },
+    note: {
+      en: "* Equal contribution. † Corresponding author.",
+      zh: "* 表示共同第一作者；† 表示通讯作者。",
+    },
+  },
   {
     slug: "lego-maker",
     title: "LEGO®-Maker: Autoregressive Image-Conditioned LEGO® Model Creation",

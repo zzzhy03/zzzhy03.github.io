@@ -27,13 +27,16 @@ export function PublicationEntry({
   return (
     <article className={`publication-entry${publication.image ? " with-image" : ""}`}>
       {publication.image ? (
-        <div className="publication-image-wrap">
+        <div className={`publication-image-wrap${publication.comparisonImage ? " comparison-pair" : ""}`}>
           <Image
             src={publication.image}
             alt={publication.imageAlt?.[language] ?? ""}
             fill
             sizes="(max-width: 720px) calc(100vw - 32px), 330px"
           />
+          {publication.comparisonImage ? (
+            <Image src={publication.comparisonImage} alt="" fill sizes="(max-width: 720px) 50vw, 165px" />
+          ) : null}
         </div>
       ) : null}
       <div className="publication-content">
