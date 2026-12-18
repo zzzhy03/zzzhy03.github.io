@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.28722",
+  "slug": "high-fidelity-dynamic-3d-reconstruction-with-persistent-topology-and-dense-correspondence-2612-28722",
+  "collectedAt": "2026-12-19",
+  "title": "High-Fidelity Dynamic 3D Reconstruction with Persistent Topology and Dense Correspondence",
+  "authors": [
+    "Laura Neschen",
+    "Aymen Merrouche",
+    "Stefanie Wuhrer",
+    "Jean-Sébastien Franco"
+  ],
+  "publishedAt": "2026-12-17",
+  "updatedAt": "2026-12-17",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "persistent topology",
+    "dense temporal correspondence",
+    "sparse SDF",
+    "ARAP deformation",
+    "differentiable marching cubes"
+  ],
+  "abstract": "We present ShapeFlow, a method for high-fidelity reconstruction of arbitrary deforming objects, ensuring persistent topology and dense temporal correspondences. Existing methods face different limitations: mesh deformation models typically rely on a predefined template, while neural 4D representations do not necessarily preserve consistent surface topology over time. To address these limitations, we introduce a new 4D representation that combines implicit, explicit and sparse elements. Given temporal observations of visual data, ShapeFlow represents the dynamic object as an implicit canonical shape and an explicit as-rigid-as-possible deformation model. Implicit and explicit geometry are linked through differentiable mesh extraction. This allows to simultaneously model geometry of arbitrary objects and extract dense correspondences over time. A sparse grid structure ensures efficient processing and mesh extraction at high resolution. The output is a high-fidelity deforming mesh with persistent surface topology, which benefits many downstream applications such as texture transfer or animation. Experiments demonstrate that ShapeFlow outperforms state-of-the-art correspondence methods, and performs on par with strong baselines for dynamic 3D reconstruction, while offering the advantage of producing a persistent topology.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.28722v1",
+  "identifiers": {
+    "arxiv": "2612.28722"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.28722v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据 exact version 2612.28722v1 的 14 页 PDF，含正文与补充。视觉核验 PDF 页 1、4、7、8；数字均为作者报告，未独立复现。 官方 arXiv v1 首次提交为 2026-12-17。正文和补充未找到 ShapeFlow 自身的 public source-code URL；文中 4D-DRESS 链接属于引用的数据集。",
+    "ideaZh": "ShapeFlow 将 sparse canonical SDF 与显式 ARAP deformation 通过 differentiable marching cubes 联合优化，输出全时刻共享 connectivity 的动态 mesh。作者报告 mv-DG-Mesh correspondence error 平均 0.020，Hybrid FMaps 为 0.163。适合精读动态资产的拓扑与稠密对应；输入是 mesh sequence 或先经 ProbeSDF 的多视图重建，依赖近等距和单一 intrinsic topology，非任意拓扑变化的单目生成器。",
+    "motivationZh": "逐帧 implicit geometry 可细致重建，却缺少稳定 surface correspondence；固定 template deformation 有 correspondence，但限制未知形状和 topology 的表达。",
+    "methodZh": "把 canonical geometry 编为可增删窄带 voxels 的 sparse SDF，每步 differentiable marching cubes 提取 canonical mesh；frame-conditioned MLP 结合 positional encoding 与 per-frame latent codes 生成 displacement。联合 Chamfer/normal/Eikonal、ARAP、temporal 和 latent losses，coarse-to-fine refine grid，并用 frame warm-up 稳定优化。",
+    "methodFlow": [
+      "输入 temporal mesh sequence；若为同步 multi-view videos，先逐帧以 ProbeSDF 重建",
+      "初始化 canonical sparse SDF，以 differentiable marching cubes 提取 mesh",
+      "frame-conditioned MLP 与 latent codes 将 canonical vertices 变形至各帧",
+      "联合几何 loss、ARAP 与 temporal/latent regularization 优化 SDF 和 deformation",
+      "coarse-to-fine 增密并维护 narrow-band sparse grid",
+      "输出共享 connectivity 的动态 meshes，直接获得 dense temporal correspondence"
+    ],
+    "experimentsZh": "使用 4DHumanOutfit、4D-DRESS 与自建 mv-DG-Mesh；后者从近等距 motion 的五个 DG-Mesh 序列生成 40 fixed views×40 frames。与 ULRSSM/Hybrid FMaps 比较 correspondence，与 TiNeuVox、DG-Mesh、D-2DGS、DySurface 比较动态重建。RTX A6000 每 sequence 优化约 30min–2h；部分 capture correspondence reference 由人工选 frame 与 ARAP fitting 构建。 作者报告 mv-DG-Mesh correspondence error 平均 0.020，ULRSSM 为 0.180、Hybrid FMaps 为 0.163；4DHumanOutfit 为 0.014，对应 0.086 和 0.082。（Table 1, PDF p. 7）；作者报告五个 mv-DG-Mesh 序列的平均 CD×10^-2 为 0.018，correspondence 为 0.020；persistent-topology baseline DySurface 为 0.028／0.085，D-2DGS 为 0.018／0.029 但每帧 components 可大量变化。（Table 2, PDF p. 8）；作者报告在三段 4D-DRESS sequences 上移除 ARAP 使 correspondence error 从 0.024 升到 0.037，移除 warm-up 升到 0.036。（Table 3, PDF p. 8） 对照：correspondence baselines 是对 reference frame 的 pairwise maps，受计算限制约 3K vertices；本作用全序列 optimization。动态重建 baseline 中只有 DySurface 同样保证 persistent mesh topology；TiNeuVox 与 DySurface 输入图像还降采样两倍。故结果不是完全等成本、等输入分辨率的逐项替代。 消融：ARAP 和 frame warm-up 各自移除，主要影响 correspondence；附录测量 sparse-grid operation 随 resolution 的 runtime。没有覆盖全部 loss weights、motion non-isometry 或大面积真拓扑变化的系统消融。",
+    "insightZh": "把可适应 canonical geometry 的 implicit SDF 与显式共享 mesh deformation 联到同一 optimization loop，以免必须预先指定模板，同时让 correspondence 从固定 connectivity 自然导出。不是新视频生成模型，也不保证观察到的所有 topology changes 都是可真实表示的 intrinsic topology changes。",
+    "evidenceZh": "共享 canonical mesh 经逐帧 MLP displacement 后保留同一 face connectivity，dense correspondence 因而按构造成立。（Secs. 3.1–3.2, Eqs. (1)–(3), Fig. 2, PDF pp. 4–5）；输入同步多视图时先用独立 static ProbeSDF 得到逐帧 meshes，再进入本作优化。（Secs. 4.1 and 4.5, PDF pp. 6–7）；定量 correspondence 强于所比较 pairwise methods，而几何在保持 topology 的方法中更好；并非所有 metric 都胜过独立 topology 的模型。（Tables 1–2, PDF pp. 7–8）；方法假定单一 intrinsic topology 与近等距 motion，大面积 topology changes 会退化，appearance model 尚未纳入。（Sec. 1, PDF p. 2; Sec. 4.7, PDF p. 8）",
+    "whyRelevantZh": "持久 topology 与 dense correspondence 能让动态 3D 资产的 texture transfer、animation 和编辑保持一致；本文提供具体 representation 与 optimization 机制，尚未展示 LEGO 或其他特定设计任务。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "大面积的强 topology changes 会降低效果；marching cubes 仅 piece-wise differentiable。；ARAP loss 依赖当前估计 geometry，appearance modeling 和复杂 topology changes 留待未来工作。；方法以单一 intrinsic topology 和 near-isometric motion 为前提。；capture datasets 的 reference correspondences 由人工选 frame 和 ARAP deformation 构造，不是直接测得的全部真实轨迹。；对比 pairwise 3K-vertex baselines 与本作 full-sequence optimization，数据访问和 compute 不等价。；persistent topology 保持跨帧 connectivity，不代表每个结果都是单个 connected component，也不支持物体真正断裂／合并的任意动态。"
+  }
+}

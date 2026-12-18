@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.29054",
+  "slug": "sceneroll-stable-unbounded-3d-gaussian-scene-generation-with-diffusion-forcing-2612-29054",
+  "collectedAt": "2026-12-19",
+  "title": "SceneRoll: Stable Unbounded 3D Gaussian Scene Generation with Diffusion Forcing",
+  "authors": [
+    "Leo Keber",
+    "Matthias Nießner",
+    "Yu Chi"
+  ],
+  "publishedAt": "2026-12-17",
+  "updatedAt": "2026-12-17",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "Diffusion Forcing",
+    "Wavefront Forcing",
+    "dense latent canvas",
+    "3D Gaussian scenes",
+    "revisable overlap"
+  ],
+  "abstract": "We propose SceneRoll, a Diffusion Forcing model for unbounded indoor 3D Gaussian scene generation. Existing methods for large-scale 3D scene generation generate scenes by conditioning each new window on previously generated content that remains fixed. Errors in earlier windows therefore cannot be corrected and propagate to later ones. To generate scenes of arbitrary size, we apply Diffusion Forcing to a dense latent canvas of 3D scenes, assigning an individual noise level to every token. This allows overlapping regions to remain partially noisy, such that existing content can still be refined while new windows are generated. To this end, we introduce a wavefront sampler that traverses the scene at a constant cost per window, together with Wavefront Forcing, a training scheme that matches the noise levels seen during training to those of the sampler. As a result, a single model supports unconditional generation, scene completion, and scene extension. Through extensive experiments, we demonstrate that SceneRoll significantly improves visual quality over prior work, with substantially reduced drift over the evaluated distances from the initial window.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.29054v1",
+  "identifiers": {
+    "arxiv": "2612.29054"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.29054v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据 exact version 2612.29054v1 的 22 页 PDF，含正文与补充。视觉核验 PDF 页 1、3、7、8、14；数字均为作者报告，未独立复现。 官方 arXiv v1 首次提交为 2026-12-17。GitHub 在 2026-12-12 公开 title/abstract/teaser，但当时 README 明确 Paper release (coming soon)，无完整 paper link；只将其视为预告。当前 README 标注 Paper release (18.12.2026)。项目链接的 public repo 仅有 README/assets，Code release (coming soon)，不是算法实现。",
+    "ideaZh": "SceneRoll 把旧窗口 overlap 保持为部分噪声，让后续窗口还能修正 geometry 与 appearance，并以 Wavefront Forcing 在训练中匹配 rollout noise maps。作者报告 26m 场景 KID×1000 为 18.7，WorldGrow 为 43.2。应精读 train–sampler 对齐：防漂移主要来自训练分布，wavefront sampler 的额外收益更集中在长期 layout；目前仍是单层、局部 4m 视野的室内生成。",
+    "motivationZh": "逐窗口 outpainting 固定已生成内容，早期几何／外观错误不能纠正并向远处传播；整场景联合 denoise 又需预先固定范围且每步处理全局。",
+    "methodZh": "将 TRELLIS structured latents 与 occupancy 存入 dense canvas 并按 token 分配 noise level，联合 denoise geometry 和 appearance。half-overlapping windows 按 anti-diagonal wavefront 推进，每个 cell 直到最后覆盖它的窗口才变干净；训练 mixture 加入 sampler 实际访问的 wavefront maps，并混合 independent/shared/completion maps。",
+    "methodFlow": [
+      "以 frozen TRELLIS encoder 将 4m scene tiles 编为 dense latent 与 occupancy canvas",
+      "用每 token noise maps 训练 joint geometry/appearance Diffusion Forcing transformer",
+      "训练时混合真实 sampler 的 wavefront states 与 independent/shared/completion states",
+      "按 anti-diagonal 处理 half-overlapping windows，平均重叠预测并保留尚待后续窗口修正的噪声",
+      "cell 被最后一个窗口覆盖后才固定，TRELLIS decoder 将 tiles 解为 3D Gaussians"
+    ],
+    "experimentsZh": "使用 GaussianGPT 的 3D-FRONT split：4,025 training、447 held-out houses，编码后 597K augmented training windows；318M denoiser 训练 120K steps。测试单窗口生成、25%/50% scene completion，以及 100 个 14m/26m extension worlds；real ScanNet++ 200 contexts/300 references。KID/FID、layout depth renders、near/far drift 和 world-bootstrap CIs 分别报告。 作者报告单窗口 KID×1000 为 13.8，WorldGrow 为 45.0；26m extension 为 18.7 对 43.2，drift slope 为 0.00 对 0.17。这里“稳定”只指所评估距离和指标。（Tables 1 and 3, PDF pp. 5, 7）；作者报告 95M ablation 的 wavefront sampler 在有／无 Wavefront Forcing 时 KID×1000 为 20.6／41.2；有 WF 时 sequential sampler 也没有随距离上升，说明训练对齐是主要防漂移因素。（Table 6, Appendix B, PDF pp. 13–14）；作者报告 final model 的 26m paired comparison 中 wavefront 对 sequential 的 appearance KID 差为 -0.7，95% CI [-2.2, 0.7]；layout KID 则改善 3.1，CI [1.9, 4.4]。（Appendix B, PDF p. 13）；作者报告移除 CD<2cm near-duplicate references 后，无条件 KID×1000 为 14.7，完整 reference 为 13.8，方法排名不变。（Table 13, PDF p. 16） 对照：GaussianGPT 与 WorldGrow 提供 extension 对照，WorldFlow3D 只在支持的 fixed-extent/completion 场景比较。补充在相同 VQ representation 上重训本作 generator，发现单窗口 gain 大部来自 representation，但 extension 稳定性不能只由它解释。部分 baseline 未公开 training-house lists，无法完整确定其 held-out overlap。 消融：完整 training×sampler 因子对照、joint occupancy/appearance 对两阶段、fixed-token generator、color-normalized/DINOv2 metrics、去重复 evaluation 与 memorization 检查。WF training 让两类 sampler 都不随远处恶化；wavefront 进一步改善长期 layout。",
+    "insightZh": "Diffusion Forcing 与 rolling diffusion 已有；本作把 noise control 落到共享 3D windows 的 dense latent canvas，联合 occupancy/appearance，并明确用 Wavefront Forcing 训练 sampler 的空间 noise states。补充实验区分训练与 sampler：不能把全部稳定性提升归给 overlap revisability。",
+    "evidenceZh": "dense canvas 同时 denoise occupancy 与 latent features，保留 overlap 的几何和外观可修正性。（Sec. 3.2, PDF p. 4; Fig. 2, PDF p. 3）；cell noise 随覆盖它的 anti-diagonals 递减，最后覆盖前不清零；训练用 sampler noise-state mixture。（Secs. 3.3–3.4, Eqs. (3)–(6), PDF pp. 4–5）；训练×sampler 对照显示 WF 是防止 quality 随距离恶化的关键，wavefront 本身的增量主要在长期 layout。（Appendix B, Table 6, PDF pp. 13–14）；模型只能看到 4m local neighborhood，尚不支持 floor-plan 指定 room size/order/doors，且只生成单层。（Sec. 4.6, PDF p. 8）",
+    "whyRelevantZh": "可修正的重叠状态与 train–sampling distribution 对齐，直接关系到长程 3D 场景资产生成；方法提供了能拆开检验的训练和采样设计，适合跟进大范围内容生成。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "4m local context 无法指定 room sizes、doors 或 room order；尚无 floor-plan 条件控制。；场景为单层，训练 prior 主要来自 synthetic 3D-FRONT。；WorldGrow/WorldFlow3D 未发布 training-house list，无法确认其与本作 held-out houses 的全部重合。；“unbounded”是 rollout 机制可扩展，不是无限范围的质量保证；定量稳定性仅检验到 26m，巨大场景主要为展示。；KID/FID 对 representation 与 render style 敏感；应结合补充同 representation、layout 和 color-normalized 对照。"
+  }
+}

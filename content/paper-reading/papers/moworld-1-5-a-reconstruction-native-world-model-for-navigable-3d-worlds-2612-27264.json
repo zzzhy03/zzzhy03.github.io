@@ -1,0 +1,89 @@
+{
+  "id": "arxiv:2612.27264",
+  "slug": "moworld-1-5-a-reconstruction-native-world-model-for-navigable-3d-worlds-2612-27264",
+  "collectedAt": "2026-12-19",
+  "title": "MoWorld-1.5: A Reconstruction-Native World Model for Navigable 3D Worlds",
+  "authors": [
+    "Qi Zhu",
+    "Deyi Ji",
+    "Hanjie Xu",
+    "Jun Liao",
+    "Lingyu Lu",
+    "Haowei Wang",
+    "Siqi Li",
+    "Pei Liu",
+    "Kaiwen Zheng",
+    "Shuo Wang",
+    "Chengji Qiu",
+    "Shanwen Tan",
+    "Qiqi Wang",
+    "Yuxiang Xu",
+    "Xin Zhang",
+    "Zihao Xie",
+    "Jiale Yang",
+    "Yixiang Zhou",
+    "Dayi Zhu",
+    "Yifan Ye",
+    "Cheng Chen",
+    "Jiayi Ji",
+    "Shaofeng Zhang",
+    "Zhihang Zhong",
+    "Xue Yang",
+    "Yan Wang",
+    "Tianrun Chen"
+  ],
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "panoramic world prior",
+    "geometry-anchored video completion",
+    "non-rigid ICP",
+    "3D Gaussian",
+    "navigable world"
+  ],
+  "abstract": "Building interactive and simulation-ready 3D worlds from limited observations is a central goal of world models. Prevailing video generation-centered methods constrain spatial consistency, geometric fidelity, and inference costs. In this work, we introduce a reconstruction-native world model, MoWorld-1.5, which unifies generative observation expansion and explicit 3D reconstruction, producing a persistent, navigable, and renderable spatial representation rather than transient video frames. Specifically, MoWorld-1.5 is realized through a multi-stage pipeline. First, we perform World Prior Initialization with MoPano-360 to enhance panorama fidelity and object richness, laying the foundation for the initial structure of the 3D scene. Next, MoLM carries out World Interpretation, grounding the world in semantic understanding and reasoning, upon which MoNav plans exploratory World Navigation. Then, in World Generation, we upgrade the geometric memory mechanism of MoWorld to explicitly enforce cross-view spatial consistency, expanding into unobserved regions. Finally, MoSpace performs World Reconstruction, lifting world observations into a 3D Gaussian Splatting representation with outlier correction, supporting real-time rendering. Extensive experiments across benchmarks show that MoWorld-1.5 delivers strong performance while achieving lower deployment costs than both open-source and commercial methods.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.27264v1",
+  "identifiers": {
+    "arxiv": "2612.27264"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.27264v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.27264v1 的32页PDF；全文提取并视觉核验PDF页1、3、8、10、11、13、16、19、20、23–25。数字均为作者报告，未独立复现。未确认public code。",
+    "ideaZh": "MoWorld-1.5把单图扩成ERP全景，再由语义导航选择视角、补全点云渲染序列，并以non-rigid ICP与3DGS固化成可浏览世界。可借鉴“生成观测→显式空间资产”的接口；作者报告四场景refiner LPIPS从0.2629降至0.2432，但整世界比较仅为无参考画质，未证明几何正确或simulation-ready，建议略读系统设计。",
+    "motivationZh": "有限观测的世界生成需要把未观测内容补全为持久3D资产，避免视频片段的跨视角漂移直接破坏重建。",
+    "methodZh": "系统以MoPano-360提供全景与point-cloud prior，MoLM/MoNav规划探索轨迹，MoWorld按稀疏渲染和mask完成多帧观测，MoSpace先对齐不一致点云再优化Gaussian，并用diffusion refiner伪监督更新。另声称用多阶段输出监督single-stage模型。实验覆盖全景生成、metric depth、endpoint grounding、生成视频与Gaussian refinement；不同子模块的证据强度差异明显。",
+    "methodFlow": [
+      "单图加文本经两次outpaint/180度roll修补生成ERP panorama",
+      "切向视图depth与连续MLP geometry field构造point-cloud prior",
+      "MoLM作geometry/text grounding，MoNav以render反馈规划camera trajectory",
+      "冻结MoWorld backbone，训练multi-frame encoder与输出VAE补全稀疏render video",
+      "DA3估计depth/poses，keyframe non-rigid ICP和voxel融合形成canonical point cloud",
+      "初始化3DGS，再以cross-view diffusion refiner的伪视图优化Gaussian资产"
+    ],
+    "experimentsZh": "I2P生成1024×2048 ERP，input-region PSNR与FID/OmniFID/CLIP及seam指标；Stanford2D3D/Matterport3D同depth estimator配对比较；8个held-out scenes的1000个endpoint例子；四场景3DGS每8帧留出测试；single-stage与Marble无GT对比。 作者报告四场景refiner LPIPS 0.2629→0.2432，SSIM0.8188→0.8237，PSNR25.1070→25.1470。（Table4, PDF p.23） 作者报告MoLM endpoint Acc100为32%，强baseline29%；这是0–1000坐标空间下100距离阈值。（Table3/Sec.8.2, PDF p.20） 作者报告MoPano input-region PSNR31.83dB和FID82.38，不能称为全景或新视角PSNR。（Table1/Sec.8.1.1, PDF pp.16–17） 对照：全景与depth有多baseline，Gaussian refiner比较FreeFix/Difix3D；整世界仅Marble、无几何GT。视频生成与non-rigid初始化主要定性；没有端到端部署成本/仿真任务的量化证据。 消融：depth模块有固定estimator的perspective-fusion配对；整体缺少隔离导航、生成条件、non-rigid ICP和refiner贡献的端到端消融。",
+    "insightZh": "贡献主要是以显式空间资产为目标组织全景prior、导航、观测生成、non-rigid对齐与Gaussian refinement的系统；多项backbone沿用既有方法。single-stage distillation描述较粗，不能由完整pipeline推出统一新foundation architecture。",
+    "evidenceZh": "生成被表述为沿几何轨迹补全不完整renderings，同时冻结既有MoWorld backbone。（Sec.5, Fig.5, PDF pp.9–11, Eqs.9–12）；先将generated observations按keyframe non-rigid ICP对齐，再用canonical point cloud初始化3DGS。（Sec.6.1, Fig.6, PDF pp.11–13, Eqs.13–19）；作者报告四场景Gaussian refiner的held-out-view LPIPS改善，PSNR几乎不变。（Sec.8.5, Table4/Fig.14, PDF pp.23–24）；整世界与Marble的比较没有GT geometry/appearance，使用六项无参考图像指标与DOVER。（Sec.8.6, Table5/Fig.15, PDF pp.24–25）；MoLM存在target annotation遮挡和坐标分布bias导致的spurious overfit风险。（Sec.3.4 Limitations, PDF p.8）",
+    "whyRelevantZh": "直接研究有限观测下新3D场景内容与显式Gaussian世界资产；值得参考几何锚定观测生成及先对齐后外观拟合的模块接口。",
+    "relevance": "high",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "MoLM依赖target与几何伪标签质量；遮挡或位置bias可能造成spurious coordinate overfit。；真实场景的整世界比较没有ground-truth geometry或appearance。；四场景refiner与1000例endpoint测试不能代表大范围长期探索或完整world correctness。；单阶段模型架构、训练细节和运行成本披露不足，无法核实低部署成本；未确认public code。；非刚性对齐和diffusion伪监督可能吸收/引入几何偏差，无参考画质指标不能证明simulation-ready或collision-safe。"
+  }
+}

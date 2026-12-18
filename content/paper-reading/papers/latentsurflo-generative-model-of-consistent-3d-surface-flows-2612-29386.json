@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.29386",
+  "slug": "latentsurflo-generative-model-of-consistent-3d-surface-flows-2612-29386",
+  "collectedAt": "2026-12-19",
+  "title": "LatentSurflo: Generative Model of Consistent 3D Surface Flows",
+  "authors": [
+    "Antoine Guédon",
+    "Nicolas Dufour",
+    "Thibaut Loiseau",
+    "Angjoo Kanazawa"
+  ],
+  "publishedAt": "2026-12-17",
+  "updatedAt": "2026-12-17",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "keywords": [
+    "scene latent flow",
+    "surface point flow",
+    "generative meshing",
+    "scene completion",
+    "crop-aware conditioning"
+  ],
+  "abstract": "We introduce LatentSurflo, a feed-forward model that reconstructs complete and sharp 3D scenes, unseen parts included, from one or more unposed images. LatentSurflo models a distribution over surface distributions via two coupled flow-matching models. First, conditioned on the input images, a latent flow generates a scene latent describing one coherent, plausible 3D scene, resolving geometric uncertainty once at the scene level. Second, conditioned on this latent, a point flow samples any number of 3D points on the encoded surface, avoiding the blur of deterministic decoders and the closing artifacts of implicit level sets. Finally, an image-conditioned generative mesher turns the sampled points into a detailed mesh. Across eight indoor and outdoor benchmarks from 1 to 16 views, LatentSurflo surpasses all global and scene-completion methods in accuracy and surface sharpness while substantially outperforming per-view pointmap models in completeness.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.29386v1",
+  "identifiers": {
+    "arxiv": "2612.29386"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.29386v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据 exact version 2612.29386v1 的 25 页 PDF，含正文与补充。视觉核验 PDF 页 1、6、9、13、24；数字均为作者报告，未独立复现。 官方 arXiv v1 首次提交为 2026-12-17；PDF p.18 与项目页均承诺后续发布 code/models，尚未确认 public implementation。",
+    "ideaZh": "LatentSurflo 先采样一个完整 scene latent，再让所有点共享这一场景假设，避免独立点流把遮挡歧义摊成厚雾。作者报告 16-view F-score@0.1% 为 32.1，Surflo 为 21.1。值得精读 scene-level uncertainty 与局部表面采样的分工；补全的完整性不等于单视图可见表面的精度全面领先，meshing 仍需分钟级。",
+    "motivationZh": "从单张或少量 unposed images 恢复场景时，确定性 latent 不能表达遮挡区域的多解，独立 point flow 会把不同可能表面混在一起；per-view pointmaps 又缺少不可见区域。",
+    "methodZh": "从 Dora 改造的 vector-set autoencoder 学习 scene crops，以 point-flow decoder 和 sign-agnostic TSDF head 共同监督；frozen VGGT-Ω 的 patch features 加 crop-aware 3D positional encoding，条件 latent flow 先生成一个场景状态，再独立采样其表面。decoded points 提供 TRELLIS.2 sparse structure，加入 multi-view conditioning 和 LoRA 后生成 mesh。",
+    "methodFlow": [
+      "输入 1–16 张 unposed images，提取 frozen geometry-backbone features",
+      "以 crop-aware 3D positional encoding 条件化 latent flow，采样一个完整场景 latent",
+      "conditional point flow 从共享 latent 解码任意数量的表面点，TSDF gradient 提供 normals",
+      "nested crops 分配不同尺度细节并融合点和 TSDF",
+      "将点 voxelize 为 sparse structure，以适配的 TRELLIS.2 generative mesher 输出 mesh"
+    ],
+    "experimentsZh": "在 DL3DV-10K-Meshed 的约 10.5K 真实场景重建网格上训练；八个室内／室外 benchmark，单视图以及 2/4/8/16 unposed views。每个预测与 GT 各采样 100 万点，使用 similarity alignment／ICP 和 GT crop，分别报告 pseudo GT 与 measured/synthetic GT，阈值为 GT bbox 对角线的 0.1% 和 0.3%。 作者报告六个 benchmark 的 16-view F-score@0.1% 为 32.1，Surflo 为 21.1，VGGT-Ω+fusion 为 20.4；spread 分别为 0.29、1.00、0.36（10^-3 倍 GT bbox 对角线）。（Table 2, PDF p. 10）；作者报告单视图 pseudo-GT 组 F1-AUC 为 55.4，MoGe-3 为 45.6；measured/synthetic 组为 50.1 对 49.9，但最紧 0.1% 阈值的 F-score 为 13.9，低于 MoGe-3 的 19.5。（Table 3, PDF p. 11; Table 9, PDF p. 24）；作者报告移除 crop-aware positional encoding 后，100K-step 单视图 F-score@0.1% 从 21.6 降至 13.8，多视图从 35.8 降至 21.2。（Table 6, PDF p. 13） 对照：包括 Surflo、NOVA3R、VolFill 以及 VGGT/VGGT-Ω/DA3 的 depth-fused pointmaps；单视图 pointmap 单列比较，避免把只恢复可见表面的模型当作完整场景生成器。部分 GT 本身来自重建，且所有结果经过 GT 对齐，不能解释为原生 metric-scale accuracy。 消融：autoencoder 的 point flow 对比同 latent 的 TSDF readout；latent flow 消融 crop-aware PE、CFG、ordered slots、MoGe-3 tokens；meshing 比较 TSDF 与两种 resolution。crop PE 与 CFG 贡献大，ordered slots 的收益较小。",
+    "insightZh": "关键变化是把“哪一个可能场景”放在随机 scene latent 层解决，再把“该场景表面的哪一点”交给条件 point flow；不是简单把 deterministic decoder 换成更多采样步骤。对象 latent autoencoder、surface flows 与 TRELLIS.2 均有既有基础，本作贡献在 scene-level 耦合、crop conditioning 与多视图 meshing。",
+    "evidenceZh": "随机 scene latent 决定一个共享表面，点在该条件下独立采样，避免逐点混合不同场景假设。（Sec. 3.1, Eqs. (2)–(3), Fig. 5, PDF p. 6）；crop-aware conditioning 把 backbone 预测的 patch 3D 坐标表达到 crop frame；latent flow 在完整 GT crops 的 latent 上训练。（Sec. 3.3, PDF p. 9; Appendix B, PDF pp. 19–20）；单视图 completeness 增加伴随紧阈值 precision 的代价，不能声称所有单视图指标全面优于 pointmaps。（Table 9, PDF p. 24）；mesher 的 sparse structure 来自 decoded points，缺失表面不在 occupied cells 内时无法由 mesher 再恢复。（Sec. 5, PDF p. 13; Appendix D, PDF pp. 21–23）",
+    "whyRelevantZh": "全局 latent 先统一几何歧义，再采样完整表面的机制可用于 3D 资产补全与多视图一致的 mesh 获取；本作评估以 faithful reconstruction 为主，未验证 LEGO-specific constraints。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "frozen backbone 的定位失败会传递到输出，例如 extreme viewpoints。；固定 token 容量使远离 crop 中心的细结构仍较粗；mesher 不能恢复没有采到点的表面且每个场景耗时分钟级。；训练重建网格中的透明物体缺失、天空等误差可能被复现。；单视图不存在唯一隐藏几何；生成的 occluded surfaces 是合理假设，不能作为观测事实。；评估经过 GT alignment 与 crop，且部分 GT 为重建 mesh；当前证据不支持无对齐的真实尺度精度。"
+  }
+}

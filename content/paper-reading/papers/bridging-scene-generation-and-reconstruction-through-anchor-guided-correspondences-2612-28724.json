@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.28724",
+  "slug": "bridging-scene-generation-and-reconstruction-through-anchor-guided-correspondences-2612-28724",
+  "collectedAt": "2026-12-19",
+  "title": "Bridging Scene Generation and Reconstruction through Anchor-Guided Correspondences",
+  "authors": [
+    "Jinshen Zhang",
+    "Tianhao Zhao",
+    "Hang Long",
+    "Huipeng Guo",
+    "Wenbing Li",
+    "Qi Zhang",
+    "Zikai Song",
+    "Kaicheng Yu",
+    "Yuteng Ye",
+    "Wei Yang"
+  ],
+  "publishedAt": "2026-12-17",
+  "updatedAt": "2026-12-17",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation",
+    "3d-segmentation"
+  ],
+  "keywords": [
+    "Patch Anchoring",
+    "Anchor-Field Cross-Attention",
+    "joint reconstruction-generation",
+    "instance label lifting",
+    "editable scene assets"
+  ],
+  "abstract": "Recovering a 3D scene from a single image requires both faithful reconstruction of visible surfaces and plausible synthesis of occluded regions. However, coupling reconstruction with 3D generation is hindered by a coordinate mismatch between camera-centric and canonical object spaces. We present PAGE (Perception-Anchored Generation), a unified framework that bridges these two paradigms via continuous 3D spatial anchors. Using image patches as a shared reference, Patch Anchoring predicts 3D anchors that localize reconstruction features within the generator's frame. Anchor-Field Cross-Attention then conditions synthesis on these anchored features using spatial attention biases derived from anchor voxel distances. Explicit geometric supervision constrains both anchor positions and patch-voxel correspondences; crucially, this differentiable spatial coupling enables generative objectives to supervise the reconstruction backbone, imparting holistic structural priors that complement visible surface supervision. On 3D-FRONT, PAGE surpasses prior methods in geometry and appearance, generalizes to real-world scenes, and improves reconstruction accuracy over VGGT across diverse datasets. The learned correspondences further enable 3D instance segmentation, appearance and material editing, and physical simulation.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.28724v1",
+  "identifiers": {
+    "arxiv": "2612.28724"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.28724v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据 exact version 2612.28724v1 的 25 页 PDF，含正文与补充。视觉核验 PDF 页 1、4、7、8、9、19；数字均为作者报告，未独立复现。 官方 arXiv v1 首次提交为 2026-12-17，PDF 标注 Under Review。正文与补充未发现 PAGE 自身的 public implementation 链接；baseline 的 released code 不代表本作开源。",
+    "ideaZh": "PAGE 用连续 3D anchors 把 image patches 放进 generator frame，再以距离 bias 约束 patch–voxel attention，使 reconstruction 与 complete-scene generation 双向训练。作者报告 scene CD 从 SAM 3D 的 0.0169 降到 0.0115，生成场景 instance mIoU 为 76.34%。对可编辑、可分解资产很直接；输入需要 instance masks，实验聚焦 2–7 件家具，不能写成任意整场景无监督恢复。",
+    "motivationZh": "camera-centric reconstruction features 与以完整场景范围归一化的 generation frame 不一致，使外观相近部件的 patch–voxel 对应混淆；仅由 reconstruction 单向条件化也无法让完整结构 prior 改善可见几何。",
+    "methodZh": "DINOv3 与 VGGT features 在共享 patch grid 上融合，MLP 从 patch content/UV 预测 generator-frame 3D anchor；Gaussian anchor fields 给结构和几何 flow stages 的 cross-attention 加空间 bias，辅以 anchor 和 correspondence loss。先适配 generation，再冻结 generator 并训练 VGGT LoRA，让 flow 与 correspondence objectives 反传。geometry-stage attention 把输入 2D instance masks 延伸到可见及隐藏表面。",
+    "methodFlow": [
+      "输入单张图与 2D instance masks，保留家具 foreground，融合 DINOv3/VGGT patch features",
+      "Patch Anchoring 将每个 image patch 定位到完整场景 generator frame",
+      "Gaussian anchor fields 为 voxel-to-patch cross-attention 提供空间 bias 与几何监督",
+      "TRELLIS.2 structure/geometry stages 生成整体场景，反向 generation loss 训练 VGGT LoRA",
+      "解码 mesh/material，并用 geometry-stage attention 将 2D masks 提升为 3D instance labels",
+      "以实例标签执行 object-level appearance/material edits 或构造 simulation assets"
+    ],
+    "experimentsZh": "清洗 3D-FUTURE/3D-FRONT 到 9,390 train 与 3,345 test scenes，每图 2–7 furniture instances；过滤缺注释与 interpenetration。Scene generation 对照五个 released methods，50 个 real-world furniture scenes；point-map reconstruction 每 dataset 500 images并估计单图 scale；label lifting 在相同 generated meshes 上比较 projection 与 Point-SAM。 作者报告 3D-FRONT scene CD 为 0.0115，SAM 3D 为 0.0169；scene F-score 64.43 对 49.80，IoU-B 0.6208 对 0.5061。Appearance DINO-S 0.858 仍低于 SAM 3D 的 0.897。（Table 1, PDF p. 7）；作者报告 generated-scene instance mIoU 为 76.34%，其 attention-derived prompts 的 Point-SAM 为 72.88%，联合 dense prompt 为 78.23%；hidden-surface mIoU 为 75.82%。（Table 5, PDF p. 8; Appendix E.1, PDF pp. 17–19）；作者报告 joint VGGT training 将 base generator 的 object CD 从 0.1098 降为 0.0757；NYUv2 point L2 从原 VGGT 46.44cm 降到 40.47cm，均在本文 scale-aligned foreground protocol 下。（Tables 3–4, PDF p. 8; Appendix C.3, PDF pp. 15–16） 对照：MIDI、SceneGen、3D-Fixer、I-Scene、SAM 3D；real-world generation 因 training-data differences 排除 SAM 3D。所有 baseline 在同 evaluation pipeline 下测量，但 scene/object metrics 的定义和 alignment 与原论文可能不同；Point-SAM prompts 本身取自 PAGE labels，不能当独立无提示竞争。 消融：分别在 structure、geometry stages 加 anchors/fields，再 joint-train reconstruction；TRELLIS 与 TRELLIS.2 重复相同趋势。attention mass 定位检查区分正确 patch／object，对应还用于生成标签；补充 structure-stage label readout 低约 2.4 mIoU。",
+    "insightZh": "核心是可微的坐标接口及几何监督，而非普通 feature concatenation：anchors 同时定位图像证据、约束 generation attention，并允许完整生成目标训练 reconstruction backbone。实例分解来自生成时对应，不依赖已知相机投影；仍依赖输入 masks 和生成 prior。",
+    "evidenceZh": "anchors 在 generator frame 预测，并通过 Gaussian distance bias 和 trilinear target correspondence 监督 cross-attention。（Secs. 3.1–3.2, Eqs. (2)–(6), Fig. 2, PDF pp. 4–5）；generation-to-reconstruction 阶段冻结 generator，只优化 VGGT 的 rank-8 LoRA，使生成目标经 features 和 anchors 两路径反传。（Sec. 3.3, PDF p. 5; Appendix A, PDF p. 13）；3D instance labels 在生成 attention 上对输入 masks 聚合，表格区分 visible 与 hidden surfaces，并在相同 generated geometry 上比较。（Table 5, PDF p. 8; Appendix E.1, PDF pp. 17–19）；数据与重建评估只保留家具 foreground，2–7 objects，单图 scale alignment；不是全背景的无尺度恢复。（Appendices B and C.3, PDF pp. 13–16）",
+    "whyRelevantZh": "patch–voxel 对应同时支持 holistic generation、3D instance decomposition 和 object editing，直接关系到可分解可编辑 3D 资产；生成 prior 如何监督 reconstruction 也是可迁移机制。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "fine structures 仍被简化，受 training data 与 base generator 限制；multi-view inputs 属未来工作。；材质 stage 保持冻结且未对 scene data fine-tune，可能限制 texture quality。；依赖输入 2D instance masks，并主要评估少量家具；全场景杂物、非家具和 mask errors 的泛化尚未建立。；GT scene alignment 和单图 scale estimation 排除了部分定位／真实尺度误差，不能写成直接 metric reconstruction。；simulation 的 material/scale 由 VLM 推断并使用现成 physics engines，展示不等于物理参数经实测验证。"
+  }
+}

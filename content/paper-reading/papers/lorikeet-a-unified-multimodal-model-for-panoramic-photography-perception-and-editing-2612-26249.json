@@ -1,0 +1,77 @@
+{
+  "id": "arxiv:2612.26249",
+  "slug": "lorikeet-a-unified-multimodal-model-for-panoramic-photography-perception-and-editing-2612-26249",
+  "collectedAt": "2026-12-19",
+  "title": "Lorikeet: A Unified Multimodal Model for Panoramic Photography, Perception, and Editing",
+  "authors": [
+    "Junsong Zhang",
+    "Ziyang Wang",
+    "Chunyu Lin",
+    "Lang Nie",
+    "Zhijie Shen",
+    "Yinxi He",
+    "Rongxin Xu",
+    "Tao Hu",
+    "Huaida Liu",
+    "Kang Liao"
+  ],
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
+  "venue": "arXiv v2",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "keywords": [
+    "panoramic multimodal model",
+    "ERP",
+    "dual-fisheye",
+    "flow matching",
+    "panoramic editing",
+    "multi-task learning"
+  ],
+  "abstract": "Consumer dual-fisheye panoramic cameras have made panoramic capture widely accessible, yet existing pipelines typically require stitching images before passing them to separate downstream models, each of which must independently handle the inherent panoramic properties (horizontal continuity and geometric distortion). Although some panoramic models support multiple tasks, they rely on stitched equirectangular projection (ERP) inputs, leaving dual-fisheye stitching as a separate step, and cover limited types of tasks. We present Lorikeet, which incorporates panoramic photography tasks like stitching, and further bridges panoramic perception and editing, making it the first multimodal model to unify 13 tasks in the panoramic community. The model unifies panoramic vision tasks through prompt-guided generation on an ERP canvas and supports panoramic language tasks through view-consistent text generation across spherical orientations. Beyond unifying these tasks, Lorikeet extends input format to camera-native, unstitched dual-fisheye views while remaining compatible with a single ERP image. All tasks and both input formats share the same framework, without task-specific output heads or adapters. We also build a panoramic multi-task dataset for joint training. Our results on the constructed test set and public benchmarks demonstrate competitive performance compared with the specialized models. To promote the development of the panoramic community, we will release the code, model, and dataset.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.26249v2",
+  "identifiers": {
+    "arxiv": "2612.26249"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.26249v2"
+    },
+    {
+      "label": "Code",
+      "href": "https://oceanwzy.github.io/Lorikeet/"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.26249v2 的 31 页 PDF及补充，pdftotext-layout提取全文，视觉核验PDF页1、3、6、9、13、14、23、25。数字为作者报告，未独立复现。 PDFp.1印project URL，该页链接public iuiuJaon/Lorikeet；已核查models/erp.py的双分支conditioning和CFG/flow sampler、models/base.py的connector/caption及pipeline.py的多任务decode，README要求自备trained Stage-II checkpoint，未确认official weights/training/data。arXiv首次2026-12-16，v2为12-17。",
+    "ideaZh": "Lorikeet 用共享ERP canvas把原生dual-fisheye/ERP摄影、几何预测、编辑与caption统一为LLM+flow-matching DiT。作者报告inpainting24.19dB、联合训练优于等量target-task单训；适合skim全景先验的统一接口，但物体增删仍弱、instance recall非最佳，推理代码已公开而Stage-II checkpoint需自备。",
+    "motivationZh": "全景处理通常先stitch再分派单任务模型，缺少从相机原生输入到编辑、理解与几何预测的共享接口。",
+    "methodZh": "组合Qwen2.5-1.5B、C-RADIOv3-H与FLUX.2-klein-base-9B：视觉任务统一为三通道1024×512 ERP，两个validity-masked分支兼容dual-fisheye/ERP。structured prompt、64queries与connector连接LLM/DiT；理解采用六个球面orientation的共享描述。13任务口径合并物体增删，训练拆成14分支。仍是2D全景及dense maps，没有跨位置3D场景验证。",
+    "methodFlow": [
+      "dual-fisheye两视图或单ERP进入两个valid-mask图像分支",
+      "RGB、depth、tangent normals和palette instances统一为三通道ERP",
+      "TASK/DETAIL/BASELINE prompt经LLM、64queries与connector条件化DiT",
+      "共享flow-matching生成，加sky masking及instance discriminative loss",
+      "六种球面orientation经冻结vision encoder与共享LLM产生一致caption",
+      "先冻结backbone对齐5Ksteps，再joint fine-tune10Ksteps，按任务评价"
+    ],
+    "experimentsZh": "约265Ktrain/41Ktest是跨任务样本总和；rendered、real-camera与public indoor数据按scene/block划分，并报告跨任务scene overlap0。32×96GB PPU-ZW810E，5K对齐/10K联合训练，14microsteps累积batch448。；作者报告inpainting PSNRf24.19/PSNRm18.04dB，Canvas36022.67/16.79；outpainting PSNRf14.34对13.71。（Table1(g,h),p.6）；作者报告拼接PSNR29.76对PixelStitch22.64，ERP normal mean14.295°对MTPano17.465°。（Table1(a,d),p.6）；作者报告ERP depth ensemble AbsRel0.0967，单sample0.1072；instance R@0.5为0.569低于Mask2Former0.592。（Table1(c,e),p.6）；作者报告joint对single：ERP instance PQ0.540对0.494，理解R@1为46.17%对33.60%。（TableS3(e,f),p.13） 对照：含WSSN/PixelStitch、PanDA/VGGT360/MTPano/DAP、Mask2Former/gen2seg、PanoDiffusion/PAR/Canvas360及Qwen。多数同数据retrain，OmniSSR为zero-shot。depth最佳使用3sample ensemble和median scale alignment；object edit主要qualitative。 消融：sky masking和instance regularization用短schedule paired tests，绝对值不可与主表直接比。joint/single匹配target-task exposures，不是等总compute。camera baseline替换unknown只有小幅退化。",
+    "insightZh": "贡献为原生dual-fisheye兼容的多任务ERP表示和生成/理解统一训练，沿用connector-based路线；可迁移的是全景conditioning/编辑/dense-map接口，不是已验证的3D foundation model。",
+    "evidenceZh": "双validity-masked分支兼容dual-fisheye与ERP，12视觉任务共用ERP生成。（Sec.3.1,Fig.2,pp.3–4）；作者报告inpainting full-image PSNR24.19dB，Canvas36022.67dB。（Table1(g),p.6）；作者报告joint训练ERP instance PQ0.540对single0.494，理解R@1为46.17%对33.60%。（AppendixS3,TableS3,pp.12–13）；物体增删仍弱，理解一致性相对强baseline收益有限。（Sec.5,p.9; Table1(e,f),p.6）",
+    "whyRelevantZh": "共享ERP conditioning、全景in/outpainting和几何dense maps可用于3D scene/environment生成的全景先验；证据仅限single-location任务，不宣称3D一致性。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "object addition/erasure仍不如强panoramic editing方法，理解一致性增益有限（p.9）。；palette instance输出无confidence，不报告AP，recall/RQ非最佳（pp.5–6）。；未知calibration时seam附近人脸略变窄（p.17）。；ERP/dense maps不证明跨位置3D几何一致或mesh/CAD编辑。；最佳depth用三sample ensemble与per-image median alignment，不能称单次metric depth。；public inference代码要求自备trained Stage-II checkpoint，未确认official weights、训练代码和dataset发布。；摄影/SR/restoration不是收录理由；推荐只针对共享条件表示及全景编辑skim。"
+  }
+}

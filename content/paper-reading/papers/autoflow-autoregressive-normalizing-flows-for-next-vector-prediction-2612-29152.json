@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.29152",
+  "slug": "autoflow-autoregressive-normalizing-flows-for-next-vector-prediction-2612-29152",
+  "collectedAt": "2026-12-19",
+  "title": "AutoFlow: Autoregressive Normalizing Flows for Next Vector Prediction",
+  "authors": [
+    "Zirui Zhang",
+    "Litao Liu",
+    "Zilin Yuan",
+    "Jingjin Yu",
+    "Lijun Yu",
+    "Chengzhi Mao"
+  ],
+  "publishedAt": "2026-12-17",
+  "updatedAt": "2026-12-17",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "keywords": [
+    "next-vector prediction",
+    "conditional normalizing flow",
+    "clean-target likelihood",
+    "generation-understanding transfer",
+    "interleaved reasoning"
+  ],
+  "abstract": "Next-token prediction gives language models a simple interface for both understanding and generation. Extending this idea to continuous signals such as images and robot actions is challenging because these signals are continuous vectors rather than discrete tokens. We introduce AutoFlow, a framework for next-vector prediction in autoregressive foundation models. Our key idea is to equip a language model with a conditional normalizing flow head that predicts the next continuous vector while leaving the autoregressive backbone unchanged. We find that this simple formulation better connects generation and understanding than diffusion-based alternatives: models trained for image generation transfer more effectively to visual understanding, while also supporting interleaved image-text reasoning and robot action prediction. AutoFlow further generates continuous outputs in a single forward evaluation and provides their likelihood directly. Our results suggest that next-vector prediction via AutoFlow is a simple and effective formulation for joint autoregressive modeling of discrete and continuous data, which provides a new path towards omnimodal generative models.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.29152v1",
+  "identifiers": {
+    "arxiv": "2612.29152"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.29152v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据 exact version 2612.29152v1 的 27 页 PDF，含正文与补充。视觉核验 PDF 页 1、2、4、6、24；数字均为作者报告，未独立复现。 官方 arXiv v1 首次提交为 2026-12-17。PDF p.1 的项目页已访问，只有网站源码链接，未确认算法／训练／推理 public implementation，因此无 Code link。",
+    "ideaZh": "AutoFlow 给 autoregressive backbone 加 conditional normalizing-flow head，用 clean-target likelihood 统一文本与连续预测。作者报告图像生成预训练后的八任务平均分 44.0，Flow Head 为 39.6；值得精读的是训练接口如何把生成信号传给理解。单次采样指 continuous head，多步 diffusion 的 FID 仍更低，GMM baseline 也收回了大部分迁移增益。",
+    "motivationZh": "连续图像／动作不能直接复用离散 next-token head；diffusion head 的噪声依赖目标可能弱化对共享 autoregressive context 的监督，使生成预训练不易迁移到理解。",
+    "methodZh": "保留 causal Transformer backbone，以其 context state 条件化 channel-wise affine coupling flow；训练把干净 target 逆映射到 Gaussian 并用 change-of-variables 计算 exact conditional latent likelihood，与文本 cross-entropy 一起优化。推理将 Gaussian 经过一次 flow evaluation 生成连续向量，再反馈到 autoregressive context。",
+    "methodFlow": [
+      "将文本和连续 visual latents／action chunks 编入同一 autoregressive context",
+      "causal Transformer 计算下一项的 conditioning state",
+      "文本用 categorical head，连续 target 用 conditional affine-coupling normalizing flow",
+      "训练逆变换干净 continuous target，以 exact conditional likelihood 联合文本 loss 更新共享模型",
+      "推理将 Gaussian noise 单次映射为连续向量并回填上下文，继续 autoregressive prediction"
+    ],
+    "experimentsZh": "图文预训练采用 Qwen2.5-1.5B-Instruct、256px KL-16 VAE、约 10.35M LLaVA-ReCap-CC12M+COCO samples、200K steps。T2I-only 后 fine-tune 八个 understanding tasks；co-training 后测试 400 navigation 和 400 Jigsaw；3B scaling 补充。机器人另用 Qwen3-VL-2B-Instruct，三项任务各 100 demonstrations、各 30 evaluation rollouts。 作者报告 T2I-only 预训练再 fine-tune 的八任务平均为 44.0，Flow Head 为 39.6，Transfusion 为 32.0；这是混合 CIDEr 与 accuracy 的 unweighted mean，非统一 accuracy。（Table 1, PDF p. 6）；作者报告 interleaved navigation 为 38.8%，20-step Flow Head 为 30.8%；Jigsaw 为 46.8% 对 45.5%，AutoFlow 每次 continuous generation 使用一步。（Table 2, PDF p. 8）；作者报告 T2I-only 一步 AutoFlow FID 31.4，而多步 Transfusion/Flow Head 可达 27.1；GMM head 的 transfer average 42.3、FID 38.0，显示 likelihood 目标贡献了很大一部分增益。（Sec. 4.4, PDF pp. 8–9; Table 12, PDF p. 22）；作者报告 latent noise σ=0.30 时 AutoFlow caption CIDEr 27.2，Transfusion 39.7，揭示 clean-input performance 与 corruption robustness 的折中。（Table 16, PDF p. 24） 对照：主要是 matched-backbone Transfusion-style 模型、约同大小 MAR-inspired Flow Head 和附录 GMM likelihood head；不是与全部 frontier multimodal foundation models 比较。Co-training 的 I2T 权重因方法不同，conditioning gradient magnitude 又受 loss normalization 影响。 消融：GMM likelihood baseline 区分 clean-target objective 与 invertible architecture；withheld-image ablation 检查 visual intermediates 的作用；1.5B→3B scaling 和 input-noise perturbation 给出范围。梯度 cosine 是局部优化诊断，作者明确其本身不能证明 transfer 因果。",
+    "insightZh": "Normalizing flows、affine coupling 与流式 action heads 不是新概念；贡献在把 conditional flow 作为跨图像／动作的 next-vector output interface，并用同 backbone、data、budget 的 transfer、GMM 与梯度诊断测试 clean-target likelihood 的作用。证据支持新训练接口，尚未证明 frontier-scale omni model 的普遍优势。",
+    "evidenceZh": "continuous head 以 invertible affine coupling 从 clean target 计算 likelihood，并不通过 iterative denoising 生成单个 continuous prediction。（Sec. 3.2, Eqs. (3)–(5), PDF pp. 4–5; Fig. 1, PDF p. 2）；理解迁移的 checkpoint 先仅做 T2I 训练，随后 task-specific fine-tune，区别于 co-trained checkpoints 的直接 captioning。（Sec. 4.1, PDF p. 6; Fig. 8, PDF p. 15）；GMM 收回相当一部分 transfer 增益，因此不能将所有提升归于 coupling-flow architecture。（Appendix D, Table 12, PDF pp. 21–22）；noisy-input captioning 下 Transfusion 在较大扰动上反超，clean-target 方案有鲁棒性折中。（Appendix H.2, Table 16, PDF p. 24）",
+    "whyRelevantZh": "统一 continuous prediction interface 和生成→理解的监督路线可影响多模态模型及 interleaved visual reasoning 的设计；当前没有 SVG、LEGO 或 CAD 专项实验，相关性来自通用模型机制。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "生成的 qualitative examples 是为清晰优势挑选的 purposive examples，并非随机样本。；gradient magnitude 依赖 loss scale，gradient cosine 只给局部一阶兼容性诊断，不单独建立 downstream transfer 的因果关系。；较强 latent noise 下 AutoFlow 的 captioning 更脆弱，多步 baselines 的 FID 可更低。；image backbone 的规模证据限于 1.5B 与 3B，不能外推为 frontier multimodal model 的确定范式替代。；八任务均值混合 CIDEr 与 accuracy，不应转述成总体 accuracy；机器人证据只有三项任务、90 pooled rollouts。；单次 flow evaluation 不意味着整幅图或整条混合序列只调用一次 autoregressive backbone。"
+  }
+}

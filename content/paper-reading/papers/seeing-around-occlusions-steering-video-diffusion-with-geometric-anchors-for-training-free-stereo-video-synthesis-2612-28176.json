@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.28176",
+  "slug": "seeing-around-occlusions-steering-video-diffusion-with-geometric-anchors-for-training-free-stereo-video-synthesis-2612-28176",
+  "collectedAt": "2026-12-19",
+  "title": "Seeing Around Occlusions: Steering Video Diffusion with Geometric Anchors for Training-Free Stereo Video Synthesis",
+  "authors": [
+    "Yu Jiang",
+    "Xiaoyan Li",
+    "Chaofeng Chen"
+  ],
+  "publishedAt": "2026-12-17",
+  "updatedAt": "2026-12-17",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "primaryTopicId": "video-generation",
+  "topicIds": [
+    "video-generation"
+  ],
+  "keywords": [
+    "stereo video",
+    "geometric anchors",
+    "latent refinement",
+    "cross-view consistency"
+  ],
+  "abstract": "Despite the remarkable success of video diffusion models in high-fidelity generation, synthesizing stereo video remains challenging due to the demand of cross-view consistency. Existing methods struggle with structural distortions from naive warping or require computationally prohibitive fine-tuning of video foundation models. In this paper, we present Geometry-guided Stereo Video Synthesis (GeoSVS), a novel, training-free framework that elegantly synergizes explicit geometric constraints with the robust implicit priors of pre-trained video diffusion models. To overcome the limitations of standard 3D warping, our framework introduces two core innovations. First, Cross-Frame Geometry-Guided Sampling (CFGS) accurately reconstructs disoccluded areas by aggregating reliable pixels across frames, providing a physically grounded geometric reference. Second, an Intra-Step Latent Refinement stage employs Dual-Path Latent Alignment (DLA) to seamlessly harmonize these structural anchors with the diffusion model's latent space. By integrating precise geometric guidance, GeoSVS produces stereoscopically accurate videos with highly stable, temporally coherent textures. In addition, we present a new benchmark dataset that supports more reliable full-reference evaluation than existing no-reference benchmarks with diverse domains and controllable disparity settings. Extensive experiments on this benchmark demonstrate that our approach consistently outperforms existing baselines in both perceptual quality and cross-view consistency. The code is available at https://github.com/MindVision-AI/GeoSVS.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.28176v1",
+  "identifiers": {
+    "arxiv": "2612.28176"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.28176v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/MindVision-AI/GeoSVS"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本 2612.28176v1 的19页PDF；已核验PDF页1,4,9,10,14，method/results/limitations。数字均为作者报告，未独立复现。代码状态：available。PDF p.1印有GitHub URL；已核查public raw实现：cross_frame_geometry_aided_sampling.py含VGGT projection及multi-view hole fill，model/ours_image2video.py lines980–1099实现anchor fusion、re-noising与rho*sin(theta)正交velocity correction；另有depth-splatting及CLI入口。仅核查实现存在，未执行复现。",
+    "ideaZh": "GeoSVS先从邻帧找回几何可见的遮挡内容，再用region anchor和相对prior velocity的正交修正引导冻结Wan2.1生成右眼视频。作者在StereoBench-100的统一warp输入下报告PSNR 28.88、LPIPS 0.1276；可读的是“显式对应关系+生成prior”如何分工，但主表利用GT stereo pair构造几何初始化，不能当作端到端monocular性能。",
+    "motivationZh": "将单目视频转为stereo需要补全disocclusion且维持disparity。方法用DepthCrafter splatting建立可见区域、VGGT pose/depth与静动态mask跨帧回收参考像素，再在40step flow inference中对clean latent做时间衰减anchor fusion、re-noising和DLA velocity correction。主benchmark包含100×37frames真实stereo clips，主表评估统一的GT-correspondence warp initialization下的重建；独立monocular消融只用no-reference consistency与视觉证据。",
+    "methodZh": "估计temporally consistent depth，将左眼视频forward-splat到右眼并标记缺失区域；由VGGT pose/depth投影邻帧，排除moving-object pixels并聚合可靠参考；贡献是CFGS显式检索邻帧可见内容与DLA区分geometric/generative velocity的组合，避免单纯依赖inpainting幻觉；不是新的视频foundation model，训练free不等于低推理成本。",
+    "methodFlow": [
+      "估计temporally consistent depth，将左眼视频forward-splat到右眼并标记缺失区域",
+      "由VGGT pose/depth投影邻帧，排除moving-object pixels并聚合可靠参考",
+      "把warp与cross-frame references编码为VAE latents",
+      "每个flow step对clean prediction做区域anchor fusion，早期重几何、后期释放texture",
+      "对fused latent重加noise，取prior/guided velocity并用DLA正交方向修正",
+      "用原latent state积分和解码为stereo pair；与GT初始化benchmark分开解释"
+    ],
+    "experimentsZh": "冻结Wan2.1 I2V-14B，DepthCrafter、VGGT/VGGT4D；单A800、40steps。StereoBench-100含100个37frame clips，统一GT-stereo-flow warp/mask输入；另做只用monocular视频的anchor/DLA与depth模型消融。 作者报告StereoBench-100的PSNR 28.88、MS-SSIM .9429、LPIPS .1276、CLIP-F96.77、MEt3R4.31，优于表内同输入可控基线。（Table 2, p. 9）；作者报告13frames、720×1280的生成时间1940.48秒（preprocessing排除），表明仍非实时。（Table 5, p. 14） 对照：StereoCrafter、M2SVid、SVG共享warp/mask后做full-reference；StereoDiffusion与DissolveStereo不能匹配该控制输入，仅比CLIP-F/MEt3R，且disparity分布不同；不能笼统宣称所有指标公平全面胜出。 消融：monocular ablation中时间衰减anchor的MEt3R5.47，no anchor5.85、constant anchor5.61；DLA rho=.2为5.47，rho=0为6.56、rho=1为7.89。AppendixF/H检验anchor误差与depth estimator；MEt3R也可能偏好低disparity，须结合visual geometry。",
+    "insightZh": "贡献是CFGS显式检索邻帧可见内容与DLA区分geometric/generative velocity的组合，避免单纯依赖inpainting幻觉；不是新的视频foundation model，训练free不等于低推理成本。",
+    "evidenceZh": "CFGS按estimated pose/depth跨帧投影，排除moving pixels后聚合遮挡参考。（Sec. 3.2–3.3, Fig. 3, pp. 5–6）；DLA从guided velocity中减去沿prior的投影，再按cosine-dependent权重注入正交修正。（Sec. 3.4.2, Eqs. 6–7, p. 6; Algorithm 1, p. 18）；作者报告统一warp benchmark上PSNR 28.88、LPIPS .1276；SVG为26.95/.2088。（Table 2, p. 9）；主benchmark warp由左右GT stereo pairs的SEA-RAFT correspondence构造。（Sec. 4.2.1, p. 7; Appendix D, Fig. 9, pp. 14–15）；高分辨率推理仍慢，单A800上13frames、720×1280生成1940.48秒，不含preprocessing。（Sec. 4.6, p. 10; Table 5, p. 14）",
+    "whyRelevantZh": "邻帧geometry anchors与generative correction的分工可迁移到3D generation的跨视角外观一致性：利用可见证据约束，再让prior补全不可见区域；当前实验仅stereo视频，迁移到3D资产仍待验证。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "分辨率升高时inference效率仍需改进（p.10）。；off-the-shelf depth/pose/dynamic-mask误差会向CFGS传播（p.10、AppendixF）。；主表以GT stereo correspondence准备输入，实际monocular pipeline性能需单独验证。；不同基线的disparity可控性、backbone和runtime resolution不同；no-reference consistency不等同真实几何正确。；只有stereo video输出，未证明生成完整3D/4D资产或可制造结构。"
+  }
+}
