@@ -54,8 +54,8 @@ export const publications: Publication[] = [
     slug: "lego-sam",
     title: "LEGO-SAM: Segment Any LEGO® Model through Chain of Disassembly",
     authors: [
-      { name: "Hanyou Zheng", mark: "*" },
       { name: "Jiahao Ge", mark: "*" },
+      { name: "Hanyou Zheng", mark: "*" },
       { name: "Runsong Zhu" },
       { name: "Hao Xu" },
       { name: "Chi-Wing Fu" },
