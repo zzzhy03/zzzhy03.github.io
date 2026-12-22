@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.35497",
+  "slug": "gendyna-generating-4d-surface-dynamics-for-static-avatars-from-video-diffusion-priors",
+  "title": "GenDynA: Generating 4D Surface Dynamics for Static Avatars from Video Diffusion Priors",
+  "authors": [
+    "Heming Zhu",
+    "Jianchun Chen",
+    "Daoye Wang",
+    "Xu Chen",
+    "Alexandros Lattas",
+    "Paulo Gotardo",
+    "Thabo Beeler",
+    "Christian Theobalt",
+    "Marc Habermann"
+  ],
+  "publishedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
+  "collectedAt": "2026-12-23",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.35497"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "4D Generation",
+    "Avatar",
+    "Video Prior",
+    "Template Registration",
+    "Clothing Dynamics"
+  ],
+  "abstract": "Creating photorealistic animatable avatars with natural clothing dynamics typically requires calibrated multi-view studio capture of the subject performing diverse motions, which severely limits their large-scale deployment.Recent generalizable avatar creation and monocular avatar capture methods reduce this cost, yet recovering detailed motion-dependent clothing deformations remains challenging, especially for loose garments and large movements. We present GenDynA, which learns a dynamic and animatable avatar from a static textured template reconstructed from rest-pose images, without additional subject-specific performance capture. Our key idea is to gather spatially and temporally consistent 4D performances of the target character across diverse motions, entirely from video-generation models. Given a template character in a rest pose, we combine a motion-driven video diffusion model with a view-interpolation video diffusion model to synthesize identity-preserving videos of diverse motions across many viewpoints with synchronized poses. Since the generated videos are not perfectly 3D-consistent, we register the template mesh to the generated performances using correspondence-guided coarse alignment and normal-based surface refinement to recover a spatially and temporally consistent surface. The tracked 4D human sequences then serve as supervision for our neural animatable avatar, which learns highly detailed motion-dependent geometry. Finally, we use a neural deferred renderer to synthesize photorealistic images of the tracked avatar. Experiments show that our method captures highly dynamic clothing, including challenging outfits such as dresses, and outperforms existing single-shot avatar creation baselines.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.35497v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.35497v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.35497v1的17页正文、附录及关键图表整理；数字为作者报告，本项目未独立复现。",
+    "ideaZh": "GenDynA把视频生成器当作performance capture：先以MiniMax H3注入多视角服装动态，再注册到共享template，训练无需推理时视频生成的animatable avatar。作者报告4 subject新动作平均FVD18.1，对比ExAvatar71.5，但PSNR仅26.55对26.50。值得skim“生成数据→一致4D监督”的接口；固定拓扑、有限动作分布且不可relight，不能把视频先验幻觉当作真实物理衣物动力学。",
+    "motivationZh": "个体化服装动态avatar通常需要昂贵多视角动作捕获；静态重建及单目训练难学宽松衣物和未观测视角的褶皱。目标是仅从静态textured template加共享motion library构建可驱动动态avatar。",
+    "methodZh": "静态template以SMPL-X标注和skinning，80段共享motion先生成5 sparse reference view的MiniMax H3视频，再替换4DAnyone reference实现dynamic injection并补出24 dense views。CoTracker3对应+ProbeSDF几何做coarse模板对齐，优先H3 normals再以4DAnyone补不可见texels做fine registration。GCN预测template deformation，UV U-Net从三帧pose图预测per-texel offsets和dynamic normals；image-aligned normal/albedo训练neural deferred renderer，测试时从一致mesh rasterize G-buffer。",
+    "methodFlow": [
+      "固定textured template、SMPL-X skinning和共享motion library。",
+      "MiniMax H3生成5 sparse-view动作视频，dynamic injection到4DAnyone补24同步视角。",
+      "以几何/对应coarse alignment及normal-driven texel registration提取一致4D surface。",
+      "用tracked meshes训练pose-conditioned template、texel geometry与normal模型。",
+      "由静态albedo和动态normal的G-buffer经deferred renderer输出新动作/新视角。"
+    ],
+    "experimentsZh": "作者在4个有calibrated studio ground truth的subject上评价，训练共享motion为34 captured+46 Kimodo生成、每段110 frames；新动作与训练motion独立，评front/back foreground crop PSNR/SSIM/LPIPS及FVD。Avatar输入static template需已有重建和SMPL-X注册。 作者报告等权4 subject平均PSNR26.55、SSIM0.9436、LPIPS0.0502、FVD18.1；ExAvatar为26.50、0.9437、0.0705、71.5，SSIM略优于本方法。（Table1, PDF p.7） 作者报告representation消融中full方法FVD14.0/LPIPS0.084；MiniMax H3+Tracking为15.7/0.109，4DAnyone+w/o Tracking为40.5/0.147。（Table2, PDF p.8） 对照边界：比较LHM++、DynaAvatar、PERSONA和ExAvatar，输入视图和训练程序不同；ExAvatar用同生成视频以隔离表示影响较有参考价值，但subject仅4个，未报告多seed方差、真实物理force或大规模avatar泛化。 消融：ProbeSDF直接融合、coarse/fine registration、dynamic injection主要为定性比较；Table2隔离tracking和video supervision/renderer组合，支持完整系统但未给所有模块独立量化。",
+    "insightZh": "方法贡献在于处理生成视频跨视角不一致的接口：先注册成共享拓扑4D监督，再将外观学习改为逐frame对齐G-buffer，避免直接多视图拟合的ghosting。组件多来自已有模型，未提出新视频foundation model，也不是物理布料仿真。",
+    "evidenceZh": "作者用5个H3 reference替换4DAnyone views，实现dynamic injection而不假定视频已3D一致。（Sec.3.2, Fig.2, PDF p.4; Appendix B, PDF p.13）；作者报告4 subject新动作PSNR26.55、LPIPS0.0502、FVD18.1；ExAvatar对应26.50/0.0705/71.5。（Table1, PDF p.7）；作者明确有限生成训练动作、固定拓扑和不可relight三项限制。（Appendix G, PDF p.15）",
+    "caveatZh": "生成数据有限使OOD pose鲁棒性受限。；固定template拓扑不能表达衣物topology变化，appearance不能在新光照下relight。；所学衣物动态继承视频先验的plausibility，未证明真实材料动力学或碰撞规律。；多生成器、80motion×多视角与个体训练的offline成本未系统报告；one-shot描述输入资产条件，不是单次前向完成。；迁移到通用4D物体或fabrication尚无实验，只能参考一致surface监督机制。；PDF仅给project URL；第一方项目Code/Data均Coming Soon，未确认公开实现，不提供Code link。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "生成视频转为共享拓扑4D supervision的机制，可为3D Generation的动态asset监督提供技术参考；当前验证集中human avatar，故medium/skim，不能归为Embroidery或已验证fabrication贡献。"
+  }
+}

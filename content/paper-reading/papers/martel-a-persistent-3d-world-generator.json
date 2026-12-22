@@ -1,0 +1,75 @@
+{
+  "id": "arxiv:2612.35454",
+  "slug": "martel-a-persistent-3d-world-generator",
+  "title": "Martel: A Persistent 3D World Generator",
+  "authors": [
+    "Martel Team",
+    "Zixuan Huang",
+    "Shreya Sharma",
+    "Mandy Xia",
+    "Paul Zhang",
+    "Jerry Chen",
+    "Nikunj Gupta",
+    "Eetu Martola",
+    "Chongjie Ye",
+    "Li Fei-Fei",
+    "Justin Johnson"
+  ],
+  "publishedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
+  "collectedAt": "2026-12-23",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.35454"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "Native 3D Generation",
+    "World Model",
+    "UDF",
+    "Hierarchical Generation",
+    "PBR",
+    "3D Outpainting"
+  ],
+  "abstract": "In 3D world generation, a conditioning image can be consistent with many possible 3D worlds. Generating a persistent world requires committing to just one of them, so that unseen views are correctly resolved. We introduce Martel, a generative model that turns a single image into an explicit, persistent 3D world. Starting from Atlas, an autoregressive diffusion model trained to generate posed images, we extend the same generative framework to directly model 3D geometry and appearance. A central challenge in scaling native 3D generation is the scarcity of 3D training data. We address this limitation by bringing both 3D assets and RGB-D captures into a common volumetric representation, granting us access to a larger training set than with explicit 3D assets alone. Martel generates worlds hierarchically by first laying out their large-scale structure and then filling in fine-scale detail. From a single image, we demonstrate the generation of scenes spanning 80 m blocks, represented as 3D Gaussians or meshes with physically based rendering (PBR) materials. We also demonstrate layout block tiling allowing us to extend our generations indefinitely. We further demonstrate how these worlds can be controlled, edited, and extended through top-down maps and 3D outpainting.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.35454v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.35454v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.35454v1的31页正文、附录及关键图表整理；数字为作者报告，本项目未独立复现。",
+    "ideaZh": "Martel将Atlas的posed-view autoregressive diffusion扩到metric 3D latent cells，以统一UDF目标把mesh与RGB-D监督合并，先生成layout再细化geometry/PBR或Gaussians。作者展示单图80m世界、top-down局部编辑和360m地图扩展；价值在原生显式3D与大尺度层级接口。全文没有量化quality benchmark、直接baseline或完整成本表，persistence来自共享3D表示，不能据展示宣称质量SOTA。",
+    "motivationZh": "单图可对应多个3D世界；只生成连续视图容易在长rollout不一致，而原生3D生成受显式训练数据稀缺和细体素成本限制。目标是从view-pretrained模型学习一个可重复观察、可编辑的显式3D世界。",
+    "methodZh": "从Atlas初始化三个约14B transformer，RICE把image ray SE(3)扩为3D cell pose。3D mesh与Pax Dei RGB-D backprojection统一为truncated unsigned distance field，coarse64³近表面cells+稀疏fine512³/1024³ tokenizers；geometry先coarse后fine rectified-flow，appearance为PBR material field或Gaussian VAE。post-train layout尺度、top-down semantic/height条件与known-region outpaint；decoder用generator噪声潜变量再训练。80m layout裁出overlap10m detail，MultiDiffusion共享noise/每步平均，最终按nearest-center ownership拼接。",
+    "methodFlow": [
+      "从mesh和posed RGB-D构建共同metric、gravity-aligned UDF训练目标。",
+      "把Atlas relative ray pose扩为3D latent cell pose，继续训练geometry及PBR/Gaussian模型。",
+      "coarse occupancy决定active cells，再生成稀疏fine geometry与appearance latents。",
+      "post-train更大layout、top-down semantic/height控制、known-region outpainting和decoder适配。",
+      "先layout后overlap detail联合denoise，输出共享3D Gaussians或PBR mesh。",
+      "编辑地图后仅更新相关layout/detail区域，或沿边界latents逐块扩展。"
+    ],
+    "experimentsZh": "31页technical report以原生3D world可视化为主；作者报告geometry/PBR/Gaussian均13.9B，10m预训练后adapt80m layout，室内2.5m detail/10m layout。数据包含与Mainframe合作的Pax Dei mesh和rendered RGB-D；未提供固定held-out benchmark或训练成本明细。 作者展示由单图生成80m layout并细化为Gaussians或PBR mesh，含novel views和可relight材质示例。（Figs.7–9, PDF pp.10–11） 作者展示top-down map局部编辑与360m×360m tiled layout；图11只对选中区域texture，不是全场景均完成最高精度细化。（Figs.10–11, PDF pp.11–12） 作者报告coarse+fine表示平均约4K+29K tokens/10m block，相对dense1024³ latent约262K少约8倍；此为表示规模比较，非端到端速度benchmark。（Fig.3, PDF p.5） 对照边界：没有质量定量对照、盲测/用户研究、held-out diversity/consistency指标或latency/memory表；相关工作比较主要是概念分类，不能写SOTA或相对改善百分比。 消融：Fig4对同一latent比较原/fine-tuned decoder的hole/fragment定性改善；未给量化消融，也未隔离Atlas预训练、RGB-D混合与层级结构各自贡献。",
+    "insightZh": "系统性贡献是把view-pretrained模型扩为native metric 3D token生成、以同一UDF训练目标吸收RGB-D数据，并将layout/detail及appearance分层。稀疏tokenizer、MultiDiffusion、known-region conditioning与decoder finetuning均有前作；不是所有能力统一单模型。",
+    "evidenceZh": "作者统一mesh与RGB-D为truncated UDF，geometry预训练目标约5×10^11 latent tokens，RICE连接ray与3D cell相对pose。（Secs.3–5, PDF pp.4–7）；作者展示80m单图world的Gaussian与PBR mesh两条输出路径，indoor则用top-down maps及图像。（Secs.7–8, Figs.7–8 & 12, PDF pp.8–13）；作者通过地图控制局部重生成，并展示360m×360m地图扩展布局。（Figs.10–11, PDF pp.11–12; Appendix A.4, PDF p.29）；未观测背面更嘈杂，单图约束随尺度增加而减弱；多个pre/posttrained变体尚未统一。（Sec.9, PDF pp.12–13）",
+    "caveatZh": "单图只约束世界部分区域，背面/遮挡区域噪声更大；大世界top-down maps约束更强。；三预训练模型及多个post-training变体未统一为一个多模态模型。；示例驱动报告缺少质量/泛化/成本的系统量化证据；不能宣称质量优于现有世界生成器。；持久性由同一显式3D状态render保证，不代表生成几何符合真实scene或可物理导航。；UDF取距surface一voxel等值面形成双面薄壳；PBR可relight不等fabrication-ready solid或component semantics。；工业数据/weights未公开，本轮不能独立复现；地图扩展不是所有大场景区域同时细化。；PDF与官方blog给报告和交互展示，未给已确认公开实现/weights仓库，不提供Code link。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "native 3D geometry/appearance token、RGB-D作为3D监督、层级生成与局部重生成直接关系3D Generation；值得deep读表示和训练接口，证据成熟度仍为mixed。"
+  }
+}

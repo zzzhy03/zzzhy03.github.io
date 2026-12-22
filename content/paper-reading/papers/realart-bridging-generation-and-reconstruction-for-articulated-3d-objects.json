@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.34728",
+  "slug": "realart-bridging-generation-and-reconstruction-for-articulated-3d-objects",
+  "title": "RealArt: Bridging Generation and Reconstruction for Articulated 3D Objects",
+  "authors": [
+    "Yuxin Yao",
+    "Ruining Li",
+    "Hirokatsu Kataoka",
+    "Joan Lasenby",
+    "Shangzhe Wu"
+  ],
+  "publishedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
+  "collectedAt": "2026-12-23",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.34728"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "Articulated Objects",
+    "Partial Point Cloud",
+    "Part-aware Completion",
+    "TRELLIS",
+    "Kinematic Control"
+  ],
+  "abstract": "Reconstructing real-world articulated 3D objects is essential for robotics simulation, virtual reality, and embodied agents. Recent works generate articulated objects from single or multiple images with either 3D generative models or coding agents. However, faithful reconstruction requires recovering the observed object with its correct 3D extent together with its functional parts, and neither approach achieves both. To bridge this gap between generation and reconstruction, we introduce RealArt, a model that takes an image, a partial point cloud from the same view, and a target kinematic condition (part names, connectivity, and optional point prompts). It applies a generative 3D prior to the observed point cloud, completing the unobserved parts while respecting the 3D observation, and generates an articulated 3D mesh that matches both the observed 3D extent and the specified kinematic parts. The kinematic condition also lets users control which internal parts are generated. On the simulation-ready objects of Lightwheel, RealArt outperforms all compared methods in matching the observed 3D extent, while missing the fewest internal parts.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.34728v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.34728v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.34728v1的11页全文及关键图表整理；数字为作者报告，本项目未独立复现。",
+    "ideaZh": "RealArt用partial point cloud固定真实对象的可见尺度，再把part names与kinematic tree注入TRELLIS生成和voxel decoder，显式补全不可见内部件。作者报告Lightwheel完整条件OgIoU0.946，405个不可见part只漏1个；全由图像预测条件时降至0.881并漏26个。值得deep读其“观测约束+结构条件”接口，但内部件只保证plausible，不能当作真实内部结构恢复。",
+    "motivationZh": "现有articulated generator能给plausible对象，却难同时匹配真实观察的3D extent并保留隐藏功能件；只分割已有mesh又无法补出缺失内部结构。",
+    "methodZh": "把partial points体素化为64³观测mask，TRELLIS VAE给partial latent并拼接coverage与space-to-depth mask；用图像及CLIP part-name cross-attention生成coarse structure。扩展TRELLIS decoder：16³voxel query与PartField points、DINOv3 image、带hierarchy的part tokens双向交换，预测64³part labels及每voxel joint votes，处理重复兄弟parts与presence。FullPart逐part细化mesh并组合为URDF-compatible关节结构；训练随机删除不可见子树以学习隐藏部件控制。",
+    "methodFlow": [
+      "输入同视图RGB、partial points与part names/parent-child tree，可选point prompts。",
+      "以观测latent+mask和part-name条件生成TRELLIS coarse occupancy。",
+      "voxel/part/point/image tokens双向交互，预测part segmentation与joint类型/轴/范围。",
+      "对每part执行FullPart coarse-to-fine mesh与纹理生成。",
+      "按kinematic tree组装，并可改变内部part条件控制隐藏结构补全。"
+    ],
+    "experimentsZh": "训练数据来自PartNet-Mobility、GR-Scenes、Articraft和HY3D，按URDF/USD标准化及视点渲染生成观测。作者在Lightwheel 243 articulated objects、14 categories评估，比较9方法；405不可见parts含174内部parts。输入尽量匹配但不同baseline支持模态不一。 作者报告完整条件OgIoU0.946、part-match precision77.5%/recall76.8%、rest gIoU0.326、articulated gIoU0.308、joint-axis error14.2°。（Table1, PDF p.6） 作者报告完整条件只漏1/405不可见part和1/174内部part；全预测条件漏26/24，OgIoU0.881。（Tables1–2, PDF p.6） 作者报告去partial point cloud后OgIoU由0.946降至0.669；去kinematic condition后OgIoU仍0.947，但internal Missing由1增至11。（Table3, PDF p.7） 对照边界：对照含OmniPart、PAct、PhysX-Anything、URDF-Anything(+)、FAMOS、ArtLLM、Articraft与Instruct-Particulate；完整mesh输入baseline用Hunyuan3D生成mesh，点/kinematic条件并非所有方法都能接收。Articraft轴角更好且PS-CD更好，不能称所有指标全面胜。 消融：point条件主要约束几何extent，kinematic条件主要防隐藏部件缺失；image-only模型的低Missing可由错位内部volume造成，须结合几何指标。PDF正文提到supplement训练细节，但当前11页exact PDF没有该附录，未宣称读到未提供内容。",
+    "insightZh": "不是从零训练新3D foundation model，而是在预训练生成prior上把观测几何约束、命名部件条件和joint-aware voxel decoder接合；尤其随机删除hidden subtrees使“请求哪些内部件”可控制。贡献直接连接重建与part-aware completion，独立分割SOTA并非本论文结论。",
+    "evidenceZh": "partial observation通过aligned latent和两种mask约束生成；part names以独立cross-attention注入。（Sec.4.2, Fig.2, PDF p.4）；作者报告完整条件OgIoU0.946；全预测条件0.881，且隐藏part Missing从1增至26。（Tables1–2, PDF p.6）；作者承认内部件plausible而非exact，极小part、遮挡与错误point cloud仍有问题。（Limitations and future work, PDF p.9）",
+    "caveatZh": "内部结构是plausible而非真实精确恢复；细小按钮等part细化不稳定，遮挡和不准point cloud会损伤extent。；高分主要依赖真实partial points与kinematic条件；图像全预测条件明显退化。；单Lightwheel主量化及少量ADT定性，未验证制造强度、真实joint动力学或LEGO连接约束。；逐part生成和先验组件的成本/训练细节在本exact PDF未完整公开，复现仍受限。；PDF给项目页，项目页GitHub与Demo标Coming soon；本轮没有确认可运行公开代码，不提供Code link。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "观测几何、part names/树结构与隐藏part补全形成可迁移的结构生成接口，适合核心part-aware生成和可编辑asset研究；LEGO/fabrication适用性仍需新约束与实验。"
+  }
+}

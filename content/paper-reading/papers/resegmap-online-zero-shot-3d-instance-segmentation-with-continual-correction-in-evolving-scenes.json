@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.34265",
+  "slug": "resegmap-online-zero-shot-3d-instance-segmentation-with-continual-correction-in-evolving-scenes",
+  "title": "ReSegMap: Online Zero-Shot 3D Instance Segmentation with Continual Correction in Evolving Scenes",
+  "authors": [
+    "Bo Feng",
+    "Xinyang Zhu",
+    "Yuanyang Zhang",
+    "Jianbo Mei",
+    "Li Yao"
+  ],
+  "publishedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
+  "collectedAt": "2026-12-23",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.34265"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-segmentation"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "keywords": [
+    "online 3D instance segmentation",
+    "revisable graph",
+    "surfel",
+    "minimum cut",
+    "change correction"
+  ],
+  "abstract": "Online zero-shot 3D instance segmentation enables embodied agents to build instance maps from RGB-D streams without category-specific 3D training. However, existing methods mainly accumulate observations, allowing errors from noisy or incomplete 2D masks to persist and propagate as incorrect instance associations and fragmented or mixed regions. They also leave outdated geometry when objects change outside the camera's field of view. Therefore, we present ReSegMap, an online zero-shot framework that continually corrects instance structures and scene geometry. ReSegMap combines an explicit surfel representation with a revisable region-association graph. Its multi-observation temporal correction uses confidence-weighted mask evidence to associate complementary object parts, minimum-cut optimization to correct erroneous associations, and region partitioning to resolve mixed regions. Its change-aware map correction uses depth evidence to remove outdated surfels and update affected instances. Experiments on static and changing-scene datasets demonstrate that ReSegMap outperforms existing methods while maintaining up-to-date 3D instance maps.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.34265v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.34265v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact version 2612.34265v1的10页全文与首面、方法图、主表、结论页视觉核验。数字均为作者报告，未复现。官方arXiv v1首次提交2026-12-21；文内无更早发表迹象，未发现公开code URL。",
+    "ideaZh": "ReSegMap让在线zero-shot 3D instance map能够撤销旧判断：surfel几何与region association分离，再以多视图支持/冲突证据做min-cut、区域细分及旧几何删除。作者报告ScanNet200 AP25.73，变化场景旧几何移除率91.51–95.66%；值得精读可修订分割状态，不能据此宣称实时或直接适用LEGO部件。",
+    "motivationZh": "在线mask融合常只累积观测，早期错合并/错切分与物体移走后的旧几何无法主动纠正。",
+    "methodZh": "将calibrated RGB-D映射为可单独删除的surfel及互不重叠voxel regions，以graph connected components表达instances。先用overlap/containment及LSeg/FCGF特征建立连接，再累计visibility-aware mask support/conflict，以confidence-weighted min-cut修正错误路径，必要时拆混合region；depth hit/miss更新surfel有效性，instance删除比例过阈值后清除残余。",
+    "methodFlow": [
+      "RGB-D与已知camera pose重建surfel，冻结Mask2Former/LSeg/FCGF提取mask和特征。",
+      "将mask support组织成persistent spatial regions，按几何覆盖/包含及特征相似性连边。",
+      "用当前与最多16个历史keyframes累计可见性筛选后的支持/冲突证据。",
+      "对冲突instance图做confidence-weighted min-cut，并据多观测细分混合region。",
+      "以depth free-space contradiction降低surfel有效性、移除旧物体残余并更新instance图。"
+    ],
+    "experimentsZh": "六个室内数据集：ScanNet20010、SceneNN12、Replica8静态scenes；Flat1、3RScan15对、Aria2变化场景，前后scan串接RGB-D。已知pose/calibration，单A100，最多16历史keyframes。评价AP/AP50/AP25及PR/RR。 作者报告ScanNet200 AP25.73，对OnlineAnySeg21.30、Stream3D20.89；SceneNN19.43、Replica19.31。 (Table1, PDF p.7) 作者报告3RScan AP9.62/AP50 20.93，Aria AP7.96；Flat AP18.38为第二，非动态指标全领先。 (Table2, PDF p.7) 作者报告去历史revisiting使ScanNet200 AP25.73→21.55，以ID-ordered greedy代min-cut降至23.20。 (Table5, PDF p.8) 六baselines含OnlineAnySeg、Stream3D、ESAM-E(CA)、SAM3D-online及两个offline zero-shot方法，访问/训练条件不同。未提供端到端FPS/memory。 SceneNN去inter-region correction由19.43到14.51；仅ordinary+temporal merge为12.71，低于ordinary16.68，支持补合并需与纠错配合；未独立列出去region partition行。",
+    "insightZh": "新意是可撤销的在线instance map与相互配合的association/geometry correction；surfel、mask lifting和min-cut分别已有。让补连接与撤销错连接共存，超出普通segmentation head微调。",
+    "evidenceZh": "regions有互不重叠voxel ownership，instance由association graph连通分量定义，可分别修改几何和连接。 (Sec.3.2 Eq.(2), PDF p.3; Fig.2 p.4); 多观测support/conflict改变association score，min-cut移除最小代价连接，混合region可进一步重分区。 (Sec.3.4 Eqs.(6)-(8), PDF p.5); 作者报告ScanNet200/SceneNN/Replica AP25.73/19.43/19.31；Flat AP18.38低于Stream3D21.55。 (Tables1-2, PDF p.7); 作者报告Flat/3RScan/Aria旧几何RR91.51/91.71/95.66%，未变几何PR99.65/98.10/96.00%。 (Table3, PDF p.7)",
+    "caveatZh": "全文无独立limitations段；依赖calibrated RGB-D、camera pose与可见深度证据，未观测区域不能立即检测变化。; instance移除比例过阈值会清理未观测残余，错误mask/depth可放大；阈值与域外鲁棒性未充分拆解。; 室内scene数量有限，未给seed区间、实时FPS或LEGO/part-level细粒度实验。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接推进3D instance segmentation的editable state及错误修正。LEGO多视图分割可参考支持/冲突分开累计、旧连接可撤销的机制，但本文仅实证室内scene instances，未证明砖块分解。"
+  }
+}

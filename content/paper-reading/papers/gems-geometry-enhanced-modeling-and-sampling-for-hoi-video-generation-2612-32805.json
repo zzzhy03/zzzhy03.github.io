@@ -1,0 +1,79 @@
+{
+  "id": "arxiv:2612.32805",
+  "slug": "gems-geometry-enhanced-modeling-and-sampling-for-hoi-video-generation-2612-32805",
+  "title": "GEMS: Geometry-Enhanced Modeling and Sampling for HOI Video Generation",
+  "authors": [
+    "Zhongyi Cai",
+    "Zhanbo Huang",
+    "Yu Kong"
+  ],
+  "publishedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "collectedAt": "2026-12-23",
+  "venue": "arXiv preprint",
+  "identifiers": {
+    "arxiv": "2612.32805"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation",
+    "3d-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "geometry-enhanced video generation",
+    "HOI",
+    "latent-to-mesh mapping",
+    "trajectory selection"
+  ],
+  "abstract": "Generating physically plausible hand-object interaction (HOI) videos is important for embodied applications, yet remains challenging when hands and objects undergo sustained contact, motion, and occlusion. Such interactions call for a holistic understanding of the physical world, with persistent entities whose shape, articulation, and motion remain coherent through contact and occlusion. However, the RGB latent-space prediction objectives used in existing methods do not explicitly enforce the physical validity of entity shapes and their changes over time. We bridge this gap with Geometry-Enhanced Modeling and Sampling (GEMS), a method that incorporates explicit geometric constraints into video denoising. Specifically, we learn an instance-conditioned mapping from video latents to paired masks and structured 3D meshes, enabling explicit geometric assessment during denoising. The mapping provides geometric supervision during model training and guides early trajectory selection during generation. This promotes coherent 3D structure in RGB generation and enables geometric assessment of intermediate predictions before RGB decoding. Extensive experiments on four datasets, covering both seen and unseen domains, validate that GEMS improves physical plausibility in geometry and motion. A separately trained variant demonstrates our approach's extensibility to allocentric full-body human-object interactions.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.32805v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.32805v1"
+    }
+  ],
+  "facets": {
+    "task": [
+      "generation"
+    ],
+    "representation": [
+      "mesh"
+    ],
+    "prior-data": [
+      "video-prior"
+    ],
+    "output-property": [
+      "physically-plausible"
+    ]
+  },
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "Exact version 2612.32805v1; PDF 21 pages, SHA-256 5cc4fe44dc4e738e1925fd17092ed7b2e3757ef5cd7b8a6f72a7af6bdd9b6fea; visually inspected pages 1, 4, 7, 21. PDF首页项目链接已访问；作者project明确Code coming soon，无公开实现链接，故promised并省略Code链接。 Exact arXiv v1于2026-12-20首次提交；作者project/publications写Under review，未确认正式venue或更早公开paper，不将subject标签推断为CVPR接收。 All numerical results are author-reported; not reproduced in this project.",
+    "ideaZh": "GEMS 学一个从video latent读出instance masks与MANO/object meshes的冻结映射，既监督生成训练，也用mask–mesh一致性在早期去噪步骤选trajectory。作者报告四个HOI数据集的大部分几何错误率下降，可参考显式3D几何参与动态内容生成。适合速读；几何指标是外部重建代理，尚不验证接触力学，陌生形状和物体分离仍失败，代码待发布。",
+    "motivationZh": "RGB video generator可能画出连续外观却让rigid object变形、手与物体脱离或实体消失；仅pixel latent目标没有显式检验每个实体的3D结构。",
+    "methodZh": "先probe Wan2.2中层的mask/mesh可读性，再用截断DiT与rank8LoRA、instance-conditioned heads将clean video latent映为masks、MANO手和固定connectivity sphere-deformed object mesh。映射独立训练后冻结，通过预测clean latent反传mask/mesh与投影一致性loss到另一generator LoRA。50step UniPC在第4/7/10/13/16/19步保留standard update并加4个re-noised candidates，以中心对齐的mask-mesh discrepancy score选一条继续，不使用未来GT几何。",
+    "methodFlow": [
+      "以有mask/mesh标注的真实video训练instance-conditioned latent→geometry mapping。",
+      "冻结mapping，以其对predicted clean latent的mask、mesh和投影loss监督generator LoRA。",
+      "推理先由首帧和text生成候选clean estimates，在六个早期步骤重加noise产生候选。",
+      "读取每候选geometry，以各entity mask–mesh一致性排序，沿最佳noisy state继续。",
+      "输出RGB video与同步geometry readouts；full-body扩展需另训SMPL variant。"
+    ],
+    "experimentsZh": "TACO1856train/218test、OakInk21397/168，recording-disjoint；H2O43和HOI4D122chair clips OOD不再训练。49frames/672×384，Wan2.2-TI2V-5B frozen+rank8LoRA；mapping/generator各10kupdates、4RTX6000Ada、batch4，训练合计TACO约30h/OakInk2约40h。独立SAM3.1/HaMeR/SAM3D重建评估，geometry/dynamics按真实video误差90th-percentile阈值计失败率；另测VBench子项。\n作者报告GEM对RGB finetuned的TACO H-DEF0.487→0.431；GEMS对GEM的H2O O-DEF0.176→0.130，但H-TRAJ0.407→0.463变差。 (Table1, p.7)\n作者报告same-candidate random control在TACO GEM上H-DEF0.403优于guided0.411，guided的O-ERR0.159优于random0.175。 (Table7, p.16)\n作者报告full-body InterCap variant的GEMS B-ERR0.781高于GEM0.756，B-TRAJ0.350低于0.413，说明hand/object score非身体指标最优。 (Table8, p.16)\n主表含pretrained不同model与同backbone RGB finetune；补充将MATRIX/SCAR/VideoREPA重实装为同Wan2.2、同clips/lr/update budget较可比。指标来自独立external pipeline减轻直接自评，但其reconstruction priors和按真实reference标定仍是proxy；无contact force/robot policy成功验证。\nSeparate-vs-joint training、mapping/generator各自Lgc开关、standard/random/guided sampling与three-backbone probes。Guided不总胜random或GEM，候选多次mapping和额外denoiser评估的wall-clock成本未完整量化。",
+    "insightZh": "3D辅助条件、intermediate feature supervision和joint modality generation已有；具体贡献是独立冻结的instance-conditioned geometry readout对predicted clean RGB latent形成训练和早期sampling共用接口。三维mesh为粗结构与trajectory评估，不是物理simulation，也非普适contact solver。",
+    "whyRelevantZh": "具体主线迁移是用instance mesh的几何可解释readout约束dynamic3D/video生成与trajectory筛选；全文确有同步3D结构，适合作为动态内容保持形状的参考。未将粗几何和mask一致性夸为真实物理。",
+    "evidenceZh": "Mapping先独立训练后冻结；generator和mapping共用frozen base、各有独立LoRA。 (Secs.4.1–4.2, Fig.4, pp.4–5; AppendixE.3 p.20) 方法图实际查看；不能声称整个Wan2.2从头联合训练。\n作者报告TACO H-DEF从RGB finetuned0.487到GEM0.431，GEMS0.411；部分其他指标反而变差。 (Table1, p.7) 这里是阈值化错误率，不是厘米误差；GEMS并非每metric胜GEM。\n作者报告H2O mapping object CD21.70mm对external12.00mm，暴露geometry domain shift。 (Table2, p.7) 其自评mapping较弱不等整体selection无用，但限制可靠性。\nGEMS不显式表示connected object分离；未知chair backrest和接触协调均有失败。 (AppendixF, pp.20–21, Figs.12–14) 真实查看failure页，不能把shape一致性等同真实物理交互。",
+    "caveatZh": "不能显式处理初始connected object/assembly分离，USB拔出和apple切分失败。\n陌生形状/尺度时mapping mesh不完整，难约束未恢复部分。\n采样只逐entity检查mask-mesh一致性，不显式评价接触协调或contact forces；粗mesh不足以描述精细接触。\nGeometry错误率包含external reconstruction failure与超过阈值两类，不能直接解读为物理仿真正确率。\nH2O43、fullbody40windows规模有限，实际新物体/新动作泛化仍未知。\nSelection的centroid alignment弱化位置约束，多候选额外计算未完整报告；无独立复现。\nSecondary 3D Generation只指同步3D readouts与约束迁移，不表示已经生成asset-ready工业或LEGO装配。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  }
+}

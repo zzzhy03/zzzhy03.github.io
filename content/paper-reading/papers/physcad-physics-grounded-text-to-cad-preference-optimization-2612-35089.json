@@ -1,0 +1,84 @@
+{
+  "id": "arxiv:2612.35089",
+  "slug": "physcad-physics-grounded-text-to-cad-preference-optimization-2612-35089",
+  "collectedAt": "2026-12-23",
+  "title": "PhysCAD: physics-grounded text-to-CAD benchmarking and preference optimization",
+  "authors": [
+    "Zhijing Yang",
+    "Jiahan Chen",
+    "Jiasheng Xue",
+    "Fence Yuan",
+    "Yin Li",
+    "Tianshui Chen"
+  ],
+  "publishedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "fabrication",
+    "3d-generation"
+  ],
+  "primaryTopicId": "fabrication",
+  "keywords": [
+    "text-to-CAD",
+    "offline physics preferences",
+    "finite element analysis",
+    "DPO"
+  ],
+  "facets": {
+    "task": [
+      "generation"
+    ],
+    "representation": [
+      "cad-brep-parametric",
+      "discrete-program"
+    ],
+    "method": [
+      "llm-vlm-guided"
+    ],
+    "output-property": [
+      "physically-plausible",
+      "editable"
+    ]
+  },
+  "abstract": "Large language models have enabled Text-to-CAD systems that generate editable parametric models from natural-language descriptions. However, these systems are evaluated mainly in terms of program executability, geometric similarity, or visual plausibility. It therefore remains unclear whether a generated model can enter a simulation workflow and remain structurally reliable under load. We present PhysCAD, a framework in which a single pipeline, comprising program execution, volumetric meshing, and static finite-element analysis, serves as both the evaluation criterion and the source of the training signal. As the evaluation criterion, the pipeline underlies PhysCAD-Bench, a benchmark that pairs a simulation-screened corpus of text descriptions, CadQuery programs, and reference models with a unified evaluation protocol. The protocol measures pipeline reachability, geometry consistency, and Strict Static Pass, a static reliability criterion that combines solver completion, safety factors, and a displacement limit. As the source of the training signal, the same pipeline is run offline, and the outcomes are converted into preference pairs. Supervised fine-tuning first establishes an executable CadQuery prior, and Direct Preference Optimization then enables a discrete program generator to learn from non-differentiable finite-element feedback without any simulator calls during gradient updates. On 1,200 test prompts, the resulting model, PhysCAD-DPO, achieves a Strict Static Pass rate of 78.5%, compared with 60.0% after supervised fine-tuning. The proportion of outputs satisfying both the static and geometric criteria increases from 35.0% to 50.8%. PhysCAD provides a reproducible basis for evaluating and improving simulation-compatible Text-to-CAD generation under a controlled static-analysis protocol.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.35089v1",
+  "identifiers": {
+    "arxiv": "2612.35089"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.35089v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "Exact-version full-text review: 2612.35089v1, 23 pages. PDF SHA-256 verified; pdftotext-layout and relevant rendered pages checked. Numerical results are author-reported, not independently reproduced. Code: not-found. ",
+    "ideaZh": "PhysCAD用CadQuery→Gmsh→CalculiX结果离线构造DPO偏好，让text-to-CAD同时学习可执行性和静力通过。作者报告SSP从60.0%升至78.5%，几何/静力联合通过从35.0%升至50.8%；值得读的是非可微物理反馈的闭环，而非SFT+DPO本身。但通过样本体积比升至1.73，CD独立归一化且载荷随输出几何改变，不能把提升当成等载荷、更省材料或真实可制造保证。",
+    "motivationZh": "CAD程序可运行或形状相似，并不能说明其可划体网格、可完成FEA或在受载后达到静力门槛；离散程序也难直接接受连续物理梯度。",
+    "methodZh": "构建经仿真screen的20k训练/1k验证/1200测试语料，Qwen3-8B先SFT学习CadQuery。每prompt采8候选，在离线执行、meshing和静力求解后，按SSP、CD与体积过滤形成1655偏好对，再训练LoRA DPO。测试分阶段报告pipeline reachability、静力通过及JP50联合形状门槛。",
+    "methodFlow": [
+      "参考CAD执行及仿真筛选并按程序/AST/描述去重划分",
+      "Qwen3-8B SFT学习CadQuery可执行先验",
+      "每prompt采8程序并离线CadQuery/Gmsh/CalculiX评估",
+      "同load-case候选按SSP/CD/体积约束构造偏好对",
+      "1655对LoRA DPO，梯度更新无需调用模拟器",
+      "测试同时检查pipeline、SSP与JP50几何一致性"
+    ],
+    "experimentsZh": "固定aluminum-like材料和primary静力case，1200测试prompt含420简单/780复杂形状；Qwen3-8B LoRA SFT后离线168k候选，1655训练偏好对；复现Text2CAD/Text-to-CadQuery并对比两个通用LLM。 作者报告SSP-All提升18.5个百分点，JP50提升15.8个百分点，Pipeline SR由93.7%至95.8%。 (Table 1, PDF p.14); 作者报告CD-only SSP64.5%，SSP-only Volume77.6%/JP51.3%，默认SSP+CD78.5%/JP50.8%。 (Table 2B, PDF p.18); 作者报告100验证模型细化网格后98个共同求解样本中91个SSP不变；边界节点也重新分配。 (Results, PDF p.15) 专用模型以相同20k模型ID训练；Text2CAD转CadQuery存在表示误差；缺CAD-Coder/cadrille及offline DPO-vs-online RL对照。 SFT/DPO-from-base、CD/SSP排序、volume过滤、固定case类型和网格敏感性；各配置只训练一次，物理/几何偏好保留条件不同，不能作纯因果归因。",
+    "insightZh": "将同一stress/displacement protocol同时用于评测和离线偏好训练，贡献是物理反馈定义与CAD程序对齐，不是新DPO算法。比较显示几何信号也能改善SSP；默认SSP+CD并非测试SSP或JP最高的排序，不能声称组合奖励必然优于SSP-only。",
+    "evidenceZh": "训练仅1655对来自964训练prompts，74验证对不作梯度更新；无在线simulator调用。 (Fig.2, Table S5, PDF pp.9-11) 大量候选离线评估仍有成本，不能说无物理计算。; 作者报告SSP-All78.5%和JP50为50.8%，SFT为60.0%/35.0%。 (Table 1, PDF p.14) 1200prompts的单次训练结果，未独立复现。; 作者报告SSP通过样本的generated/reference中位体积比由1.28增至1.73，额加±30%体积约束后联合通过仅215/1200。 (Results, PDF p.16) 物理提升可伴随增厚，必须与形状和材料约束并读。; load-case类型和边界/载荷由每个输出几何独立指定，且CD独立尺度归一化。 (Static-analysis protocol, PDF pp.6-9; Discussion, p.19) 不构成同外力比较或尺寸合格认证。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接把物理约束注入parametric CAD generation，适合研究fabrication-aware生成的评价/偏好闭环；可借鉴到受约束结构设计，不能直接替代装配或制造验证。",
+    "caveatZh": "单材料及benchmark载荷，不覆盖dynamics/fatigue/thermal/contact/assemblies/manufacturability。; 主载荷随生成几何变化；独立归一化CD不约束统一尺度，增厚可能改善静力。; 开发时查看过部分测试结果，各配置仅一个训练seed。; SSP阈值是比较protocol而非engineering certification。; 默认物理加几何排序未赢过所有消融，且material efficiency未得到保证。; 未发现本方法公开Code URL；无法由论文直接验证全部实现细节。"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.34247",
+  "slug": "anyco-canonicalization-free-3d-shape-completion-with-generative-priors",
+  "title": "Canonicalization-Free 3D Shape Completion with Generative Priors",
+  "authors": [
+    "Zhaiyu Chen",
+    "Dekai Zhu",
+    "Dominik Narnhofer",
+    "Konrad Schindler",
+    "Xiao Xiang Zhu"
+  ],
+  "publishedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
+  "collectedAt": "2026-12-23",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.34247"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "3D shape completion",
+    "foveated coordinates",
+    "generative priors",
+    "observation retention",
+    "Trellis.2"
+  ],
+  "abstract": "Pretrained 3D generative models offer powerful shape priors, but their canonical frames depend on complete geometry that is unavailable from partial observations. We introduce AnyCo, which repurposes these priors for shape completion by anchoring their spatial representation to the observation rather than assuming canonical placement. Since missing geometry may extend beyond the observed extent, we adopt a foveated parameterization that accommodates unbounded space within the prior's finite grid. We condition the Trellis.2 sparse structure flow on partial geometry, then refine its predictions to reinforce observation fidelity. Evaluations without privileged canonicalization on synthetic point clouds, real scans, and VGGT-estimated geometry demonstrate effective recovery of missing geometry, with and without image guidance. With image guidance on Toys4K, AnyCo reduces Chamfer distance by 58% relative to the strongest generative baseline. Our work extends pretrained generative priors to more realistic observation settings. Project page: https://anyco-completion.github.io.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.34247v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.34247v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact version 2612.34247v1的15页全文、Appendix A/B和关键页视觉核验。数字均为作者报告，本项目未复现。官方arXiv v1首次提交2026-12-21，未见更早正式发表迹象；project页面Code coming soon。",
+    "ideaZh": "AnyCo用partial observation定义坐标，再以foveated contraction把未知extent压进有限latent grid；LoRA适配Trellis.2后回到native grid细化，并显式保留观测occupancy。作者报告Toys4K CD2.90对ShapeR6.92、hidden recall92.73%，但仍假设gravity alignment且极缺失时会幻觉；适合精读作为faithful completion与generative prior结合的方案。",
+    "motivationZh": "完整shape prior要求canonical pose/scale，但partial observation无法知道缺失部分的边界；用完整GT归一化会泄漏privileged information，固定扩展grid又可能截断缺失结构。",
+    "methodZh": "从partial points的bounds估计translation/scale，以L-infinity foveated chart映射无界3D空间；partial和complete target共用此chart。冻结sparse structure encoder，把partial latent与noisy latent拼接，训练新增input projection及rank64 LoRA做conditional flow matching，可选未配准RGB经已有cross-attention输入。coarse生成逆映射后推断自身extent、重采样至native uniform grid，以冻结flow从中间noise level细化；末两步及最终occupancy union强制保留已观测支持，再用冻结mesh decoder输出。",
+    "methodFlow": [
+      "仅由partial points建立观测frame与foveated空间映射，无需complete GT bounds。",
+      "冻结encoder编码partial occupancy，拼接noisy complete latent并用LoRA-adapted flow生成缺失结构。",
+      "可选RGB经冻结image encoder与原cross-attention提供形状线索，训练时随机drop以支持无RGB模式。",
+      "coarse structure逆映射回input frame，用自身与观测bounds转至native uniform grid。",
+      "冻结flow做stochastic refinement，显式union观测occupancy后解码mesh并回原frame。"
+    ],
+    "experimentsZh": "20,626 adaptation assets/494,977 views来自ABO/HSSD/3D-FUTURE，10k steps、batch192，约35小时8×A100。Toys4K共4,000 object-view pairs、OmniObject3D real scans、VGGT-Omega点云与单ScanNet++ scene；50k mesh samples计CD/F-score/completeness/hidden recall和normal maps。 作者报告Toys4K image+partial CD2.90对ShapeR6.92，降低约58%；partial-only CD5.78与H-Rec78.00%。 (Table1, PDF p.5) 作者报告OmniObject3D CD3.42对ShapeR4.81、H-Rec89.79%对77.08%，无额外real-scan训练。 (Table3, PDF p.7) 作者报告A40 batch1 30.34秒/shape，ShapeR32.71、SAM3D14.41；计时排除loading/warmup/export/eval。 (Appendix B TableS3, PDF p.11) SAM3D、Hy3D-Omni、ShapeR、LaS-Comp及Appendix的AdaPoinTr/ESCAPE/SIMECO；Trellis.2 image-only以canonical frame计分仅参考。需extrinsics的baseline被显式标注；VGGT输入预先对GT配准解决scale且排除失败注册，因此并非完全无GT的端到端重建。 去LoRA失败；L2/L-infinity contraction显示coverage/accuracy取舍；binary nearest-neighbor vs logit interpolation、foveation radius、LoRA rank、ICP后对齐及Direct3D-S2 prior迁移均有分析。后者效果低于Trellis.2，不能保证任意prior同等收益。",
+    "insightZh": "主要贡献是observation-anchored spatial reference与foveated chart使canonical prior可用于unknown-extent completion；contraction、LoRA和SDEdit式refinement均已有，但被组合为不借完整shape坐标的完整流程。并非SE(3)/SIM(3)全等变架构，gravity alignment仍是前提。",
+    "evidenceZh": "空间reference只用partial bounds，映射覆盖无界空间；complete target在训练也以同一partial chart表示。 (Sec.3.2 Eq.(1), PDF p.3; Fig.2 p.3); native-grid refinement采用冻结flow，并在late refinement及最后occupancy union保留观测。 (Sec.3.3 Eqs.(5)-(7), PDF p.4); 作者报告image+partial条件下Toys4K CD2.90、F-score95.52%、H-Rec92.73%，ShapeR为6.92/80.26/61.11。 (Table1, PDF p.5); 作者报告至少80%表面缺失时foveated hidden recall73.8%，uniform60.5%；仍存在错误opening angle、闭合缝隙及多余surface。 (Appendix B Fig.S2, PDF p.10; Fig.S4 p.11)",
+    "caveatZh": "同一partial geometry可能对应多个完整形状，plausible completion可偏离真实隐藏结构；尚未联合预测uncertainty。; 严重缺失时F-score明显下降；失败样例含错误laptop opening angle、闭合pincer gap和多余ladder plate。; 假设input frame gravity-aligned，random yaw不等于任意SO(3)鲁棒性。; visible occupancy强保留也会保留噪声；VGGT预配准及失败排除可能使现实输入难度被低估。; 未提供多seed误差条或LEGO connectivity/manufacturability验证；生成完整mesh不代表可制造结构。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接研究partial条件下的3D内容补全，observation fidelity与missing-extent建模可用于scan-to-editable asset。LEGO场景仍需额外离散brick与连接约束，本文未做该迁移实验。"
+  }
+}

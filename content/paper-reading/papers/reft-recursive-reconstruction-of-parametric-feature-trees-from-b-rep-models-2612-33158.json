@@ -1,0 +1,82 @@
+{
+  "id": "arxiv:2612.33158",
+  "slug": "reft-recursive-reconstruction-of-parametric-feature-trees-from-b-rep-models-2612-33158",
+  "title": "ReFT: Recursive Reconstruction of Parametric Feature Trees from B-Rep Models",
+  "authors": [
+    "Jiahao Li",
+    "Qingwang Zhang",
+    "Yusheng Luo",
+    "Haoyu Li",
+    "Keyan Zeng",
+    "Ding Wang",
+    "Zhang Xiayang",
+    "Kun Zhao",
+    "Xiangdong Zhou"
+  ],
+  "publishedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "collectedAt": "2026-12-23",
+  "venue": "arXiv preprint",
+  "identifiers": {
+    "arxiv": "2612.33158"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "B-Rep",
+    "parametric feature tree",
+    "recursive residual decomposition",
+    "CAD reconstruction"
+  ],
+  "abstract": "Recovering construction history from Boundary Representation (B-Rep) models is essential for downstream tasks such as parametric editing and simulation. Existing approaches typically recover either Constructive Solid Geometry (CSG) decompositions over simple primitives, which provide Boolean structure but are not readily editable as parametric features, or sequence representations, which often require extensive supervision, lack interpretability, and express feature relations only in a linear form. We propose ReFT, a recursive framework that reconstructs executable parametric feature trees from B-Rep models. ReFT represents construction history as a recursively defined feature tree, where each node explains the current portion of the shape and propagates the remaining residual geometry to child subproblems whose additive or subtractive roles are determined by the tree topology. At each node, a B-Rep feature proposal network first groups boundary faces into candidate operations. For each proposed group, ReFT recovers an executable sketch-based operation by treating extrusion and revolution uniformly as planar profiles swept over a motion family; the sweep frame is inferred from analytic surface types in the face group, and the profile is reconstructed from trimmed boundary evidence by projecting out the sweep direction. Experiments show that ReFT achieves an IoU of 99.44% on a challenging benchmark and generalizes well across multiple additional datasets, significantly surpassing existing state-of-the-art learning-based and geometry-based methods. Beyond geometric fidelity, ReFT recovers plausible feature decompositions with explicit Boolean relationships, producing interpretable and executable CAD programs that support feature-level editing.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.33158v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.33158v1"
+    }
+  ],
+  "facets": {
+    "task": [
+      "reconstruction"
+    ],
+    "representation": [
+      "cad-brep-parametric",
+      "discrete-program"
+    ],
+    "output-property": [
+      "editable"
+    ]
+  },
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "Exact version 2612.33158v1; PDF 19 pages, SHA-256 b6952cc732fd6a5819e6fd9741ac9f4094994d4666e6d4168a0fc727e541efe7; visually inspected pages 1, 4, 6, 11, 12. PDF与定向检索均未确认作者公开源码URL，Code not-found，不提供Code链接。 ArXiv v1于2026-12-20首次提交；comments写AAAI-27 Main Technical Track，PDF版权2027；未将未来conference metadata等同已经正式出版，保留preprint。 All numerical results are author-reported; not reproduced in this project.",
+    "ideaZh": "ReFT 从已有 B-Rep 恢复可执行 extrude/revolve feature tree：学face proposals，解析sweep，再递归解释遗漏与过量几何。作者报告 FutureCAD IoU99.44%，但operation F1仅66.12，说明高形状相似不等找回真实设计意图。值得精读CAD可编辑表示与残余分解；仅支持两类operation，尚无公开代码，不能当通用工业CAD逆向系统。",
+    "motivationZh": "B-Rep保留最终边界但丢失construction history；线性CAD序列难显式表达嵌套Boolean依赖，primitive CSG又缺少可编辑sketch-based features。",
+    "methodZh": "ProposalNet融合BrepGen VAE+LoRA与显式几何属性、coedge topology、Transformer，按additive foreground与pair affinity聚face。SweepFit从解析面推translation/rotation frame，投影trimmed boundary到quotient profile平面，闭合loops并恢复depth/angle；OCC执行和逐face tolerance coverage验证候选。将valid operations union为U，递归处理R\\U和U\\R，分别连接正负子树，直到残余为空或无可执行proposal。",
+    "methodFlow": [
+      "输入精确B-Rep residual，以几何、属性和coedge topology产生additive face groups。",
+      "从解析surface及trim curves恢复extrude/revolve frame、profile与extent。",
+      "执行OCC sweep并检查solid validity与逐face boundary coverage，选首个有证候选。",
+      "Union已解释features，对遗漏R\\U和过量U\\R分别递归。",
+      "装配显式正负Boolean feature tree，保留OCC construction record并在支持时导出CadQuery。"
+    ],
+    "experimentsZh": "FutureCAD训练，过滤fillet/chamfer/shell；DeepCAD与Fusion360 held-out OOD测试。ProposalNet六coedge层+六Transformer层512dim/8heads，BrepGen VAE frozen+rank32LoRA、AdamW。OCC volumetric IoU、CD、invalid ratio、runtime；feature Hungarian matching IoU≥0.7，三CAD experts评100模型、500method-model outputs。\n作者报告IoU FutureCAD99.44%、DeepCAD99.78%、Fusion36099.08%；FutureCAD时间14.39s对ZoneGraph44.13s，Brep2Seq0.75s更快但IoU53.50。 (Table1, p.6)\n作者报告feature F166.12对ZoneGraph50.73，matched parameter error0.21%，profile CD0.044。 (Table2, p.6)\n作者报告专家Editability4.7/5，对non-recursive4.1；全文未给受控大规模实际编辑成功率。 (Table3, p.6; AppendixC, p.11)\nZoneGraph/CADParser/Brep2Seq同B-Rep输入较可比；PS-CAD/Cadrille为points，D2CSG/CADFit为mesh，modalities与可支持operation不同。只有部分支持revolve，其余仅extrude subset；高精确B-Rep输入不等noisy mesh/image可用。\nRecursion、max depth1/2、CADOpsNet proposal替换、VAE与topology分别消融，支持递归分解和proposal质量重要。没有多seed CI、训练集/测试样本量与epoch等完整细节，human仅三experts且Likert评分，不是工业edit验证。",
+    "insightZh": "不是从text/image创造新shape；是忠实重建已有B-Rep的procedural history。价值在可执行operation recovery与signed residual递归的结合，解析geometry减少全局搜索，树显式暴露Boolean关系。训练仍使用sequence-derived face operation labels，不能说完全无监督；无feature-tree标签也不等真实设计意图唯一可恢复。",
+    "whyRelevantZh": "把静态B-Rep变为可执行且feature可编辑的程序，是3D生成与编辑的明确输入表示迁移；具体学习residual decomposition和可执行边界验证，不把重建任务误标为全新shape生成。",
+    "evidenceZh": "ProposalNet只预测additive evidence，subtractive roles由residual分支归属诱导。 (Overview, pp.3–4, Fig.1; Eqs.3–4) 方法图真实查看；不能写成直接监督全部CSG节点。\n作者报告FutureCAD IoU99.44%、IR0.04%、14.39s；feature Precision60.02/Recall73.61/F166.12。 (Tables1–2, p.6) 结果表真实检查，高几何fidelity和history recovery指标差异需同时呈现。\nGenerated candidate必须由profile/frame/interval真正构造；coverage是带tolerance的方向性逐face检查。 (Executable Certification, pp.10–11, Algorithm4) 不直接拷贝输入solid；coverage不要求所有generated faces都在proposal出现，既有数值/范围边界。\n作者报告去递归IoU97.14、IR0.95%，完整99.44、0.04%；只限extrude/revolve。 (Table4 p.7; operation vocabulary p.3; evaluation p.11) 无fillet/chamfer/shell通用覆盖。",
+    "caveatZh": "operation vocabulary限定extrude和revolve，实验过滤fillet/chamfer/shell。\n错误来源包括OpenCASCADE Boolean instability与ProposalNet无法产生可执行face group。\n递归在无valid proposal时终止；方向性boundary coverage依赖数值tolerance与小face过滤。\n没有独立limitations节，analytic surface/trim curve假设限制对noisy或free-form工业B-Rep的外推。\nConstruction history本就不唯一，IoU接近100%不能证明恢复唯一设计意图；feature precision仅60.02%。\n部分输出只保留OCC construction record，CadQuery导出仅在profile primitives支持时成立。\n代码未确认公开，训练/benchmark细节仍不完整，本项目未复现。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.34284",
+  "slug": "vigen-learning-to-navigate-generated-video-trajectories-for-dynamic-image-editing",
+  "title": "ViGen: Learning to Navigate Generated Video Trajectories for Dynamic Image Editing",
+  "authors": [
+    "Lihui Luo",
+    "Joongwon Chae",
+    "Zichen Liang",
+    "Peipei Ran",
+    "Peiwu Qin"
+  ],
+  "publishedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
+  "collectedAt": "2026-12-23",
+  "venue": "AAAI 2027 (accepted) · arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.34284"
+  },
+  "venueIds": [
+    "aaai"
+  ],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "image-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "dynamic image editing",
+    "video trajectories",
+    "frame selection",
+    "group-relative policy gradient",
+    "reachability"
+  ],
+  "abstract": "Instruction-guided image editing remains difficult when an instruction describes a process and correctness depends on its completion stage, such as an action milestone, pose transition, camera motion, or staged semantic change. We call this setting dynamic editing and introduce DynEdit, a four-class protocol that evaluates completion-stage correctness rather than appearance similarity alone. We present ViGen, which treats editing as temporal navigation over frames synthesized by a frozen video generator. ViGen jointly learns an Instruction Generation Module (IGM) that converts the instruction into a video-adaptive prompt and a Frame Selection Module (FSM) that selects the target completion stage. Both policies are trained with a GRPO-style group-relative policy gradient using a multidimensional Vision-Language-Model (VLM) reward and bias-aware shuffle-and-remap procedure. Controlled experiments separate learning from reranking. On identical trajectories and candidate frames, ViGen's 8B FSM reaches 76.9% category-balanced stage-completion accuracy, compared with 65.6% for a single-call 235B VLM selector. With the backbone, candidate budget, and selector fixed, learned instruction mapping also outperforms fixed prompting. Blind human judgments are consistent with these gains, and frames selected by the same pipeline improve a downstream editor. Together, the results show that learned prompt mapping and completion-stage selection turn generated video trajectories into an effective representation for dynamic image editing and data construction.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.34284v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.34284v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact version 2612.34284v1的9页全文与首面、方法图、主表、限制段视觉核验。数字均为作者报告，本项目未复现；arXiv v1首次提交2026-12-21，metadata注明AAAI2027接收。PDF未提供可核实公开代码URL。",
+    "ideaZh": "ViGen把动态image editing拆为学习video prompt与学习何时停下：两个policy共享Qwen3-VL LoRA，在冻结Wan轨迹上以去位置偏置的VLM reward训练。作者报告同轨迹16帧下StageAcc由235B单次选择的65.6%到76.9%，但对FLUX.2+IGM的优势区间包含0；适合参考设计agent的候选评估与reachability分解，非新video backbone。",
+    "motivationZh": "动态编辑的正确性取决于动作、姿态或camera变换停在何处；单一静态output与appearance metric混淆了生成能力和选帧能力。",
+    "methodZh": "问题是“开始转身”等指令要求正确完成阶段，静态相似度不够。IGM将原始指令映射为video-adaptive prompt，Wan2.2冻结生成121帧，FSM对16个均匀采样candidate ranking；共享rank-8 DARL-LoRA和FSM head按group-relative REINFORCE更新。DynEdit把stage accuracy拆为trajectory reachability与conditional selection，并用TEdBench人工标签、固定轨迹selector swap、prompt-selector factorial及下游数据构造实验界定贡献。",
+    "methodFlow": [
+      "输入source image与process-sensitive editing instruction，IGM生成可执行video prompt。",
+      "冻结Wan2.2生成轨迹，均匀提取16个带原始temporal index的candidate frames。",
+      "235B VLM评价compliance、coherence、preservation与technical quality；五次shuffle后inverse-remap平均。",
+      "IGM与FSM共享LoRA，以组内标准化reward、KL及entropy做单步on-policy更新。",
+      "FSM输出目标completion-stage frame，也可过滤为下游编辑训练pair。"
+    ],
+    "experimentsZh": "TEdBench全部100 prompts按DynEdit重标，IP2P-200；ViGen用seeds 0/1/2，Wan2.2 TI2V-5B生成1280×704、121帧，16candidate；20 raters评60 prompts。训练32k trajectories，LoRA在8×A100-80GB优化，video generation单独计成本。 作者报告固定轨迹StageAcc 76.9% vs 65.6%单次235B，CondSel 91.4% vs 78.1%；micro对五次shuffle teacher为231/300 vs 211/300，gain 6.7 points，95% CI [1.7,11.7]。（Table1 / Fair Comparison, PDF p.6） 作者报告由所选pair训练InstructPix2Pix后TEdBench CLIP 0.296，原模型0.267；同规模teacher选帧训练0.289。（Data engine, PDF p.7） 含IP2P、Qwen/Step1X best-16、Frame2Frame、IF-Edit、ChronoEdit、BAGEL、ByteMorpher及FLUX.2控制。固定轨迹实验最有说服力；部分editor只单seed、FID小样本只描述，且对FLUX.2+IGM差异区间跨0。 去IGM/FSM/group-relative RL/coherence、prompt-selector factorial与hard-label distillation；reward训练对冻结IGM的hard-label control gain 3.3 points，CI[-1.0,7.7]，单独RL优势不确定。",
+    "insightZh": "视频轨迹编辑与选帧本身已有Frame2Frame；新意在joint learned prompt/selector、去位置偏置reward与reachability/selection分开评测。方法不更新video generator，且明确采用单步REINFORCE而非PPO clipped surrogate。",
+    "evidenceZh": "IGM与FSM共享LoRA，分别接收source/instruction和候选帧，视频backbone冻结。（Method / Fig.2, PDF p.3; Eqs.(3)-(6), pp.4-5）；作者报告相同Wan轨迹及16帧预算下StageAcc 76.9%、Reachability 84.0%、CondSel 91.4%，235B单次selector为65.6%/78.1%。（Table 1, PDF p.6）；作者报告IGM/selector的3×2 factorial均有增益，但对FLUX.2+IGM总体micro gain 1.0 point的区间包含0。（Table 4, PDF p.6; Main Results, p.5）；选择器不能恢复冻结轨迹中未出现的状态，完整per-example标签和teacher outputs不在archive。（Implementation and reproducibility / Data and code availability, PDF p.5; Robustness, reachability, and candidate budget, p.7）",
+    "caveatZh": "冻结video generator限制reachable states，M=16固定预算未证明饱和；细微空间移动收益收窄。；精确Wan repository commit未保留；per-example labels/full counts/raw teacher outputs不在archive。；生成94秒+selector2秒/trajectory，训练约836 H100-equivalent GPU-h并需大量hosted teacher calls。；虽有独立人工评价，训练reward依赖单一235B VLM；有限TEdBench样本、若干baseline单次运行与跨0区间限制普遍优越性。；没有LEGO/embroidery或structured SVG/CAD实验，迁移限candidate generation/selection范式。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "设计agent在多候选视觉产物中选择正确完成阶段，及把“没生成出来”与“选错了”分开诊断，具有具体机制参考；未验证结构化设计任务，medium/skim。"
+  }
+}

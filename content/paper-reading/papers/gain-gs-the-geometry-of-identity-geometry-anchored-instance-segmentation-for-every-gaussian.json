@@ -1,0 +1,71 @@
+{
+  "id": "arxiv:2612.33904",
+  "slug": "gain-gs-the-geometry-of-identity-geometry-anchored-instance-segmentation-for-every-gaussian",
+  "title": "The Geometry of Identity: Geometry-Anchored Instance Segmentation for Every Gaussian",
+  "authors": [
+    "Jinwoo Lee",
+    "Suin Lee",
+    "Hyunjung Shim"
+  ],
+  "publishedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
+  "collectedAt": "2026-12-23",
+  "venue": "AAAI 2027 (accepted) · arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.33904"
+  },
+  "venueIds": [
+    "aaai"
+  ],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-segmentation"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "keywords": [
+    "3D Gaussian instance segmentation",
+    "identity completion",
+    "median-depth anchors",
+    "seed supervision",
+    "direct 3D evaluation"
+  ],
+  "abstract": "3D Gaussian Splatting delivers real-time, high-fidelity view synthesis but lacks explicit object-level decomposition, limiting its use in interactive applications requiring object manipulation. Existing methods address this by attaching learnable identity features to Gaussians and optimizing them through rendered 2D masks. However, this rendering-based formulation ties object identity to image-space supervision rather than complete 3D object structure, leaving occluded, partially visible and interior Gaussians poorly constrained. We introduce GAIN-GS (Geometry-Anchored INstance segmentation for Gaussian Splatting), a framework that reformulates 3D instance segmentation as a direct, in-scene Gaussian classification problem. First, a median-depth pixel-to-Gaussian correspondence anchors 2D mask evidence to the object surface. Second, the explicit Gaussians serve as cross-view anchors that align inconsistent mask identities and accumulate multi-view support into per-Gaussian labels. Finally, an in-scene classifier infers consistent identities for under constrained Gaussians. To directly evaluate 3D volumetric completeness, we score instance identities at the Gaussian level rather than only through rendered masks. Across challenging benchmarks, our method achieves superior per-Gaussian classification while also improving conventional mIoU and Panoptic Quality.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.33904v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.33904v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/SaintExup3ry/GAIN-GS"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact version 2612.33904v1的33页全文与Appendices A-D，视觉检查首面、方法图、主表和完整limitations。数字均为作者报告，未复现。官方arXiv v1首次提交2026-12-21；旧repo README仍为arXiv TODO，commit日期不当作公开paper日期。PDF列出的公开code仓库含实现。",
+    "ideaZh": "GAIN-GS先用median-depth surface shell把多视图mask lift为高置信seed IDs，再训scene-specific MLP补全遮挡/内部Gaussian身份。作者报告Replica mIoU0.825、PQ77.0；去completion降到0.584/54.4，而weighted kNN已达0.817/76.0。值得精读其“primitive完整分割与visible mask分开评价”，MLP本身的优势较小，接触紧密部件仍模糊。",
+    "motivationZh": "渲染mask正确不保证每个Gaussian属于正确物体；透明、遮挡或内部Gaussians可能不影响visible mIoU，却在object removal后留下残渣。",
+    "methodZh": "每Gaussian保留整数instance ID，不再渲染连续embedding后聚类。由RaDe-GS median depth选surface anchor及随后K=7 primitives，当前3D标签回渲染用于跨view raw mask ID对齐，并累计alpha-weighted evidence，七轮后用normalized entropy≤0.5选seeds。冻结几何，约0.5M参数的8层MLP以Fourier XYZ加DC color从seed交叉熵学scene-specific分类，仅对query Gaussians补标签，保留原seed。直接在Replica mesh坐标frame评Gaussian membership，与2D mask指标并列。",
+    "methodFlow": [
+      "为冻结重建3DGS保留离散instance IDs，median depth定位每像素surface shell。",
+      "用当前Gaussian IDs对齐多view raw masks，再对每primitive累计完整view-set evidence。",
+      "归一化evidence entropy筛高置信seed，剩余标为queries。",
+      "以encoded XYZ和DC color训练scene-specific小MLP，仅补全queries并保留seed IDs。",
+      "用per-Gaussian 3D matching与rendered-mask评测分别验证完整标签和可见表面。"
+    ],
+    "experimentsZh": "LERF-Mask3+MipNeRF3605 scenes、MessyRooms两环境×4object counts、Replica7 scenes。RaDe-GS式30k几何预训练后冻结；七轮lifting、3k classifier steps，单A6000。3D按camera correspondence求Sim(3)、nearest-face-centroid GT、Hungarian mIoU/PQ及cluster-purity Acc，mean按scene均权。 作者报告LERF/MipNeRF mIoU0.81/0.85；MessyRooms PQ75.0对最强UniC-Lift71.5。 (Tables2-3, PDF pp.7-8) 作者报告Replica Acc0.961/mIoU0.825/PQ77.0，Gaussian Grouping0.946/0.814/73.5；优势不应混同去completion的大幅消融差距。 (Table4, PDF p.8) 作者报告lifting+completion约29–46分钟/scene，169–710MB labeled scene；计时不含前置reconstruction。 (Appendix A Table7, PDF p.14; implementation p.15) 对公开实现且协议一致的Gaussian Grouping/SAGA/SemanticFoam/Unified-Lift等比较；BEA-GS未公开实现故无数值对照。2D与3D协议、每方法primitive分布和seed质量不同，nearest centroid与many-to-one Acc需连同Hungarian指标解读。 median-depth vs contribution、DEVA替换跨view传播、completion、K/epochs/entropy、kNN/linear/MLP。kNN与linear足够强，MLP增益分别0.008/0.017 mIoU；entropy阈值0.5/0.7稳定。无多seed误差区间。",
+    "insightZh": "核心是precision-first seed lifting与in-scene identity completion任务重构，并用direct 3D协议揭示rendered metric盲区。depth anchoring、discrete labels和MLP不独立新颖；weighted kNN几乎达到MLP水平，证据更支持seed geometry completion原则而非复杂新classifier。",
+    "evidenceZh": "surface shell由median-depth anchor和后续K=7 Gaussians组成，只有shell可接收mask evidence。 (Sec.3.2 Eq.(3.4), PDF p.4; Fig.3 p.4); 作者报告31–66% Gaussians在lifting后无标签，补全却只令2D mIoU变化至多0.02。 (Table1, PDF p.7); 作者报告Replica full mIoU0.825/PQ77.0，without completion0.584/54.4；weighted kNN0.817/76.0。 (Table6, PDF p.8; Table17 p.21); GT按最近mesh face centroid赋每Gaussian center，使用camera-center similarity对齐；scale/rotation/support不进入指标。 (Appendix B.1-B.3, PDF pp.16-18)",
+    "caveatZh": "若2D masks持续漏/错某物体，则无可靠seed，completion无法创造无seed instance。; 薄结构、透明/反射或重建不足使median depth不稳定，entropy降为query只是把负担移给几何分类器。; 紧接触、interleaved geometry违背空间coherence假设，query interface身份仍模糊。; 直接指标给Gaussian中心分最近face标签，并不证明连续volume、hidden surfaces或跨对象拓扑正确。; 无需category训练不等于训练无关：每scene仍需reconstruction和MLP拟合。; 未验证LEGO砖块级边界/连接和可制造资产，只有object extraction/removal示例。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接命中3D instance segmentation，尤其是面向editable asset操作时隐藏primitive不能遗漏的评价问题。LEGO紧接触砖块恰是作者承认的困难区域，可借鉴机制但不能把scene物体级成果直接推广。"
+  }
+}

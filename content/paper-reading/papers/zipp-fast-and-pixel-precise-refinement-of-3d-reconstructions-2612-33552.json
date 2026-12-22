@@ -1,0 +1,71 @@
+{
+  "id": "arxiv:2612.33552",
+  "slug": "zipp-fast-and-pixel-precise-refinement-of-3d-reconstructions-2612-33552",
+  "title": "ZIPP: Fast and Pixel-Precise Refinement of 3D Reconstructions",
+  "authors": [
+    "Tianhan Xu",
+    "Tatsuya Harada"
+  ],
+  "publishedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "collectedAt": "2026-12-23",
+  "venue": "arXiv preprint",
+  "identifiers": {
+    "arxiv": "2612.33552"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "local alignment",
+    "bundle adjustment",
+    "feed-forward reconstruction"
+  ],
+  "abstract": "Feed-forward models reconstruct 3D scenes from hundreds of images in a single pass, but the resulting geometry often lacks precision. To improve accuracy, recent methods adopt bundle adjustment from classical structure from motion, jointly refining camera parameters and 3D points. However, establishing the required correspondences typically involves searching over large image regions or performing expensive multi-view reasoning. This step can take longer than the initial reconstruction. Our key observation is that the initial reconstruction, while imperfect, already tells us where to look for correspondences. When projected into other views, the predicted 3D points often fall within a few pixels of their true correspondences. Building on this observation, we introduce ZIPP, which refines 3D reconstructions by reducing correspondence estimation to local alignment. We show that a small CNN applied independently to each image suffices for accurate alignment. ZIPP reuses each image's feature pyramid across all overlapping image pairs to refine the projected locations of sampled points from coarse to fine, yielding precise correspondences for self-calibrating bundle adjustment. On ETH3D, ZIPP raises pose AUC at 1° from 23.3 to 87.1, achieving nearly identical accuracy to dense two-view matching while estimating correspondences over 300x faster at comparable resolutions. The gains span a wide range of scenes and scales, from individual objects captured in a handful of images to large indoor and outdoor environments reconstructed from thousands of views, and refinement consistently takes less time than the initial reconstruction. Trained in just 74 minutes on a single GPU, the same network improves camera accuracy across all eight feed-forward models we evaluate. Without retraining, ZIPP also improves COLMAP reconstructions, even for cameras with a 195° fisheye field of view.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.33552v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.33552v1"
+    }
+  ],
+  "facets": {
+    "task": [
+      "reconstruction"
+    ],
+    "method": [
+      "feed-forward"
+    ],
+    "output-property": [
+      "efficient"
+    ]
+  },
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "Exact version 2612.33552v1; PDF 17 pages, SHA-256 3315ea9dbb00c10ebb1bbe44cd04c8d9c86d8e9d42880d98f719054dfebd074f; visually inspected pages 1, 3, 5, 8. PDF首页仅 project URL；已访问作者 project，明确 Code soon 且无自身 code repo，故不提供 Code 链接。 Exact arXiv v1 submission 为2026-12-20；暂无更早发表线索，venue 保持 arXiv preprint。 All numerical results are author-reported; not reproduced in this project.",
+    "ideaZh": "ZIPP 利用已有重建投影，把全局 correspondence search 变为可跨图复用 CNN feature pyramid 上的局部对齐，再做 self-calibrating BA。作者报告 ETH3D pose AUC@1° 从23.28升至87.10，对应估计接近 RoMa v2 精度而快306倍；此倍数仅针对匹配阶段。适合速读精化设计，严重初始误配仍会失败，代码尚未发布。",
+    "motivationZh": "Feed-forward reconstruction 已有相机和 depth，但高精度 BA 所需对应关系常比初始重建更昂贵；目标是复用几何先验降低匹配成本。",
+    "methodZh": "10.9M VGG19-BN pyramid 独立编码每图；初始 depth/camera 投影给出对应位置。先聚合 query 位移分布估计每 pair 共享 translation，再按各自 depth 投影7×7邻域，在 stride8/4/2/1 的±3cell 搜索与抛物线插值中精化。由 cost 曲率和 minimum cost 估计 confidence，联合优化 pose/intrinsics/ray depth；更新几何后只重对齐最细两层并再次 BA。",
+    "methodFlow": [
+      "输入多视图与 feed-forward 或 COLMAP 初始 camera/depth。",
+      "独立 CNN 一次提取各图 feature pyramid，初始几何选择 overlap 并投影 query。",
+      "粗层聚合共享位移；细层按 depth 投影邻域，局部搜索与 subpixel fit 得到 matches/confidence。",
+      "Confidence-weighted BA 联合优化 camera 与 ray depth，再以细层 re-alignment 进行第二次 BA。"
+    ],
+    "experimentsZh": "等量采样 MegaDepth145scenes、CO3Dv2 1174sequences、ScanNet++24scenes，排除 eval；10k AdamW steps，单 RTX PRO6000 训练74分钟。ETH3D25scenes、Texture-Poor840sets、TUM9/ETH3D-SLAM8sequences，另两 Eyeful 大场景与 TUM-VI 鱼眼；评 pose AUC/ATE、laser 点精度及单 garden 3DGS。\n作者报告 ETH3D high-res AUC@1°87.10、total compute1.7s，对 DMap high-res88.64、8.8s；default83.99、1.5s。 (Table 2, p.6)\n作者报告13个 ETH3D 场景点精度@1cm 从40.0%到68.1%，median surface distance 从1.47到0.57cm。 (Table S8, p.16)\n作者报告同 network 提升八模型；COLMAP+ZIPP AUC84.59 对 BA84.68，并非每 setting 都更准。 (Table 5, p.8)\n固定初始化和 BA 替换 matcher 是较强控制；SP+LG、LoMa-G、RoMa v2 同机计时。整体 DMap 时间部分取其 RTX5090 报告，表1与表2硬件口径不同；3DGS 下游仅 garden，不能泛化全部 NVS。\nCoarse alignment 对 TP 从17.51到68.12而 ETH3D 增益很小；7×7context、confidence、free intrinsics、re-alignment 分别消融。ImageNet 特征已相当强，训练增益主要在弱纹理；大初始化扰动展示失效，不保证任意错误注册可修。",
+    "insightZh": "几何引导 local alignment 与 BA 已有；贡献是将几何先验落实到无序 feed-forward 重建，独立 per-image 特征复用于所有 pairs 和 BA 后对齐，以小训练预算达到强 dense matcher 精度。不是新 foundation reconstruction 模型，也非不依赖初始几何的匹配器。",
+    "whyRelevantZh": "为3D重建雷达提供跨 backbone、低训练开销的通用精化思路，可参考资产采集的相机和几何校正；未宣称验证了主线设计迁移。",
+    "evidenceZh": "Local search 使用初始投影及具有各自 depth 的邻域，feature 一次编码跨 pair 复用。 (Secs.3.1–3.3, Fig.2, pp.3–4) 实际查看方法图与公式，不能描述为全局匹配。\n作者报告 ETH3D 匹配 AUC87.10 对 RoMa v2 87.09，11.3ms/image 对3455ms/image。 (Table 1, Sec.4.2, p.5) 同 RTX PRO6000、可比高分辨率；包含 feature extraction，不包含整个重建链。\n作者报告同一 network 无需重训提升八种 feed-forward 模型；大的初始旋转仍退化。 (Table 5 and Limitations, p.8; Table S2, p.12) 跨模型泛化支持速读价值，扰动实验证实 local-search 边界。\n作者报告 ETH3D high-res 总 compute 从初始1.183s到完整1.685s，含 decode 为2.873s。 (Table S5, p.15) 306倍不能误报为端到端重建加速。",
+    "caveatZh": "依赖初始几何将真对应带入 local search range；大的 camera error 或 incorrect registration 会违背假设。\n未来可按 initial uncertainty 自适应 search range。\n局部搜索不能发现完全错误的注册；动态、反光和极低 overlap 未有系统独立验证。\n不同总时延表混用硬件或文献值，306倍仅为对应估计；本项目未独立复现。\n没有 LEGO、editable CAD 或其他设计主线的直接迁移实测。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  }
+}

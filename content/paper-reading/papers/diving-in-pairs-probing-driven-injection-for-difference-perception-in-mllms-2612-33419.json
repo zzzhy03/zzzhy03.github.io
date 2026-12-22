@@ -1,0 +1,81 @@
+{
+  "id": "arxiv:2612.33419",
+  "slug": "diving-in-pairs-probing-driven-injection-for-difference-perception-in-mllms-2612-33419",
+  "title": "Diving in Pairs: Probing-Driven Injection for Difference Perception in MLLMs",
+  "authors": [
+    "Yudi Shi",
+    "Shangzhe Di",
+    "Jiayin Cai",
+    "Weidi Xie"
+  ],
+  "publishedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "collectedAt": "2026-12-23",
+  "venue": "arXiv preprint",
+  "identifiers": {
+    "arxiv": "2612.33419"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "keywords": [
+    "difference perception",
+    "V-JEPA",
+    "visual evidence injection",
+    "image-edit verification"
+  ],
+  "abstract": "Despite strong general visual understanding, multimodal large language models (MLLMs) remain unreliable at identifying subtle differences between images. We ask whether this failure arises only during reasoning or earlier, from visual representations that do not readily expose the relevant differences. To investigate this question, we introduce a controlled probing framework that measures the strength, coverage, and spatial accessibility of pairwise difference information across frozen visual representations. The probe reveals that difference accessibility depends jointly on the representation and its encoding strategy, and identifies V-JEPA-2.1 as the strongest and most consistent representation tested. Building on this diagnosis, we propose DAVEI (Difference-Aware Visual Evidence Injection), a parameter-efficient, encoder-flexible interface that projects and interleaves probing-selected auxiliary features with MLLM's native visual tokens. Using this probing-selected evidence, DAVEI trains only a 21M-parameter projector while preserving Qwen's native single-image pathway. DAVEI improves over Qwen3.5-9B by 11.8 on FGVQA and 7.0 on VLM-SubtleBench. Its gains also extend to image-edit ranking and embodied-trajectory selection, highlighting the potential of difference perception as a reusable primitive for multimodal verification and decision-making.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.33419v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.33419v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/zhengrongz/DAVEI"
+    }
+  ],
+  "facets": {
+    "task": [
+      "reasoning"
+    ],
+    "method": [
+      "llm-vlm-guided"
+    ],
+    "conditioning": [
+      "multi-view"
+    ],
+    "output-property": [
+      "controllable"
+    ]
+  },
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "Exact version 2612.33419v1; PDF 17 pages, SHA-256 1e85d62a25377aa87555990d3d4e9cdb52dce1ab577fc7a3f732d3f9a0ee5b33; visually inspected pages 1, 4, 6, 17. PDF首页印作者project URL；该project直链公开GitHub，已核对repo含src/eval/scripts与requirements，不是空仓库。Code URL为project追溯所得，未运行代码。 Exact arXiv v1 submission为2026-12-20，PDF未标更早venue，保持arXiv preprint。 All numerical results are author-reported; not reproduced in this project.",
+    "ideaZh": "DAVEI 先用受控 pairwise probe 选差异敏感的 V-JEPA 2.1，再把联合编码的辅助特征注入冻结 Qwen，只训练21M projector。作者报告 EditReward 完整排序准确率29.47%→36.66%，支持把细粒度差异证据用于设计agent的编辑验收。值得精读接口与对照；排序绝对准确率仍低，单一backbone且额外576 tokens/image并非免费增益。",
+    "motivationZh": "MLLM 看得懂单图却常漏掉前后细微变化，image-edit verification 需要识别目标变化和非目标破坏；需先区分表征不可访问与后续reasoning不足。",
+    "methodZh": "将差异按local/global×physical/semantic/relational分六格，用6k/3k受控图对和统一MLP探测冻结encoders。选joint V-JEPA2.1，每图重复两帧适配tubelet，形成pair-conditioned pseudo-video features；两层21M MLP投影到LLM维度，与Qwen原生每图tokens交错。仅多图启用辅助branch，single-image通路保持原样；在141,672比较QA及edit/embodied verification图对上训练一个epoch，两个backbones冻结。",
+    "methodFlow": [
+      "受控改变一项scene属性，以统一probe比较差异类别和局部mask可访问性。",
+      "将多图重复为pseudo-video，冻结V-JEPA联合编码跨图证据。",
+      "21M projector映射辅助特征，与各图原生Qwen visual tokens交错。",
+      "冻结LLM在多任务监督下学习读取新接口，输出比较答案或候选排序；单图使用原通路。"
+    ],
+    "experimentsZh": "Qwen3.5-9B+300M V-JEPA2.1 ViT-L/16冻结，21M projector，384²辅助分辨率，576tokens/image；141,672图对，8H800、AdamW、batch32、1epoch、seed42。FGVQA12k、SubtleBench12k、EditReward1471、LIBERO-Plus2008，BLINK1901完全不参与训练/选择；MMStar/MMBench单图通路检查。\n作者报告FGVQA mean75.8%→87.6%，SubtleBench67.3%→74.3%。 (Table3 p.5 and Table4 p.6)\n作者报告EditReward overall29.47%→36.66%，LIBERO五候选选择success83.8%→87.0%，oracle89.6%。 (Tables5–6, p.6)\n作者报告shuffled tokens仍达83.3/70.8，matched87.6/74.3；差异证据贡献之外存在task adaptation收益。 (Table8, p.7)\nQwen为直接backbone控制，同数据/优化的DINOv3、VideoMAEv2、InternVideo、separate V-JEPA、learned tokens及LoRA。部分proprietary/benchmark结果沿用原报告；只实装一种MLLM backbone，encoder-flexible不等跨LLM普适。\nJoint-vs-separate、matched/shuffled/zeroed、learned tokens、projector-vs-LoRA分别排查表示选择和通用适应。单图成绩保持是架构固定的结果；attention enrichment图不能证因果。未报告完整额外token推理latency或多seed不确定性。",
+    "insightZh": "小projector与多encoder augmentation并非首次；具体贡献是probe-guided选择具有pair-conditioned差异证据的representation，再通过冻结模型接口把这一优势迁到比较、编辑排序和trajectory selection。Attention分工只是相关性，不能声称证明差异推理因果机制。",
+    "whyRelevantZh": "具有具体设计agent迁移：对source、instruction、候选edits联合提供差异证据，全文有image-edit ranking实测，可参考视觉闭环中的候选比较和意外修改检查；未把VLM wrapper误归设计agent方法本身。",
+    "evidenceZh": "辅助video encoder联合处理重复图像，projector是唯一训练模块，原single-image通路不变。 (Fig.2 and Architecture/Training, p.4; Table11, p.12) 方法图真实检查；576额外tokens/image是推理成本，不应把21M训练参数当总计算。\n作者报告EditReward complete-order accuracy从29.47%到36.66%，但K=4不如若干baseline。 (Table5, p.6; Evaluation Protocols, p.14) 完整候选顺序与人类参考完全一致才算对；K=4为9.46%，GPT5为12.84%，不可宣称每组最优。\n作者报告matched evidence优于shuffled和zeroed，joint V-JEPA优于同协议其他representation和learned tokens。 (Tables7–8, p.7) 控制了接口和训练，但synthetic probe选择不等于对任意真实编辑都可靠。\n失败图展示DAVEI把不充分desert编辑排在正确候选前，仍会误判语义满足。 (Fig.10, p.17) 实际查看failure页；改善差异感知不保证instruction compliance。",
+    "caveatZh": "正文明确attention concentration不能建立causality；BLINK Forensic Detection是multi-image子项中的例外。\n补充Fig.9–11展示temporal QA、edit ranking、trajectory selection失败。\n未设置独立limitations节；受控primitive的global semantic=stripe orientation，与真实语义变化并不等同。\nEditReward绝对排序率仍36.66%，K=4为9.46%，不能直接作为自动设计验收的唯一裁判。\n额外videoencoder和tokens增加推理成本，只有一个Qwen backbone、一组training seed，未独立复现。\n任务训练包含EditReward和LIBERO来源，称为跨任务primitive不等完全zero-shot新任务。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

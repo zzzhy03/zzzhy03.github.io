@@ -1,0 +1,71 @@
+{
+  "id": "arxiv:2612.35003",
+  "slug": "sear-vlm-semantic-embedding-for-any-region-learned-with-structured-mllm-annotations",
+  "title": "SEAR-VLM: Semantic Embedding for Any Region Learned with Structured MLLM Annotations",
+  "authors": [
+    "Klara Janouskova",
+    "Zuzana Moravcikova",
+    "Nikita Kisel",
+    "Jiri Matas"
+  ],
+  "publishedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
+  "collectedAt": "2026-12-23",
+  "venue": "arXiv v1; AAAI 2027 accepted",
+  "identifiers": {
+    "arxiv": "2612.35003"
+  },
+  "venueIds": [
+    "aaai"
+  ],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "keywords": [
+    "Region Embedding",
+    "SigLIP2",
+    "STRAP",
+    "Open Vocabulary",
+    "Cached Pooling"
+  ],
+  "abstract": "We introduce SEAR-VLM, which turns a pretrained vision-language model (VLM) into a region encoder by conditioning its pooling head on the query region. Each image is encoded once, after which the supplied boxes or masks restrict pooling attention over its cached patch tokens to produce embeddings in the pretrained image-text space. To supply its supervision, we introduce STructured Region Annotations single Pass (STRAP) dataset. A single pass of an open-weight multimodal large language model (MLLM) returns a machine-readable record that jointly localizes and describes the objects in each image, avoiding multi-stage annotation pipelines. We annotate 2M web images with no human labels. When finetuning only the pooling head, SEAR-SigLIP2 improves over the frozen SigLIP2 readout on five fine-grained benchmarks by 15.2 percentage points on average and by 11.8 percentage points on seven open-vocabulary region-recognition benchmarks. We also apply SEAR-VLM to DINOv3 and CLIP, outperforming all evaluated region embedding methods.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.35003v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.35003v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://klarajanouskova.github.io/SEAR-VLM"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.35003v1的37页正文、完整附录及关键图表整理；数字为作者报告，本项目未独立复现。",
+    "ideaZh": "SEAR-VLM把SigLIP2的pooling attention限制到box/mask覆盖patch，仅训练region head，就能从一次image encoding读取文本对齐region向量。作者报告COCO region top-1从67.2到77.2、SAM2 proposals的Stuff171 mIoU从17.0到31.9；但LVIS macro只47.4→48.5，dominant-object鲁棒性下降。适合skim其区域语义接口：可用于3D part投影视图特征，论文没有验证3D迁移，也没有同时解决proposal定位。",
+    "motivationZh": "图文对比VLM通常以全图单向量训练，其global pooling未学会把任意region映射为可重用text-aligned embedding。每region重编码和test-time optimization成本高，现有region训练也受多模型伪标注pipeline复杂度限制。",
+    "methodZh": "一次SigLIP2 image encoder产生patch KV，region coverage≥25%的patch加attention mask，沿用pretrained MAP probe/projections与MLP得到embedding；文本tower冻结，只训练head（可选LoRA）。STRAP以一次Qwen3.6-35B-A3B结构化JSON输出每对象bbox、hierarchy labels/description/confusable negatives，2M CC3M/DataComp图；每region均匀采basic/finest/brief正例，并附hard-negative-only文本。CLIP/DINOv3将最后block解释为pooling tail；dev selection与详细vocabulary/protocol控制避免跨论文数值误比。",
+    "methodFlow": [
+      "单次open-weight MLLM结构化标注图像，绑定object ID、bbox、文本和confusable labels。",
+      "冻结image/text encoders，一次计算image patch tokens并缓存KV。",
+      "以region mask限制pooling attention，为多个regions批量读取text-aligned向量。",
+      "用多粒度region-text正例和hard negatives训练pooling head，可选LoRA。",
+      "由外部GT/proposal masks提供区域，向量与文本候选匹配；保留原global head可避免全图能力回退。"
+    ],
+    "experimentsZh": "37页正文/附录覆盖15 datasets的fine-grained、region naming、proposal segmentation及dominant-object controls；headline单阶段STRAP2M，无human训练标注。SigLIP2-L head12.6M trainable，另LoRA15.7M；8epochs、seed0、单A100/H200，head与LoRA batch512/192不匹配。LVIS仅5k class-stratified subset，VG为固定5k shard；大部分region geometry为GT或label/box-prompted SAM3 oracle。 作者报告head-only RefCOCO45.6→62.0、FG-OVD35.6→55.4；COCO67.2→77.2、LVIS41.1→49.7 micro top-1。（Tables1–2, PDF pp.6–7） 作者报告在相同SAM2 proposals上，COCO-Stuff171 mIoU17.0→31.9、Object81为24.1→43.7；不是GT region top-1。（Table2, PDF p.7） 作者报告ImageNet-A73.7→66.1、ObjectNet64.5→58.7；LVIS macro仅47.4→48.5，ReIN-hard macro74.6→73.3。（Table2 p.7; Table19 p.33） 作者报告单A100额外region pooling约0.06ms，对crop重编码7.1ms、MaskInversion13.6ms；只比较readout，不含proposal生成和text bank。（Sec.5.3, PDF p.7; Appendix B.13, PDF p.28） 对照：同backbone评Crop、TextRegion、MaskInversion、Alpha-CLIP、PixCLIP等；论文明确改class-name vocabulary、prompt、region conditioning会改变数值。PixCLIP在matched protocol仍比原论文低约5.5pp，故不能无条件宣称复制所有原始SOTA；SFF-CLIP boxes上更好、SEAR masks上更好。未做3D或真实part annotations实验。 消融：附录比较STRAP vs concept grounding（same362k与native-count分开）、basic/finest/brief mix、hard negatives、head/LoRA、box/mask、data scaling及WiSE-FT。STRAP vs grounding还有hard-negative confound；WiSE-FT oracle曲线在test上展示而非default部署参数；head/LoRA batch差异限制单变量解释。",
+    "insightZh": "方法简单且可迁移：将现成pooling operator做region-conditioned、用结构化一轮标注而非多阶段pipeline供region监督。实验强调head training而非新backbone architecture；主要是region embedding，不是新segmenter，也未证明3D效果。",
+    "evidenceZh": "单次image encoding后，region additive mask限制MAP readout，text tower冻结且可复制head保留global path。（Sec.3.1–3.3, Fig.3, PDF pp.3–4）；作者报告COCO region top-1 67.2→77.2，SAM2 Stuff171 mIoU17.0→31.9；都是同一proposal/readout协议。（Table2, PDF p.7）；作者报告LVIS micro41.1→49.7但macro47.4→48.5；ReIN-hard macro74.6→73.3。（Table19, PDF p.33）；STRAP伪标注可hallucinate，region tuning损dominant-object controls，所有训练仅seed0。（Limitations p.7; Appendix A.1 p.10; Appendix E.1 pp.33–35）",
+    "caveatZh": "region adaptation降低dominant-object分类鲁棒性，可保留原global head或插值权衡。；STRAP受MLLM hallucination/coverage影响；只探有限prompt设计。；单GPU限制batch，所有报告均seed0，没有跨seed置信区间。；GT/label-prompted region协议隔离表征质量，不代表端到端定位能力；小part只占1–2patch时依然受resolution限制。；宏平均/长尾表现明显弱于micro headline，3D part语义任务需重新验证。；公开代码/weights存在不等于本项目已复现，3D投影mask readout为具体迁移建议。；PDF首面明确“Code and data”给此landing URL；已核实其链接公开klarajanouskova/SEAR-VLM仓库，含sear_vlm.py、pooling/models/finetune/evaluation等真实实现与weights release入口。Code link使用论文打印landing URL；本轮未运行代码/下载weights。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "对3D Segmentation的具体迁移是：把part投影bbox/mask作为region pooling条件，重用图像patch KV读取text-aligned向量，为open-vocabulary part labeling提供候选语义特征。论文仅验证2D区域，故保留VLM主类、medium/skim，不伪称3D贡献。"
+  }
+}

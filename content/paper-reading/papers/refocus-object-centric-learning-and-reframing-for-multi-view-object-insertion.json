@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.33982",
+  "slug": "refocus-object-centric-learning-and-reframing-for-multi-view-object-insertion",
+  "title": "ReFOCUS: Object-Centric Learning and Reframing for Multi-View Object Insertion",
+  "authors": [
+    "Chae Yeon Lim",
+    "Sanghyun Jo",
+    "Seong Je Oh",
+    "Donghwan Lee",
+    "Kyungsu Kim"
+  ],
+  "publishedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
+  "collectedAt": "2026-12-23",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.33982"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "multi-view object insertion",
+    "foreground-balanced loss",
+    "geometry-aligned reframing",
+    "object persistence",
+    "3D scene editing"
+  ],
+  "abstract": "Reference-guided multi-view object insertion requires preserving object appearance and spatial placement across camera viewpoints. Existing methods can omit inserted objects under large viewpoint changes despite plausible background reconstruction. Through attention analysis, we associate this failure with reduced attention to the edited reference and increased attention to object-free source views. We propose ReFOCUS, which combines foreground--background balanced learning with geometry-aligned object reframing. Balanced learning strengthens foreground supervision, while reframing jointly regenerates object-centered views around a shared 3D location to improve object detail and placement. The method requires neither ground-truth target masks at inference nor per-scene 3D optimization. We also construct uCO3D-SE3D++, comprising 10,582 multi-view insertion samples. Experiments on rendered and real-capture benchmarks show improvements in object persistence and placement. On the 45 SE3D-Wide views at angles of at least 90°, ReFOCUS raises VLM-assessed object presence from 66.7% for Omni-3DEdit to 100%, while achieving a Mask IoU of 0.389 versus 0.129 for the best baseline. For downstream 3D reconstruction on a 42-scene subset, our method achieves an F-score of 0.629, compared with 0.416 for the best baseline.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.33982v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.33982v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact version 2612.33982v1全57页（主文、Appendices A-G、全部协议/消融/失败段）和首面、方法图、主表、下游重建、消融、limitations视觉核验。数字均为作者报告，未复现。官方arXiv v1首次提交2026-12-21，未发现更早同论文公开记录；PDF仅承诺publication后发布code/data。",
+    "ideaZh": "ReFOCUS在Omni-3DEdit LoRA上逐view等权foreground/background，再由参考depth确定共享3D window、旋转虚拟camera联合放大生成后贴回。作者报告≥90度45个views的Mask IoU0.389，对最好baseline0.129；但部分baseline的预测box仅29%包住GT，3D F-score0.629也以VGGT重建pseudo-GT衡量。值得精读小物体多视角编辑的训练/推理分工，非新3D backbone。",
+    "motivationZh": "多视图object insertion能保背景却漏掉小物体：标准平均loss弱化小foreground，fixed resolution下目标latent tokens少，且独立zoom不能保持跨camera几何对应。",
+    "methodZh": "构建10,582样本uCO3D-SE3D++ pseudo-pairs：真实with-object views配OSOR/ObjectClear removal，另加rendered pairs，过滤mask/匿名化/可见性和VLM质量。只微调Omni-3DEdit rank8 LoRA，各target view把foreground/background误差分别按area归一化后等权。global pass后从reference mask以VGGT depth lift points，沿reference rays搜索depth scale，利用global change mask选择，并加厚形成shared 3D window。各camera保持中心、旋转光轴朝window，以共享zoom和homography变换输入，joint第二pass后inverse-warp、feather composite回sources，无GT target mask或per-scene 3D optimization。",
+    "methodFlow": [
+      "由object-present多视图数据生成并筛选object-free sources，保留wide-baseline pseudo-pairs。",
+      "冻结原backbone，仅训练rank8 LoRA；每view foreground/background各自area normalization后等权。",
+      "global pass生成编辑views，reference mask加VGGT depth lift到3D并以跨view change evidence校准scale。",
+      "共享3D window确定每camera朝向，固定camera centers、统一zoom做object-centered joint generation。",
+      "homography逆变换后以projected-window feather mask贴回source，保留外部背景。"
+    ],
+    "experimentsZh": "rank8 LoRA12.6M trainable，7,500steps batch1、576²，单A6000约8.5小时。SE3D-Near138scenes/690views；Wide55/475，≥90度45views；真实five scenes/17views，OOD56views/14objects/7scenes。14baselines、VLM presence/SC/PQ/Geo及pixel/feature指标；42场景九view生成后用VGGT评3D。 作者报告Wide≥90度Mask IoU0.389、LPIPS0.294、VLM presence100%；全部475views IoU0.533、presence96.8%。 (Table2 p.7; Appendix D TableD2, PDF p.38) 作者报告real-capture17views IoU0.546对DIRECT0.427，LPIPS0.419对Omni-3DEdit0.433；SC/PQ不领先Qwen-Image。 (Table3, PDF p.9) 作者报告同3k训练budget balanced loss将presence88.2→97.1%；7.5k模型加reframing使IoU0.463→0.533，但PSNR/SSIM稍降。 (Table5 p.11; Appendix TableD5, PDF p.39) 作者报告total323秒/scene（nine target views），约35.9秒/view，为Omni-3DEdit16.3秒/view约2.2倍；peak29.9GB。 (Appendix B.6 TableB2, PDF pp.27-28) 含单view editors、多view/video和3D-based methods，条件与resolution不一；Coupled Sampling/TINKER/JointEdit3D因无公开实现未比。Box-conditioned baselines依reference-derived placement，Wide≥90度仅29%包住GT，360-USID box平均占86.3%画面，强烈影响比较。3D采用42/55 common subset，附录补排除/遗漏处理。 同数据standard/balanced LoRA、3k/7.5k、2D zoom、shared-window crop vs rotation；增益分清训练数据/region balance/second pass。三VLM复评和human presence校准有帮助，但human calibration只含baseline及作者模型变体，未覆盖全部14baseline。无多seed区间，attention仅相关性分析。",
+    "insightZh": "平衡region loss、LoRA与second-pass refinement各自已有；贡献在多视角逐view归一化、wide-baseline paired data与共享3D window/virtual-camera reframing的组合。Attention analysis显示关联而非证明遗漏的唯一因果；主要presence收益来自数据与balanced fine-tuning，reframing进一步改善细节和placement。",
+    "evidenceZh": "foreground/background在每view内各自按area平均后等权，不新增network parameters。 (Sec.3.3 Eqs.(1)-(3), PDF p.5; Appendix B.1 pp.23-25; G.2 p.49); 3D window来自reference depth与global-pass change evidence，virtual cameras共享zoom且保留center，pure rotation warp无需每像素depth。 (Sec.3.4 Eqs.(4)-(5), PDF p.6; Appendix B.2-B.4 pp.25-27); 作者报告≥90度45views presence100%与Mask IoU0.389，Omni-3DEdit presence66.7%，最佳baseline IoU0.129。 (Table2, PDF p.7); 作者报告42-scene VGGT下游F@5%0.629/Chamfer0.053，对最佳baseline0.416/0.092。 (Table4, PDF p.10; Appendix C.9 p.36); 同3D window的rotation相对crop只让presence从97.8%到100%，即一个view，Geo0.792→0.796。 (Table5, PDF p.11)",
+    "caveatZh": "second diffusion pass+VGGT约2.2倍inference time；window依赖reference depth与global changes，错定位可传播。; 不显式建模3D occlusion ordering，paste区域可能破坏前景遮挡结构；entangled reference会传播背景。; 大viewpoint bin与real-capture样本少；真实before/after采用homography仍留parallax，像素指标有固有误差。; Mask IoU是changed-region proxy，非独立semantic mask；background-composited方法与全frame重生成的threshold行为不同。; VGGT reference reconstruction与GT crops/masks只用于evaluation，不应把pseudo-GT F-score写成真实3D mesh fidelity。; OOD reference由照片合成且过滤box失效cases；generated-scene结果无GT，仅qualitative，不能作为物理几何证据。; 仍是multi-view RGB编辑，不直接输出可制造mesh或LEGO结构；公开code/data尚未取得。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "主线3D scene editing中小物体跨视角不消失及准确placement是具体问题；可借鉴逐view监督平衡与统一3D window操作，但未验证LEGO/embroidery或结构化part约束。"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.34189",
+  "slug": "augur-motion-planning-before-pixel-synthesis-in-image-to-video-generation",
+  "title": "Motion Planning Before Pixel Synthesis in Image-to-Video Generation",
+  "authors": [
+    "Qingran Cai",
+    "Huaiyu Wu",
+    "Shaobo Cui"
+  ],
+  "publishedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
+  "collectedAt": "2026-12-23",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.34189"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "motion-state leakage",
+    "physics-aware video generation",
+    "object-level planning",
+    "two-pass DiT",
+    "ChainReaction-52K"
+  ],
+  "abstract": "Video diffusion models can render strikingly realistic collisions yet send objects flying, make them vanish, or stop a collision chain early. Existing methods guide denoising with physical supervision or supply external motion controls. We identify motion-state leakage as a shortcut in standard diffusion training, which couples motion reasoning with pixel synthesis. At most noise levels, noisy target frames reveal which objects move, allowing the denoiser to recover part of the collision outcome without inferring it from the initial scene. Motivated by this finding, we present Augur, an image-to-video model that plans motion before it paints the pixels. Given the first frame and prompt, a physicist pass groups pixels into objects and predicts their motion, and a painter pass of the same model renders the video along that plan. To supply object-level physics supervision at scale and evaluate collisions beyond visual fidelity, we introduce ChainReaction-52K, with 52K videos of 13.7K simulated scenes spanning 420 mechanisms. Within the same mechanism, a small change in release height can determine whether a ball reaches the next object. Per-object 3D trajectories supervise the plan and let us score which objects move and in what direction. On held-out scenes, Augur achieves 18% to 54% higher direction-aware balanced accuracy than four physics-aware methods and standard fine-tuning. It scores 83.2% on Cosmos3-Edge and 84.7% on Wan2.2-TI2V-5B while maintaining comparable visual quality.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.34189v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.34189v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/SJTU-DeepDeltaLab/Augur"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact version 2612.34189v1的18页全文、Appendices A-D及关键图表视觉核验；数字均为作者报告，未复现。官方arXiv v1首次提交2026-12-21。GitHub commit早于窗口，但其日期不证明公开paper日期，未发现独立旧报告；PDF首面Code annotation指向已核实含实现的公开Augur仓库。",
+    "ideaZh": "Augur让一个冻结video DiT先做physicist、再做painter：独立LoRA从首帧预测object-grouped motion plan，transport map再约束像素生成。作者报告合成碰撞BAccdir83.2/84.7%，但外部RigidBench只有56.7/56.0%，略高于50%静止基准；值得skim“先推断再渲染”的训练分工，不能当作通用物理模拟器。",
+    "motivationZh": "video diffusion训练时noisy future latents仍泄漏哪些物体会运动，且移动物体仅占少量tokens，模型可学会识别目标结果而未真正从first frame推断碰撞因果。",
+    "methodZh": "在同一冻结Cosmos3-Edge或Wan2.2 DiT上加入两个互不共享可训练参数的rank64 LoRA。physicist仅看first-frame tokens及prompt，4×4-pixel cells预测identity code、depth及affine motion proposals，按soft object identity权重做全轨迹geometric median。固定renderer将首帧颜色沿plan移动并标记revealed区域，transport map经zero-init embedding加到painter的video tokens；physicist用模拟depth/group/trajectory损失，painter用模拟GT transport的flow matching，推理时换预测plan。",
+    "methodFlow": [
+      "由first frame与outcome-free prompt运行physicist pass，不接触noisy future frames。",
+      "各cell预测identity/depth/affine trajectory，用identity-weighted geometric median形成object-coherent plan。",
+      "固定renderer处理depth visibility，生成带revealed标记的transport map。",
+      "painter使用独立LoRA，逐denoising step以固定transport map引导视频生成。",
+      "模拟3D trajectories监督planner，GT maps训练painter，推理仅需first image及prompt。"
+    ],
+    "experimentsZh": "ChainReaction-52K含51,812视频、13,709模拟scenes、420机制；43,487 train videos，各scene全部views同split。主benchmark514非canonical views/726 scored objects。两backbones训练7,500 iterations、640×352，main eval121帧；RigidBench100 scenes评49帧。 作者报告Cosmos/Wan BAccdir83.2/84.7%，FVD26.9/21.4；standard FT为70.8/59.6%、FVD36.0/73.8。 (Table2, PDF p.8) 作者报告RigidBench56.7/56.0%，strongest trained baselines50.8/55.1%；外域表现仍接近50%静止基准。 (Table4, PDF p.9) 作者报告将预测plan换GT plan时BAccdir升至96.7/96.3%，表明planner/group/depth误差构成主要剩余瓶颈。 (Sec.5.2, PDF p.7) 同数据同backbone standard FT、VideoREPA、PhysisForcing、Force Prompting、Goal Force，后两得到simulation force额外输入；另有五zero-shot models。标准FT clips121帧，Augur165帧及额外first-frame batches，训练成本不完全相同。 high-noise training、moving-region weighted loss、相同physics heads/loss但不给plan均不能达到full BAccdir；moving-weight提高Movedir却错误移动静止物体。未给多seed统计显著性或匹配总计算量的控制。",
+    "insightZh": "相对外部simulator或独立motion predictor，本文让同一pretrained video model以不同LoRA承担planning与rendering，并把motion-state leakage诊断转化为first-frame-only监督。它不是新的物理定律或严格刚体solver，也不保证plan执行与真实动力学完全一致。",
+    "evidenceZh": "两个pass共享冻结DiT但LoRA/heads参数分离，painter只通过transport map取得plan。 (Sec.4.2-4.5, Fig.3, PDF pp.4-7); 作者报告同数据训练的Cosmos/Wan Augur BAccdir0.832/0.847，对standard FT0.708/0.596。 (Table2, PDF p.8); 作者报告RigidBench BAccdir0.567/0.560，模型仍常在陌生物体/布局上丢失正确motion。 (Table4, PDF p.9; Appendix TablesA4-A5 p.18); 作者报告noisy target的motion readout在t≤0.7仍超过0.8；这只测cue availability，非训练因果定论。 (Sec.6 Fig.6(a), PDF p.10)",
+    "caveatZh": "训练限simulated rigid-body collisions，陌生objects/layouts更不可靠；单一plan不能表示不确定性。; 不显式强制刚体约束或守恒定律，planner错误可传给视频。; 只保留全物体始终可见的views会引入运动趋向画面中心的selection bias；材质与物理属性固定对应，七机制有不可见restitution变化。; SAM2 tracking与60度方向容差只测有限outcome，不保证精确轨迹、接触时间或能量守恒。; in-domain对同机制held-out scenes，外域收益小；没有真实视频训练或可变camera实证。; 训练GT plan/inference predicted plan存在分布差异，不能把GT plan上界当部署能力。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "对视觉生成的physics规划可参考把显式state inference与appearance synthesis分开，并单独评估moving/resting objects；未输出可编辑3D资产，也未验证LEGO/制造约束，限medium/skim。"
+  }
+}
