@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.36757",
+  "slug": "scene-to-scene-translation-in-3d-with-video-generative-priors-2612-36757",
+  "collectedAt": "2026-12-24",
+  "title": "Scene-to-Scene Translation in 3D with Video Generative Priors",
+  "authors": [
+    "Yuheng Liu",
+    "Xinke Li",
+    "Lingxiao Li",
+    "Ning Yu",
+    "Xiaohui Xie",
+    "Paul Debevec",
+    "Roshni Cooper",
+    "Yiwei Zhao"
+  ],
+  "publishedAt": "2026-12-22",
+  "updatedAt": "2026-12-22",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "3d-generation",
+  "topicIds": [
+    "3d-generation"
+  ],
+  "keywords": [
+    "3D scene editing",
+    "Gaussian splatting",
+    "video completion",
+    "spatial memory",
+    "decolorization"
+  ],
+  "abstract": "Scene-to-scene translation seeks to alter a 3D scene's appearance consistently across viewpoints, yet collecting paired multi-view editing data at scale remains a bottleneck. We present S2S3D, a unified framework that pairs an image editor for editing sparse anchor views with a shared video generative prior for multi-view propagation. Our key insight is that fitting edited anchors to a decolorized Gaussian scene casts multi-view propagation as geometry-conditioned video completion, enabling us to fine-tune the video prior only on unedited videos. Throughout generation, the Gaussian scene serves as an evolving spatial memory: with geometry fixed, it accumulates generated appearance across clips and renders updated views to condition subsequent clips. Finally, joint geometry and appearance fitting consolidates the generated video into a renderable scene. Without task-specific retraining, S2S3D matches specialized methods across artistic stylization, interior redesign, environmental changes, and lighting modification. Project Page: https://yuheng.ink/project-page/scene-to-scene/.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.36757v1",
+  "identifiers": {
+    "arxiv": "2612.36757"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.36757v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确2612.36757v1的13页PDF全文及references，实际核验PDF页1/3/7/8。作者报告数字，未复现。原始abstract用exact arXiv metadata。PDF引用supplement A–D，但该PDF未包含；project页仅返回visitor-cookie challenge，未取得supplement或核实Code，不将其当作已覆盖。无独立limitations section，caveat为注明来源的限制与reviewer判断。",
+    "ideaZh": "S2S3D把稀疏2D编辑转成去色3DGS上的geometry-conditioned video completion：视频每生成一段就写回Gaussian颜色，最后解锁几何bake。一个在未编辑视频训练的propagator覆盖四类3D外观翻译；最值得参考的是空间memory与编辑监督解耦，证据仍受metrics、基准规模及未取得补充材料限制。",
+    "motivationZh": "收集跨多种外观编辑的paired multi-view supervision昂贵，而2D editor只在少量视角一致。将目标外观由anchors指定，把传播训练变成普通未编辑视频completion，可把强video prior用于3D外观编辑。",
+    "methodZh": "输入已有3DGS与text/reference外观要求，先联合编辑稀疏anchors，把中性灰Gaussian染成局部目标外观，再用depth/partial-render-conditioned MiniMax-H3 video prior逐clip补全，累积生成颜色重渲染保持跨段一致；最后全参数Gaussian拟合输出可渲染场景。训练仅用unedited DL3DV的self-supervised view completion，测试含stylization、interior redesign、weather与relighting。",
+    "methodFlow": [
+      "将稀疏anchor views拼图交给2D editor生成目标外观",
+      "重置3DGS为neutral gray并固定几何，仅拟合anchors的diffuse颜色",
+      "以partial GS renderings、depth、anchors和prompt条件做video completion",
+      "每个clip生成后只更新Gaussian颜色并重渲染，累积空间memory指导后续clips",
+      "最后从去色3DGS重新开始，解锁geometry和SH颜色并densify/prune，bake为目标场景"
+    ],
+    "experimentsZh": "约100k DL3DV samples，约9k/1k train/test scenes；MiniMax-H3 Base Ref2VA，124frames 960×544，32 A100，rank32 LoRA 2000steps；PDD rank64 400steps。四stylization scenes×50styles；40rooms×4styles；10environment scenes×5states；20outdoor和20indoor lighting scenes。heldout evaluation viewpoints不参与anchor/video/fitting。 作者报告ScanNet++ text-redesign CLIP-T0.176、AbsRel5.92，DreamCatalyst为0.130/9.35；InteriorGS相应0.195/6.75 vs0.185/7.82。 (Table2, PDF p.7) 作者报告室内relighting PSNR16.54dB，两个baseline均12.67dB；但室外AbsRel6.37劣于FPGS5.51。 (Table4, PDF p.7) 作者报告full模型video completion PSNR21.32/SSIM0.668/LPIPS0.375，未fine-tune为12.35/0.375/0.635。 (Table6, PDF p.8) 对照AnyStyle/StylOS、Edit3r/DreamCatalyst、ReStyle3D、WeatherEdit/EditSplat、FPGS、GR3EN/DiffusionRenderer，各按支持输入；WeatherEdit仅支持3种天气，而其他比较5种，不能把跨覆盖aggregate当严格同任务全面领先。 10场景unedited completion的finetune与3D-loop消融；source decolorization图示；Gaussian解锁degree/拟合步数及baking前后FLIP/Aesthetic。引用的supplement A–D不在13页PDF内，project返回visitor-cookie challenge，未取得supplement，不能声称核验其runtime和更多编辑消融。",
+    "insightZh": "贡献是利用decolorized geometry把跨域编辑传播改写成无需paired-edit数据的video completion，再将固定geometry空间memory与最终可变geometry baking分开。使用现成image/video模型与PDD本身不是新模型；结果是appearance scene translation而非语义可控拓扑生成。",
+    "evidenceZh": "方法将编辑内容与多视角传播分开；固定几何的去色Gaussian将问题改写成view completion，可只在未编辑视频训练。 (Secs.3.1–3.2, Fig.4, PDF pp.3–4); 生成循环只累积颜色并固定几何，最终baking才解锁几何以拟合新轮廓和纹理。 (Secs.3.3–3.4, PDF p.5); 作者报告ScanNet++ text-redesign CLIP-T0.176、AbsRel5.92%，室内relighting PSNR16.54dB。 (Tables2 and4, PDF p.7); 作者报告video completion同时有finetuning和3D loop时PSNR21.32，比缺finetuning12.35与缺loop19.98高。 (Table6, PDF p.8)",
+    "whyRelevantZh": "直接服务可编辑3D场景外观生成，尤其是将生成式2D/video prior与显式空间memory组合以控制多视角一致性；可深读训练构造与颜色/geometry两阶段分工。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "propagation固定source geometry以保持结构，baking需解锁几何才能拟合雪或brushstroke轮廓（Secs.3.3–3.4,p.5）。; 室外relighting的depth preservation不及FPGS（Table4,p.7），stylization并非所有ArtFID/FLIP均最好（Table1,p.6）。; 全文13页含references，无独立limitations section；supplement A–D被多处引用但未包含在该PDF，项目页访问challenge导致本轮未获取。; 2D anchor依赖商业GPT Image2.5，backbone与训练算力和反复Gaussian fitting成本明显；未验证可用公开实现。; 使用CLIP/Aesthetic/VLM等proxy不等于物理正确或设计意图全面满足；final geometry允许变化，不保证布局严格保真。; user study只有48个case×10participants，主文无不确定性区间；不能外推到所有场景和编辑。"
+  }
+}

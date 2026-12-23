@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.37754",
+  "slug": "egouniverse-unified-egocentric-world-modeling-via-video-like-embodied-representations",
+  "title": "EgoUniVerse: Unified Egocentric World Modeling via Video-Like Embodied Representations",
+  "authors": [
+    "Kyungwon Cho",
+    "Byungjun Kim",
+    "Shengze Wang",
+    "Taeksoo Kim",
+    "Hyunsoo Cha",
+    "Alex Trevithick",
+    "Shalini De Mello",
+    "Hanbyul Joo"
+  ],
+  "publishedAt": "2026-12-22",
+  "updatedAt": "2026-12-22",
+  "collectedAt": "2026-12-24",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.37754"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation",
+    "3d-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "Egocentric World Model",
+    "Canonical Body Map",
+    "Pose Manifold",
+    "Joint Motion/Video",
+    "SMPL-H"
+  ],
+  "abstract": "In an egocentric video, the wearer's motion shapes both the camera trajectory and the visual observations, inherently coupling video, camera, and full-body motion. We present EgoUniVerse, a unified egocentric world model that jointly models video, metric head-camera trajectory, and gravity-aligned full-body motion. A single model handles three tasks: it generates all three signals from only a first frame and a text prompt, recovers camera and body motion from a video alone, and synthesizes video that follows a given camera and body motion. Our key idea is to represent camera and body pose as video-like 2D maps. We introduce a canonical body map that stores the full body, including the parts outside the view, and process the maps with an embodied tower coupled to a pretrained video transformer to leverage its strong priors. We further apply flow matching on the manifold of camera and body poses, tightly coupling the three signals through these maps. On NymeriaPlus and Ego-Exo4D, EgoUniVerse outperforms specialized estimators and video generators in reconstruction and simulation and generates consistent video, camera, and body motion.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.37754v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.37754v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.37754v1的30页正文/附录与关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "EgoUniVerse把camera和完整人体编码成video-like maps，并在pose manifold加噪以避免“从冗余map偷读姿态”；作者报告NymeriaPlus world MPJPE为11.4cm，对比最佳baseline22.9cm。值得skim结构表示与noise coupling，但只生成53帧、已知相机内参、手指固定，尚不建模物体互动；simulation FVD仍弱于EgoControl。",
+    "motivationZh": "Egocentric视频、camera trajectory与完整人体运动互相约束，但传统motion estimator不生成视频，body-conditioned generator不反推运动；直接给dense pose maps加独立noise又会因冗余泄漏姿态，使模型忽略视频。",
+    "methodZh": "以camera raymap、展开SMPL-H surface的canonical position/normal map和像素对齐body rendering表示运动。复制Cosmos3-Nano的7B video tower形成embodied tower，双向cross-attention耦合并阻断embodied loss向video keys/values反传。对pose manifold加噪并render maps，以least-squares Jacobian projection将map velocity投影回camera/body tangent；统一noise levels在joint generation、reconstruction、simulation间切换。另refit NymeriaPlus标签使身体对齐视频。",
+    "methodFlow": [
+      "把camera、完整SMPL-H body与可见身体render转成三种video-like maps。",
+      "video与embodied双tower通过cross-attention交换信息。",
+      "在pose manifold插值加噪，再render一致的noisy maps。",
+      "将预测map velocity最小二乘投影为合法pose velocity，并重render推进采样。",
+      "按输入clean/noisy状态联合生成video/camera/body，或进行运动恢复/视频simulation。"
+    ],
+    "experimentsZh": "作者在NymeriaPlus和Ego-Exo4D以53帧、10fps、512²窗口训练；训练windows为134k/68k，测试800个windows（470/330），wearers/locations不重叠。15.6B trainable双tower在16 H100上训练30k steps，推理35-step；所有方法仅RGB与已知intrinsics，gravity/floor由baseline独立估计。 作者报告NymeriaPlus/Ego-Exo4D W-MPJPE分别11.4/12.5cm，对比各自最佳baseline22.9/29.9cm；PA-MPJPE为4.8/5.6cm。（Table 1, PDF p.7） 作者报告simulation PSNR为16.38/17.38dB、Hand 43.5/47.9；EgoControl为14.70/15.49dB、32.4/41.1。但FVD本方法79/150，EgoControl更好为74/132。（Table 2, PDF p.7） 作者报告同backbone 15k-step消融的joint-generation Hand为30.5；vector为13.1，per-pixel noise为10.0。后者在simulation的Hand却更高40.5，说明噪声选择存在任务trade-off。（Table 4, PDF p.8） 对照边界：重建比较EgoAllo、UniEgoMotion（含重训）、OmniEgoCap、ReViV、EgoMo3R；video simulation重训EgoControl/PEVA-XXL并比public Cosmos3-Nano。EgoTwin代码不可用且需initial pose未直接比；joint-generation基线是作者改造/重训的cascade。Appendix给GT gravity/floor/trajectory敏感性与device协议；非所有baseline共享相同预训练容量。 消融：Vector、per-pixel noise、empty body rendering在同数据/backbone15k steps下比较；输入video switch和单步配对实验支持pose-noise确实迫使依赖视频，而不是从高冗余noisy map恢复GT。Body rendering主要改善simulation手部遵循。重拟合标签与大容量预训练的单独收益未完整隔离。",
+    "insightZh": "有信息量的贡献是canonical full-body map与pose-space noise/projection接口：dense map保留视频预训练先验，manifold noise消除逐pixel噪声平均导致的shortcut。统一三任务和重拟合标签均有贡献；不是新的通用video foundation model，也未证明physical interaction correctness。",
+    "evidenceZh": "canonical full-body maps和pose-space noise避免独立map noise的冗余shortcut；Jacobian projection保持合法pose state。（Sec.3.2–3.4, Fig.2–3, PDF pp.3–5）；重建world MPJPE下降，但simulation FVD仍落后EgoControl，不能笼统称所有video质量更好。（Tables 1–2, PDF p.7）；vector/noise/rendering消融与video switching诊断支持video-motion耦合机制。（Table 4, PDF p.8; Tables S1–S4, PDF pp.14–15）；同设备/已知intrinsics、53-frame与无hand-object模型限制由作者明确陈述。（Limitations, PDF p.9; Fig.S11, PDF p.30）",
+    "caveatZh": "固定53-frame窗口，手指姿态固定；不建模手中物体或其他人（Limitations, p.9）。；两个数据集均同款Aria glasses并使用已知intrinsics；更长生成和hand-object interaction仍为future work（p.9）。；快运动易camera drift，完全不可见肢体回退到典型pose，balloon转身时消失（Appendix E.4/Fig.S11, pp.21/30）。；metric scale与gravity由训练分布/人体尺寸推断，未验证跨设备未知intrinsics或真实物理精确性。；Hand metric依赖作者自训DINOv2 hand detector；作者给baseline同detector以减小偏差，但不能替代独立contact/object互动评估。；联合生成单个sample/window、无大规模diversity或长时漂移评估；15.6B/16H100训练成本较高。；PDF与第一方项目均为Code Coming Soon，未确认public实现，不提供Code link。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "canonical surface map和pose-manifold noise是动态3D内容与video外观耦合的具体可迁移接口；论文实际生成SMPL-H运动与相机，所以保留3D Generation交叉方向。当前仅egocentric human motion，medium/skim，不宣称适用于LEGO或fabrication。"
+  }
+}

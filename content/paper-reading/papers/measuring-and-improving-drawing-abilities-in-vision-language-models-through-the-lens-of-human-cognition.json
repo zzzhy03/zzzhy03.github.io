@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.37223",
+  "slug": "measuring-and-improving-drawing-abilities-in-vision-language-models-through-the-lens-of-human-cognition",
+  "title": "Measuring and Improving Drawing Abilities in Vision-Language Models through the Lens of Human Cognition",
+  "authors": [
+    "Marco Cipriano",
+    "Hannah Gao",
+    "Idan Shenfeld",
+    "Gerard de Melo",
+    "Antonio Torralba",
+    "Yael Vinker"
+  ],
+  "publishedAt": "2026-12-22",
+  "updatedAt": "2026-12-22",
+  "collectedAt": "2026-12-24",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.37223"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI"
+  ],
+  "topicIds": [
+    "2d-design"
+  ],
+  "primaryTopicId": "2d-design",
+  "keywords": [
+    "SVG Polyline",
+    "Stroke Placement",
+    "Synthetic Supervision",
+    "Drawing Task Space",
+    "On-Policy Distillation"
+  ],
+  "abstract": "Alongside language, drawing is a fundamental means by which humans communicate ideas and reason visually. Despite growing interest in giving AI systems this capability, what it means for a model to draw remains poorly defined. Existing methods focus on individual drawing tasks, leaving open whether AI systems can acquire general-purpose drawing abilities. Building on research in human cognition, we introduce a unified drawing task space organized along two dimensions: the source of visual content and the degree of transformation required. Mapping existing methods onto this space shows that drawing capabilities remain fragmented across specialized systems. We then introduce a benchmark of 8 tasks spanning different regions of the space and evaluate 20 open-weight and closed-source VLMs. Strong models perform well on symbolic tasks such as plotting functions but struggle to place strokes precisely relative to visual input. Reasoning improves coarse spatial decisions but not precise stroke placement. Finally, we construct synthetic training data guided by the task space. Fine-tuning on this data improves stroke placement, with gains transferring to unseen tasks while largely preserving general language performance. Code, data, and models will be released.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.37223v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.37223v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.37223v1的49页正文/附录及关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "这篇把VLM“知道画什么”和“坐标上画准”拆开：简单polyline合成监督加text-only on-policy distillation，作者报告Qwen-VL-3.5 27B复制Chamfer从18.61降至3.85px，闭合缺边准确率0→0.78。值得deep读2D训练任务配方；free-form识别增益不显著，Functions反从0.62降到0.44，尚未验证开放式创造。",
+    "motivationZh": "VLM可以正确描述要画什么，却往往不能把视觉位置与文字推理转成精确stroke coordinates。既有drawing评估分散于copy、sketch与symbolic tasks，缺少统一任务视角，也难判断简单绘图监督能否迁移。",
+    "methodZh": "用source of content（memory到perception）与transformation（preserve/reframe/invent）组织drawing task space，统一输出为SVG polyline的M/L命令。合成82,791个visual reproduction、spatially guided、symbolic-to-visual样本，LoRA SFT视觉/语言linear layers；因SFT抑制reasoning，再用original checkpoint作teacher，在约19.9K Alpaca prompts上对student rollout作text-only on-policy distillation，无额外drawing supervision。",
+    "methodFlow": [
+      "按内容来源与变换程度组织task space，建立8类polyline benchmark。",
+      "程序合成copy/color-copy、trail-making/digit placement、symbolic continuation等监督。",
+      "在三种VLM的视觉/语言linear layers训练rank16 LoRA，一轮drawing SFT。",
+      "用原模型teacher对student生成的文本rollouts做forward-KL on-policy distillation。",
+      "输出可编辑SVG M/L strokes，按几何、识别和judge指标评价未训练任务。"
+    ],
+    "experimentsZh": "20个open/closed VLM统一SVG M/L polyline接口、greedy single response；8个benchmark task，copy仅19图、completion/arrangement各100、sketch completion各114、objects/text shapes各100、functions50。三种reasoning VLM训练82,791 synthetic samples/62.2M target tokens，用rank16 LoRA；SFT约324 steps，text-only distillation155steps/19,944prompts。 作者报告Qwen-VL-3 32B、Qwen-VL-3.5 27B、Gemma-4-E4B的copy Chamfer分别40.62→10.58、18.61→3.85、43.32→23.21px；Shape Completion从0提升到0.54/0.78/0.26。（Table 2, PDF p.7） 作者报告free-form Draw Objects/Sketch Completion的CLIP增益最多7个百分点，在当前样本数下不显著；Functions准确率Qwen-VL-3.5为0.62→0.44，Gemma为0.10→0.02。（Sec.5.3, Table 2, PDF pp.7–8） 作者报告33位volunteers对50组Draw Objects作1,650次2AFC，64.2%偏好训练后模型；同50pairs的重复人评，不等于1,650独立图例。（Appendix A6, Table A2, PDF pp.21–22） 对照边界：横向比较14open/6closed models，并在三种backbone上用训练前后匹配对照；Qwen-VL-3有thinking/instruct对照。未与专用stroke/vector generation模型作同训练预算的直接竞争。输出格式统一但现成模型多给valid example、训练后模型省略；结果依赖接口。CLIP人类参考分数仅0.76/0.86，judge不是ground truth。 消融：仅Qwen-VL-3 32B做leave-one-family-out：去visual reproduction使copy10.58→27.04px，去symbolic使text-shapes0.75→0.18；支持任务家族互补。SFT/OPD训练路径显示reasoning先崩溃再恢复，drawing训练指标在OPD中部分回退。未验证等量泛化multitask rehearsal或多training seeds。",
+    "insightZh": "主要贡献是跨人类/计算绘图的task-space组织与低层几何/符号绘图训练配方，并用SFT→text-only on-policy distillation恢复reasoning同时保留stroke能力。SFT、LoRA和distillation本身为已知技术；结果是特定polyline接口上的能力改进，不是一般创造力或通用视觉推理突破。",
+    "evidenceZh": "训练空间按内容来源与变换程度组织，输出为显式SVG M/L strokes；任务家族对应不同精确绘图需求。（Secs.3–5.1, Figs.2/4, PDF pp.3–7）；SFT后用原checkpoint教师做text-only on-policy distillation，恢复reasoning而无新增drawing监督。（Sec.5.2, PDF p.7; Appendix A1/A11, PDF pp.14/24–25）；精确copy/completion显著改善，但Functions与某些sketch任务退步，不能概括为全面提升。（Table 2, Sec.5.3, PDF pp.7–8）；leave-one-family-out和训练路径支持低层stroke学习与reasoning恢复的分工。（Tables A5–A6/Fig.A12, PDF pp.23/25）",
+    "caveatZh": "benchmark/training主要覆盖Preserve/Reframe，Invent尚未探索，不能推断开放式设计创造力（Limitations, p.9）。；能力变化不均匀，free-form sketch增益有限，有些任务退步（Sec.5.3/Limitations, pp.8–9）。；仅测试统一text-based polyline格式，其他representation/interface仍需检验（p.9）。；copy仅19张、accuracy任务多为50–114样本；未给多seed训练不确定性，小幅识别差异不可夸大。；Sketch Completion样本按CLIP筛掉仍可识别partial sketches，评估与构建同用CLIP；2AFC补充但仅50pairs、33volunteers。；reasoning trace恢复是行为/格式指标，不能单凭出现CoT判断reasoning质量；一般能力保留只在列出的text/multimodal benchmark范围内。；第一方项目Code/Data为Coming Soon，无已确认public实现，不提供Code link。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "研究对象就是structured editable 2D strokes，训练配方与精确坐标输出直接命中2D Design；可参考其synthetic task mixture构建SVG/sketch能力监督。Embroidery/toolpath迁移尚无实验证据，不加相关标签。"
+  }
+}

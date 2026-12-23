@@ -1,0 +1,87 @@
+{
+  "id": "arxiv:2612.36179",
+  "slug": "fisherprint-exploring-the-structure-behind-controllable-image-generation-2612-36179",
+  "title": "Fisherprint: Exploring the Structure behind Controllable Image Generation",
+  "authors": [
+    "Rangel Daroya",
+    "Oindrila Saha",
+    "Kevin Blackburn-Matzen",
+    "Subhransu Maji",
+    "Matheus Gadelha"
+  ],
+  "publishedAt": "2026-12-22",
+  "updatedAt": "2026-12-22",
+  "collectedAt": "2026-12-24",
+  "venue": "arXiv preprint · v1",
+  "identifiers": {
+    "arxiv": "2612.36179"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "image-generation"
+  ],
+  "primaryTopicId": "image-generation",
+  "keywords": [
+    "Fisherprint",
+    "control-task embedding",
+    "adapter selection",
+    "empirical Fisher",
+    "LoRA transfer",
+    "FLUX.2 Klein",
+    "task affinity"
+  ],
+  "facets": {
+    "task": [
+      "generation",
+      "representation-learning"
+    ],
+    "content-scope": [
+      "2d-artifact"
+    ],
+    "representation": [
+      "raster-image"
+    ],
+    "conditioning": [
+      "multimodal"
+    ],
+    "method": [
+      "hybrid-method"
+    ]
+  },
+  "abstract": "Text prompts often lack the precision a user needs, so a growing ecosystem of adapters now steers image generation with depth maps, edges, reference images, styles, and more. Yet, we know little about how these control tasks relate to one another. We introduce Fisherprint, a training-free representation of generative control tasks based on the empirical Fisher information of a frozen diffusion transformer. Fisherprint provides a common space for comparing diverse controls, from spatial conditioning and reference-image personalization to text-only styles. Across 75 controls, it groups related tasks across datasets and reveals structure in the space of control tasks. With only 20 labeled examples, selecting an expert adapter to finetune using Fisherprint similarity gives a mean normalized gain of 0.47, versus 0.36 for the strongest baseline. Training one multitask model on four tasks chosen by Fisherprint gives 0.40 zero-shot gain on 11 held-out controls, versus 0.02 for random choices. Together, these results show that Fisherprint offers a practical way to navigate the space of image-generation adapters.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.36179v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.36179v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据2612.36179v1 exact PDF全文23页及appendix整理，视觉核验PDF页1/3/6/7/12/13/19/23；数字均为作者报告，未独立复现。Code/data仅承诺publication后发布，未确认public repository。training-free只指冻结probe计算指纹；后续adapter适配仍需finetuning。",
+    "ideaZh": "Fisherprint把不同image controls对冻结DiT的梯度响应压成可比较的任务指纹，用少量control–image对挑选更合适的LoRA微调起点。值得略读其task affinity与adapter复用方法；免训练仅指指纹构造，选中后仍需finetuning，尚未验证design agent或structured design。",
+    "motivationZh": "公开image-control adapters数量增长，但semantic/appearance相似不保证适合迁移；逐一finetune每个candidate确认效果成本高。目标是从少量control–image对预测哪个expert适合作为新control的训练起点，以及哪些source任务值得联合训练。",
+    "methodZh": "模型冻结FLUX.2 Klein4B，以7,680个QKNorm scales的flow-matching gradients构造full empirical Fisher，再用无control的ambient Fisher whitening去掉共享梯度成分。source用128样本、target通常20样本，每样本8次noise/timestep draws；以cosine相似度选expert，或按coverage选少数source tasks联合训练rank-128 LoRA。实验覆盖41 source experts、75 targets及11 held-out多任务控制，不依赖逐候选完整finetune来评分。",
+    "experimentsZh": "FLUX.2 Klein4B统一probe/base，rank-128 LoRA，512×512；SIGMA 13/Taskonomy 8/HF-WILD 20共41 source experts；Mixed 75 targets加入DreamBooth30与RGB-X4；通常20target labels、200 test images、3 seeds，DreamBooth仅4–6 labels。多任务29 sources、11 held-outtargets，selectedsources联合训练10K steps。 作者报告三库mean normalized gain0.47对最强baseline0.36（Table1,p.6）；Mixed 75 targets StdGain0.302、85%胜过scratch（Table2,p.7）；b4 source task联合训练后11targets zero-shotgain0.40对random0.02（Table3,p.7）。",
+    "insightZh": "将Task2Vec/TaskEmb式gradient/Fisher任务表示转到含noise与timestep随机性的generative controls；采用小型attention-norm参数集、full FIM及ambient whitening，使异构spatial/ref/style任务可比较。贡献是转移预测与训练任务选择，不是新foundation generator；与CLIP/weight相似度相比能区分外观相似但控制行为不同的任务。 值得略读的部分是task-affinity与控制adapter适配；不要将“指纹免训练”混同“选中adapter后无需训练”。",
+    "whyRelevantZh": "核心可迁移机制是用冻结DiT的Fisher control-task embedding为视觉设计系统挑选/适配control adapter，并用任务coverage配置训练预算。它可作为Visual Design Agents工具适配阶段的组件线索，但论文实际只验证raster control迁移，不声称agent或structured design已获益。",
+    "methodFlow": [
+      "准备每个source的128个control–image pairs及target通常20个labels",
+      "在同一冻结FLUX.2 Klein4B对QKNorm scales采样flow-loss gradients",
+      "以64个无control图文对的ambient Fisher做whitening",
+      "对whitened gradient计算full empirical Fisher并缓存source指纹",
+      "用cosine affinity选LoRA微调起点或按coverage选择source task子集",
+      "用target labels微调选中expert，或联合source数据训练multitaskLoRA"
+    ],
+    "evidenceZh": "作者报告Table1(p.6) mean normalized gain0.47，LoRA weights0.36；Table2(p.7) Mixed Library StdGain0.302、winrate85%；Table3(p.7) b4 zero-shot gain0.40、random0.02；Table A5(PDF p.19) target scoring约1.3min/A100、CPU selection<1 s，未计source预计算和后续训练。normalized gain以scratch=0、oracle=1，不是accuracy或百分比。",
+    "caveatZh": "仅FLUX.2 Klein4B同base；每source需128 training样本、target通常20 labels（DreamBooth4–6），方法仍需gradient计算与后续LoRA训练。Taskonomy单库LoRA weights0.56高于Fisherprint0.43；部分Mixed ablation差异p>0.05，Fig. A7的Keypoints2D为负gain。Design-agent工具适配是迁移推断，无agent闭环、SVG、LEGO/Embroidery或原生3D验证；code/data尚未release。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  }
+}

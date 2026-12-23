@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.36639",
+  "slug": "simulate-critique-refine-vlm-guided-physical-property-estimation-for-3d-assets-2612-36639",
+  "collectedAt": "2026-12-24",
+  "title": "Simulate, Critique, Refine: VLM-Guided Physical Property Estimation for 3D Assets",
+  "authors": [
+    "Ruiping Chen",
+    "Wang Zhao",
+    "Ying Shan",
+    "Long Quan"
+  ],
+  "publishedAt": "2026-12-22",
+  "updatedAt": "2026-12-22",
+  "venue": "arXiv v1",
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "topicIds": [
+    "visual-design-agents"
+  ],
+  "keywords": [
+    "physical property estimation",
+    "simulation feedback",
+    "3D assets",
+    "VLM critic",
+    "probe-specific constraints"
+  ],
+  "abstract": "Assigning plausible physical properties to 3D assets is essential for realistic simulation. Vision-language models (VLMs) can estimate material properties from appearance, but their one-shot predictions often lack physical grounding. We propose Simulate, Critique, Refine, a framework that uses simulation videos to refine physical property estimates. A VLM predicts the initial parameters and selects a physical probe, such as free fall, compression, or collision. It then reviews the resulting videos, revises the estimates under probe-specific update constraints, and selects the next probe. On 113 SOPHY assets with fixed contact friction, refinement reduces mean annotation errors for Young's modulus, density, and Poisson's ratio by 17.4%, 9.5%, and 9.7%, respectively, relative to the VLM's one-shot estimates. Refinement also reduces errors from random initializations. Eight rounds of text-only self-reflection improve none of the three mean errors.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.36639v1",
+  "identifiers": {
+    "arxiv": "2612.36639"
+  },
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.36639v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据精确版本2612.36639v1的8页PDF全文（含references，无独立appendix）；实际视觉核验PDF页1、3、4、5、6。原始abstract来自该exact version arXiv metadata。作者报告数字，未独立复现；仅核查原始论文及定向公开metadata，未找到更早首发或paper-specific public code。Genesis链接是依赖，不作为Code。搜索index有8.9%旧片段，本精确PDF的p1/Table2均为17.4%，以本PDF字节为准。",
+    "ideaZh": "Simulate, Critique, Refine把3D asset物理属性估计做成可运行的agent闭环：VLM提参数、Genesis做probe、再看视频按probe限制修正。作者报告113个筛选SOPHY资产的三项annotation error下降17.4%/9.5%/9.7%；可借鉴的是证据约束的模拟反馈，而非已解决真实材料辨识。",
+    "motivationZh": "外观上像某种材料不意味着模拟行为合理。给静态3D资产补物理属性时，需要把预测参数转成可观察probe结果，并约束critic只修改该probe有证据支持的变量。",
+    "methodZh": "目标是给现成mesh/texture补充density、Young’s modulus、Poisson ratio与contact friction。冻结Qwen3.6-27B-FP8从多视角图像初始化离散参数与probe，Genesis用FEM/IPC产生同步三视角视频；critic每轮只对probe能揭示的参数移动一个bin，最多八轮。实验仅在113个simulation-ready SOPHY资产上比较expert-reviewed annotations，friction不评估。",
+    "methodFlow": [
+      "多视角appearance renders由冻结VLM提出物理参数bins及首个probe",
+      "Genesis执行free fall/compression/collision等probe并录制三视角视频",
+      "VLM根据视频判断是否更新、变化方向及下一个probe",
+      "probe-specific mask限制可更新参数，每轮最多移动一档；不充分证据保持原值",
+      "重复simulation—critique至停止或8轮预算，输出simulation-ready资产参数"
+    ],
+    "experimentsZh": "SOPHY总3004资产中185通过simulation/video pipeline，最终113满足dominant material≥80% volume或参数均质；冻结Qwen3.6-27B-FP8，Genesis FEM+IPC，8次critique上限、中位4次；μ固定0.30。按expert-reviewed E/ρ/ν annotation评分，5000次paired bootstrap。 作者报告E平均log10误差2.2429→1.8524（-17.4%），density0.335→0.303（-9.5%），ν0.0779→0.0704（-9.7%）。（Table2, PDF p.5） 作者报告5000次paired bootstrap的final-minus-one-shot 95%区间三项均低于0；E区间[-0.5503,-0.2291]。（Table4, PDF p.5） 作者报告text-only reflection的E误差增加1.6%，density与ν不变；random-prior refinement三项下降22.5%、15.5%、6.0%。（Table5, PDF p.6） 对照：比较VLM one-shot、CLIP+27类material table（continuous/shared bins）和oracle closest bin；无真实物体测量或强system-identification优化对照，不能推断真实物理精确度。 消融：随机prior、无video的text reflection、去除probe mask以及coarse/standard/fine bins。video与mask都有支持，fine bins并不一致更好；各arm独立prior，数据本身annotation量化限制bin分辨率结论。",
+    "insightZh": "贡献在于将appearance-based property proposal变成受probe可辨识性和离散合法动作约束的simulation-in-the-loop修正；冻结VLM和现成simulator本身不是新模型，不能把主观模拟合理性等同实测材料恢复。",
+    "evidenceZh": "资产使用单一均匀参数向量，VLM选择probe并依据三视角模拟反馈迭代；合法更新受probe-specific mask约束。（Secs.3.1–3.4, Table1, Fig.2, PDF pp.3–4）；作者报告113个SOPHY资产上E、density、Poisson ratio平均annotation error相对one-shot降低17.4%、9.5%、9.7%。（Table2 and Table4, PDF p.5）；作者从3004资产筛到113个可模拟且材质符合条件的对象，说明评估覆盖受simulation readiness强限制。（Table3, PDF p.5）；随机prior仍改善，text-only reflection未改善，去除probe mask使最终平均误差变高。（Table5 and Figs.5–7, PDF pp.6–7）",
+    "whyRelevantZh": "直接提供修改3D asset属性的工具—渲染反馈—修正agent机制；可关注如何把可观测事件映射到允许修改的设计变量，而不是仅让VLM自由反思。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "caveatZh": "假设空间均匀材质和单一body-support摩擦系数；mesh、scale、camera与probe定义保持固定（Sec.3.1/3.3, p.3）。；SOPHY没有friction标注，μ固定0.30；只评估E、ρ、ν（Sec.4.1, p.4）。；SOPHY整型E/ρ和少量ν取值限制bin-resolution比较（Sec.4.4, pp.6–7）。；113/3004资产的强selection意味着不能外推到一般生成资产、开放mesh、多材质或复杂接触。；expert-reviewed VLM proposals是annotation reference，不是真实材料实测ground truth；多个参数可产生相似行为，未证明唯一可辨识。；未报告完整runtime/token/simulation成本及跨VLM泛化，未找到本方法公开代码。"
+  }
+}

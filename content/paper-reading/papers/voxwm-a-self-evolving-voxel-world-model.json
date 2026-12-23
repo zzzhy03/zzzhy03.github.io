@@ -1,0 +1,69 @@
+{
+  "id": "arxiv:2612.37697",
+  "slug": "voxwm-a-self-evolving-voxel-world-model",
+  "title": "VoxWM: A Self-Evolving Voxel World Model",
+  "authors": [
+    "Xingjian Tian",
+    "Zhehan Tan",
+    "Hongyi Chen",
+    "Guohuan Xie",
+    "Haoqin Zhang",
+    "Xinhao Huang"
+  ],
+  "publishedAt": "2026-12-22",
+  "updatedAt": "2026-12-22",
+  "collectedAt": "2026-12-24",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.37697"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.LG"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "Persistent 3D State",
+    "Voxel World Model",
+    "Modular Dynamics",
+    "3D Completion",
+    "Stateless Rendering"
+  ],
+  "abstract": "Interactive world models struggle to combine unbounded spatial persistence, faithful editing, autonomous dynamics, and drift-free observation because existing video and coupled 3D-state pipelines entangle memory, physics, and appearance inside bounded rollouts. We introduce VoxWM (Self-Evolving Voxel World Model), a decoupled paradigm centered on an unbounded, explicit Global Voxel Map as the sole cross-module and cross-frame state interface. Deterministic external storage handles spatial addressing and user interaction exactly, while independent neural operators--communicating strictly via discrete voxel reads and writes--perform neighbor-conditioned spatial expansion (VoxGen), autonomous off-screen physical evolution with static-preservation gating (VoxEvolve), and stateless single-frame rendering (Vox2Pix). On closed-loop end-to-end benchmarks, VoxWM cuts long-horizon revisit LPIPS by 76%-81%, retains 100% of live structural edits after extended excursions, and improves off-screen dynamic evolution IoU by 3.4x-4.4x, with component benchmarks confirming strong evolution stability, coherent 3D completion, and drift-free rendering. These results highlight explicit external 3D state paired with modular neural operators as an effective, promising design for persistent, self-evolving world models.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.37697v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.37697v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.37697v1的23页正文、附录及关键图表；数字为作者报告，本项目未复现。arXiv v1 first submitted 2026-12-22; no earlier same-paper publication verified. Official project code is Coming Soon.",
+    "ideaZh": "VoxWM把3D世界的记忆交给显式voxel map，再让生成、演化和render独立读写；作者报告48条30秒loop-closure的self-revisit LPIPS为0.1093，对比PERSIST-S 0.5870。值得deep读状态接口与双gate，但远处区域会冻结，RGB约0.60s/frame，不能称全局实时物理世界。",
+    "motivationZh": "交互world model在有限视频或耦合3D窗口内同时承担记忆、物理和外观，易遗忘远处场景、抹除用户编辑，并在revisit累积视觉漂移。",
+    "methodZh": "VoxWM以稀疏Global Voxel Map保存16³ chunks和1,670种material/state token，神经计算只处理观察者附近27 chunks。外部程序确定性执行移动与编辑；冻结Voxel VAE仅作模块内部codec，latents不跨模块或跨步持久化。VoxGen以26邻居条件的Flow DiT写入新chunks；VoxEvolve预测残差并用chunk/voxel双gate保护静态状态；Vox2Pix从voxel+camera逐帧生成RGB。",
+    "methodFlow": [
+      "以稀疏Global Voxel Map保存离散chunks，外部程序精确执行交互。",
+      "VoxGen读取已知邻居，以20-step flow sampling补全未访问chunks。",
+      "VoxEvolve从局部历史和六面邻居预测残差，经双gate提交高置信变化。",
+      "Vox2Pix只读当前voxel与camera，depth peeling条件下逐帧生成RGB。",
+      "离开active neighborhood的chunks无损冻结；重入后恢复局部演化。"
+    ],
+    "experimentsZh": "全部正式实验在Craftium held-out seeds上：Track A为48条30s、720-frame的离开局部窗口再返回轨迹；Track B为48条25s双chunk编辑/演化episodes。另有400 dynamics chains、3,000个48³ completion worlds及500静态scene/80四秒render clips。作者使用paired bootstrap CI、paired permutation和Holm correction。 作者报告Track A self-revisit LPIPS 0.1093、GT LPIPS 0.3412；PERSIST-S分别0.5870、0.6285，WorldMem为0.4542、0.6253。（Table 1a, PDF p.6） 作者报告Track B static edit IoU 0.999、Dynamic IoU 0.395；PERSIST-S为0.014、0.115。但aggregate change F1和node accuracy差异不显著。（Table 1b, PDF p.6; Table 7, PDF p.15） 作者报告完整闭环约3.80GB peak GPU memory、约0.60s/frame；24Hz指模拟步进，VoxEvolve单独约0.041–0.042s/step。（Appendix E.1, Table 17, PDF pp.22–23） 对照边界：比较PERSIST-S/XL、WorldMem、Matrix-Game 2.0、Open-Oasis及Dream-Cubed。WorldMem/Open-Oasis为cross-domain zero-shot；Dream-Cubed有domain shift且未给biome labels，不能将优势全归于架构。Stateless rendering总体reprojection差异不显著，cave LPIPS和translation FVD存在反向结果。 消融：以Frozen VAE round-trip暴露codec flicker和稀疏fire瓶颈，Typed NCEC与static-error counterfactual区分时序误差和物理偏离；组件benchmarks支持模块价值，但没有完整系统逐模块替换的纯因果消融，端到端对比含表示与domain差异。",
+    "insightZh": "价值在于把精确存储/交互与三类神经算子彻底解耦，以离散voxel接口阻断外观误差反写和latent漂移；Flow Matching、VAE与Transformer本身来自既有技术。比PERSIST的局部耦合状态更有可检查性，但尚限受控block-world。",
+    "evidenceZh": "离散map是跨模块唯一接口，局部VAE latent不持久化；生成与演化分开提交。（Sec.3.1–3.4, Fig.2, PDF pp.3–5）；loop-closure与编辑评估展示持久性收益，同时aggregate change F1/accuracy不显著。（Table 1, PDF p.6; Table 7, PDF p.15）；active-window之外冻结以及随机fire、jitter、真实域扩展限制均由作者明确讨论。（Sec.5, PDF p.9; Appendix D.3/E, PDF pp.22–23）",
+    "caveatZh": "物理仅更新观察者附近27 chunks，离开区域冻结而非异步持续演化（Sec.5, p.9）。；逐帧renderer有短期jitter和20-step latency，洞穴/translation较弱；稀疏随机fire易under-trigger（Sec.5, p.9）。；复杂lava互动仍可侵蚀静态结构、产生suspended lava，renderer可能遗漏保留完整的细柱（Appendix D.3, p.22）。；100%编辑保留是Track B特定protocol统计；额外lava rollout仅73.6%静态retention，不能扩展为所有交互的保证。；真实世界扫描、连续几何、刚体、多agent和open-vocabulary均未验证；LEGO可制造约束也未测试。；第一方项目Code标Coming Soon，未确认public实现，不提供Code link。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "显式、可编辑3D状态与独立generation/evolution/render接口直接服务3D Generation，可为可检查的asset/world表示提供设计参考；尚不能宣称迁移到LEGO、fabrication或真实动力学已获验证。"
+  }
+}

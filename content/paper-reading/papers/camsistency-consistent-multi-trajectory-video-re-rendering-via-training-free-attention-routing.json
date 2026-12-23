@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.37715",
+  "slug": "camsistency-consistent-multi-trajectory-video-re-rendering-via-training-free-attention-routing",
+  "title": "Camsistency: Consistent Multi-Trajectory Video Re-Rendering via Training-Free Attention Routing",
+  "authors": [
+    "Gal Fiebelman",
+    "Ishay Be'ery",
+    "Ianir Ideses",
+    "Sagie Benaim"
+  ],
+  "publishedAt": "2026-12-22",
+  "updatedAt": "2026-12-22",
+  "collectedAt": "2026-12-24",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.37715"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "Multi-Trajectory Video",
+    "Attention Routing",
+    "Unobserved Regions",
+    "4D Gaussian Splatting",
+    "Training-Free"
+  ],
+  "abstract": "Camera-controlled video diffusion models re-render a monocular video of a dynamic scene along a novel camera trajectory. Along multiple trajectories, however, they generate each view independently, and the views are inconsistent in the unobserved regions, those not visible in the input video. Existing approaches either train on scarce multi-view video data or warp the views with error-prone depth. We present Camsistency, a training-free framework that adds no geometry estimation to the backbone, and instead uses the geometric correspondences implicit in its attention. Our key insight is that the attention of a frozen camera-controlled model already separates unobserved from observed content, and locates the corresponding content in a previously generated view. Building on this, a grounding gate detects the unobserved tokens of each new view, and cross-view attention routing aligns only their content with a previously generated view, keeping the observed regions faithful to the input video. Across three backbones from two model families, Camsistency increases the ratio of matched pixels between views in unobserved regions by up to 2.8x, outperforms methods that enforce consistency through explicit geometry, and improves the held-out PSNR of 4D reconstruction in these regions by up to 4.2 dB.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.37715v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.37715v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.37715v1的20页正文、附录及关键图表；数字为作者报告，本项目未复现。arXiv v1 first submitted 2026-12-22; no earlier same-paper publication verified. Official project code is Coming Soon.",
+    "ideaZh": "Camsistency只把未观测tokens路由到已生成donor，使冻结视频模型跨camera path补出的内容一致；作者报告ReCamMaster co-revealed match ratio从0.234升至0.646，4DGS held-out PSNR从18.71到22.94dB。适合skim跨视图prior接口，但“更一致”不证明真实几何正确，后续view约双倍denoising且会传播donor伪影。",
+    "motivationZh": "同一单目视频沿多个camera trajectories独立重渲染时，输入不可见区域会采样出彼此不一致的内容，损害multi-camera filming和由生成视图重建4D资产。",
+    "methodZh": "在冻结camera-controlled DiT上，先以target token对input-video tokens的attention质量定义grounding score，每latent frame拟合双Gaussian并以首帧分离度抑制伪unobserved mask。新视图同时运行input branch与donor branch，仅把未观测且在donor更grounded的token attention outputs替换，其他区域继续服从输入；沿camera endpoint距离选择先前view作为单一donor。",
+    "methodFlow": [
+      "给定单目视频、共享起点的目标camera trajectories和冻结backbone。",
+      "先生成donor，逐frame grounding score与混合分布阈值检测未观测tokens。",
+      "并行input/donor denoising，用上一步mask在每层routing选中tokens。",
+      "保留observed区域的input输出，以donor输出约束co-revealed内容。",
+      "按轨迹距离递增生成多视图，必要时作为4DGS训练视图。"
+    ],
+    "experimentsZh": "在ReCamMaster、Vista4D/Expand（Wan家族）和AnyView（Cosmos）上评测。前两者用100个DAVIS/HumanVid视频、每个3对轨迹，50个视频另做4-view；AnyView用其zero-shot bench。4DGS实验仅10个视频×2组4条轨迹，leave-one-generated-view-out，用Pi3X cameras/point cloud初始化。 作者报告ReCamMaster双视图co-revealed matched ratio 0.234→0.646；full-image matched ratio 0.476→0.594，fidelity 0.617→0.609，rotation error 4.75→5.35度。（Table 2, PDF p.7） 作者报告ReCamMaster 4DGS held-out co-revealed PSNR 18.71→22.94dB，而full-image PSNR 16.31→17.66dB；这是对生成held-out view的一致性测试。（Table 4, PDF p.8） 作者报告A100 40GB上ReCamMaster后续view denoising 529→1082s，AnyView 17.6→35.4s，首view保持原模型成本。（Table 7, Appendix A.6, PDF p.13） 对照边界：比较未改backbones、TrajectoryCrafter、FreeOrbit4D、depth-warping ChronosObserver/Zero4D及Vista4D-Expand，后两者由作者reimplement且适配移动camera；appendix加入trained Memory-V2V。部分multi-view trained模型无公开weights未比；真实多视角GT不是本工作主要评估基础。 消融：50个视频×3对轨迹上比较random/pose/geometry/fixed-threshold gates、all-token vs gated、soft vs hard routing、不同denoising半程；支持可见性选择对保真/一致性的trade-off。无gate全routing一致性更高却改动observed区域；hard+gate是折中而非所有指标最优。",
+    "insightZh": "贡献在于从模型自身attention同时判断可见性和跨view内容来源，再只对unobserved subset做hard routing，减少全token attention sharing对输入可见内容的破坏；是无需训练的inference控制，不是新foundation model。",
+    "evidenceZh": "grounding gate结合逐frame混合分布阈值和首帧分离度；cross-view hard routing只更换选中token attention outputs。（Sec.3.2–3.3, Fig.2, PDF pp.3–5）；跨view一致性增益能迁移到generated-view held-out 4DGS reconstruction。（Sec.4.3, Table 4, PDF pp.7–8）；gate/router消融揭示全routing虽更一致，却降低observed region保真。（Tables 5–6, PDF p.8; Table 13, PDF p.19）",
+    "caveatZh": "依赖backbone的joint self-attention，gate要求至少一帧target camera与input camera重合（Sec.4.5, p.8）。；后续每view额外parallel branch约双倍denoising，无法改善backbone自身视觉质量（Sec.4.5, p.8; Appendix D, pp.19–20）。；donor中的magenta streaks等伪影会扩散到后续视图（Fig.12, p.19）。；4DGS结果以生成held-out view为target，证明views可相互解释，不能证明不可见真实世界几何恢复正确。；gate layer以30个held-out视频及Pi3X visibility一次选择；inference无新增geometry，但方法开发/评估并非完全无geometry先验。；第一方项目Code标Coming Soon，未确认public实现，不提供Code link。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接提供可迁移到动态3D生成prior的多视图一致性控制，并在4DGS downstream作验证。主要仍是video re-rendering，故medium/skim；不归为忠实恢复不可见真值或主线3D生成方法。"
+  }
+}
