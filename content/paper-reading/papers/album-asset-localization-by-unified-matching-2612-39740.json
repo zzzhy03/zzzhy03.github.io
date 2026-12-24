@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.39740",
+  "slug": "album-asset-localization-by-unified-matching-2612-39740",
+  "title": "ALBUM: Asset Localization By Unified Matching",
+  "authors": [
+    "Huachen Gao",
+    "Xin Zhang",
+    "Youjia Zhang",
+    "Sibo Wu",
+    "Wending Zhou",
+    "Binbin Liu",
+    "Anpei Chen"
+  ],
+  "publishedAt": "2026-12-23",
+  "updatedAt": "2026-12-23",
+  "collectedAt": "2026-12-25",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.39740"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "Asset Retrieval",
+    "Instance Tokens",
+    "7-DoF Layout",
+    "External Asset Library",
+    "Feed-forward Reconstruction"
+  ],
+  "abstract": "We introduce ALBUM, a feed-forward model for instance-level geometric reconstruction from multi-view RGB images, point prompts, and an asset library. Each reconstructed object is represented by a library asset placed in a shared scene coordinate frame using predicted 7-DoF pose (translation, rotation, and scale). The network unifies asset retrieval and layout estimation in one model for instance-level spatial understanding. The model aggregates multi-view visual and geometric features into a shared instance representation for asset retrieval and layout estimation. It matches this representation with candidate references to select an asset, then uses the selected asset's canonical references to estimate its layout. Inference requires no per-scene optimization, and scene and asset features can be reused across queries. This reference-based design allows users to replace the asset library at inference time without fine-tuning the model. To train the model, we augment existing datasets with 6,961 curated textured assets and 100K constructed scene layouts. On ALBUM-Bench, our method improves exact-asset recognition over retrieval baselines and layout accuracy over generative and pose-estimation baselines. On Scan2CAD, given ground-truth point prompts and scene-specific CAD candidates, our model achieves 42.7\\% class-averaged and 48.4\\% instance-averaged alignment accuracy. Qualitative results on Replica, 3D-FRONT, and ScanNet++ further demonstrate generalization to unseen scenes and assets with user-provided libraries. Project page: https://gaohchen.github.io/ALBUM",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.39740v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.39740v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://gaohchen.github.io/ALBUM"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.39740v1的20页正文/附录及关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "ALBUM把场景恢复为“现成asset + 7-DoF布局”：共享multi-view instance tokens先匹配资产参考，再条件预测位置/旋转/尺度，推理可换库。作者报告unseen-asset Top-1 72.21%、全任务joint success 63.50%。值得skim其可复用场景接口；所有定量候选库含GT资产，库外替代与agent建库仍只有定性证据。",
+    "motivationZh": "多视角重建常只输出surface/appearance fields，难保留完整可编辑对象、原始材质与结构；分开检索和alignment也难共享实例证据。",
+    "methodZh": "输入unposed multi-view RGB、每个对象的point query和外部asset library。冻结SAM/DA3并融合外观与几何，two-way attention得到跨视角instance tokens；共享matcher用DINOv3 canonical render references给每个candidate打分，layout decoder再读取所选asset的RGB/XYZ/direction maps，预测translation、uniform scale和带yaw hypotheses修正的rotation。联合asset/mask/layout监督，重用scene features和cached asset references；输出保留原asset mesh、材质与已有part/joint metadata，不生成库中没有的新几何。",
+    "methodFlow": [
+      "输入多视角RGB、point query与可更换asset library。",
+      "融合冻结SAM外观与DA3几何，用prompt-conditioned two-way attention生成instance tokens并作辅助跨视角mask监督。",
+      "共享cross-attention matcher比较DINOv3 canonical render references，选择asset identity。",
+      "以所选资产的RGB/position/direction maps与同一instance tokens预测translation、uniform scale和多hypothesis rotation。",
+      "将原asset mesh放入首视角camera frame；重复query重用scene features，换库只重算references。"
+    ],
+    "experimentsZh": "ALBUM-Bench400held-out scenes、1,600targets（776seen/824unseen），主设置4views、每target1point、每scene200candidates；Scan2CAD四target-specific RGB views、GT point与scene-specific CAD pool，另有Replica/3D-FRONT/ScanNet++定性。训练150kupdates、8RTX4090、冻结SAM/DA3/DINOv3。 作者报告全1,600targets joint success63.50%，824unseen targets63.71%；unseen Top-1/Top-5为72.21%/93.45%，CNOS为56.31%/82.52%。（Tables1–2, PDF p.5; Sec.4.1, PDF p.6） 作者报告四视角ADD-S@0.1为76.88%，MV-SAM3D38.94%；Scan2CAD class/instance alignment42.7%/48.4%，FastCAD39.3%/48.2%，后者instance只差0.2pp。（Tables3–4, PDF p.6） 作者报告核心inference在5个scene（22targets）的scene时间0.130–0.381s；已预处理inputs，不含reference preparation、外部depth、mesh后处理/texturing/render/export，不能当end-to-end latency。（Appendix E.5, TableS6, PDF pp.16–17） 对照边界：retrieval对照CNOS/OpenShape/Uni3D/ROCA/HOC-Search，多数获GT masks，HOC额外depth/cameras；layout对照SAM3D/MV-SAM3D/MIDI/Mira-Scene/FoundationPose/MegaPose，后两者给GT CAD及size。不同方法native输入并不相同，generative baseline没有检索完整GT几何的优势。所有定量candidate pools均包含正确asset。 消融：30kupdate ablations中移除SAM+mask令Top-1从55.83降26.82%，去layout references令ADD-S0.1879升0.3575；去新增data令ADD-S0.4964。classifier未见identity logits随机初始化且训练mask，0%unseen Top-1是预期结构边界，不宜作为对一般classifier的强优越性证据。15万步无ALBUM-Train补充对照仍低于full。",
+    "insightZh": "贡献在于把可替换外部library的asset identity与layout估计联合为feed-forward instance reconstruction，并以同一instance representation和asset-conditioned canonical geometry连接两阶段；同时构造6,961资产/100,414layouts的精确监督。不是新的generative shape prior，也不等于无需候选资产或无需point prompts的完整scene generation。",
+    "evidenceZh": "同一instance tokens支持reference-based retrieval与asset-conditioned 7-DoF布局，library可替换而不用retrain。（Secs.3.1–3.4, Fig.2, PDF pp.3–4）；新增训练数据保留精确asset identity、instance masks与layout，可把现成资产结构带入scene reconstruction。（Training data / Fig.3, PDF p.5; Appendix D, PDF p.14）；作者报告400场景/1,600targets joint success63.50%，824unseen targets为63.71%；unseen retrieval Top-1 72.21%。（Tables1–2, PDF p.5; Sec.4.1, PDF p.6）；未知库和不完整库的结果展示了可替代assets，但定量评测均有GT asset。（Sec.4.4, Figs.5–7, PDF pp.7–8; Appendix E.6, PDF p.16）",
+    "caveatZh": "重叠/紧邻实例与occlusion使point-to-instance association混淆（Limitations, PDF pp.8–9）。；不完整库只能检索近似替代，重建质量受库中shape/appearance限制；长视频和streaming是future work（PDF pp.8–9）。；所有定量库包含GT asset；full-library/agent-generated library示例未给开放世界成功率。；Scan2CAD使用GT point prompts与scene-specific inventories，不能外推为无需识别或检索先验的自动全场景恢复。；保留articulation metadata不表示估计了新的joint state；whole-object 7-DoF布局未验证动态部件恢复。；Code已确认public实现；本项目未运行或复现实验。；重叠/紧邻实例与occlusion使point-to-instance association混淆（Limitations, PDF pp.8–9）。；不完整库只能检索近似替代，重建质量受库中shape/appearance限制；长视频和streaming是future work（PDF pp.8–9）。；所有定量库包含GT asset；full-library/agent-generated library示例未给开放世界成功率。；Scan2CAD使用GT point prompts与scene-specific inventories，不能外推为无需识别或检索先验的自动全场景恢复。；保留articulation metadata不表示估计了新的joint state；whole-object 7-DoF布局未验证动态部件恢复。；Code已确认public实现；本项目未运行或复现实验。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "对3D Generation提供可复用asset-library接口：通过retrieval恢复完整mesh、材质及已有结构，再预测布局，可接后续scene composition与编辑；这里的生成迁移是输出结构可复用，不声称论文提出了新shape generation。"
+  }
+}

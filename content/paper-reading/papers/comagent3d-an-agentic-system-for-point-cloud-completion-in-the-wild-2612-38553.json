@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.38553",
+  "slug": "comagent3d-an-agentic-system-for-point-cloud-completion-in-the-wild-2612-38553",
+  "title": "ComAgent3D: An Agentic System for Point Cloud Completion in the Wild",
+  "authors": [
+    "Rui Chen",
+    "Zhe Zhu",
+    "An Li",
+    "Piaopiao Yu",
+    "Song Wang",
+    "Mingqiang Wei"
+  ],
+  "publishedAt": "2026-12-23",
+  "updatedAt": "2026-12-23",
+  "collectedAt": "2026-12-25",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.38553"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "3D completion agent",
+    "bounded geometric edits",
+    "review and rollback",
+    "partial observations",
+    "image-bridged alignment"
+  ],
+  "abstract": "Point cloud completion aims to recover complete object geometry from partial observations, yet reliable completion of real-world scans remains challenging. Existing methods rely on learned mappings or predefined reconstruction pipelines, without explicitly reasoning about the observed object's structure to determine how it should be completed. We introduce ComAgent3D, an agentic system for zero-shot point cloud completion that uses a multimodal large language model (MLLM) to interpret partial observations, direct reconstruction tools, and iteratively verify and correct the resulting shapes. ComAgent3D translates its understanding of partial observations into completion instructions and coordinates image completion and image-to-3D generation to infer complete object structures. The completed image supports both structural verification and global shape alignment with the input in pose and scale. To recover instance-specific geometry, a refinement agent distinguishes shape errors from missing observations and selects geometric corrections that fit observed surfaces while preserving plausible unobserved structures. Feedback from intermediate results allows the agents to revise generation instructions and correction decisions. We further extend the system to single-image scene reconstruction. Extensive experiments demonstrate that ComAgent3D substantially outperforms existing methods on real-world point cloud completion benchmarks and achieves state-of-the-art performance in both tasks. Our code is available at https://github.com/Tumb1eweed/ComAgent3d.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.38553v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.38553v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.38553v1的17页正文/附录及关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "ComAgent3D让MLLM在partial scan→image/3D prior→geometry correction之间反复观察、选择工具并回滚坏编辑；关键不是直接让LLM写点云，而是把缺失观测当unknown，保留完整prior再做受证据约束的局部变形。作者报告去掉Review+Rollback后Redwood CD从1.50恶化到9.07，但推理昂贵、部分评测依赖MLLM，声称代码链接目前404。",
+    "motivationZh": "生成prior可补全但会错配扫描实例，固定pipeline无法诊断哪部分是shape error、哪部分只是未观测。",
+    "methodZh": "以Prior Mining生成并审查complete hypothesis，经image-bridged global alignment定位；refinement agent从有界几何工具中选action，六视图反馈验证/rollback，再融合观测细节。",
+    "methodFlow": [
+      "从partial point cloud渲染多视图，MLLM选择信息量高的depth view",
+      "Prior Mining反复生成/审查完整图，再用image-to-3D得到complete prior",
+      "用共同image reference将prior的pose/scale对齐partial scan",
+      "refinement agent选择局部/表面/transport工具，六视图验证并rollback坏更新",
+      "融合观测surface detail，保留缺失区的plausible geometry并按统一坐标装配scene"
+    ],
+    "experimentsZh": "作者在RGB-D/LiDAR、synthetic scans与scene重建比较，Redwood CD1.50，移除Review+Rollback后9.07；并非所有ScanNet judge维度领先。 覆盖supervised completion、ComPC/GenPC/LaS-Comp及scene-generation baselines；ScanNet的MLLM评分并非本方法全面领先，LaS-Comp在多个维度更高。没有本项目复现或与前沿工具统一成本后的严控比较。 Table5逐一去Prior Mining、Geometric Refinement、Fusion、多视图反馈、Review+Rollback和global alignment；Table6换reasoning backbones。验证闭环组件，但不能完全排除generative tool/model更换的贡献。 作者报告Redwood CD/EMD为1.50/2.40（表中均×1e2缩放），GenPC1.74/2.88；3D-FRONT CD-S0.076，Gen3DSR0.089。（Tables1/4, pp.8/13） 作者报告Review+Rollback消融CD1.50→9.07；GPT-6 Astra refinement平均0.644M tokens/case，轻量backbone0.129M时CD1.53。（Tables5–6, pp.13–14）",
+    "insightZh": "对GenPC的科学扩展集中于显式structural reasoning、closed-loop tool selection、review/rollback及scene评测，不是版本号变化。",
+    "evidenceZh": "代理把missing scan regions视为unknown，保留unsupported geometry并在4种action中选择。（Sec.3.4, pp.5–7; Fig.2/4）；共同图像reference桥接generated prior和input scan的similarity transforms。（Sec.3.3, pp.4–5）；作者报告Redwood CD/EMD/DCD=1.50/2.40/0.54；GenPC=1.74/2.88/0.65。（Table1, p.8）；作者报告去掉review/rollback的CD9.07，去掉global alignment的CD9.52。（Table5, p.13）",
+    "caveatZh": "推理和生成调用昂贵，部分证据依赖MLLM评分；声称代码repo当前404，未确认public code；本轮没有运行或复现。；迭代MLLM reasoning、generative tools与visual verification使推理比single-pass网络贵。；每个object从零处理且用同一reasoning backbone，缺乏experience reuse与adaptive routing。；部分real scans缺完整GT，依赖Astra/Neon visual scores，不能把model judge分数当独立人类实验；两评审也存在排名分歧。；PDF p1声称available的GitHub URL在本轮HTTP及GitHub plugin均404，因此公开代码未确认，不给Code链接。；GenPC于2025已公开；仅新增agentic工作属于本轮事件，不重述为整个zero-shot completion方向今日首次提出。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接命中Visual Design Agents：真实操作和验证3D形状，而非generic coding agent；partial evidence、bounded edits与rollback也为3D资产编辑系统提供具体设计模式。"
+  }
+}

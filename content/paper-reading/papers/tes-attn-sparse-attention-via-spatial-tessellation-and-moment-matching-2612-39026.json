@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.39026",
+  "slug": "tes-attn-sparse-attention-via-spatial-tessellation-and-moment-matching-2612-39026",
+  "title": "TES-Attn: Sparse Attention via Spatial Tessellation and Moment Matching",
+  "authors": [
+    "Hanxiao Sun",
+    "Mingxin Yang",
+    "Zebin He",
+    "Xintong Han",
+    "Chunchao Guo",
+    "Wenhan Luo"
+  ],
+  "publishedAt": "2026-12-23",
+  "updatedAt": "2026-12-23",
+  "collectedAt": "2026-12-25",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.39026"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "topicIds": [
+    "3d-generation",
+    "video-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "3D diffusion transformer",
+    "sparse attention",
+    "Hilbert tessellation",
+    "joint K–V moments",
+    "dense fidelity",
+    "inference acceleration"
+  ],
+  "abstract": "Diffusion transformers enable detailed 3D and video generation, but long token sequences make dense attention a major inference bottleneck. Training-free sparse attention reduces computation by retaining selected interactions, yet existing methods face a tradeoff between selection cost and granularity, while coarse approximations of discarded tokens lose query-dependent value responses. We introduce TES-Attn, a training-free sparse attention framework that combines spatial token tessellation with joint key-value (KV) moment matching. Spatial tessellation organizes queries and keys into local groups and cells, enabling inexpensive global candidate retrieval followed by fine-grained token selection. For unselected tokens, joint K-V moment matching constructs two paired nodes per cell that capture key variation and its associated value variation, recovering a nonlinear, query-dependent response. Selected tokens and paired nodes share a single softmax, combining exact interactions with compact approximations of the remaining contributions. To reduce search cost, we reuse selected KV indices across denoising steps while recomputing attention weights and paired nodes from current features. Across the evaluated 3D and video generation settings, TES-Attn improves fidelity and reduces denoising latency relative to the compared sparse attention methods, achieving up to $1.61\\times$ speedup over dense attention. Integrating block caching increases denoising speedup to $3.31\\times$ on the same hardware, while eight-GPU parallel execution reaches up to $17.82\\times$ relative to single-GPU dense inference.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.39026v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.39026v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.39026v1的18页正文/附录及关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "TES-Attn把3D/video DiT的注意力分成少量精确KV与每个空间cell的成对KV近似：Hilbert分组先粗检索再细选token，joint K–V moments保留随query变化的value response。作者报告TRELLIS.2在10%精确KV下denoising提速1.423×且较MC-Sparse更贴近dense参考；适合精读3D token组织与近似误差，17.82×数字另包含cache和8GPU。",
+    "motivationZh": "长序列3D/video DiT的稀疏attention同时面临精细KV选择昂贵、丢弃token后query-dependent value响应丢失。",
+    "methodZh": "Hilbert空间分组共享KV索引；cell摘要粗检索3B候选，再按individual logits精选B。每个cell用两个joint K–V moment nodes近似tail，与精确token共享softmax；索引可跨步复用而当前weights/nodes重新计算。",
+    "methodFlow": [
+      "3D或video tokens＋位置坐标 → Hilbert query groups与KV cells",
+      "cell mean key＋token count → 全局粗候选3B",
+      "individual query-key refinement → B个精确KV索引",
+      "full-cell joint K–V moments → 两个paired KV nodes近似剩余token",
+      "精确KV与paired nodes共享softmax → 每步更新features，可选跨步index reuse/block cache"
+    ],
+    "experimentsZh": "作者报告TRELLIS.2 10%精确KV时1.423× denoising、CD1.050×10^-3，优于MC-Sparse的1.335×与1.209×10^-3；Wan也改善同seed dense fidelity。未在本项目复现。 Dense、Sol-Attn、PISA、MC-Sparse主比较及VSA fine-tuning补充；sparsity预算不同且文中披露（video TES20%、MC-Sparse25%）。主证据是与dense的fidelity/latency，没有广泛human preference或真实几何ground truth。 Tables3–4对query分组、candidate retrieval、token refinement、tail moments分离，AppendixB/C解释moment direction与full-cell近似误差；AppendixI在Foundation3D上4000步SFT说明可学习扩展，但不应把SFT结果算入training-free主比较。 作者报告TRELLIS.2 10%精确KV：CD1.050×10^-3、IoU82.15%、denoising1.423×；15%时CD0.861×10^-3、IoU85.28%、1.336×。（Table 1, p. 6） 作者报告Wan2.1相同硬件的TES-Attn1.446×、PSNR32.101dB，相对MC-Sparse的1.410×和30.140dB。（Table 2, p. 6） 作者报告block cache与8GPU合并后Wan17.82×，相对singleGPU dense PSNR29.65dB；cache比未缓存TES低2.17dB。（Table 5, p. 8; Table S6, p. 16）",
+    "insightZh": "用空间结构组织细粒度token搜索，并以成对局部joint moments代替固定mean tail，保留query变化引起的非线性value响应。",
+    "evidenceZh": "Hilbert query grouping＋coarse-to-fine检索允许从全输入选individual keys。（Sec. 3.1, Eqs. 3–4, pp. 3–4; Fig. 2, p. 4）；paired KV nodes匹配cell均值与选定方向的K–V协变，输出具有tanh形式的query-dependent响应。（Sec. 3.2, Eqs. 7–13, pp. 4–5; Appendix B, p. 12）；作者报告TRELLIS.2在10%精确KV时18.182秒/1.423×，CD1.050×10^-3；MC-Sparse19.383秒/1.335×，CD1.209×10^-3。（Table 1, p. 6; Appendix D, pp. 13–14）；作者报告joint匹配attention RMSE0.03606，mean tail0.04857；8GPU+block cache可达Wan17.82×但另改变计算资源。（Table 4, p. 6; Table 5, p. 8; Table S6, p. 16）",
+    "caveatZh": "full-cell tail统计只作近似且仅匹配一个方向；长期schedule优势缩小。17.82×另含block cache与8GPU，相对dense保真有代价，不能当同硬件attention单项收益。无已验证public code。；长denoising schedule可摊销dense-anchor方法的选择开销，TES相对速度优势会变小（Limitations, p. 8）。；更强稀疏可能需要fine-tuning，减少sampling steps需要独立distillation（p. 8）。；主实验50输入/50prompt且固定单一seed；component ablation仅20输入，few-step分析仅五个官方示例（AppendixD）。；两节点只保留主方向，full-cell tail统计与真正unselected-token分布存在偏差；AppendixC给出误差分解而非全局保真保证。；17.82×是稀疏＋cache＋8GPU对singleGPU dense，不能作为同资源attention单项收益；H3主表与scaling表配置不同。；未在PDF找到公开code URL，本次不提供Code link。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接作用于3D generation主线的长序列DiT计算；空间token组织和保留local joint moments的方式对结构化3D表示尤其值得精读。video结果是同一机制的独立验证，不等于视频foundation model进展。"
+  }
+}

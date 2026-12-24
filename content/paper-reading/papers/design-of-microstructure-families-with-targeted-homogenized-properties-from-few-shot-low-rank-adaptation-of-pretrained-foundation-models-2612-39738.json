@@ -1,0 +1,63 @@
+{
+  "id": "arxiv:2612.39738",
+  "slug": "design-of-microstructure-families-with-targeted-homogenized-properties-from-few-shot-low-rank-adaptation-of-pretrained-foundation-models-2612-39738",
+  "title": "Design of microstructure families with targeted homogenized properties from few-shot low-rank adaptation of pretrained foundation models",
+  "authors": [
+    "Kai Feng",
+    "Nikolaos N. Vlassis"
+  ],
+  "publishedAt": "2026-12-23",
+  "updatedAt": "2026-12-23",
+  "collectedAt": "2026-12-25",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.39738"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CE"
+  ],
+  "topicIds": [
+    "fabrication"
+  ],
+  "primaryTopicId": "fabrication",
+  "keywords": [
+    "Inverse Microstructure Design",
+    "Property Tokens",
+    "Two-stage LoRA",
+    "Periodic Unit Cells",
+    "FFT Homogenization"
+  ],
+  "abstract": "Designing microstructures with prescribed effective properties requires generative models that produce realistic structures on demand. Such generative models are usually trained on tens of thousands of microstructures labeled with their properties. For a new material system, however, the data for the new microstructure family is limited, i.e., a set of microstructures that share a characteristic morphology may be known only from a few tens of images. Large pretrained image generators, trained on vast collections of natural images, provide strong visual priors and can be adapted to new image classes from few examples. Such text-to-image diffusion models, however, are conditioned only on text: adapted to a microstructure family, they reproduce its appearance but provide no control over the properties of the generated structures. We extend such a model to property-targeted microstructure design by adapting it in two stages with low-rank adapters: property conditioning is learned once from labeled microstructures of other families, and the appearance of a new family is learned from twenty of its images. Generated candidates are evaluated with a fast FFT-based homogenization solver, and the best candidate is selected. For two-phase microstructures from the MICRO2D dataset, the generated structures reproduce the morphology of the new family and closely follow prescribed homogenized elastic properties, and the approach transfers to other families without changes. Separating property learning from appearance learning is essential for this result. The approach therefore enables property-targeted design for microstructure families for which only a few images are available.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.39738v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.39738v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.39738v1的42页正文/附录及关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "这篇将SD1.5的“家族长相”与“目标物性”分两阶段LoRA：先跨家族学property tokens，再用20张图学新microstructure形貌，以FFT-FEM从8个binary unit cells中选最接近目标者。作者报告Ex-only中位误差1.2%，但四物性同时≤10%仅47%；属于2D periodic结构逆设计，未验证工艺、min-feature或实际3D制造。",
+    "motivationZh": "少样本新microstructure family的外观与数值物性难同时控制；一般text-to-image adaptation只复现形貌，传统property-conditioned模型又需要大量新family标注。",
+    "methodZh": "将目标定义为periodic 256×256两相binary unit-cell geometry与homogenized elastic properties。阶段1在9个source families的9,000标注图训练property encoder/null tokens与property LoRA；四property tokens接到CLIP tokens后由UNet cross-attention读取，冻结SD1.5。阶段2冻结物性模块，在20张target-family图上训练family LoRA，保持property condition以减少干扰。推理采样8个binary structures，FFT-preconditioned finite-element homogenization逐一算Ex/Ey/nu/Gxy，以specified properties平均absolute log-ratio挑选；物理约束通过conditioning与solver selection进入结构生成。",
+    "methodFlow": [
+      "以periodic binary unit cells及其homogenized elastic properties构建source-family训练集。",
+      "冻结SD1.5，在source families学习4个property tokens、null condition和property LoRA。",
+      "冻结物性模块，以target family的20张图训练第二个family LoRA。",
+      "按target properties采样N个结构，将decoded image缩为256×256并threshold成两相binary geometry。",
+      "用FFT-preconditioned FEM计算有效物性，按目标误差选best-of-N输出结构。"
+    ],
+    "experimentsZh": "MICRO2D10families/87,379periodic256×256binary structures；固定100GPa/1GPa两相、nu0.3、plane stress。主设置9families×1,000图训练stage1，VoronoiMedium20图训练stage2，100held-out realizable property targets；另三families各重训留一家验证，RGlyph人工family5targets。评测以FFT-FEM计算properties、ResNet18判断appearance（test99.42%）。 作者报告VoronoiMedium Ex-only best-of8 median relative error1.2%、96%targets误差≤10%；full模式median mean error5.6%、四属性joint≤10%为47%、appearance93%。（Table1, PDF p.17） 作者报告去stage1/no property conditioning后best-of8 Ex-only误差8.9%、成功54%，zero-shot仍有95%物性成功但appearance仅6%；说明stage1主要物性、stage2主要形貌。（Table2 and Fig.10, PDF pp.20–22） 作者报告对DDPM full物性成功47%vs64%，appearance93%vs70%，两者joint41%vs46%；stage1训练39min vs6h50min（单H200 NVL），而sampling网络861M vs144M。（Tables7–8, PDF pp.30–31） 作者报告其他families中GRF最难，Ex-only best-of8误差4.8%、77%≤10%、full joint仅30%；高modulus/out-of-range是主要失败范围。（Table6, PDF pp.26–27） 对照边界：比较zero-shot/no-property/direct20-image learning及较窄SD-like latent DDPM，保持source data/target20images相同；DDPM训练样本量与预算不同，只有一种架构、单次训练，不能分离预训练、网络大小与优化预算所有影响。仅classifier appearance判断非制造可行性。 消融：M100–1600和k5–25、3个独立k15sets、N1–12、stage分工均有消融；appearance更依赖哪几张图而非k数量，source M≥100后无单调增益。选择N增大改善误差但线性增加generation+solver成本；nu的窄分布令relative error看似小，source R2=-0.20说明控制仍弱。",
+    "insightZh": "贡献是few-shot morphology adaptation与跨家族property control的功能分离，以及solver-backed best-of-N的完整逆结构设计评估；LoRA/SD/property tokens本身并非新基础模型。作者自己的DDPM对照物性更准，pretrained优势主要是新family形貌保持和stage1训练成本，不能概括为全面优于从头训练。",
+    "evidenceZh": "输出是periodic binary structure，指定有效弹性目标通过property tokens和homogenization selection进入生成。（Secs.2.1,2.5–2.7; Figs.1–2, PDF pp.4–11）；两阶段功能分工：stage1跨家族学物性，stage2少样本学外观；保留property tokens约束第二adapter。（Sec.2.6, Fig.4, PDF pp.9–14）；作者报告best-of8使Ex-only median error8.0%→1.2%，96%目标Ex在10%内；full模式四物性joint成功31%→47%。（Table1, PDF p.17）；DDPM在full mode四物性更准确，但新family外观低；joint物性+family结果接近且非全面获胜。（Tables7–8, PDF pp.30–31）；高modulus和training range外准确性变差，当前仅2D two-phase linear elasticity。（Sec.4.6, PDF pp.32–33）",
+    "caveatZh": "高target modulus与训练范围外scatter/bias增加，best-of-N不能消除生成分布偏差（Sec.4.6, pp.32–33）。；当前限2D、two-phase、linear elastic、固定constituent properties；nu控制主要靠selection（pp.32–33）。；DDPM仅单次训练和一种架构；pretrained模型更大，较低training成本不等于更低inference成本（p.31）。；生成的是periodic binary structural geometry，未验证fabrication process/min-feature、toolpath、打印或实际3D制造，不能称machine-ready。；target properties取自held-out可实现样本，未证明任意指定组合均可实现。；appearance是dataset classifier score，不能保证physical microstructure family或真实材料生产过程匹配。；全文未发现公开Code链接或release promise；本项目未复现。；高target modulus与训练范围外scatter/bias增加，best-of-N不能消除生成分布偏差（Sec.4.6, pp.32–33）。；当前限2D、two-phase、linear elastic、固定constituent properties；nu控制主要靠selection（pp.32–33）。；DDPM仅单次训练和一种架构；pretrained模型更大，较低training成本不等于更低inference成本（p.31）。；生成的是periodic binary structural geometry，未验证fabrication process/min-feature、toolpath、打印或实际3D制造，不能称machine-ready。；target properties取自held-out可实现样本，未证明任意指定组合均可实现。；appearance是dataset classifier score，不能保证physical microstructure family或真实材料生产过程匹配。；全文未发现公开Code链接或release promise；本项目未复现。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "Material/physical constraint直接进入automatic pattern/structure inverse design，符合Fabrication方向的生成结构范围；两阶段物性/形貌分离可作为约束生成的设计参考。保留medium/skim，不延伸到Embroidery、toolpaths或未经验证的制造就绪能力。"
+  }
+}

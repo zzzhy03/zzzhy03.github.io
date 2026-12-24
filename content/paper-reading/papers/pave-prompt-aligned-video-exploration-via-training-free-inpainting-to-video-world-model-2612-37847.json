@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.37847",
+  "slug": "pave-prompt-aligned-video-exploration-via-training-free-inpainting-to-video-world-model-2612-37847",
+  "title": "PAVE: Prompt-Aligned Video Exploration via Training-Free Inpainting-to-Video World Model",
+  "authors": [
+    "Cheng Yang",
+    "Chen Shi",
+    "Li Jiang"
+  ],
+  "publishedAt": "2026-12-22",
+  "updatedAt": "2026-12-22",
+  "collectedAt": "2026-12-25",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.37847"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation",
+    "3d-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "Virtual 3D Anchor",
+    "Prompt-guided World Generation",
+    "Persistent Map",
+    "Realized Observation",
+    "Inpainting-to-Video"
+  ],
+  "abstract": "Generating explorable photorealistic worlds that faithfully follow text instructions while remaining consistent over long camera trajectories is essential for interactive world generation. Explicit 3D methods coupled with inpainting offer strong geometric grounding, camera control, and control over newly synthesized content, but often accumulate rendering artifacts and appearance inconsistencies as the world expands. Video diffusion models produce realistic and temporally coherent transitions, yet provide limited control over the content and spatial layout of newly revealed regions. We formulate multi-segment text-guided world generation and present PAVE, a training-free framework that bridges text-guided image inpainting and a frozen video world model through virtual 3D anchors. For each camera-motion segment, an inpainting model synthesizes prompt-specified content in a coverage-guided target view. We align the completed view with the current reconstruction, lift newly authored regions into a posed RGB-D virtual anchor, and reproject the anchor along the trajectory to guide video generation. For long-horizon exploration, generated observations are incrementally registered into a persistent global 3D map, complementing the video model's native short-range memory with a reusable world representation for subsequent generation and revisitation. On the photorealistic split of WorldScore-Static, PAVE raises Object Control from 53.50 to 88.12 over the same video backbone. In 81 multi-segment rollouts with static objects, PAVE improves insertion and retention at the cost of lower photographic consistency. Tracking individual objects shows a larger advantage over FantasyWorld during continued exploration than on return visits.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.37847v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.37847v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.37847v1的15页正文/附录及关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "PAVE将新物体的inpainted view提升为posed RGB-D virtual anchor，沿相机轨迹约束冻结视频模型，再只把实际生成帧注册进长期3D map。作者报告81 rollouts的insertion43.21→86.42%、identity-retention19.8→60.5%，但photographic consistency下降、identity-revisit仅比FantasyWorld高2.5个百分点；适合读image authoring→3D state→video接口，不能视作已解决持久3D世界生成。",
+    "motivationZh": "直接切换video prompt难以沿相机路径可靠插入指定新物体；image inpainting虽能控制内容，却缺少运动视角下的空间锚定和长期复访一致性。",
+    "methodZh": "按trajectory的global coverage选择最大未覆盖且可配准视角，拟合600步临时Gaussian proxy形成连贯canvas；Qwen-VL把prompt变成view-aware placement，FLUX.1 Kontext补未见区域，DA3以重叠区median depth ratio对齐并提升为virtual anchor。anchor+global map重投影供Lyra2 DMD生成，随后弃anchor并用LingBotMap只注册生成观测，避免未实现的proposal污染长期memory。所有pretrained weights冻结，但存在scene-specific优化。",
+    "methodFlow": [
+      "按global point-cloud coverage选择保留配准重叠的max-hole视角",
+      "检索连贯RGB-D观察并拟合temporary Gaussian proxy生成canvas",
+      "VLM改写view-aware prompt后inpaint新区域",
+      "DA3用重叠median depth ratio对齐并lift新增区域为virtual anchor",
+      "将anchor和global memory沿trajectory重投影给冻结Lyra2 DMD",
+      "丢弃proposal anchor，仅以生成视频重建并更新persistent global map"
+    ],
+    "experimentsZh": "WorldScore-Static1000个photorealistic cases；81 rollouts各3个static object insertion+1个return，共243 requests/243retention pairs，统一832×480、每段21帧。GroundingDINO threshold0.4，SAM2.1 identity track、DINOv2 appearance与π3 spatial IoU；另6scene×10segments及3DGS read-out。 作者报告相同Lyra2 DMD backbone下Object Control53.50→88.12，Subjective Quality45.37→41.26。 作者报告insertion86.42%、retention76.54%、photo consistency72.26%，baseline43.21/45.68/80.26。 作者报告ID-retention60.5%、ID-revisit38.3%；相对FantasyWorld revisit仅多2.5个百分点。 WonderWorld、Voyager、FantasyWorld、Lyra2 DMD；单阶段另AETHER/Uni3C，多段另LongLive。对单prompt接口baseline串联4run并重采样，会改变memory条件；不同native resolution/frame count使runtime不能横向解释为等价吞吐。 去inpainting、保留2D completion但去anchor、去global map、frontier vs max-hole视角均对照。3DGS read-out给PAVE2000步refinement，而Lyra使用native无refinement，不能把24.00 vs19.05PSNR归因于map一项；仅各自video内faithfulness比较。",
+    "insightZh": "关键是临时proposal anchor与长期observed map分离，允许image模型控制新内容并让video模型实现连续揭示；不是新的depth/video backbone。geometry registration与memory提供明确跨片段接口，定量优势主要在插入和保留，revisit优势较窄。",
+    "evidenceZh": "virtual anchor只包含新authoring区域；每段后丢弃，长期map只接收生成视频观察。（Method,Fig.2,Eq.1–3,PDF pp.3–5）；作者报告1000 photorealistic WorldScore-Static cases的Object Control53.50→88.12，但Subjective Quality45.37→41.26。（Table1,PDF p.5; analysis,p.6）；作者报告81 rollouts insertion43.21→86.42%、retention45.68→76.54%，photo consistency80.26→72.26。（Table2,PDF p.6）；作者报告ID-Ret60.5%、ID-Rev38.3%；FantasyWorld为32.1/35.8，category revisit55.56还高于PAVE53.33。（Table2,PDF pp.6–7）；作者报告去anchor后insertion62.96%，去global map后retention55.56/revisit40.74%。（Table3,PDF p.7）；大pan/transition会产生seam和stretched textures并写进memory；每21帧约5.7分钟、模型71GB。（Conclusion,p.7; AppendixD,Fig.8,Table6,PDF p.14; cost,p.5）",
+    "caveatZh": "category presence一次detection即hit；retention含初始失败，revisit只以各方法成功插入为分母，须区分选择效应。 scene-specific Gaussian600步和71GB模型memory使training-free不等于无优化/轻量。 输出world video+reconstruction尚非拓扑正确、可制造或可逐part编辑资产；未验证LEGO/embroidery。；只验证static objects，motion/interaction留待未来；large pan和abrupt transition可产生seam、texture smear（p.7,p.14）。；错误观测一旦进入global memory会被后续忠实传播；视觉quality/consistency存在trade-off。；category presence一次detection即hit；retention含初始失败，revisit只以各方法成功插入为分母，须区分选择效应。；scene-specific Gaussian600步和71GB模型memory使training-free不等于无优化/轻量。；输出world video+reconstruction尚非拓扑正确、可制造或可逐part编辑资产；未验证LEGO/embroidery。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "明确将image authoring转换为3D锚定条件，供3D scene creation与视频预览持续引用；map只接受realized observations的接口对生成设计状态管理有具体参考价值。"
+  }
+}

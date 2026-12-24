@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.39166",
+  "slug": "re3d-towards-agentic-spatial-reasoning-via-recursive-3d-guided-evolution-from-videos-2612-39166",
+  "title": "Re3D: Towards Agentic Spatial Reasoning via Recursive 3D-Guided Evolution from Videos",
+  "authors": [
+    "Junlin He",
+    "Zikang Wang",
+    "Delin Zhao",
+    "Zhengrong Yue",
+    "Shaobin Zhuang",
+    "Xiaoyu Chen",
+    "Yali Wang"
+  ],
+  "publishedAt": "2026-12-23",
+  "updatedAt": "2026-12-23",
+  "collectedAt": "2026-12-25",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.39166"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "keywords": [
+    "spatial reasoning",
+    "active view acquisition",
+    "metric 3D map",
+    "Evidence Gate",
+    "design validation"
+  ],
+  "abstract": "Spatial reasoning is an important problem for world modeling and embodied AI. Despite recent progress, most existing approaches operate on a fixed set of sampled frames, lacking in-depth exploration of the relevant 3D space in videos for reliable reasoning. To alleviate this problem, we introduce Re3D, a training-free agent system for spatial reasoning via Recursive 3D-guided evolution, which alternates between measuring on a 3D map and updating this map with newly selected frames. Specifically, Re3D comprises three core agents. First, a Perceiver agent leverages tools to parse clues from the current frames and measures the current 3D map to identify missing clues. Second, a Reconstructor agent explores new frames relevant to the missing clues and uses them to update the 3D map with complementary evidence. The two agents repeat this cycle to refine the map from coarse to fine. Finally, a Reasoner agent receives the clues verified by an Evidence Gate to achieve robust spatial reasoning. Without any training, Re3D achieves state-of-the-art results on four spatial reasoning benchmarks, surpassing spatial MLLMs, agents, and even several closed-source models. For example, Re3D reaches 73.9 on VSI-Bench, surpassing Cambrian-S (67.5) and GPT-5.4 (55.5). It also reaches 46.3 on STI-Bench, 45.9 on UCS-Bench, and 49.1 on OVO-S-Bench, the best among open-weight approaches.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.39166v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.39166v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.39166v1的30页正文/附录及关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "Re3D把“还缺什么3D证据”变成下一轮取帧动作：先用外部工具建metric map，再按视图支持与leave-one-view-out稳定性补观察，最后只向冻结VLM交付通过Evidence Gate的测量值。作者报告SpatialAxiom的VSI-Bench从70.0升至73.9；值得借鉴的是可审计的取证闭环，尚未证明它能改善3D设计生成。",
+    "motivationZh": "固定采样帧上的3D地图可能缺视图，却仍向空间推理模型输出貌似精确的数值。",
+    "methodZh": "按question contract建metric3D map；Perceiver用leave-one-view-out检查诊断缺失证据，Reconstructor以已知相机锚定新时间窗并联合重建；最后只把Evidence Gate通过的测量作为文字交给原baseline Reasoner。",
+    "methodFlow": [
+      "视频＋问题 → 解析quantity、单位、对象roles与参考系",
+      "基准帧 → Speed3R＋DA3尺度＋GeoCalib重力 → 3D map与实例来源",
+      "Perceiver测量并诊断缺失对象/不稳定视图 → Seek或Inspect",
+      "已重建相机锚定未读时间窗 → 选帧、检测分割、联合重建",
+      "达到支持或预算耗尽 → Evidence Gate → 原始基准帧＋核验测量交给Reasoner"
+    ],
+    "experimentsZh": "作者报告VSI-Bench的SpatialAxiom从70.0至73.9，Qwen3-VL-8B从56.6至63.8；相同额外帧预算与map guidance/feedback交叉消融支持取证闭环，未实际复现。 比较general/spatial MLLMs、Think3D/Skill-3D/GraFT等agent，并给出相同backbone和取帧预算消融。跨模型表并不统一模型训练与工具成本；没有视觉设计、CAD或3D生成评测。 Tables3–4交叉拆map guidance/feedback，Fig4–5控制额外帧数与window placement；TableS1固定acquisition轨迹改变Reasoner交付。支持选择合适视图并只交付gated测量，而非更多原始帧必然更好。 作者报告VSI-Bench：Re3D-SpatialAxiom 73.9 vs backbone70.0；Re3D-Qwen3-VL-8B 63.8 vs56.6。（Table 1, p. 6） 作者报告Qwen3-VL-8B配置在STI-Bench46.3、UCS-Bench45.8、OVO-S-Bench49.14；不同数据集不应合成一个平均分。（Table 2, p. 7） 作者报告相同约52总帧预算的matched uniform70.7、random extra71.1，低于Re3D73.9。（Fig. 4, p. 8）",
+    "insightZh": "让空间理解反向控制重建证据采集，并分离粗略搜索线索与最终测量交付。",
+    "evidenceZh": "空间问题驱动map测量、Seek/Inspect与联合重建，最多五轮Seek。（Sec. 3.1–3.2, Fig. 3, pp. 3–5; Algorithm S1, p. 12）；Evidence Gate只释放located、valid、stable测量，阈值是经验筛选而非概率置信保证。（Sec. 3.3, Eq. 4, p. 5; Appendix A.4, pp. 15–16）；作者报告VSI-Bench中SpatialAxiom 70.0→73.9，Qwen3-VL-8B 56.6→63.8。（Table 1, Sec. 4.2, p. 6）；作者报告map guidance＋feedback完整闭环73.9，高于只有guidance71.5或只有feedback71.3；过滤未验证测量增加0.8分。（Tables 3–4, p. 8; Table S1, p. 19）；可把测量缺口、来源视图与gate接口迁移为scene design agent的空间约束检查，但论文没有设计生成实验。（Reviewer inference from Sec. 3, pp. 3–5; Appendix A.4/B, pp. 15–17）",
+    "caveatZh": "依赖多套外部视觉模型，四A6000服务实现且有420秒soft limit；共同尺度/身份错误不被稳定性gate保证排除。未测设计生成，PDF所列GitHub本次404。；依赖冻结VLM遵守结构化prompt以及重建、深度、分割外部工具，其错误仍会进入测量（Limitations, p. 9）。；多轮联合重建增加test-time latency，尚需扩展到能主动移动相机的embodied场景（pp. 8–9）。；leave-one-view-out无法排除所有视图共享的尺度误差、错误身份或持续遮挡；经验阈值不是几何正确性证明（Appendix A.2/A.4）。；room area是convex hull近似，会填满凹形区域；count只覆盖已读帧中观察到的实例（Appendix B, p. 16）。；PDF首页称Code available，但实际公开GitHub repo/API本次均404，不能提供已验证Code link。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "可复用到visual-design-agents的部分是显式3D测量、缺口驱动补视图和保留来源的Evidence Gate。这是审阅者基于方法的迁移判断，论文只验证视频空间QA，没有生成或编辑设计artifact。"
+  }
+}

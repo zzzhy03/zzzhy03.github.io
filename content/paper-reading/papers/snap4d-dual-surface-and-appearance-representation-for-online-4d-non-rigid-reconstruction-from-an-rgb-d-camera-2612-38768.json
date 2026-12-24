@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.38768",
+  "slug": "snap4d-dual-surface-and-appearance-representation-for-online-4d-non-rigid-reconstruction-from-an-rgb-d-camera-2612-38768",
+  "title": "SNAP4D: Dual Surface and Appearance Representation for Online 4D Non-rigid Reconstruction from an RGB-D Camera",
+  "authors": [
+    "Hamza Pehlivan",
+    "Lin Geng Foo",
+    "Vladislav Golyanik",
+    "Marc Habermann",
+    "Christian Theobalt"
+  ],
+  "publishedAt": "2026-12-23",
+  "updatedAt": "2026-12-23",
+  "collectedAt": "2026-12-25",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.38768"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "Gaussian family",
+    "surface-anchored Gaussians",
+    "appearance residual",
+    "RGB-D reconstruction",
+    "geometry–appearance separation",
+    "dynamic assets"
+  ],
+  "abstract": "Online 4D reconstruction of dynamic scenes from a handheld RGB-D camera has seen significant progress. However, recovering dense geometry and high-quality appearance at the same time remains challenging. Fusion-based methods recover non-rigid surfaces but offer limited appearance modeling, while Gaussian-based methods achieve high-quality appearance but favor render-related objectives, losing geometric detail. We therefore present SNAP4D, an online 4D reconstruction method built around a Gaussian family representation that combines persistent, trackable surface-anchored Gaussians with flexible, expressive appearance-residual Gaussians attached to the surface. We further introduce an online surface-and-appearance update that estimates motion, fuses geometry, and refines appearance in successive stages while keeping the fused surface geometry fixed during appearance refinement. Finally, we introduce SNAP4D-Bench, a real-world benchmark captured in a multi-view studio that provides reference camera trajectory, reference geometry, and novel views, addressing the shortcomings of existing benchmarks. We show that our method achieves state-of-the-art geometric accuracy and competitive novel-view rendering quality on both existing benchmarks and ours. Project Page: https://vcai.mpi-inf.mpg.de/projects/SNAP4D/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.38768v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.38768v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.38768v1的14页正文/附录及关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "SNAP4D用Gaussian family把“跟踪/融合的真实表面”与“补外观细节的children”拆开：surface-anchored parents负责几何，children只在父表面平面内滑动并继承其运动，appearance优化不再移动surface。作者报告10个短序列上的depth L1为30.32mm；值得skim的是几何/外观解耦接口，不能据此宣称完整SLAM、实时处理或已验证动态3D编辑。",
+    "motivationZh": "在线动态RGB-D reconstruction中，photometric外观优化容易扭曲用于持续跟踪的surface几何。",
+    "methodZh": "用持久surface-anchored 2D Gaussian parents融合深度，再附着只在parent平面内调整的appearance children；motion→geometry fusion→appearance分阶段，后者固定surface，family-aware rasterizer稳定合成。",
+    "methodFlow": [
+      "RGB-D序列＋已知/估计camera pose → 初始化surface-anchored 2D Gaussians",
+      "稀疏tracks＋dense flow＋depth＋ARAP → deformation graph motion",
+      "固定deformation → 深度融合persistent surface",
+      "parent表面＋继承运动的局部appearance children → family-aware rasterization",
+      "固定融合geometry → 优化color/opacity/children → online geometry与appearance"
+    ],
+    "experimentsZh": "作者在10个平均10.8秒的SNAP4D-Bench序列报告depth L1 30.32mm、LPIPS0.290；joint motion+appearance的depth L1为57.79mm，支持分离优化的几何作用。未在本项目复现。 比较SurfelWarp、4DTAM、Flow4DGS-SLAM；相同camera pose隔离地图表示，但不是end-to-end相机追踪对比。定量仅短小studio benchmark；reference geometry来自优化重建，并非独立扫描绝对真值。 p8拆staged optimization、ordinary/family-aware compositing、无children。说明精细外观自由度与分阶段surface约束的作用；没有实际design editing、topology change或长时序累积误差的系统消融。 作者报告depth L1 30.32mm，低于SurfelWarp41.54、4DTAM54.48、Flow4DGS-SLAM89.83mm；LPIPS0.290。（Table 2, p. 8） 作者报告joint motion+appearance depth L1 57.79mm；ordinary compositing LPIPS0.360，ours0.290。（Table 3, p. 8） 作者报告Rigid Box移除appearance children时training-view LPIPS0.121→0.296。（Sec. 5.2, p. 8）",
+    "insightZh": "将motion控制锚点进一步约束为真实融合surface，再给外观单独局部自由度，而不是由rendering损失共同移动全部Gaussians。",
+    "evidenceZh": "surface parent负责持久geometry，children在parent平面内调整并继承parent的live frame。（Sec. 3.2, Eq. 5, Fig. 2, p. 4）；motion estimation、geometry fusion、appearance refinement顺序执行，最后固定surface geometry。（Sec. 3.3, Eqs. 10–14, pp. 5–6）；作者报告SNAP4D-Bench的depth L1 30.32mm、masked PSNR20.73和LPIPS0.290。（Table 2, Sec. 5.1, p. 8）；作者报告joint motion+appearance的depth L1增至57.79mm，而分阶段方法30.32mm。（Table 3, Sec. 5.2, p. 8）；显式surface与局部appearance自由度可为动态3D资产编辑提供参考，但论文未做编辑/生成实验。（Reviewer inference from Sec. 3.2–3.3, pp. 4–6）",
+    "caveatZh": "仍有tracking error、oversmoothing和边界color leakage；未评估完整SLAM、长时序、运行时或动态3D编辑。设计迁移是reviewer inference。无已验证public code。；仍会有tracking errors，过滤flow/track与correspondence不能完全消除（Sec. 9, p. 14）。；边界surface–Gaussian关联含混可把颜色泄漏到邻面；Umbrella例子在Fig12显示（p. 14）。；作者在p8承认surface可能oversmooth并丢失细微几何。；p8的评价只在reference动态mask与各method有效render mask交集，未单独量化遗漏区域/coverage；各方法有效区域可不同。；使用相同离线camera poses，不能把结果宣传为相机估计或完整dynamic SLAM改进。；online指顺序处理，文中没有足够运行时表支持real-time速度宣称；benchmark10个平均10.8秒短序列限制泛化判断。；project页面本次可访问，但未提供可验证代码仓库；PDF只印project link，无Code link。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "可迁移到3d-generation/editable assets的具体机制是persistent surface parent加局部appearance residual，以及固定geometry的外观优化约束；这是reviewer inference，论文实证仍仅为RGB-D reconstruction。"
+  }
+}

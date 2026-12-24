@@ -1,0 +1,71 @@
+{
+  "id": "arxiv:2612.38176",
+  "slug": "laco-a-lightweight-adapter-for-data-efficient-line-art-colorization-with-foundation-models-2612-38176",
+  "title": "LACo: A Lightweight Adapter for Data-Efficient Line Art Colorization with Foundation Models",
+  "authors": [
+    "Yuxin Zhao",
+    "Zihao Zhu",
+    "Zhiheng Zhang",
+    "Akinobu Maejima",
+    "Yuki Koyama"
+  ],
+  "publishedAt": "2026-12-23",
+  "updatedAt": "2026-12-23",
+  "collectedAt": "2026-12-25",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.38176"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "2d-design"
+  ],
+  "primaryTopicId": "2d-design",
+  "keywords": [
+    "Line Art Colorization",
+    "Segment Correspondence",
+    "Color-guide Prior",
+    "Data-efficient Adapter",
+    "Discrete Palette"
+  ],
+  "abstract": "In cel animation, line art colorization fills each line-enclosed segment with a single palette color, still largely by hand with paint bucket tools. Recent methods automate this process by matching segments between colorized reference and target frames with frozen foundation models, but we identify two opportunities for more efficient adaptation. First, color-guide lines, a production convention absent from natural images, are learned implicitly from raw line art, often requiring more data than early-stage production can provide. Second, although frozen features already provide general correspondence, existing methods train a heavy U-Net from scratch to learn line art priors. We thus propose LACo, a data-efficient framework whose lightweight adapter supplies these task-specific priors to frozen DINOv2 and Stable Diffusion features: the Line-Color Prior Module (LCPM) encodes segment types indicated by color-guide lines as an inductive bias for data-efficient learning, and the Spatial Prior Module (SPM) restores fine spatial details. Even with identical foundation features, our adapter outperforms DACoN with only about 2% of its trainable parameters, and LACo matches the fully trained DACoN using 10% of the training data on both synthetic and industrial animation. Code is available at https://github.com/tobby-cpu/LACo_code",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.38176v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.38176v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/tobby-cpu/LACo_code"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.38176v1的18页正文/附录及关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "LACo将line art的封闭segment作为上色单位，把轮廓上黑/红/蓝/绿线的比例显式编码，再用轻量spatial prior调制冻结DINOv2+SD correspondence。作者报告0.69M可训练参数对同特征DACoN35.60M，工业动画仅2帧训练Acc80.17%对68.34%；值得迁移的是把生产约定变为结构先验，但仍依赖已有segment与palette，tiny segments和SD成本未解决。",
+    "motivationZh": "工业动画要求每个封闭segment使用单一palette颜色，而冻结自然图像特征不理解color-guide生产约定且缺乏细小区域分辨率；早期制作只提供极少彩色帧。",
+    "methodZh": "给定参考line art及segment palette labels，LACo对DINOv2与SD特征做segment pooling和gated fusion；LCPM将轮廓颜色比例编码，SPM用pixel-unshuffle与coordinate attention恢复高频细节，两者预测segment-wise affine scale/shift，cosine matching后传播离散颜色。CE监督加feature consistency保留原correspondence。合成数据、工业动画和少数据实验表明显式生产先验有价值，并非自由raster生成或新SVG路径生成。",
+    "methodFlow": [
+      "将参考与目标line art划分为封闭segments并保留color-guide lines",
+      "冻结DINOv2/SD提取特征，segment pooling后gated fusion",
+      "以轮廓颜色比例编码LCPM，并由SPM提取高频空间先验",
+      "用先验预测segment-wise affine调制匹配特征",
+      "计算参考—目标segment cosine similarity并归一化",
+      "传播参考palette labels，为每个目标segment选择单一离散颜色"
+    ],
+    "experimentsZh": "PaintBucket-Character合成train11345帧/12角色、test3000帧/10角色，1/10/100%数据；工业动画200帧、15角色、3部series，测试cross-dataset与1角色2/20帧训练后其余14角色泛化。报告3seed均值；GT上一帧consecutive、design-sheet keyframe及3/5/10帧sequence。 作者报告2帧工业训练Acc80.17%对DACoN68.34%；20帧82.30%对73.23%。 作者报告fused features0.69M参数/11.09GB训练memory，对DACoN35.60M/14.38GB。 作者报告工业2帧训练、sequence length10的Acc78.41%对DACoN66.07%。 BasicPBC、DACoN、TopoColor（仅已发表全数据数值）、AniDoc/LVCD/MangaNinja与Feng sequence方法；相同feature比较及DINOv3/SAM2/SigLIP2迁移。pixel方法用nearest palette+segment majority后处理；工业数据有限且非完整生产部署。 LCPM/SPM/monochrome、相同DINO/SD/fused features、把LCPM加入DACoN、Probe/Full/LoRA、PeCA组合均验证。LCPM低数据最明显，SPM工业迁移较重要；未证明无color-guide的任意SVG/刺绣同样受益。",
+    "insightZh": "并非首次融合DINOv2/SD；增量集中在把color-guide line生产约定显式编码为segment先验，并用不足1M参数adapter补充冻结特征而非另训大U-Net。相同foundation features、跨backbone和LCPM插入DACoN实验对这一归因提供支持。",
+    "evidenceZh": "每个segment以四种轮廓线颜色的周长比例编码，经LCPM和SPM调制冻结特征，再传播palette labels。（Sec.3.1–3.2,Fig.3,Eq.2–6,PDF pp.3–5）；作者报告相同fused features下0.69M参数、11.09GB训练memory，对DACoN35.60M、14.38GB。（Table3,PDF p.8）；作者报告仅2帧工业训练Acc80.17%对DACoN68.34%，并超过DACoN20帧73.23%。（Table2,PDF p.7）；作者报告10%合成数据consecutive/keyframe Acc85.30/68.28%，全数据DACoN84.76/67.87%。（Table1,PDF p.6）；作者报告tiny segments占约33.6% segments却产生52.73/60.71%的keyframe/consecutive错误。（AppendixG,Fig.9,Table9,PDF pp.15–16）；SD使每帧推理91ms增至356ms，显存仍受冻结大模型支配。（Sec.4.5,PDF p.8）",
+    "caveatZh": "需要已有closed-segment masks与palette reference，并非端到端vectorization或自由结构生成。 consecutive使用GT上一帧，sequence用首尾GT keyframes，不能直接等同无人工校正长期自回归。 工业数据仅200帧、3个series，2帧效果不保证任意生产风格；未实际复现或统计真实工时。；冻结大模型仍占显存；加SD推理91→356ms（Sec4.5,p.8）。；tiny segments缺少distinct downsampled features并常与邻域混色，仍需高分辨率处理（G,pp.15–16）。；需要已有closed-segment masks与palette reference，并非端到端vectorization或自由结构生成。；consecutive使用GT上一帧，sequence用首尾GT keyframes，不能直接等同无人工校正长期自回归。；工业数据仅200帧、3个series，2帧效果不保证任意生产风格；未实际复现或统计真实工时。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接属于structured 2D design的segment-level可控palette着色；轮廓生产约定显式编码的机制可供line art/可编辑图案研究参考，未在embroidery上验证。"
+  }
+}

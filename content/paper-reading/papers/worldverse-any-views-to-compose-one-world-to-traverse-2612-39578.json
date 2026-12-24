@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.39578",
+  "slug": "worldverse-any-views-to-compose-one-world-to-traverse-2612-39578",
+  "title": "WorldVerse: Any Views To Compose, One World To Traverse",
+  "authors": [
+    "Yuxue Yang",
+    "Chenjie Cao",
+    "Yisu Zhang",
+    "Xuhui Zuo",
+    "Yuyang Yin",
+    "Junta Wu",
+    "Lue Fan",
+    "Chunchao Guo",
+    "Tengfei Wang",
+    "Zhaoxiang Zhang"
+  ],
+  "publishedAt": "2026-12-23",
+  "updatedAt": "2026-12-23",
+  "collectedAt": "2026-12-25",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.39578"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation",
+    "3d-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "RankRoPE",
+    "Flexible-View Generation",
+    "3D Rendering Guidance",
+    "Spatial Revisit",
+    "Anchor Views"
+  ],
+  "abstract": "Generative world modeling transforms limited observations into a coherent 3D world for traversal across sparse views, continuous trajectories, and multiple routes. View-based models synthesize separated views without guaranteeing trajectory smoothness, whereas trajectory-based video models waste computation on transition frames and weaken consistency across routes and revisits. We introduce WorldVerse, a versatile video-diffusion world model unifying precise camera control, flexible view organization, and consistent cross-view synthesis through three designs. First, frame-wise VAE latents and bidirectional joint attention decouple views from sequential clips to compose discrete, continuous, and hybrid layouts in one pass. Second, Rank-Based Rotary Positional Encoding (RankRoPE) replaces frame indices with pose ranks for trajectory smoothness, permutation invariance, and spatial memory across revisits. Third, unified 3D rendering guidance injects point-cloud or 3D Gaussian Splatting (3DGS) priors alongside Plücker rays and camera-only training to preserve generative priors across unobserved and corrupted regions. We further adapt WorldVerse into a 4-step autoregressive variant for streaming, long-horizon exploration. Experiments show that WorldVerse excels in single-image exploration with precise camera control and spatial memory, sparse-view novel view synthesis, and 3DGS enhancement. Our project page is available at https://world-verse.github.io.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.39578v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.39578v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.39578v1的20页正文/附录及关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "WorldVerse将视频VAE改为frame-wise latents，用camera pose ranks替代frame-index RoPE，再统一point-cloud/3DGS rendering guidance，让离散视图、连续轨迹和重访共同生成。作者报告DL3DV稀疏视图PSNR18.52dB、Scene Revisit26.69dB。值得skim空间顺序接口；输出仍是视图，非持久3D资产或动态物理世界，80帧/8H20仍需35.3秒。",
+    "motivationZh": "视频的顺序index与temporal VAE限制离散视图组合，重访或多route容易不一致。",
+    "methodZh": "在Wan2.1-I2V backbone上取消VAE时间压缩，clean references与noisy targets进行joint attention；Plücker rays提供精确camera条件，RankRoPE编码六维pose秩。point clouds和3DGS统一rasterize RGB/depth/opacity进入轻量control branch，40% camera-only训练避免过度依赖缺损render。双向模型先生成anchors，再由4-step AR模型以Reference/Sink/Tail展开长程视图。",
+    "methodFlow": [
+      "给定posed references；必要时由现成reconstructor恢复camera和point-cloud/3DGS prior。",
+      "每幅图独立经过冻结VAE，拼接clean reference和noisy target latents做bidirectional joint attention。",
+      "按camera位置与forward direction逐轴排序，把六维pose ranks循环分配到原temporal RoPE频率；Plücker rays注入Q/K。",
+      "将各类3D prior统一render为RGB/depth/opacity及optional keep mask，经control branch条件化target tokens。",
+      "两阶段训练先适配flexible layouts，再cosine transition到RankRoPE；40%样本zero rendering保持camera-only生成能力。",
+      "windowed AR fine-tuning与PDD/PDMD压为4步；先生成稀疏anchor views，再用Reference/Sink/Tail context逐chunk展开。"
+    ],
+    "experimentsZh": "64 H20训练，Stages I/II各10k iterations、AR5k、PDD2k、PDMD200；40/30/30% camera-only/point-cloud/3DGS。Orbia720 cases；WorldExam Scene Revisit；DL3DV15 held-out scenes与Mip-NeRF360九scene，六view NVS与3/6/9view GS enhancement。 作者报告Orbia77.41，表内open-source组第一但低于Atlas81.19；Scene Revisit26.69dB/0.819SSIM/0.086LPIPS。（Tables I–II, PDF p.8） 作者报告DL3DV NVS18.52dB、SSIM0.558、LPIPS0.344；顺序与shuffle dense targets为18.77/18.82dB。（Tables III–IV, PDF pp.8–9） 作者报告RankRoPE消融sparse16.96dB vs zero-index16.08、native14.43；Oracle keep mask20.94 vs all-zero18.34dB，oracle不能当可部署输入。（Tables VII/IX, PDF pp.12–13） 作者报告80帧832×480 AR推理一H20为231.4秒、八H20为35.3秒；包含FP8、caching、SageAttention与lightweight VAE等优化。（Sec.IV-G, PDF p.13） 比较view-based与trajectory-based模型，在使用3D prior的NVS对照中共享VGGT估计。Orbia为作者列出的leaderboard快照，未独立复现。不同评估分辨率、prior构建与GS优化需分表理解，不能把render修复数据概括成通用3D生成SOTA。 共享Stage-I checkpoint再训2k的RankRoPE替代、annealing、frequency/quota消融；有few-step与oracle mask对照。native RoPE的flow errors更低，RankRoPE并非每项最好；没有给40%camera-only配比或anchor去除的完整定量消融。",
+    "insightZh": "核心是pose-rank positional interface在保持video pretrained频谱时兼容离散视图排列与轨迹邻近，并统一多种显式render prior。frame-wise VAE、control branch及distillation各有既有基础，贡献在视图组织与几何条件整合。空间记忆是reference/anchor条件下的view consistency，不是可更新显式世界状态。",
+    "evidenceZh": "RankRoPE以位置和方向六维秩替换temporal indices，参考和目标共同排序，循环分配原频率。（Sec.III-C, Fig.3, Eqs.6–8, PDF pp.5–6）；统一point-cloud/3DGS render条件与40% camera-only训练避免只复制缺损prior。（Secs.III-B/III-D, Fig.2, PDF pp.4/6–7）；作者报告DL3DV稀疏视图18.52dB、Scene Revisit26.69dB；Mip-NeRF360并非所有指标领先。（Tables II–III, PDF p.8）；long-horizon三圈主要展示两个scene；80帧4-step AR在八H20耗时35.3秒。（Sec.IV-E, Fig.8, Sec.IV-G, PDF pp.11–13）",
+    "caveatZh": "面向static 3D scenes，不建模动态物体运动或physical interactions（Sec.V, p.13）。；上游camera-pose严重错误仍会破坏target alignment。；取消temporal VAE压缩增加tokens，八H20的80帧仍需35.3秒，非实时。；RankRoPE依赖当前view set的排序和有限视图context；排列一致不等于永久metric世界表示。；1203/720帧三圈与150target跨route展示主要为选例，缺大规模长程漂移统计。；keep-mask显著增益使用GT-derived oracle，部署时人工mask不具有相同正确性保证。；主要3D迁移是多视图生成/已有prior条件接口；尚未证明canonical asset生成、几何编辑或制造任务收益。；官方project可访问但未找到本文公开实现/权重链接；第三方数据和SplatAnything链接不算本论文Code。；OpenReview定向API403、GitHub公共API限流均保留，不据此宣称这些来源覆盖成功。；面向static 3D scenes，不建模动态物体运动或physical interactions（Sec.V, p.13）。；上游camera-pose严重错误仍会破坏target alignment。；取消temporal VAE压缩增加tokens，八H20的80帧仍需35.3秒，非实时。；RankRoPE依赖当前view set的排序和有限视图context；排列一致不等于永久metric世界表示。；1203/720帧三圈与150target跨route展示主要为选例，缺大规模长程漂移统计。；keep-mask显著增益使用GT-derived oracle，部署时人工mask不具有相同正确性保证。；主要3D迁移是多视图生成/已有prior条件接口；尚未证明canonical asset生成、几何编辑或制造任务收益。；官方project可访问但未找到本文公开实现/权重链接；第三方数据和SplatAnything链接不算本论文Code。；OpenReview定向API403、GitHub公共API限流均保留，不据此宣称这些来源覆盖成功。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "RankRoPE、可组合视图和explicit 3D prior条件提供具体3D Generation迁移接口，适合skim其空间一致性方法；论文未验证可编辑geometry或LEGO/fabrication，不添加这些标签。"
+  }
+}

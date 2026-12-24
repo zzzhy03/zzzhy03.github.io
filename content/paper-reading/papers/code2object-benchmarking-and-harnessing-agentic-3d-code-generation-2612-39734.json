@@ -1,0 +1,75 @@
+{
+  "id": "arxiv:2612.39734",
+  "slug": "code2object-benchmarking-and-harnessing-agentic-3d-code-generation-2612-39734",
+  "title": "Code2Object : Benchmarking and Harnessing Agentic 3D Code Generation",
+  "authors": [
+    "Qinfeng Xiao",
+    "Chenhan Jiang",
+    "Wenyi Li",
+    "Xinyuan Zhang",
+    "Bo Yang",
+    "Kit-lun Yick",
+    "Yirui Guan",
+    "Lifu Wang",
+    "Xiaoxue Chen",
+    "Song Tang",
+    "Jiaxin Lin",
+    "Rui Chen"
+  ],
+  "publishedAt": "2026-12-23",
+  "updatedAt": "2026-12-23",
+  "collectedAt": "2026-12-25",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.39734"
+  },
+  "venueIds": [],
+  "publicationType": "technical-report",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "Procedural 3D Code",
+    "Critic-Free Harness",
+    "Polygon Feedback",
+    "Transactional Repair",
+    "Semantic Editability"
+  ],
+  "abstract": "Frontier MLLMs excel at structured mechanical CAD modeling, yet how well they transcribe arbitrary, in-the-wild 3D objects into artist-grade procedural code remains unclear. To bridge this gap, we introduce Code2Object across three core contributions. First, we construct Code2Object-Bench for wild-to-procedural 3D coding over 368 artist-authored assets across 11 categories, 40 subcategories, and diverse modeling styles, totaling 1,104 tasks with paired 3D ground truth under Multi-view-to-3D (MV-to-3D), Single-view-to-3D (SV-to-3D), and Clay-to-3D. Second, whereas existing metrics offer limited signals restricted to VLM judges or surface distances, we propose a multi-level evaluation suite (17 quality and 3 efficiency metrics) that cuts 3D coding into three capability levels (geometric fidelity, mesh quality, and execution-grounded code quality), providing fine-grained supervision and evaluation signals to guide frontier MLLMs and 3D coding research, and revealing that high fidelity ensures neither clean topology nor reliable semantic edits. Third, we develop Code2Object-Harness, an agentic workflow pairing MLLM modeling with critic-free geometric optimization, polygon-guided code repair, and an optional skill memory that distills modeling experience into reusable rules. On MV-to-3D with GPT-6.1 Sol and Claude Opus 5.5, it improves geometric fidelity by 1.32-2.87 points and mesh quality by 1.56-4.15 points over their native agents, using 41.86-64.00% fewer tokens.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.39734v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.39734v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.39734v1的45页正文/附录及关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "值得deep读的是把数值调参和polygon诊断交给host的critic-free 3D coding闭环：六视图校准、分层part drafting、silhouette拟合及带回滚的mesh repair。作者报告两种backend的Fidelity/Mesh增益1.32–2.87/1.56–4.15分、tokens减少42–64%，但API成本升至2.1–2.8倍，harness未测code editability。",
+    "motivationZh": "现有3D coding容易混淆视觉fidelity、polygon拓扑与semantic editability，VLM反复调参成本高。",
+    "methodZh": "Code2Object用368个artist-authored资产、1,104个multi/single/clay-view任务将geometry fidelity、polygon wiring与execution-grounded editability分开评估，并提出无需VLM critic的Blender harness。模型负责part plans、builders和materials；host负责相机、有限参数搜索、几何检查和质量门控。价值是可复用设计反馈接口与failure diagnostics。",
+    "methodFlow": [
+      "从六张uncalibrated RGB views规划named parts、parent hierarchy及可编辑PARAMS。",
+      "用alpha silhouettes拟合共享camera rig，后续固定相机。",
+      "逐层生成Blender builders，以finite geometry、contact、collision及旧part fingerprints检查草稿。",
+      "host coordinate descent以±20/10/5%调整参数，按六视图silhouette IoU保留改动。",
+      "基于quad/shape/flow诊断局部code patch；structure、silhouette漂移和polygon gain三门全部通过才keep，否则revert。",
+      "输出program、mesh、scene与report；可选冻结八条经验规则。"
+    ],
+    "experimentsZh": "368 static artist assets、11大类/40小类；六RGB、单RGB+brief、六clay+brief各368任务。Benchmark每对象一次、无best-of-n。harness在Sol/Opus与native及3DCodeVerse、Procedura、Articraft比较，组件消融12 assets。 作者报告Sol Fidelity56.88→59.74、Mesh58.00→62.14，Opus59.79→61.12、61.26→62.82；API cost分别$0.59→$1.66和$0.92→$1.97。（Table 6, PDF p.22） 作者报告Opus mesh repair的12-asset消融增益1.37分，95%CI[+0.3,+3.0]；其他正向质量增益区间均跨零。（Table 8, Sec.7.3, PDF pp.23–24） 作者报告MV benchmark的Build约0.95–0.99，但object-specific Tasks仅0.10–0.29，可运行不等于semantic editability。（Sec.6.2, Table 9, PDF pp.17/24） 有两backend matched native和三个harness ports，但workflow、brief、retry及reasoning effort仍不同。Native generators的单视图与部分harness六视图qualitative不能当同输入比较。部分conditional means不建立全cohort排名。 12-asset消融表明fitting主要改形状、repair改polygon质量；仅Opus repair正向质量CI排除零。S1降低calls/runtime，但Sol Mesh均值反降1.40分；没有验证递归自改进。",
+    "insightZh": "将评估扩展到17项quality metrics，并把昂贵的VLM critique转成具体host measurements与transactional repair。组件沿用相机校准、parameter fitting和既有SDK，创新主要在反馈分工、benchmark与组合机制；S1规则在评估中冻结，尚非已证明的自进化harness。",
+    "evidenceZh": "host执行相机校准、参数拟合和polygon gate，修复需同时满足结构、silhouette漂移及局部质量阈值。（Sec.5, Fig.5, Eqs.3–5, PDF pp.12–14）；作者报告Sol/Opus的Fidelity分别+2.87/+1.32、Mesh+4.15/+1.56，tokens减少但API成本更高。（Tables 6–7, Sec.7.2, PDF pp.22–23）；harness full-set没有code-quality评分，不能证明semantic editability同步提升。（Sec.7.1, Sec.9, PDF pp.22/38–39）；S1从49个evaluated assets采集host证据，full-set不是完全未见对象迁移。（Sec.5, Table 8, PDF pp.14/23–24）",
+    "caveatZh": "仅clean studio renders和static poses，缺cluttered real photos、kinematics和physical properties（Sec.9, pp.38–39）。；Structure绝对calibration弱（κ=0.2），dense soups上OOD；TS可600秒超时，部分分数为conditional means。；局部±10%参数及±10°joint probes与单一LLM judge不能穷尽editability；full-set harness未测Code quality。；silhouette-only拟合看不到内部凹面，略降SigLIP且Structure未改善；API成本和runtime更高。；公开资产可能进入预训练，不能将模型rank当成无污染结论。；正文称11模型但Table4实际列9模型，覆盖与conditional分数需逐表解释。；局部polygon Q增益不保证whole-object benchmark单调提高，Fig.23给出反例。；第一方project的Code/Dataset按钮Soon；public repo仅docs，未确认公开实现，不提供Code link。；仅clean studio renders和static poses，缺cluttered real photos、kinematics和physical properties（Sec.9, pp.38–39）。；Structure绝对calibration弱（κ=0.2），dense soups上OOD；TS可600秒超时，部分分数为conditional means。；局部±10%参数及±10°joint probes与单一LLM judge不能穷尽editability；full-set harness未测Code quality。；silhouette-only拟合看不到内部凹面，略降SigLIP且Structure未改善；API成本和runtime更高。；公开资产可能进入预训练，不能将模型rank当成无污染结论。；正文称11模型但Table4实际列9模型，覆盖与conditional分数需逐表解释。；局部polygon Q增益不保证whole-object benchmark单调提高，Fig.23给出反例。；第一方project的Code/Dataset按钮Soon；public repo仅docs，未确认公开实现，不提供Code link。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "面向可编辑Blender程序的规划、执行、几何测量和迭代修复，直接命中Visual Design Agents与3D Generation；host gate与程序结构评估可作为可靠设计agent接口。未验证LEGO/embroidery迁移。"
+  }
+}

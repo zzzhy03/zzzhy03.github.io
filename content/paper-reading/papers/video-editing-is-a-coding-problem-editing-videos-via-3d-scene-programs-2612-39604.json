@@ -1,0 +1,76 @@
+{
+  "id": "arxiv:2612.39604",
+  "slug": "video-editing-is-a-coding-problem-editing-videos-via-3d-scene-programs-2612-39604",
+  "title": "Video Editing is a Coding Problem: Editing Videos via 3D Scene Programs",
+  "authors": [
+    "Zhengxuan Wei",
+    "Hanzhuo Huang",
+    "Xinghui Li",
+    "Xu Guo",
+    "Xunzhi Xiang",
+    "Zixuan Duan",
+    "Yucheng Wang",
+    "Qi Fan"
+  ],
+  "publishedAt": "2026-12-23",
+  "updatedAt": "2026-12-23",
+  "collectedAt": "2026-12-25",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.39604"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "video-generation",
+    "3d-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "Executable Scene",
+    "Code-Based Video Editing",
+    "Visual Feedback",
+    "Rigid-Body Simulation",
+    "Two-Loop Agent"
+  ],
+  "abstract": "Instruction-guided video editing requires modifying target content while preserving unrelated structure and motion across time. Existing methods edit directly in pixel or latent space, packing 3D geometry, physical dynamics, and multi-step planning implicitly into neural weights. As a result, they struggle under viewpoint changes, physics-grounded edits, and multi-instruction edits, and leave errors hard to inspect or fix. In contrast, our core idea is to shift video editing from pixels to executable 3D scene code. Because code is structured, exact to compute, and the native language of modern LLM coding agents, this interface unlocks long-horizon planning, geometric computation, and physics simulation with no video-editing training. We build a two-loop editing workflow driven by general coding agents. A reconstruction agent first lifts a source video into a reusable 3D scene program. In the inner loop, an editing agent rapidly tests and refines the 3D scene code and edits the first frame as needed, without costly video generation. In the outer loop, the agent evaluates the generated video against the editing instruction and uses visual feedback to guide further revisions in the inner loop. Ours ranks first among general-purpose video editors on all four public benchmarks, which test instruction following, compositional editing, reasoning, and physical consistency.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.39604v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.39604v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://nagara214.github.io/video-editing-as-coding/"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.39604v1的17页正文/附录及关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "把视频先lift成可执行Blender scene，再让coding agent在快的白模预览内循环和慢的生成视频外循环中修正。作者报告CoVEBench UAS83.9（同backbone62.0）、rigid-body PES0.439；适合deep读显式3D状态与反馈接口。ThinkV2V换judge、$0.18仅LLM费用、无组件消融，不能直接接受所有领先与低成本归因。",
+    "motivationZh": "像素/latent编辑将几何、相机、动力学与appearance耦合，复合指令难检查和修复。",
+    "methodZh": "用MAVE将源视频转为可复用scene program和首帧。DeepSeek coding agent分解指令、修复相关重建、修改geometry/camera/motion/physics，按需编辑首帧；SolarRenderer输出视频后，agent比较源/输出frame grids，在最多两次render预算内修订代码、caption或guidance。没有新增video-editing training，但依赖预训练重建、image editor与video renderer。",
+    "methodFlow": [
+      "MAVE重建源视频为Blender scene code，提取object bounds、camera/keyframes和首帧。",
+      "将复合指令拆成sub-edits，比较源视频与white-model grids检查目标对象。",
+      "内循环用Python修复并编辑几何、layout、相机、运动或rigid-body模拟，render快预览核验。",
+      "首帧改变时调用image editor，否则直接复用原首帧。",
+      "以edited white-model、首帧和caption调用structure-conditioned video renderer。",
+      "外循环逐项检查源/输出grids；必要时改code/首帧/caption/guidance，最多两次render并选择结果。"
+    ],
+    "experimentsZh": "MAVE/Blender4.5重建，DeepSeek-V4.1-Flash agent、MiniMax-H3-Image首帧编辑、undistilled 30-step SolarRenderer；最多两次outer render。四benchmark共1,067 cases：IVE394、CoVE237、Think307、PCVE129；隐藏target descriptions。 作者报告IVE Total76.9 vs I2VT71.5；CoVE UAS83.9 vs同backbone62.0、Avg.Rank2.00 vs Causal Dioramas3.00。（Tables 1–2, PDF p.7） 作者报告PCVE PES0.439、TE67.92px、FVD184.52；专用VideoPhysEdit PES0.492、TE55.57px，不能宣称超越所有物理编辑器。（Table 4, PDF p.8） 作者报告6–9 operations的46个CoVE cases UAS84.6，平均1.11 render/video；$0.18为摊销LLM API费用。（Tables 5–6, PDF pp.9/11） 覆盖pixel/commercial editors和并行structured-agent baseline，并有same-video-backbone对照。但ThinkV2V采用Gemini3.1 judge、历史baseline用2.5，跨judge分数不能直接公平排序；作者所谓更严格不构成数学lower bound。 没有针对3D code、scene repair、首帧编辑和outer-loop逐项消融。agent行为和二次render selection是描述统计，不能隔离收益因果来源。",
+    "insightZh": "贡献是把real-video editing接到可执行3D scene与通用coding-agent的双循环接口，使结构、几何计算和物理模拟可检查。MAVE、图像编辑器、renderer均为现成组件；相对Causal Dioramas/ProxyEditor强调可复用完整scene code，但尚无组件隔离消融来确认各环节的独立收益。",
+    "evidenceZh": "视频状态分离为scene program和首帧；内循环修改代码，外循环检查真实生成视频。（Secs.3.1–3.4, Fig.1, Eqs.1–5, PDF pp.4–6）；作者报告同MiniMax H3 backbone下CoVEBench UAS62.0→83.9；不是每个保真指标都领先。（Table 2, PDF p.7）；作者报告PES0.439/TE67.92px，优于通用editors，但专用VideoPhysEdit的PES0.492/TE55.57更好。（Table 4, PDF p.8）；1.11 render/video和$0.18/video是作者报告的执行统计与LLM API费用，未提供全部生成成本。（Table 5, Sec.4.4, PDF pp.9/11）",
+    "caveatZh": "未单列limitations section；不将审稿人风险冒充作者陈述。；依赖MAVE重建、首帧编辑与neural renderer；白模几何/物理正确不保证最终像素严格服从。；ThinkV2V跨judge，且部分baseline复用published scores，需同judge重评。；$0.18仅LLM API成本，不包含image/video生成、GPU与端到端时延；1.11次render也非实时性指标。；四个测试集及选例没有证明任意复杂动态场景或机器人policy训练有效；Exo/Ego仅qualitative demo。；Code经PDF首页所印官方project的Code按钮链至非空public repo，核对src/scripts/tests/pyproject；此处URL使用论文所印project，不假称已运行实现。；未单列limitations section；不将审稿人风险冒充作者陈述。；依赖MAVE重建、首帧编辑与neural renderer；白模几何/物理正确不保证最终像素严格服从。；ThinkV2V跨judge，且部分baseline复用published scores，需同judge重评。；$0.18仅LLM API成本，不包含image/video生成、GPU与端到端时延；1.11次render也非实时性指标。；四个测试集及选例没有证明任意复杂动态场景或机器人policy训练有效；Exo/Ego仅qualitative demo。；Code经PDF首页所印官方project的Code按钮链至非空public repo，核对src/scripts/tests/pyproject；此处URL使用论文所印project，不假称已运行实现。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed",
+    "whyRelevantZh": "直接研究coding agent如何规划、修改并验证3D视觉产物，适合Visual Design Agents。可执行geometry/physics状态支持复合视频编辑，作为3D/Video Generation交叉；不把机器人展示归为已验证的机器人学习贡献。"
+  }
+}
