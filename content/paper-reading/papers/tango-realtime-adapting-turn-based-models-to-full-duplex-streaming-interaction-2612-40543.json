@@ -1,0 +1,80 @@
+{
+  "id": "arxiv:2612.40543",
+  "slug": "tango-realtime-adapting-turn-based-models-to-full-duplex-streaming-interaction-2612-40543",
+  "title": "Tango-Realtime: Adapting Turn-Based Models to Full-Duplex Streaming Interaction",
+  "authors": [
+    "Mengze Hong",
+    "Brian Li",
+    "Hongyu Shan",
+    "Ethan Liu",
+    "Liang Zhu",
+    "Aaron Zecheng Qiu",
+    "Minlong Peng",
+    "Xianjie Wu",
+    "Chengzhi Wang",
+    "Zhanghao Hu",
+    "Jiawei Zhou",
+    "Robin Zhou",
+    "Jessica Zhang",
+    "Yuansong Wang",
+    "Tao Huang",
+    "Yulong Zhang",
+    "Yufei Xu",
+    "Jing Zhang",
+    "Lin Gui",
+    "Di Liang",
+    "Haoran Huang"
+  ],
+  "publishedAt": "2026-12-24",
+  "updatedAt": "2026-12-24",
+  "collectedAt": "2026-12-26",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.40543"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CL"
+  ],
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "keywords": [
+    "Full-Duplex Interaction",
+    "Dual-Branch Protocol",
+    "Streaming Omni Model"
+  ],
+  "abstract": "Human interaction is inherently streaming and always-on, yet most strong omnimodal models remain turn-based, and single-sequence streaming protocols interleave observations with reply tokens in ways that disrupt generation and shift the base output distribution. We present Tango-Realtime-36B and Tango-Realtime-Lite (9B), rapidly adapting turn-based backbones to full-duplex audiovisual interaction. Under shared parameters, our dual-branch protocol separates streaming decisions from continuous generation: the decision branch monitors incoming audio, video, and committed text each tick to stay silent, speak, break, or delegate, while the output branch decodes uninterrupted replies from the onset context and syncs committed text back to the main history. We pair this protocol with a four-stage dual-simulator data pipeline (combining text sources, real media, speech/video synthesis, and turn-level review) and joint dual-branch training. Across ten benchmarks and 80 scripted human evaluations, Tango-36B scores 83.46% on Daily-Omni versus 79.78% for Qwen3.8-Omni-Flash-Realtime. On MMAU-Pro, it scores 66.66 versus 64.22 for Qwen. Its FDB v3 tool-selection F1 reaches 96.73, ahead of Qwen (91.80) and Gemini 3.8 Live (88.10). On OmniInteract, Tango and Lite score 53.79 and 45.29 IA-QTF1, respectively, versus 43.14 for Qwen and 42.97 for Gemini, along with a mean interaction-experience rating of 3.39 compared with 3.31 for Qwen. These empirical results support a promising technical roadmap for developing future interaction models.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.40543v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.40543v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.40543v1的24页正文/附录及已核验关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "Tango把full-duplex拆成共享权重的实时decision与冻结reply-onset context的连续生成：新音视频只驱动是否break，已提交文本逐tick回填，避免每个新输入直接插断输出。作者报告OmniInteract53.79对Qwen43.14；值得skim协议与causal data管线，但缺少关键消融，tool-selection96.73并不等于任务成功（strict49%）。",
+    "motivationZh": "单序列streaming协议交错输入观察与回复tokens，可能干扰持续生成；turn-based omni models也缺少独立控制打断和主动响应的机制。",
+    "methodZh": "Tango-Realtime-36B/9B将turn-based omnimodal模型适配为streaming audiovisual assistant。decision branch读取live history、音视频与tool结果，在silent/content/break/delegate间切换；content开启独立KV的output branch，冻结Hτ并连续AR解码。已commit tokens按tick回填，break丢弃未commit尾段，新reply从更新history重启。可选ASR只在reply-onset加入；background executor持续处理delegate及追加约束。四阶段simulator/turn review/media synthesis管线产生causal trajectories，共享参数联合decision/output loss并混入理解数据。",
+    "methodFlow": [
+      "把live音视频、新tool结果和此前committed文本加入main history；decision branch每tick判断silent/content/break/delegate。",
+      "content在idle时冻结reply-onset Hτ，开启独立KV的output branch连续AR解码。",
+      "逐tick将committed文本回填main history；break关闭branch并丢弃未提交尾段，再从新history发起回复。",
+      "异步delegate由持续background context接收任务与约束更新，结果作为tool消息返回foreground。",
+      "text/real-media→双simulator多轮生成→逐turn审查→TTS/video对齐，联合训练decision transition与frozen-context output。"
+    ],
+    "experimentsZh": "36B/9B系统，对十个benchmark families测试audiovisual understanding、interaction timing与tool use。MMAU-Pro5,304 scored items、Daily-Omni1,197、WorldSense3,172；OmniInteract250videos/1,430slots；FDB100requests，Omni-Life400episodes（297intervention/103silence）。human task bank80scripts（40voice/40video）、34tags、3reviewers中文交互，Figure8呈现共享voice任务评分。 作者报告Tango MMAU-Pro66.66对Qwen64.22、Daily-Omni83.46对79.78、WorldSense58.98；StreamArena recent perception37.64仍低于Qwen44.49与Gemini42.97。（Table2, PDF p.13; Sec.4.1.1, PDF p.14） 作者报告OmniInteract53.79对43.14/42.97；proactive initiation76.90但real-time questions59.81低于API对照；Tango multi-answer仅3.20，不能据总分称持续多次回复已解决。（Table3, PDF p.15; Sec.4.1.2, PDF p.14） 作者报告FDB tool F196.73但strict49%、semantic53%；Omni-Life episode35%、intervention27.95%，silence55.34%。Lite intervention8.08%但silence95.15%，有响应倾向tradeoff。（Table4与Sec.4.1.3, PDF p.16） 作者报告Figure8共享voice任务mean3.39/4，对Qwen3.31、GPT Live3.60、Seed3.74；该人评不支持全面领先。（Fig.8, Sec.4.2, PDF p.17） 对照边界：比较MiniCPM-o4.5、Venus、Gander、MOSS及API Qwen3.8/Gemini3.8等，表中P代表引自原报告，其他为作者评测；缺测项用dash。模型容量、runtime和可用tracks不完全相同，无同backbone单流训练对照或等计算预算比较，不将系统榜单差异单独归因于dual-branch。 消融：全文没有架构/数据管线/可选ASR/transition reweighting的controlled ablation，也未给训练数据量、base backbone身份或训练预算。36B对9B结果是system-scale比较，不能隔离协议收益；80脚本人评没有显著性区间或blinding细节。",
+    "insightZh": "具体方法价值在于共享参数而分开decoding context，将streaming control、stable reply context、commit/backfill和asynchronous delegation连成训练/推理契约；是值得关注的omnimodal interaction protocol与系统报告，而非因36B/9B尺寸判重大。论文没有dual-branch对single-stream、data/ASR/transition weighting消融，也没有同base前后理解/分布比较，因此只能说保留AR解码路径，不能声称已因果证明preserves base distribution或更低适配成本。",
+    "evidenceZh": "decision读取live history，output只条件于开启时Hτ和自身prefix；新观察通过break影响当前回复，committed文本逐tick回填且不共享KV。（Secs.2.1–2.3, Figs.2–3, Table1, PDF pp.4–7）；四阶段管线审查每个turn的事实、时序和delegation，仅commit有效历史；失败一次修订后仍失败则loss mask0。（Sec.3.1, Fig.6, PDF pp.9–11）；作者报告OmniInteract IA-QTF1为53.79、Lite45.29，对Qwen43.14；但实时问题59.81低于Qwen63.14与Gemini68.77。（Table3, Sec.4.1.2, PDF pp.14–15）；作者报告FDB tool-selection F196.73，strict任务成功49/100低于Qwen52/100；Omni-Life intervention83/297而silence57/103。（Table4, Sec.4.1.3, PDF p.16）；论文报告400ms decision interval，Figure9 Tango案例按1秒检查；没有end-to-end audible latency分布。（Sec.2.3, PDF p.6; Fig.9/Sec.4.3, PDF pp.18–19; Conclusion, PDF p.22）",
+    "caveatZh": "理解正确不保证在正确时刻响应：StreamArena E259次晚响应、223次未响应；多次回复、online narration与proactive recall仍弱（pp.14–15）。；tool-selection好不保证参数与完整任务成功；需要在proactive intervention和避免多余打断间平衡（p.16）。；未来仍需收紧TTS/client playback的audible onset和interruption latency，并加强long-horizon coordination（Conclusion, pp.21–22）。；major关注点是可复用的full-duplex协议、训练管线与跨benchmark能力组合，尚无消融证明关键设计的独立因果贡献或领域级影响。；冻结reply-onset context不能在不中断时直接吸收新观察，正确性依赖decision break/commit同步；本文没有给失配故障率或长时context成本。；训练细节/代码未充分公开，无法据此复现；PDF只打印project链接，官方站HTTP403，本轮未确认public实现。；400ms tick与选例1秒检查不是完整可听latency；本项目未复现实验或实际运行模型。；human3.39是论文Figure8的共享voice任务结果；不擅自作为全部80个voice+video脚本的合并均值。",
+    "whyRelevantZh": "重要omnimodal interaction protocol值得作为VLM/MLLM广域雷达skim：它明确讨论如何同时观察、连续生成和异步执行任务。将来可启发持续视觉设计助手的控制结构，但论文未验证设计产物生成或具体2D/3D任务，因此不交叉标design agents。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  }
+}

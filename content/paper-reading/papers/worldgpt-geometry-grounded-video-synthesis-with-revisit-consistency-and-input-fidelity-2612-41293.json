@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.41293",
+  "slug": "worldgpt-geometry-grounded-video-synthesis-with-revisit-consistency-and-input-fidelity-2612-41293",
+  "title": "WorldGPT: Geometry-Grounded Video Synthesis with Revisit Consistency and Input Fidelity",
+  "authors": [
+    "Man Jiang",
+    "Zhenshan Tan",
+    "Jialin Guan",
+    "Deyi Ji",
+    "Qi Zhu",
+    "Tianrun Chen",
+    "Lanyun Zhu",
+    "Xingyu Zhu",
+    "Xianyi Chen",
+    "Qi Cui",
+    "Cheng Chen",
+    "Yi Tan",
+    "Yanbin Hao"
+  ],
+  "publishedAt": "2026-12-24",
+  "updatedAt": "2026-12-24",
+  "collectedAt": "2026-12-26",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.41293"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "Geometry-Addressed Memory",
+    "Revisit Consistency",
+    "Region-Aware Flow Matching"
+  ],
+  "abstract": "Executable 3D worlds provide a controllable interface for video synthesis, with scene programs specifying geometry, motion, and camera trajectories. Translating these specifications into realistic videos requires preserving fine input structures and maintaining previously generated appearance across scene revisits. We present WorldGPT, a geometry-grounded video synthesis framework, together with a dataset suite for learning and evaluating both capabilities. The suite contains over 24K examples spanning text preservation, hand preservation, and appearance consistency. It combines rendered scenes with real hand videos, providing paired guidance and target videos, region annotations, aligned text-editing pairs, and paired trajectories through static and dynamic worlds. WorldGPT strengthens text and hand preservation through region-aware flow-matching supervision, emphasizing small but structurally important regions. For revisit consistency, geometry-addressed appearance memory uses known geometry and persistent surface correspondences to align historical appearance with target views. Validity filtering ensures reliable appearance reuse, without requiring geometry re-estimation from generated images. WorldGPT also supports local text and object editing through scene controls and appearance memory. Compared with the original Wan control model, WorldGPT improves hand keypoint PCK and text exact-match accuracy by 21.27 and 10.35 percentage points, respectively, and reduces cross-segment RGB mean absolute error by 64.9\\% on static scenes and 62.0\\% on dynamic scenes.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.41293v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.41293v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.41293v1的13页正文/附录及已核验关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "WorldGPT把已知Blender geometry变成appearance memory的精确地址：用surface IDs、depth/camera与barycentric correspondence把历史RGB投到目标视角，只保留≥95%有效的memory tokens，再以region loss强化text/hand。作者报告跨段MAE17.40→6.10，但主要比较同时改变训练数据和memory条件；可借鉴可控3D scene的外观复用，不能宣传为未知真实场景的通用world model。",
+    "motivationZh": "可执行3D world控制的视频合成既要保留文字和手等细结构，也要在镜头重访时复用已生成的外观，普通控制模型难兼顾两者。",
+    "methodZh": "针对executable world生成视频时glyph/hand细节漂移和revisit外观不一致，论文在冻结Wan2.2-Fun-A14B-Control上训练rank16 LoRA与SELF/CROSS mode embeddings。SELF依赖white geometry、首帧和text，CROSS额外输入按已知surface correspondence对齐并筛选的历史appearance；edit区域被设为invalid，交给generator重新合成。text/hand区域在flow loss中加权。合成Blender worlds与EgoDex手部数据共作者报告24,030 examples，按static/dynamic和within/cross-segment评估；结构保真有提升，但数据数量的正文/附录文字存在不一致。",
+    "methodFlow": [
+      "executable Blender world提供white guidance、surface IDs、camera及motion",
+      "以static world point或固定topology三角形barycentric坐标检索历史RGB",
+      "筛去depth/ID/visibility不一致及edit区域，VAE编码后保留≥95%valid tokens",
+      "memory/reference/noisy-video tokens共享位置并进入Wan self-attention",
+      "交替SELF/CROSS训练LoRA，以global flow loss及text/hand region loss监督"
+    ],
+    "experimentsZh": "24,030个作者报告examples（table4），81frames/16fps/576×320；Wan2.2-Fun-A14B-Control两个noise experts分别10Ksteps、3GPU，rank16 self-attention LoRA，推理20steps、CFG5、seed42。手部MediaPipe PCK/NME、OCR text CER/EM、region SSIM及known correspondence RGB MAE。 作者报告hand PCK66.79对Wan45.52，text EM65.03对54.68；VAE reconstruction仍更高，说明瓶颈未消除。（Table1, p.7） 作者报告cross-segment static/dynamic RGB MAE6.10/6.17，对Wan17.40/16.23；同模型无CROSS时8.51/7.67。（Tables2–3, p.8） 作者报告受控1K-step region-loss ablation PCK62.26→63.06、EM61.46→62.88；不能将完整fine-tuning的21.27-point PCK全部归因region loss。（SupplementD/Table8, p.12） 对照边界：主表仅对pretrained Wan与VAE重建，不比较其它memory world/video models；CROSS主结果较Wan多了历史condition，同模型with/without memory的Table3才较好隔离memory贡献。 消融：有same-model CROSS开关、1K-step region supervision开关，以及warp coverage以外的revisit评估；没有geometry误差、topology变化、memory有效阈值或多seed统计。",
+    "insightZh": "核心是直接利用可执行world的已知几何与persistent surface身份，避免从生成帧重估geometry的误差；region weighting、VAE memory tokens及LoRA均是既有技术，贡献在数据、validity-aware geometry memory与局部编辑的一体化。",
+    "evidenceZh": "memory通过known geometry及camera建立surface correspondence，dynamic surface要求stable mesh topology。（Sec.3.3.1, Eq2–3, p.4; Fig.2, p.3）；仅保留RGB时空块valid fraction≥95%的memory latents，并将memory与target共享spatiotemporal positions。（Sec.3.3.2–3.4.2, Eq4 and9–10, pp.4–5）；作者报告hand PCK45.52→66.79、text EM54.68→65.03，跨段static/dynamic MAE17.40/16.23→6.10/6.17。（Tables1–2, pp.7–8）；作者报告同一训练模型移除CROSS memory后MAE8.51/7.67，因此独立memory增益比headline小；uncovered dynamic区域CROSS9.52略差于SELF9.28。（Table3, p.8; SupplementC/Table7, p.11）",
+    "caveatZh": "方法显式排除changing topology、degenerate triangles及不可靠surface correspondence。；可复用memory受visibility、occlusion与validity filtering限制，未覆盖区域仍由generator合成。；一致性结果主要依赖已知Blender geometry与persistent surface IDs；对未知真实场景的geometry估计误差没有验证。；主表的Wan/ours训练数据与memory输入不相同，不能把headline改善全部归因新memory或region机制。；附录p.10正文dynamic worlds写1,150，但Table4写2,607（6,313+2,607=8,920）；记录为原文统计不一致，不擅自纠正。；单一采样seed且无显著性或宽泛baseline，local edits仅定性；未见明确limitations专节、代码链接或release承诺。",
+    "whyRelevantZh": "具体transfer到3D Generation：为已生成且可控的3D场景/asset提供跨视角跨段外观预览，并在局部geometry edits时排除旧appearance；论文输出是video，不将其误归为新的3D geometry生成模型。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  }
+}

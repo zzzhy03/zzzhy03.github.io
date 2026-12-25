@@ -1,0 +1,63 @@
+{
+  "id": "arxiv:2612.40264",
+  "slug": "from-netlist-to-schematic-a-cdk-with-ai-reasoning-and-ai-native-tools-2612-40264",
+  "title": "From Netlist to Schematic: A CDK with AI Reasoning and AI-Native Tools",
+  "authors": [
+    "Nova-Silicon Team"
+  ],
+  "publishedAt": "2026-12-24",
+  "updatedAt": "2026-12-24",
+  "collectedAt": "2026-12-26",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.40264"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "2d-design"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "Schematic Generation",
+    "Deterministic Routing",
+    "Verification Gates",
+    "Editable SVG"
+  ],
+  "abstract": "A netlist specifies which terminals connect, but leaves the drawing to the engineer. GUARD is a circuit design kit (CDK) [1] that turns analog netlists into verified schematics. A deterministic engine places devices, routes wires, and reconstructs connectivity from the drawing. When several layouts are plausible, a foundation model acts as a policy over a constrained set of structural choices. The engine redraws the circuit and checks the result against the input netlist and the verified draft. GUARD passed connectivity and geometry checks on all 152 circuits. On the 85 circuits where both GUARD and Weave passed and drew all eligible connections explicitly, GUARD produced 80.7% fewer crossings and 77.8% fewer bends in total. GPT-6.2-Sol passed on 89.5% of circuits when drawing directly. With deterministic routing, all three models tested in both modes exceeded 91%. On 113 circuits with unresolved choices, the gate prevented 26 regressions and yielded improvements on 23 circuits with GPT-6.3-Astra. GUARD exports interactive SVG and generates editable OpenAccess schematics in Cadence Virtuoso via SKILL given the target PDK symbols.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.40264v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.40264v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.40264v1的12页正文/附录及已核验关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "GUARD把analog netlist转为可编辑schematic：确定性engine先生成已验证草稿，AI只选port role、branch等受约束结构决策，重绘后以连接、几何和全cell质量gate接受。作者报告152/152通过机械检查，113个歧义cell中23个改善、26个潜在退化被拦截；最值得借鉴的是可验证设计闭环，证据不等于任意电路美学或目标PDK sign-off。",
+    "motivationZh": "Netlist只指定terminal connectivity，未给出可读schematic的摆放与走线；让foundation model直接绘图也不能保证连通性与几何有效。",
+    "methodZh": "问题是netlist不含位置与视觉组织，LLM直接画完整schematic易产生short/open与timeout。GUARD以57类analog idioms、层次/array bit对应和orthogonal routing构造草稿；AI在admissible actions中推断设计意图，deterministic engine重绘，独立于内部net IDs的round-trip verifier从图中恢复terminal connections。四阶段gate同时要求结构、六项validity、质量非退化与层次一致。评测覆盖152 flat cells和3 hierarchical chips，结果均为作者报告、未在本项目复现。",
+    "methodFlow": [
+      "解析hierarchical netlist并识别57类analog结构、matched pairs与array/bus关系",
+      "确定性placement与orthogonal routing生成可立即检查的verified draft",
+      "AI policy仅选择拓扑允许的port/net roles、branch或bounded placement action",
+      "Engine执行并重绘，从wire/pin/junction/labels逐bit恢复连接",
+      "四阶段gate检查admissibility、连接/几何、质量非退化及hierarchy，失败保留原draft",
+      "输出interactive SVG或目标PDK符号条件下的Virtuoso SKILL/OpenAccess schematic"
+    ],
+    "experimentsZh": "152 flat cells：Golden20 calibration、Corpus107 development、Fresh25（20 proprietary、5 synthetic）；另3 hierarchical chips共73 pages。所有方法有180s/cell限制，失败和timeout记worst outcome；比较Grid-Stub、ELK-Layered、Weave、共router的Topo-Grid及多种LLM direct/place/policy配置。 作者报告GUARD alone 152/152通过connection+geometry，median75ms；仅42.1%同时zero crossing，mirror symmetry176/188=93.6%。（Table4, p.7） 作者报告在双方通过且全部eligible连接显式画出的85 circuits中，较Weave总crossings1002→193（-80.7%）、bends2839→630（-77.8%）。（Sec.3.2 and Table3, p.5） 作者报告GPT-6.3-Astra full gate在113 cells阻止26个退化并改进23（20.4%）；raw actions有7 hard electrical fails。（Sec.4.1 and Table7, pp.7,12） 对照边界：Topo-Grid共享router较好隔离placement规则；论文未复现无可用code的Hsu/Lin，模型接口、采样与prompt/token overhead不同，policy模型排名仅对应所测配置。 消融：Appendix C Table5比较pattern grouping、signal-flow与bend reduction；Appendix D Table7显示basic checks防hard fail但无法阻止quality regressions。说明full gate必要，未证明跨domain通用。",
+    "insightZh": "相较直接LLM schematic生成和generic graph layout，贡献是把设计意图决策与几何执行分开，并在verified draft上以whole-cell quality及hierarchy gate约束AI修改；Topo-Grid共享router有助于区分analog placement规则的作用。不是新的foundation model，57种domain rules也未证明可直接泛化到所有visual design。",
+    "evidenceZh": "AI只在admissible action set内决策，engine生成几何；失败回退S0且可接受混合回复的有效子集。（Sec.2.1–2.4, Fig.2, Eqs.(1)–(3), pp.3–4）；Round-trip verifier不复用engine内部net IDs，而由图中wires、junctions、pins、labels和array bits重建连接。（Sec.2.4, Table2, p.4）；作者报告GUARD alone在152 cells上100%pass、42.1%无crossing通过、mirror symmetry93.6%。（Table4 and Sec.3.3, pp.6–7）；作者报告113个query-raising cells中full gate阻止26个退化并得到23个改善；改善标准来自Sec.2.4。（Sec.4.1, Table7, pp.7,12）；Fresh25用于development regression且含20 proprietary，另有一个触发routing fix的source design被排除。（Appendix B, p.10）",
+    "caveatZh": "Fresh25在开发中用于regression testing；20 netlists与SAR ADC proprietary不公开，benchmark archive仅计划发布（Appendix B）。；Virtuoso SKILL/grid检查134 cells，独立netproof只覆盖107 single-sheet CMOS cells，另27 exported cells需在目标PDK Virtuoso extraction（Sec.3.4）。；Dense s510 top sheet返回verified block diagram；不同模型interfaces/sampling使improvement rates只代表对应配置（Secs.3.4,4.2）。；152/152仅论文六项机械validity；没有独立工程师可读性研究或跨PDK sign-off证据。；规则和评测集存在开发耦合；不能把generic graph-layout与此domain-rule system的收益直接外推到LEGO、embroidery或任意SVG。；未发现PDF提供GUARD实现的public code链接；benchmarks与verification scripts的承诺不等于完整engine可复现。",
+    "whyRelevantZh": "直接推进结构化2D design agent的planning→tool execution→verified correction；可借鉴把拓扑不变量、几何执行与quality acceptance分开，而不是让model承担全部绘制。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.41447",
+  "slug": "strongly-language-centric-causal-world-models-2612-41447",
+  "title": "Strongly Language-Centric Causal World Models",
+  "authors": [
+    "Shengqu Cai",
+    "Jiuhai Chen",
+    "Zhiyang Xu",
+    "Hansheng Chen",
+    "Boyang Deng",
+    "Ceyuan Yang",
+    "Zhengzhong Liu",
+    "Lvmin Zhang",
+    "Maneesh Agrawala",
+    "Leonidas Guibas",
+    "Gordon Wetzstein"
+  ],
+  "publishedAt": "2026-12-24",
+  "updatedAt": "2026-12-24",
+  "collectedAt": "2026-12-26",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.41447"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation",
+    "vlm-mllm"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "Dense Language States",
+    "Causal World Models",
+    "Joint Video Renderer"
+  ],
+  "abstract": "World models predict how a scene progresses given actions, instructions, or goals. Much of this progression can be effectively modeled in text, yet today's video world models mostly use language as a shallow prompt or a plan written once per clip. We define language centricity along two dimensions: language granularity, measured by text tokens per frame and text update frequency, and language integration, how closely the language model and video generator work together. Arguing that language is a more effective way than pixels for a world model to handle cause and effect, we push language centricity along both dimensions: every few frames, a language model generates the next dense state, a fine-grained description that tries to capture as much as possible, and a flow-matching video generator acts only as a renderer for whatever the text leaves out. The two share attention over the interleaved history and are trained jointly, narrowing the information gap between text and video. We evaluate on the two central challenges of world models, rollout stability (drifting) and memory, and find that this strongly language-centric design greatly improves both.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.41447v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.41447v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.41447v1的29页正文/附录及已核验关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "这篇把world rollout改写为“每0.2秒先写dense language state，再由joint video expert渲染”：关键不是多写caption，而是让LM与video共用attention并一起训练。作者在Minecraft受控对照中报告look-away后保留block change达70%对joint无dense-state的48%；证据有分量，但仅是单环境、12.8秒评测，50秒结果是额外微调后的定性案例。",
+    "motivationZh": "视频world model常把语言仅当作浅prompt或一次性计划，因而缺少频繁更新的显式状态来维护因果变化和长期记忆。",
+    "methodZh": "论文沿language granularity与language integration两轴研究causal video world model。Qwen3-VL-2B的text trunk与平行visual expert在每层共享attention，按action→dense state→4帧video chunk交错生成，text CE与flow matching联合训练。七个matched design分别去掉dense states、冻结LM或使用separate planner，均在Minecraft Solaris/VPT上训练；266个12.8s窗口测试drift，45次semantic revisit和41个block-change窗口测试memory。主要结论是dense states与可训练LM共同贡献，不能推广为跨环境或生产级world foundation model。",
+    "methodFlow": [
+      "以initial scene state、首帧video及每步action初始化interleaved history",
+      "LM从历史预测下一dense state并生成结束delimiter",
+      "共享attention的visual expert从state与history生成0.2s四帧chunk",
+      "以text CE和independent-chunk flow matching联合训练两条stream",
+      "保持生成text/video在context内，逐步rollout并审计drift与look-away memory"
+    ],
+    "experimentsZh": "同Qwen3-VL-2B派生text/visual routes，在Solaris bot play和VPT human play训练；统一window、noise、schedule，七个design；266个12.8s测试窗口、45个semantic look-away、41个block-change窗口；rollout50 Euler steps，无CFG。 作者报告τ=0.1下joint+dense-state在Solaris/VPT的valid为91%/69%，joint只scene-state为73%/47%。（Table1, p.5） 作者报告block-change kept70%对joint无dense-state48%、frozen+dense15%；semantic revisit66%对58%和31%。（Tables3–4, p.7） 作者报告Tier2 made87%、kept82%、kept|made94%，Tier3分别78%、70%、89%，更长text不是单调收益。（Tables8–9, p.21） 对照边界：七种从同一backbone出发的separate encoder/frozen LM/joint LM及scene-state/dense-state控制可支持机制归因；不构成与已发布Wan、Cosmos等完整模型在统一数据上的SOTA比较。 消融：joint训练和dense states分别有matched controls，同supervision但frozen LM未复现收益；Tier1/2/3、history-noise0/0.1均检验，memory以idle twin控制行动因果。",
+    "insightZh": "提出将dense language state作为每一步world演化中间表示，并通过同架构受控训练把granularity与integration分开验证；shared attention、Transfusion-like双专家和Diffusion Forcing均为已有组件，贡献在职责分工及matched causal memory证据，而非发明全新扩散架构。",
+    "evidenceZh": "模型先预测dense state再渲染video，joint LM与visual expert每层共享attention。（Sec.3, Eq.1–6, Fig.2, pp.3–5）；作者报告history-noise0.1时VPT valid69%、FVD117，优于joint无dense-state的47%、153。（Table1, p.5; Table2, p.6）；作者报告semantic revisit成功66%，block change made83%、kept70%、kept|made84%。（Tables3–4, p.7; Sec.4.3, pp.8–9）；更长state不单调更好，50s rollout是额外微调后单例展示。（Tables8–9, p.21; AppendixB–C and Fig.8, pp.21–22）",
+    "caveatZh": "所有实验限于Minecraft，环境transfer及model/data/compute scaling待测。；依赖当前video-understanding backbone，时空推理及dense-state annotation仍有缺陷。；完整interleaved history代价增长，linear/sparse attention属于未来工作。；blind judge为单一Claude Opus5.5，未提供人工标注校准或大样本置信区间；semantic及block-change样本均小。；50s仅追加fine-tuning后定性案例；不能称已量化证明普遍长时稳定或实时交互。；论文未充分报告总训练tokens、wall-clock成本或系统实时延迟，频繁text解码可能昂贵。；项目页Code链接指向仅README的public占位repo，PDF也只承诺release，不能宣传已有实现。",
+    "whyRelevantZh": "对长期一致video generation提出有受控证据的语言中间表示范式；dense editable state与shared reasoning/rendering的设计值得主线3D/视觉创建研究参考，但跨设计任务迁移未被论文验证。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

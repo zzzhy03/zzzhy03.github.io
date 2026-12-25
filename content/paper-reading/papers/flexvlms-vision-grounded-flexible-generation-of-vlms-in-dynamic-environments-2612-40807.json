@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.40807",
+  "slug": "flexvlms-vision-grounded-flexible-generation-of-vlms-in-dynamic-environments-2612-40807",
+  "title": "FlexVLMs: Vision-Grounded Flexible Generation of VLMs in Dynamic Environments",
+  "authors": [
+    "Yi Zhao",
+    "MinHao Ling",
+    "Yuqi Huang",
+    "Zhaoyu Fan",
+    "Weiran Guo",
+    "Yuchen Cao",
+    "Junhong Liu",
+    "Jialian Li",
+    "Jing Li",
+    "Yixiao Ge"
+  ],
+  "publishedAt": "2026-12-24",
+  "updatedAt": "2026-12-24",
+  "collectedAt": "2026-12-26",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.40807"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.MM"
+  ],
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "keywords": [
+    "Flexible Generation",
+    "Streaming VLM",
+    "On-Policy Distillation"
+  ],
+  "abstract": "Vision-language models (VLMs) increasingly describe live scenes for embodied agents and visual assistants. Conventional VLM interaction assumes a static environment within each model turn, risking stale responses as the world changes. Streaming VLMs mainly learn when to speak in short utterances, while external controllers create a capability inversion: weaker modules govern stronger VLMs. Inspired by human cognitive flexibility, we define response flexibility: promptly adapting ongoing generation to relevant environmental changes while maintaining continuity otherwise. We operationalize it as flexible generation (FlexGen) and introduce FlexBench to evaluate timely reorientation and appropriate continuation. All ten baseline VLMs, including Gemini-3.5-Flash, exhibit generation inertia, with timely reorientation rates below 10%. To mitigate it, we develop FlexVLM (4B, 9B, 27B) via supervised warm-up followed by on-policy distillation from a teacher with training-only access to privileged action and event hints. FlexVLM reach 74.06-79.81% timely reorientation on FlexBench-Main while continuing appropriately on 93.43-95.33% of pre-event controls, and up to 24.55% on out-of-domain FlexBench-EgoBlind, versus 8.98% for the best baseline. Code and data are available at https://github.com/xpeng-robotics/FlexVLMs",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.40807v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.40807v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/xpeng-robotics/FlexVLMs"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.40807v1的17页正文/附录及已核验关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "FlexVLMs让VLM在同一段未完描述中看到新frames后决定继续或立即改向：SFT后用知道正确event/action的teacher做on-policy distillation，student推理不看hint。作者报告in-domain及时改向74.06%–79.81%，但OOD最高仅24.55%；固定tokens/s proxy验证response timing，不能等同真实实时系统。",
+    "motivationZh": "传统VLM在一次生成中假设场景静止，即使视觉环境变化也容易继续输出旧答案；外部轻量controller未必能可靠控制更强模型。",
+    "methodZh": "论文把generation inertia定义为模型收到新视觉事件后仍先补完旧描述。FlexBench按source video划分、人工标event onset，以Qwen captioner unfinished prefix与新3秒窗口构造same-turn continuation，设置REORIENT/CONTINUE目标。FlexVLM保留Qwen3.5架构，三轮LoRA SFT后训练带event/action hint的冻结teacher，再对student自身rollouts作一轮JSD蒸馏。结果测量前两句是否及时报告事件，不等于通用视觉准确率、真实wall-clock响应或设计成功率。",
+    "methodFlow": [
+      "原视频划分train/test，人工标event tick，融合多个VLM captions作reference。",
+      "用Fold、按tokens/tick截断的Hprefix和Fnew构建same-turn样本，区分事件改向与pre-event继续。",
+      "加入REORIENT/CONTINUE action tokens，以reference continuation作SFT。",
+      "训练接收action+event hints的teacher并冻结，在无hint student的自身rollouts上用JSD做OPD。",
+      "student只看视觉与prefix续写，按首两句event mention、continuity与first-mention start评估。"
+    ],
+    "experimentsZh": "Main为435 train/182 test原视频、5类安全事件；默认τ16时3465 train、1644 test。EgoBlind独立50视频、383样本仅OOD。窗口3秒、1fps；比较10个支持assistant-prefill的baseline，以gpt-5.6-sol作文字行为judge；100条人工复核agreement92%、κ=.885。 作者报告4B/9B/27B Main Steer74.06/75.35/79.81%，十个baseline均3.40%–7.28%；Continue95.08/93.43/95.33%。（Table 3, p.7） 作者报告OOD Steer9.58/21.56/24.55%，最佳baseline8.98%；27B仍54.49%完全Ignore。（Table 3, p.7） 作者报告9B在τtrain16、τtest8/16/32时保持73.9%–75.4% Steer；full hint的Ignore11.50%，action-only为16.31%。（Fig.5, p.7; Table 5, p.8） 对照边界：含原Qwen3.5三规模、Qwen3-VL、Gemma4、InternVL3.5与Gemini3.5。GPT/Claude因API不支持prefill未参加主benchmark；共享Qwen captioner prefixes，未比较完整streaming controller系统。 消融：SFT/OPD、action-only/full hint、JSD/forwardKL/reverseKL及token-rate sensitivity均有消融。JSD提升及时性但可能增加Ignore，FMP受回答长度影响，需与Start、Ignore并看。",
+    "insightZh": "新意是把隐式视觉变化下的same-turn long-form adaptation形式化为独立能力、设置pre-event controls，并给出privileged OPD配方。架构沿用Qwen3.5，OPD/JSD本身已有；in-domain大gain支持能力可训练，未证明通用适应已经解决。",
+    "evidenceZh": "任务要求同一assistant turn续写，输入old frames、unfinished prefix和new frames，不能撤回tokens或重开turn。（Sec.3.2 Eq.(1), p.3; Sec.5.1, p.5; Fig.3, p.6）；teacher看正确action与event hint，student训练rollout和推理均不看hint。（Sec.5.2 Eqs.(3)–(4), pp.5–6; App.D Tables 11–12, pp.12–15）；作者报告27B模型Main Steer79.81%、Continue95.33%，OOD Steer24.55%、Ignore54.49%。（Table 3, p.7）；作者报告9B JSD OPD相对SFT的Steer67.96→75.35，Start28.8→15.8，同时Ignore8.92→11.50。（Table 5, p.8）；same-turn reorientation可作为设计agent处理新render观察的候选机制，文中未测设计任务。（Sec.3.2, p.3; Limitations, p.9）",
+    "caveatZh": "Limitations p.9：固定τ proxy无法模拟硬件、负载与网络造成的真实wall-clock变化。；Ethical Considerations p.9：research prototypes不能作为安全关键辅助的唯一依据。；Main集中突发安全事件，OOD日常transition的Steer明显下降，尚未证明普通视觉设计观察泛化。；CONTINUE文字judge不看视频、不核验视觉事实；高Continue不是grounded correctness（App.C pp.11–14）。；共享prefix与有限切片提供控制条件，却不等于持续frames、动态算力和中断成本的真实流式系统。",
+    "whyRelevantZh": "VLM生成途中适应新视觉证据的能力值得skim；对设计agent的render feedback更新有机制迁移假设，论文没有生成/编辑视觉产物。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  }
+}

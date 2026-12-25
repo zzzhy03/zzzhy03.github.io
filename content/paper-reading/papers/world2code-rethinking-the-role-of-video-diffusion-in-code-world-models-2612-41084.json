@@ -1,0 +1,70 @@
+{
+  "id": "arxiv:2612.41084",
+  "slug": "world2code-rethinking-the-role-of-video-diffusion-in-code-world-models-2612-41084",
+  "title": "World2Code: Rethinking the Role of Video Diffusion in Code World Models",
+  "authors": [
+    "Xuechen Wang",
+    "Yangguang Zhang",
+    "Yanming Yang",
+    "Bingshan Hu",
+    "Wenguan Wang",
+    "Weiwei Xu",
+    "Chi Zhang"
+  ],
+  "publishedAt": "2026-12-24",
+  "updatedAt": "2026-12-24",
+  "collectedAt": "2026-12-26",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.41084"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation",
+    "visual-design-agents",
+    "video-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "Executable Worlds",
+    "Video-to-Code",
+    "Physical Verification",
+    "Recursive Feedback"
+  ],
+  "abstract": "Video world models leverage video diffusion models to generate dynamic and interactive virtual worlds, yet struggle to maintain persistent world states and causal consistency. Code World Models (CWMs) address these challenges through executable code and explicit 3D proxies. However, their reliance on detailed geometric proxies makes complex dynamics costly to model and often reduces video models to passive renderers. We introduce World2Code, a framework that integrates coarse-conditioned or freely generated video with inverse code world modeling to achieve both world controllability and generative flexibility. Our key idea is to leverage video models for world creation and dynamic event generation, while using executable code to maintain persistent states and govern causal interactions. Starting from a real-world, coarse-conditioned, or freely generated video, World2Code recovers an executable world with editable physical properties, interaction rules, and autonomous agent policies through geometric reconstruction, semantic reasoning, and physics-based verification. During world evolution, we introduce coarse-grained event proxies that allow video models to synthesize complex motions, interactions, and secondary effects without explicitly modeling every detail. Inspired by recursive self-improvement (RSI), we establish a feedback loop between video generation and inverse world modeling, progressively converting generated content into explicitly controllable world states. Qualitative results across diverse scenes demonstrate that World2Code transforms monocular videos into interactive 3D worlds supporting free exploration, causal interventions, and rich dynamic generation.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.41084v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.41084v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.41084v1的15页正文/附录及已核验关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "World2Code把video里出现的新内容反向编译回可执行3D world，再用coarse event proxy让video model补动作细节；这个“生成→显式state→再生成”的闭环对可编辑world值得借鉴。证据仅五类场景和少数递归例子，没有量化benchmark、baseline或消融；120Hz是simulator step，不是端到端视频交互速度，物性是commonsense priors而非真实测量恢复。",
+    "motivationZh": "Video world models难保持显式状态与因果规则，而细致code proxies又使复杂动态昂贵、限制视频生成模型的创造空间。",
+    "methodZh": "输入real或generated monocular video，DA3 depth/poses与SAM2.1 masks经TSDF和scene agent形成独立parts；world agent推断joint、mass/friction、interaction rules与policies，以Rapier及agent playtests修正。state engine输出fine static meshes与coarse dynamic actor proxies、depth/IDs和timed prompts，预训练CWM/Invoker-Render负责video。进入未建模区域时先生成video，再按请求反推缺失entities/mechanisms并合并到persistent world。论文只展示概念闭环与可玩demo，不报告一般任务成功率或物理参数真值验证。",
+    "methodFlow": [
+      "monocular video经DA3、SAM2.1与TSDF恢复scene/parts初始状态",
+      "world agent根据video变化和physical priors生成interaction rules及policies",
+      "Rapier simulation与counterfactual playtests检查穿透、joint locking和drift并修订程序",
+      "把persistent state/event log转成多granularity geometry、appearance anchor与timed prompts",
+      "预训练video generator合成事件与未建模细节",
+      "按用户需求对新video做inverse modeling，并保留已有IDs/state合并world"
+    ],
+    "experimentsZh": "agent为GPT-6.2 Sol high reasoning API；CWM/Invoker-Render pretrained generators不追加训练，video inference单A100，proxy actions由human player或Codex agent提供。论文无固定benchmark/success-rate协议，主要展示五个event scenes、两个recursive worlds及miniature/physical-edit案例。 作者定性展示proxy控制bicycle/refrigerator/car关键运动、video补pedaling/impact effects。（Fig.4, p.8） 作者定性展示生成café furniture被重建成可移动chairs，以及fridge里的新groceries在后续proxy保留mango bite状态。（Fig.5, p.9） 作者报告在设定grip1.00/0.90/0.45的simulator里，同控制下制动距离为48.25/60.21/90.12m；它是示例内模拟输出，不是外部物理验证。（AppendixB, Fig.7, p.15） 对照边界：没有quantitative baseline、fixed test set、randomized success-rate或通用world-model比较；五个scene的proxy/rendered成对展示只能支持系统可行性和分工描述。 消融：无组件消融。附录matched-action dry/rain/ice与dry/wet示例展示state parameter效果，但不能隔离agent inference准确性或闭环增益。",
+    "insightZh": "区别于从零author固定proxy的CWM，它提出从生成video反向恢复可执行world，再按需增加控制粒度；生成器不训练，DA3/SAM/TSDF/Rapier/LLM均为现成组件。创新是可执行状态与event-level video的闭环系统组织，当前缺少量化证据确认相对现有world-agent的可靠性优势。",
+    "evidenceZh": "world representation明确分为physics solver、motion control、interaction rules与decision policy四层，并通过program checks及agent playtests修订。（Sec.3.1, Figs2–3, pp.4–6）；persistent状态决定关键geometry/event，粗actor proxies与timed descriptions把肢体细节留给video generator。（Sec.3.2, pp.6–7; Fig.2b, p.4）；作者展示park/museum/kitchen/duel/racing五个proxy+rendered序列，以及café furniture和fridge grocery的递归编入world。（Sec.4.2, Figs4–5, pp.8–9）；physical edit改变simulator grip/friction后生成对应制动或摔倒画面。（AppendixB, Fig.7, p.15）",
+    "caveatZh": "单视频无法唯一识别mass/friction、隐含规则等，commonsense world completion与真实机制恢复必须区分。；论文仅selected qualitative scenes，无task数、failure rate、agent budget、latency或baseline统计；120Hz不可当端到端实时视频速度。；recursive inverse modeling可能把生成器幻觉固化为persistent state，论文未量化多轮误差或identity一致性。；paper未列独立limitations专节；public repo有六个demo worlds/runtime，但README明示full agent source coming soon，不视为完整方法已开源。",
+    "whyRelevantZh": "对可执行、可编辑动态3D world以及design agents的“生成artifact→simulation验证→增量扩展state”闭环直接相关，适合借鉴系统接口；不将其作为已证明一般物理世界预测的foundation model。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "early"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "arxiv:2612.39800",
+  "slug": "from-parts-to-sim-bottom-up-autoregressive-generation-of-sim-ready-3d-assets-2612-39800",
+  "title": "From Parts to Sim: Bottom-Up Autoregressive Generation of Sim-Ready 3D Assets",
+  "authors": [
+    "Xinyu Lian",
+    "Jian Mao",
+    "Wanshui Gan",
+    "Jinghao Yan",
+    "Kaixu Chen",
+    "Manwen Liao",
+    "Weipeng Zhong",
+    "Qiao Yu",
+    "Yunsong Zhou",
+    "Jiafei Cao",
+    "Chunhua Shen",
+    "Guang Chen",
+    "Bo Dai",
+    "Zhaoyang Lyu"
+  ],
+  "publishedAt": "2026-12-23",
+  "updatedAt": "2026-12-23",
+  "collectedAt": "2026-12-26",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.39800"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR",
+    "cs.RO"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "Autoregressive Assets",
+    "Part Geometry",
+    "Kinematic Links",
+    "Simulation Readiness"
+  ],
+  "abstract": "Recent advances in 3D generation have enabled high-quality object synthesis, yet most generated assets remain static, limiting their use in physical simulation and embodied learning. A simulation-ready articulated asset must specify not only its geometry and appearance, but also how its components are organized, how they move, and which physical properties govern their interactions. Existing approaches often recover articulation after geometry generation or represent geometric parts and kinematic links at the same granularity, making it difficult to preserve fine details while maintaining a compact physical structure. We present a bottom-up autoregressive framework that models fine-grained geometric components and rigid kinematic links as distinct but connected levels, enabling the unified generation of geometry, articulation, and simulation-relevant physical attributes, including joint dynamics. To address the scarcity of fully annotated articulated data, we develop a scalable data pipeline and co-train the model using large-scale part-aware geometry and simulation-ready assets. Experiments demonstrate state-of-the-art performance in geometric fidelity, articulation accuracy, and simulation executability. Furthermore, manipulation policies trained on trajectories collected from our generated assets transfer successfully to real-world objects, demonstrating their value for sim-to-real robot learning.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.39800v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.39800v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.39800v1的51页正文/附录及已核验关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "From Parts to Sim用bottom-up AR把细geometry components与rigid links分开，联合生成可编辑component-link-joint程序；网络预测物理行为描述，再由确定性resolver得到Isaac Sim damping/stiffness。作者报告PartNet-Mobility图像条件CD0.02、joint-type92%，三类实物任务仅35–60%成功；关键贡献是细节与运动层级解耦，物理值是expert-validated priors，不是实测mechanical parameters。",
+    "motivationZh": "可用于simulation的3D assets不仅需要外观几何，还要part组织、关节和物理行为；把细几何部件与刚体kinematic links混为同一粒度会限制表达。",
+    "methodZh": "多数生成asset静态或把几何part直接当运动link，使fine detail与kinematic complexity耦合。该工作借MegaParts的component VQ geometry，在Qwen3-VL-8B中先layout、再link-local geometry、grouping与joint records，按connection-aware DFS序列化；以430K part-aware和30K sim-ready supervision、task grammar和token-family-balanced loss共训。Mobility-PhyX通过part retrieval/tree augmentation及VLM/physics grounding扩数据。输出behavioral descriptors后确定性解析为USD/URDF物理参数，主要验证环境是Isaac Sim。主文与必要附录（representation、data、metrics、export、failures和sim-to-real）均已阅读；未复现实验。",
+    "methodFlow": [
+      "Mobility-PhyX对part geometry与kinematic trees增强，并用VLM/expert-informed物理行为priors标注",
+      "以geometry VQ-VAE把局部component shape编码为adaptive-length discrete tokens",
+      "Task grammar区分part-aware与sim-ready，在430K/30K异构数据上平衡layout/geometry/link/joint loss",
+      "Bottom-up AR先生成layout与fine components，再分组rigid links并写joint topology、axes、limits和behavior descriptors",
+      "Deterministic physical resolver由force/time/restoring behavior及geometry/mass计算stiffness/damping，导出USD及URDF接口",
+      "Isaac Sim检查结构与executability，并收集sim trajectories训练与评测manipulation policy"
+    ],
+    "experimentsZh": "Held-out PartNet-Mobility test按SINGAPO protocol，test assets及其annotations排除augmentation/retrieval/calibration/train。Image和text generation分开；mesh/PC输入recovery baselines另列。Geometry用30-view depth PSNR、CD、F-score；physical targets是expert-corrected plausible annotations。下游Franka+Robotiq85上3任务各20trials，π0.5仅用generated-asset simulation trajectories fine-tune。 作者报告image-conditioned depth PSNR12.17、CD0.02、F-score0.52；joint type accuracy92%、axis3.4°、origin0.21、limit0.03，load100%仅定义的Isaac Sim验证。（Table1, p.9; Appendix H/L, pp.34–36,41–43） 作者报告full模型componentF1 0.80、groupingARI0.75、jointF1 0.84、tree-edgeF1 0.90；w/o family-balanced loss对应0.74/0.43/0.52/0.63。（Table6, p.39） 作者报告fixed-joint assembly保留相近几何（CD0.022）但joint-type仅0.22，link-mesh joint-type0.94但CD0.23；full CD0.020、type0.92，显示两级表示的折衷价值。（Table4, p.32） 作者报告20trials/task的sim-to-real成功率60%、40%、35%，对应simulation100%、85%、65%；baseπ0.5在这些physical trials未完成任务。（Fig.5, p.9; Sec.6.3 p.8; Appendix O pp.45–46） 对照边界：对PhysX-Anything、SINGAPO、Articraft做image/text对照；SIMART/ArtLLM/Particulate/URDF-Anything有额外mesh/PC输入并单列。近期URDF-Anything+、PhysX-Omni、PhysX-CoT、JODA只做conceptual positioning，无直接empirical比较；下游sim2real未充分隔离geometry、physical resolver及augmentation的独立因果。 消融：Appendix G/H对fixed-joint、link-mesh、DFS、part-aware co-training、layout-first、link-local DFS与family-balanced loss有量化；flat representations改变length/label distribution，作者要求按end-to-end alternatives解释。",
+    "insightZh": "核心是显式component-to-link abstraction：多个细geometry components共享一个rigid body，避免fixed-joint assembly的冗余运动节点，也避免link-mesh合并损害geometry tokenizer。Heterogeneous co-training、family-balanced loss与connection-aware ordering补齐data/learning接口。须区分AR生成的force/time等behavior descriptors与派生的simulator coefficients，不能将物理属性误称instance-level identification。",
+    "evidenceZh": "Component geometry与rigid links分成两级，pi把每个component唯一分给link，links按kinematic DFS、内部components按connection-aware DFS序列化。（Sec.5.1, Fig.3, Eqs.(4)–(5), p.6; Appendix C, pp.23–24）；Task-specific grammar和active token-family loss只监督可用标签，避免geometry长序列淹没稀疏link/joint tokens。（Sec.5.2, Eq.(7), p.7; Appendix D, pp.24–26）；网络生成restoring behavior、interaction/holding force、traversal time、damping ratio；stiffness/damping与inertia等由deterministic resolution派生。（Appendix L, Eq.(82), Table7, pp.41–43）；作者报告图像条件CD0.02、F-score0.52、joint-type0.92、axis error3.4°，其physical errors对比expert-corrected priors。（Table1, p.9; Appendix H, pp.34–36）；作者报告三类实物任务20trials/task，close laptop60%、close microwave40%、open microwave35%；simulation分别100%、85%、65%。（Fig.5, p.9; Appendix O, pp.45–46）；作者明确functional ambiguity、extreme OOD failure与long-sequence sequential成本；physical priors不替代instance system identification。（Appendix K.1/L/M/N, pp.40–44）",
+    "caveatZh": "Physical attributes是physically plausible、可编辑behavioral priors；无PartNet-Mobility instance-level measurements，expert validation仅评估合理范围一致性（pp.30,36,40–43）。；输入不能揭示推/旋等功能时可错joint type；extreme OOD可同时毁geometry和articulation（Appendix M/Fig.11 pp.43–44）。；AR长序列与sequential geometry extraction是瓶颈，VQ压缩和ordering误差传播；256K最大序列排除过长training assets（pp.31,39–44）。；USD/Isaac Sim是simulation validation与policy实验环境；URDF需companion converter补回stiffness等drive属性（pp.41–43）。；Physical annotation study未在所示表格中给足可核对的expert/sample数量及τ阈值，4.82%平均correction ratio不应视为真实机械参数精度。；三任务各20次实物测试且无完整asset-generator下游baseline矩阵，不能推广为广泛robot transfer或将成功归因到某一组件。；未发现PDF自家public implementation链接；项目Code按钮not available yet，当前不提供Code link。",
+    "whyRelevantZh": "直接命中part-aware、editable、simulation-ready 3D Generation；component与kinematic link解耦、结构化程序和data/grammar共训对多部件生成主线具有具体方法价值。没有证据证明已在LEGO或embroidery上迁移。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

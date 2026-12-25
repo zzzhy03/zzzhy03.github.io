@@ -1,0 +1,63 @@
+{
+  "id": "arxiv:2612.40948",
+  "slug": "splatworlds-scaling-visual-environment-diversity-with-3d-gaussian-splatting-world-model-for-generalizable-robot-manipulation-2612-40948",
+  "title": "SplatWorlds: Scaling Visual Environment Diversity with 3D Gaussian Splatting World Model for Generalizable Robot Manipulation",
+  "authors": [
+    "Wenzhi He",
+    "Yang Li"
+  ],
+  "publishedAt": "2026-12-24",
+  "updatedAt": "2026-12-24",
+  "collectedAt": "2026-12-26",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.40948"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.RO"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "3D Gaussian Scenes",
+    "Environment Recomposition",
+    "Synthetic Robot Data"
+  ],
+  "abstract": "Vision-language-action (VLA) models and visuomotor policies have advanced robot manipulation, yet their generalization to unseen environments remains limited by the lack of environment diversity in training data. Real-world data collection is costly, while existing synthetic data generation approaches often struggle to simultaneously achieve environment diversity, visual realism, scalability, and efficiency. We introduce SplatWorlds, a generative robot data engine built on 3D Gaussian Splatting (3DGS) world model that efficiently scales visual environment diversity. Our key insight is to decouple static visual environments from dynamic robot-object interactions. SplatWorlds automatically generates diverse and visually realistic 3DGS scenes, converts them into robot manipulation environments, collects physics-grounded interaction seeds once, and reuses them across multiple environments through low-cost offline environment recomposition. On a single H20 GPU, offline recomposition takes 3.2 seconds per sample, providing a $2{,}076.8\\times$ marginal speedup over the 2D world model Cosmos 3. Moreover, we construct SplatWorlds-1K with 1,116 3DGS manipulation environments for diverse robot data synthesis, and SplatWorlds-Benchmark for policy evaluation across four unseen environment sources. Across these environments, $π_{0.5}$ trained on SplatWorlds data achieves an average success rate of 82.7%, compared with 72.4% for the best RoboSplat setting. When combined with limited real-world data, SplatWorlds further improves the real-world success rate of $π_{0.5}$ from 72.2% to 91.1%. These results demonstrate efficient scaling of environment diversity and improved cross-environment generalization.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.40948v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.40948v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.40948v1的16页正文/附录及已核验关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "SplatWorlds把persistent 3DGS背景与动态robot-object interaction拆开：HY-World生成场景，经workspace筛选后一次采集physics seed，再多环境重渲染/合成扩数据。作者报告π0.5四源82.7%、混入real data后真机91.1%，但synthetic-only仅18.9%；2076.8×是offline边际cost，当前规模含scene生成仅约6.3×端到端。适合skim其可复用scene-data结构，不是新learned dynamics model。",
+    "motivationZh": "机器人视觉训练需要大量环境差异，但把静态场景与动态交互一起生成会反复支付高成本，难以兼顾多样性、真实性和吞吐。",
+    "methodZh": "该工作针对robot数据环境多样性而非提出新的3D foundation model。Qwen prompts→reference image→HY-World2.0生成persistent 3DGS，Utonia/table RANSAC加VLM视图评分筛出workspace；Isaac Sim与3DGS rendering解耦，保存成功trajectory的state/action、foreground、alpha和camera。Offline换背景保持state-action标签，必要时Difix修视觉artifact。500 scenes形成1116 scene-workspace环境，比较ACT与π0.5及RoboSplat/RoboVerse/Cosmos3，附录补matched-content、raytracing和training-seed controls。主要价值是composition和数据复用，背景并未提供复杂物理交互。",
+    "methodFlow": [
+      "属性library与Qwen生成manipulation-oriented prompt，image与HY-World2.0生成persistent3DGS scene",
+      "从Gaussian table points/RANSAC提candidate workspace，并用VLM渲染评分过滤和对齐",
+      "Isaac Sim运行physics/规划，3DGS同步渲染robot与object，保存成功interaction seeds",
+      "新scene按workspace transform对齐，用原camera重渲染背景并alpha合成原foreground",
+      "可选Difix修RGB artifacts，保持已有state/action labels",
+      "在固定trajectory budget下训练ACT/π0.5，评估unseen scenes及有限real-data hybrid transfer"
+    ],
+    "experimentsZh": "3任务HandOverBottle/PickPlaceLemon/StackCube，每task500 online seeds→1000training trajectories，固定总trajectory数改变1/10/100/500/1000环境。ACT和π0.5使用head+wrist3views，benchmark四源每task/source100episodes；真机AgileX双臂3 unseen environments，每配置task共30rollouts。 作者报告π0.5的四源macro success82.7%（1000envs）对RoboSplat最佳72.4%（500envs）；ACT在100env69.3%后扩500/1000反降至约56%，scaling不是跨policy单调。（Tables2–4, pp.6–7） 作者报告real+SplatWorlds91.1%对realonly72.2%、real+RoboSplat77.8%；syntheticonlySplatWorlds18.9%，HandOver和StackCube均0%。（Table6 and Sec.4.6, p.7） 作者报告offline3.2s/sample为相对Cosmos3的2076.8×边际speedup；按本文500scene/1500seed/3000sample摊销为1054.8s/sample对6690.4，端到端约6.3×。（Table1 and Eq.(5), pp.5–6） 作者报告matchedscene full3DGS82.7%对planes70.9%，raytracing77.7%对RoboSplat70.0%，三trainingseeds82.5±1.6%对67.4±4.4%。（Tables11,12,16, pp.14–15） 对照边界：RoboSplat共享interaction seeds，matchedcontent plane/full3DGS控制更有解释力；Cosmos3对照因高成本仅50trajectories/task，不可和1000trajectory主表直接比较。仅3桌面任务及固定embodiment，非一般robot/task/worldmodel评测。 消融：固定trajectory数环境scaling、matchedcontent full3DGSvsplanes、Difix、independent raytracing、unseenfruit及3trainingseeds；确认visualscene结构对这些任务有用，未验证背景contact物理或复杂遮挡的label有效性。",
+    "insightZh": "相较Real2Sim逐scene采集和2D video逐样本生成，以persistent3D场景、workspace normalization、foreground/background decoupling使环境成为可组合且独立扩展的数据维度。关键机制可迁移到3D scene generation/asset recomposition工作流，但HY-World等视觉生成器均为现有模块；不是统一学习的physical world dynamics。",
+    "evidenceZh": "环境E=(G,w)，robot/object动态与static3DGS背景解耦，背景仅以简化collision plane参与scene setup。（Sec.3.1–3.4, Fig.2, Eqs.(2)–(4), pp.3–4）；Workspace需table segmentation、plane/side候选、渲染评分；usable tabletop且S>4.5才接受。（Sec.3.2 p.4; Appendix A.2/Fig.7/Eq.(6), pp.11–12）；作者报告H20 offline3.2s/sample、2076.8×marginal speedup；按500scene/1500seed/3000sample成本端到端约6.3×。（Table1, Eq.(5), Sec.4.2, pp.5–6）；作者报告π0.5四源82.7%对bestRoboSplat72.4%，realhybrid91.1%对realonly72.2%；pure synthetic18.9%。（Tables4 and6, p.7）；matched content的full3DGS82.7%对planes70.9%，三trainingseeds为82.5±1.6%对RoboSplat67.4±4.4%。（Appendix C.3/C.6, Tables12 and16, pp.14–15）",
+    "caveatZh": "synthetic-only sim2real仍弱，HO/SC没有成功；physics properties与execution dynamics差异引发pose/contact错误（Sec.4.6 p.7）。；ACT在固定trajectory预算下超过100env后退化，说明环境diversity与每环境监督密度依policy而异（Sec.4.3 p.6）。；背景不改变robot-object dynamics，主要为staticvisualenvironment，碰撞只用简化plane（Sec.3.3 p.4）。；scenebootstrapCI仅固定checkpoint/pool的scene-samplinguncertainty，不含trainingseed；另提供3seed实验（Appendix C.5–6 p.15）。；只测试3种tabletop tasks及单embodiment；不能将91.1%写成零样本sim2real或广泛control泛化。；2076.8×只算offline marginal；scene生成和onlinecollection大幅改变小规模端到端收益。；固定foreground与背景合成不重算复杂光照、遮挡和接触，dynamic scene/fabrication interaction迁移尚无证据。；项目paper/code/dataset按钮目前unavailable，无PDF打印的public implementation URL，不提供Code link。",
+    "whyRelevantZh": "对3D Generation的persistent scene composition、workspace-conditioned环境建库与renderable asset复用有具体借鉴；建议skim数据表示和成本/控制实验，机器人训练本身不是本项目主线，不额外归VLM或fabrication。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.39476",
+  "slug": "glassmaker-reconstructing-complex-transparent-objects-from-images-2612-39476",
+  "title": "Glassmaker: Reconstructing Complex Transparent Objects From Images",
+  "authors": [
+    "Yue Yin",
+    "Dylan Campbell"
+  ],
+  "publishedAt": "2026-12-23",
+  "updatedAt": "2026-12-23",
+  "collectedAt": "2026-12-26",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.39476"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR",
+    "cs.RO"
+  ],
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "Agentic Inverse Graphics",
+    "Transparent Objects",
+    "Editable Materials",
+    "Differentiable Ray Tracing"
+  ],
+  "abstract": "Reconstructing transparent objects from posed images is challenging because refraction violates straight-line multi-view consistency. Even everyday objects, like a glass of white wine, can be complex, due to strong refraction, multiple transparent materials, and tinting. Here, internal interfaces are difficult to infer from appearance alone, and refracted rays are highly sensitive to small changes in geometry, making local optimization highly dependent on initialization and prone to converge to poor local minima. To address these challenges, we introduce Glassmaker, an agentic reconstruction method that fits transparent objects using a coarse-to-fine approach. First, silhouette-based reconstruction initializes the outer surface without relying on photometric consistency, and a vision-language model agent initializes the internal structures and materials, as well as proposing a low-dimensional set of geometry and material parameters. Second, we globally optimize these parameters to obtain a coarse object fit without getting trapped in local minima. Last, we locally optimize the mesh vertices with a photometric loss to refine the details. The method produces an editable 3D asset with explicit geometry and materials. The agent's interior initialization and object-specific parametrization enable reconstruction of complex transparent objects for which existing local optimization methods fail. On a large dataset, Glassmaker improves PSNR by 2.26 dB and reduces chamfer distance by a factor of 5.7 compared with the strongest competitor.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.39476v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.39476v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.39476v1的20页正文/附录及已核验关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "Glassmaker让VLM先构造透明物体的内部界面、physical materials和少量shape参数，再用分stage BOBYQA与可微ray tracing精修成可编辑asset。作者报告合成RefRef CD0.011、PSNR24.27dB，真实PSNR并非最佳。建议deep读agent如何定义可优化结构；两起点搜索无全局最优保证，缺失部件也无法由后续拟合补回。",
+    "motivationZh": "透明物体的内部界面无法由silhouette直接确定，折射光路又使photometric loss高度非凸；错误初始化会让局部优化收敛到错误结构。",
+    "methodZh": "从calibrated posed RGB计算foreground masks和background mesh，用visual hull/SDF拟合outer surface；VLM agent在Blender中用视觉反馈决定solid/hollow、internal parts、IoR/absorption以及少量structural parameters，构造watertight nested meshes与parameter-to-vertex map。随后分stage BOBYQA在低维空间用RGB+image-to-render optical-flow loss搜索，最后固定topology/material以differentiable multi-interface ray tracer作coarse-to-fine per-vertex/normal refinement。",
+    "methodFlow": [
+      "posed RGB→foreground masks、background mesh及silhouette-fitted outer surface。",
+      "VLM在Blender观察render/mesh，规划内部part/material与可优化低维shape参数，并构建watertight meshes。",
+      "按最少未知界面的光路分stage，用两起点BOBYQA优化geometry/material参数及RGB+optical-flow loss。",
+      "多界面ray tracing固定intersections作局部vertex/normal refinement，约束薄壁不碰撞。",
+      "输出显式part meshes与physical materials，可重放新环境、改IoR/颜色和shape参数。"
+    ],
+    "experimentsZh": "RefRef150synthetic/60real scenes；synthetic每scene100train/100validation/100testviews，real90train/10validation/100test；50synthetic objects含convex/nonconvex/multimaterial。Stage A Claude Fable5.2，Blender5.0；单L40S每scene约A45–60/B30–60/C60–90分钟。 作者报告synthetic CD0.011对R3F0.063，PSNR24.27对22.01，maskedPSNR19.75、SSIM0.85、LPIPS0.12；CD单位为Blender coordinates，非mm。（Table1, PDF p.5） 作者报告real subset fullPSNR20.27低于Zip-NeRF20.64、maskedPSNR15.58低于17.02，但LPIPS0.248优于0.321、cLPIPS0.349优于0.459；camera response/background不同导致指标tradeoff。（Table4, PDF p.14; Appendix B, PDF p.13） 作者报告subset ablation fullCD0.006/PSNR23.81；无agent初始化CD0.026/PSNR17.76，无global22.17PSNR，无local22.88PSNR。（Table2, PDF p.7） 对照边界：比较Zip-NeRF/Splatfacto与NU-NeRF/TNSR/TransparentGS/R3F；几何仅synthetic有GT，real只提供NVS指标，未验证real内部界面ground truth或真实material coefficients。替换Astra6.2的agent对照CD相同0.011，但不足以证明对所有agent稳健。 消融：2–3representative scenes per object category的subset逐一去除agent/global/local，支持分工；未给同一agent多次run方差、成本匹配baselines或BOBYQA全局最优证明。",
+    "insightZh": "把agent结构先验与参数化用于透明物体的难初始化/强非凸inverse graphics，再连接低维global fitting和local differentiable refinement；具体贡献不是把已有VLM直接包装为单次建模。局部ray tracer不微分离散hit-switch事件，所谓global search实际是box-constrained BOBYQA两starts，不能视为全局最优保证。",
+    "evidenceZh": "agent输出透明物体内部parts、material priors及低维参数化，作为后续数值搜索空间。（Sec.3.1, Fig.2, PDF pp.3–4; Appendix C, PDF pp.19–20）；光流比较同camera下input与candidate render，采用forward-backward consistency和固定失败惩罚，再结合RGB进行参数搜索。（Sec.3.2, Fig.3, PDF pp.4–5; Appendix A, PDF p.12）；作者报告合成RefRef最低CD0.011、PSNR24.27dB；真实capture PSNR20.27低于Zip-NeRF20.64，不能称全指标胜出。（Table1, PDF p.5; Table4, PDF p.14）；输出支持material/IoR/shape editing与新环境渲染。（Fig.6, PDF p.8; Fig.11, PDF p.18）；官方项目在2026-12-24添加arXiv链接前仍把Paper/arXiv标为soon；窗口前项目展示不等于已有完整paper。本轮使用arXiv v1首次提交2026-12-23作为有primary metadata支持的paper首发日。（editorial/evidence/controller/glassmaker-paper-link-commit.json, commit fdfbbf19c386d7221d5dd71de264a24b92cb57ea, index.html patch; candidates.json publishedAt）",
+    "caveatZh": "local tracer不微分ray换triangle或miss的离散事件，相关区域无法正确更新（Conclusion, PDF p.8）。；VLM可误判模糊内部结构，跨run有变化，后续优化不能补回缺失part（p.8）。；粗糙/高频surface normals破坏对应和细节恢复；需calibrated cameras/static background（pp.7–8,13/17）。；优化逐scene总耗时约2.25–3.5小时，仅4surface bounces参与backprop，不能描述为实时或完全可微global inverse graphics。；stage2局部固定topology，agent未建的真实内部界面无法由continuous vertex fitting凭空恢复。；Code按钮仍标soon且data-code为空；未确认public实现，不能提供Code link。官方页面历史仅支持已查来源内的首发判定，不能证明互联网上绝无其他早期副本。",
+    "whyRelevantZh": "agent构造透明对象内部界面及低维shape/material controls，最终资产可修改IoR、颜色和几何，对editable 3D content有直接方法价值；主目标faithful recovery，故3d-reconstruction为主，不以使用VLM自动归通用MLLM。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

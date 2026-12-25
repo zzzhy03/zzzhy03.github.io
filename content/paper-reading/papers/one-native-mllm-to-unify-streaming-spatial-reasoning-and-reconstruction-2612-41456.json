@@ -1,0 +1,73 @@
+{
+  "id": "arxiv:2612.41456",
+  "slug": "one-native-mllm-to-unify-streaming-spatial-reasoning-and-reconstruction-2612-41456",
+  "title": "One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction",
+  "authors": [
+    "Yiran Guan",
+    "Cheng Wang",
+    "Yuhan Liu",
+    "Pei Fu",
+    "Zhenbo Luo",
+    "Jian Luan",
+    "Dingkang Liang",
+    "Xiang Bai"
+  ],
+  "publishedAt": "2026-12-24",
+  "updatedAt": "2026-12-24",
+  "collectedAt": "2026-12-26",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.41456"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "vlm-mllm",
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "keywords": [
+    "Native Spatial MLLM",
+    "StreamLink",
+    "Online Geometry",
+    "Joint Supervision"
+  ],
+  "abstract": "Answering spatial questions about a video stream requires understanding its geometry, and recovering depth and camera pose makes this understanding explicit. Yet 3D reconstruction models only recover geometry without reasoning, whereas multimodal large language models (MLLMs) output no or only partial geometry, or rely on a separate 3D module. We present Uspace, a native MLLM that unifies streaming spatial reasoning and 3D reconstruction. In a single causal pass over the incoming video, prediction heads decode per-frame dense depth and camera pose directly from the MLLM's hidden states, while the model draws on the same states to answer questions and decide when to respond as frames arrive. Uspace thus requires no external geometry module, as the MLLM itself serves as the online 3D reconstructor. Since online geometry relies on correspondence across frames while standard ViTs process frames independently, we introduce StreamLink, which adds early temporal modeling to the vision encoder and links each frame to past frames before its tokens enter the LLM. We train Uspace on a mixture of geometric and spatial instruction data, and find that geometric supervision in turn improves spatial reasoning. Uspace-4B matches the streaming reconstruction model CUT3R in Co3Dv2 pose and surpasses it in KITTI video depth, while the same weights reach 74.2 on VSI-Bench, the best among the compared spatial MLLMs. It further attains an answer-timing accuracy of 96.1% on Stream3D-Bench and processes each streamed frame in about 33 ms on a single GPU. These results suggest that 3D reconstruction and spatial reasoning, long handled by separate models, can be served by one simple MLLM.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.41456v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.41456v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/H-EmbodVis/Uspace"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.41456v1的21页正文/附录及已核验关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "Uspace让Qwen3.5的同一条causal stream直接输出dense depth、camera pose与空间回答；StreamLink在patch merger前连接anchor、近邻帧和camera memory，避免再外挂3D encoder。作者报告VSI-Bench 74.2、Stream3D ATA 96.1%，但大视角pose仍会失败，离offline几何最优尚有差距，值得deep读联合监督与early temporal modeling。",
+    "motivationZh": "视频流空间问答与几何恢复通常依赖分开的MLLM和3D模型；独立逐帧ViT也难为online correspondence提供早期时序证据。",
+    "methodZh": "问题是streaming MLLM的空间回答通常依赖外部几何，或仅输出局部geometry。Uspace以单帧visual tokens和camera query交替输入Qwen3.5，在共享LLM hidden states上解码DPT depth、camera pose、scale及对话状态；4层StreamLink在ViT内保留first-frame anchor、8帧窗口和历史camera tokens。36个geometry datasets的190.8K sequences与995K语言样本进行单阶段混合训练，geometry GPU占比从95%降到30%。同一checkpoint在几何和空间问答上验证，联合监督改善推理，但并非所有geometry benchmark均优于专用重建模型。",
+    "methodFlow": [
+      "逐帧图像经原生ViT得到patch tokens",
+      "StreamLink查询first-frame anchor、8-frame窗口及camera memory",
+      "patch merger后与camera query和dialogue交错进入causal Qwen3.5",
+      "共享hidden states分别解码depth、pose/scale与silence/standby/response",
+      "混合geometry losses与语言监督，并持续联合训练"
+    ],
+    "experimentsZh": "Qwen3.5-4B/9B，41K steps、64 H100；geometry来自36 public datasets，完整排除benchmark capture重叠，问答995K samples。Co3Dv2、Sintel、NYU、ScanNet、KITTI、ETH3D、7-Scenes及OST/Stream3D/VSI/MindCube共同评估。 作者报告Uspace-4B的Co3Dv2 AUC@30 75.80、KITTI AbsRel0.077；CUT3R分别75.35和0.111。（Table1, p.5） 作者报告VSI74.2、Stream3D Avg67.5/ATA96.1%；full joint model对language-only在VSI提升8.1 points。（Table2, p.6; Table5, p.7） 作者报告单H100每帧31–40ms（32至360帧），含depth/pose路径；memory11–14GiB，不能据此声称无限流常量内存或文本答案端到端同延迟。（Sec.5.2/Fig.5, pp.7–8） 对照边界：包含外部geometry MLLM、native geometry MLLM及online/offline专用重建模型，作者统一代码与输入重测；offline spatial模型在streaming benchmark需adaptation，部分format失败导致低分，不能把其差距全归因geometry reasoning。 消融：冻结ViT或LLM、W=1与full StreamLink、geometry-only pretraining及joint loss均有对照。StreamLink主要改善Sintel temporal depth，pose及NYU收益小；geometry未回馈LLM时训练监督本身仍提升问答。",
+    "insightZh": "新意在不增加外部3D encoder的前提下，让native causal MLLM自身成为在线reconstructor，并在patch压缩前建立时序对应；DPT/VGGT heads、LoRA和streaming cache本身均有前例，关键证据是联合输出与几何监督对语言能力的受控消融。",
+    "evidenceZh": "geometry heads和语言回答读取同一causal LLM states，StreamLink只在原生vision encoder中精炼tokens。（Sec.3.1–3.5, Fig.2, pp.3–4）；作者报告Co3Dv2 AUC@30为75.80，与CUT3R的75.35相近，KITTI video depth AbsRel为0.077对0.111；offline VGGT/π3在多项几何任务仍领先。（Table1, p.5; Sec.4.2, p.6）；作者报告VSI-Bench 74.2，Stream3D-Bench平均67.5、ATA96.1%；joint geometry supervision优于language-only的VSI66.1。（Table2, p.6; Table5, p.7）；主限制是large-viewpoint相对pose和增长的KV cache。（Sec.5.2, p.8; Limitations, p.9; Fig.8 and AppendixG, pp.20–21）",
+    "caveatZh": "全注意力KV cache仍随stream增长。；非常大视角变化的relative pose是主要错误来源；bounded memory与retrieval尚未验证。；实验集中现有geometry/QA数据，未验证LEGO、CAD或设计工具闭环；向设计agent的作用仍是方法启发。；大规模geometry训练与全模型部分训练成本不低，普通单GPU无法复现64H100训练配方。；多数geometry主表采用alignment；metric无scale-fit能力仅由附录Table10的特定NYU/ScanNet设置支撑。；代码仓库有model/eval/train实现，但README说明原training indexes和部分preprocessing未包含；本项目未复现。",
+    "whyRelevantZh": "对VLM/MLLM中显式空间表示与streaming reconstruction是直接重大能力整合；可以研究几何监督怎样支撑设计agent的空间观察，但论文没有验证具体设计任务迁移。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.41040",
+  "slug": "manicraft-agentic-manipulation-of-articulated-objects-2612-41040",
+  "title": "Manicraft: Agentic Manipulation of Articulated Objects",
+  "authors": [
+    "Fernando Julio Cendra",
+    "Shangzhe Wu",
+    "Gül Varol"
+  ],
+  "publishedAt": "2026-12-24",
+  "updatedAt": "2026-12-24",
+  "collectedAt": "2026-12-26",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.41040"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation",
+    "visual-design-agents"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "Agentic Motion Programs",
+    "Articulated Objects",
+    "Physics Feedback",
+    "Hand-Object Interaction"
+  ],
+  "abstract": "Learning to manipulate articulated objects requires diverse data that couple hand motion, contact, and part articulation. Capturing such data requires physical objects, human demonstrations, and 3D annotation or reconstruction, and the captured motion must be retargeted and tracked before it can be executed in physics simulation. Agentic coding is emerging as an approach to synthetic data generation, with recent methods constructing articulated 3D assets as executable programs that an agent iteratively runs and revises. We present Manicraft, an agentic framework that extends this approach from asset construction to hand-object interaction, synthesizing manipulation episodes from simulation-ready articulated assets and task instructions. A large language model (LLM) agent selects contact candidates derived from asset geometry, adapts reusable hand templates, assigns hand roles, and writes executable motion programs. It tests these programs in physics simulation and revises them using feedback on contact, articulation progress, and object base motion, without per-object demonstrations or manually annotated affordance keypoints. Using Manicraft, we construct Manicraft-20K, a dataset of 23,316 simulation-ready manipulation episodes over 7,914 object instances from 240 categories. Experiments show that Manicraft outperforms baseline methods on articulated manipulation tasks, and that pretraining on Manicraft-20K data improves performance on hand-object motion generation tasks.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.41040v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.41040v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.41040v1的38页正文/附录及已核验关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "Manicraft把articulated asset的hand-object animation变成可执行motion programs：LLM选几何contact与38种hand templates，harness拟合、screen并依据physics反馈修订。作者报告100任务83%成功，但更公平的agent-free search已达70%，Hard集只31%；23,316条合成episodes还能改善ARCTIC motion generation，值得deep读几何工具接口与verification预算，不能声称real-robot或sim-to-real已验证。",
+    "motivationZh": "高质量hand-object交互数据需要物体、示范和3D标注，还要retarget到simulation；静态articulated assets本身不足以提供接触与运动程序。",
+    "methodZh": "输入Articraft URDF、joint目标与指令，通过LLM注释估计material/mass/support，再从part collision geometry生成contact candidates。agent选择38类hand templates及supporting-hand roles，solver拟合precise pose，motion program经reach/contact/manipulate/release编译成floating Shadow hands的PD targets，在Genesis200Hz执行并反馈progress、contact force和base motion。成功轨迹形成Manicraft-20K；以Manicraft-Bench与Hard集、simulation budget controls及BimArt/Text2HOI迁移测试，支持synthetic articulated interaction数据与闭环harness贡献。",
+    "methodFlow": [
+      "从URDF、rendered views和LLM注释形成任务、物性先验及可测joint目标",
+      "从part geometry生成contact candidates并提供grasp/push hand template库",
+      "agent选择contact、template和双手角色，solver拟合并screen手姿",
+      "agent写reach/contact/manipulate/release程序，harness编译PD targets",
+      "Genesis模拟并返回joint progress、contact/base-motion反馈，失败则修订",
+      "保留成功episode及force/state/control记录，并retarget到MANO用于motion-model pretraining"
+    ],
+    "experimentsZh": "Gemini-3.8-Flash medium，40agent turns/$2 task budget；Genesis1.3.1 CPU、floating Shadow hands、200Hz。100任务70assets的Manicraft-Bench、100个LLM筛选Hard任务；28,457 attempted tasks生成数据，再retarget MANO预训练BimArt/Text2HOI并finetune ARCTIC。 作者报告Manicraft主集83%（五次82.4±1.8），无simulation27%；verified GraspQP best-of32为47%，agent-free search70%。（Table2, p.7; TablesA7–A9, p.24） 作者报告Hard集SR31%（普通集83%），39/69失败在simulation前，主要approach blocked/reachability。（TableA13/Fig.A10, p.27） 作者报告BimArt penetration1.77%→1.06%，Text2HOI top3 action accuracy83.5→88.4、FID118.1→99.1；classifier重实现仅允许同表比较。（Table3, p.8; AppendixE.3, p.28） 对照边界：直接LLM keypoints/IK、GraspQP+ArtiGrasp及joint-axis motion比较，同时有verified best-of-k和agent-free search控制。ArtiGrasp不支持22个prismatic任务且模型/手/模拟器不同，其4%不能泛化为所有RL方法弱于agent。 消融：simulation feedback、template与motion program、仅两templates、keypoints/GraspQP replacements有对照；agent-free search70%和same-budget多run/LLM分析重要。成功程序中73/83沿用screening program，仅10个用agent自写program，不能夸大从零program synthesis比重。",
+    "insightZh": "主要贡献是把LLM高层选择限制在可几何求解、可执行及可反馈的contact/template/program接口，并规模化生成articulated hand-object interaction；不是新的LLM或physics solver，也不是未经先验的自由手动作生成。附录agent-free search和verified best-of-k使LLM闭环收益可与harness计算量区分。",
+    "evidenceZh": "contact candidates来自collision geometry，templates拟合为hand poses，program经四phase编译，再用sim报告contact、articulation和base motion。（Sec.3.1–3.2, Fig.2, pp.3–5）；作者报告主benchmark83%，但verified best-of-32为47%、agent-free search为70%，Manicraft平均59.5 simulations/task。（Table2, p.7; AppendixD.2/TablesA7–A8, pp.23–24）；作者报告Manicraft-20K含23,316 episodes/7,914 objects/240 categories，来源28,457 attempted tasks，Hard benchmark SR31%。（Sec.3.3/Fig.4, pp.5–6; TableA13, p.27）；作者报告synthetic pretraining改善captured ARCTIC motion generation，但Text2HOI classifier是重建实现，数值只能同表内比较。（Table3, p.8; AppendixE.1–E.3, pp.27–28）",
+    "caveatZh": "物性由LLM/规则估计而非真实测量，每个episode先在单组nominal parameters下验证；附录再测扰动。；small/light objects、thin parts、高力和blocked approach是明确失败来源。；机器人policy learning及手装到arms后的使用属于Future Work。；floating hands、已知URDF/joint goal与精心harness决定任务边界，未验证真实机器人、arms reachability或sim-to-real。；成功rule只看target joint：16.5%freestanding episodes末端base motion超报告阈值但不扣success；single-rater500例质量评估未测一致性。；generation API成本作者报告约$29,743，均值37min/attempted task，非实时内容生成。；Hard集由同agent LLM筛选，性能落差提示coverage局限；dataset保留成功样本，有selection bias。；Text2HOI action classifier与realism metric未获原实现而由作者重建，其值只支持本表对照；本项目未复现。；作者项目页Code and data标coming soon，尚未确认public implementation。",
+    "whyRelevantZh": "作为articulated asset的动态3D hand-object内容与合成训练数据，能直接研究physics-verified animation及可执行design-agent接口；现有证据是motion-generation transfer，不声称生成新asset geometry或完成真实机器人任务。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

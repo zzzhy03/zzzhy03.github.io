@@ -1,0 +1,65 @@
+{
+  "id": "arxiv:2612.41358",
+  "slug": "group-splat-ray-consistently-quantized-gaussian-features-for-3d-scene-segmentation-2612-41358",
+  "title": "Group-Splat: Ray-Consistently Quantized Gaussian Features for 3D Scene Segmentation",
+  "authors": [
+    "Gilhan Park",
+    "Tae-Young Kim",
+    "SuBeen Lee",
+    "Sanghoon Han",
+    "Jae-Pil Heo"
+  ],
+  "publishedAt": "2026-12-24",
+  "updatedAt": "2026-12-24",
+  "collectedAt": "2026-12-26",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.41358"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-segmentation"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "keywords": [
+    "Gaussian Segmentation",
+    "Vector Quantization",
+    "Ray Consistency",
+    "Pseudo-Label Robustness"
+  ],
+  "abstract": "3D scene segmentation aims to assign consistent instance labels to each element of a 3D representation, enabling applications like scene editing. Recent approaches built on 3D Gaussian Splatting (3DGS) achieve this by augmenting each Gaussian with a learnable feature vector. Since obtaining consistent instance annotations across multiple views is costly, these approaches commonly rely on 2D pseudo-labels from zero-shot tracking models to supervise Gaussian features and lift 2D instance identities into 3D representations. However, these pseudo-labels are not guaranteed to be consistent across views: the same object can be assigned different instance IDs, particularly at occlusions and viewpoint transitions. Under conflicting supervision, Gaussian features struggle to converge to a single instance representation. Moreover, $α$-blending poses a challenge at the pixel level: when different Gaussian features are blended along a ray, the weighted aggregation produces less discriminative pixel representations. To address these issues, we propose Group-Splat, which quantizes each Gaussian feature vector to its nearest prototype in a learnable codebook, with an orthogonality constraint to preserve discriminative power, forcing every Gaussian to commit to a single group rather than converging to intermediate representations. Moreover, beyond the Gaussian level, we also address pixel feature degradation by encouraging Gaussians along a ray to share the same group, reducing feature mixing during rendering. Finally, a noise-robust objective stabilizes training against imperfect pseudo-labels. Our experiments demonstrate that Group-Splat achieves state-of-the-art performance through its robustness to noisy pseudo-label supervision.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.41358v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.41358v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.41358v1的15页正文/附录及已核验关键图表；数字为作者报告，本项目未复现。",
+    "ideaZh": "Group-Splat不再让Gaussian instance features在冲突2D IDs之间取平均：以VQ codebook锁定group、正交分离prototypes，再用rendered norm/opacity比约束ray一致性。作者报告ScanNet++ SAM2 precision43.80对GSG27.68；实际价值是减少碎片化，不能恢复伪mask从未覆盖的区域，透明多层ray也不是该约束的可靠适用场景。",
+    "motivationZh": "来自2D tracking的instance pseudo-labels跨视角会冲突，Gaussian features易收敛为折中值；沿ray的alpha blending又进一步混合实例特征。",
+    "methodZh": "每个Gaussian带16D feature，量化到256个learnable prototypes，通过straight-through estimator联合训练feature和codebook。orthogonality threshold分开group方向，normalized feature渲染的norm与accumulated opacity之比惩罚同ray混组，再用symmetric CE减轻错误pseudo-label梯度。单3090上30K steps；LERF-Mask测open-vocabulary（GroundingDINO将text映射mask ID），Replica/ScanNet++测class-agnostic instance segmentation，附录直接用预测group做object removal。",
+    "methodFlow": [
+      "RGB与2D tracking/association masks监督3DGS及16D Gaussian feature",
+      "把feature按最近prototype量化，并联合优化codebook与commitment",
+      "以orthogonality regularization分离group方向",
+      "按norm/accumulated-opacity ratio约束同ray可见贡献的group一致",
+      "symmetric CE与RGB losses联合训练，按group IDs输出instance或执行对象移除"
+    ],
+    "experimentsZh": "official 3DGS codebase，单RTX3090、30K iterations、16D features/256 prototypes；LERF-Mask三场景OVS及Replica/ScanNet++ class-agnostic，SAM2和MA两种伪标签来源；text query经GroundingDINO指向group。 作者报告LERF-Mask平均mIoU90.8、mBIoU87.8；ObjectGS88.4、84.6。（Table1, p.5） 作者报告ScanNet++ SAM2的IoU59.64、Precision43.80，对GSG57.91、27.68；Replica SAM2 Precision40.42对20.12。（Table2, p.5） 作者报告累计组件让ScanNet++ baseline Precision26.26提高到43.80，但IoU57.20到59.64，显示主要是减少over-segmentation。（Table3, p.6） 对照边界：比较LERF/LangSplat/DEVA/SA3D/GSG/GaGa/Unified-Lift/ObjectGS，部分主表数字取既有文献；class-agnostic在相同SAM2/MA来源下与相应baseline比较，未验证动态scene或通用part foundation能力。 消融：累计VQ+ortho、ray、SCE对照，Gaussian/pixel feature聚类和PCA分析，λortho/τ/λray sensitivity及pseudo-label质量有附录；VQ与orthogonality在主累计实验中未完全分离。",
+    "insightZh": "相对分类头codebook或固定one-hot ID，该工作量化的是Gaussian feature自身；ray consistency有明确norm几何推导，并与noise-robust CE对应三类失真。VQ和SCE均非新技术，创新是它们与alpha-blending/跨视图身份冲突的具体结合。",
+    "evidenceZh": "feature本身离散化到codebook，不同于仅用codebook作rendered-feature分类头。（Sec.2–3, Fig.2, pp.2–4）；ray penalty使用unit feature norm与opacity的比例，单opaque surface占优时意义最清晰。（Sec.3, Eq6–7, p.4; AppendixF, EqA11, p.12）；作者报告LERF-Mask mIoU90.8/mBIoU87.8，ScanNet++ SAM2 precision43.80、recall68.09、IoU59.64。（Tables1–2, p.5）；作者报告累计VQ/ortho、ray、SCE使ScanNet++ precision26.26→36.15→39.85→43.80。（Table3, p.6; AppendixI, p.13）",
+    "caveatZh": "不能主动修正不准mask boundaries或恢复伪标签持续漏掉的区域。；ray consistency最适合单opaque surface主导；transparent/translucent与不确定depth boundary需要layer-aware扩展。；open-vocabulary只在三个LERF场景且依赖GroundingDINO映射，不能宣传通用language-grounded 3D foundation model。；instance metrics为多视图Hungarian最优匹配，precision上升不代表语义命名能力提高。；未找到PDF中的代码URL或明确release承诺；本项目未复现。",
+    "whyRelevantZh": "直接命中3D instance segmentation与可编辑Gaussian group representation；对主线part/object selection有实质方法启发，附录展示group-based removal，但没有LEGO或part decomposition专门实验证据。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}
