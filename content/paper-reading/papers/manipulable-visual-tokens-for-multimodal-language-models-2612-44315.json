@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.44315",
+  "slug": "manipulable-visual-tokens-for-multimodal-language-models-2612-44315",
+  "title": "Manipulable Visual Tokens for Multimodal Language Models",
+  "authors": [
+    "Ziyue Zeng",
+    "Yiyan Wang",
+    "Haoyuan Liu",
+    "Xun Su",
+    "Feiran Li"
+  ],
+  "publishedAt": "2026-12-28",
+  "updatedAt": "2026-12-28",
+  "collectedAt": "2026-12-30",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.44315"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "keywords": [
+    "S+A",
+    "manipulable visual tokens",
+    "persistent visual state",
+    "site-mean correction",
+    "local writing",
+    "visual reasoning"
+  ],
+  "abstract": "A visual plan is useful only if a model can act on its own marks. We introduce S+A, a visual tokenizer that pairs position-centered semantics with conditional local appearance in a persistent grid. A language model reads this grid alongside text, generates an action and overwrites only selected slots in place, reading the updated grid directly on the next turn while fixed decoders render pixels only on demand. On 1,098 natural photographs, exchanging image bands before encoding yields 96.1% spatial accuracy with S+A and 95.3% with LatentUM codes under matched 0.6B readers, whereas direct token exchange yields 95.5% and 52.2%, respectively (and drops LatentUM's own frozen 4B reader to 32.9%--33.4%). Replacing the source-site mean with the destination-site mean lifts UniCom from 46.7% to 83.9% and LatentUM from 52.2% to 87.0% without retraining. Across 96 jointly rendered photographs, both diffusion pipelines place exchanged objects accurately in all 96 cases, yet all three matched readers recover both question orders on 88/96 photos with S+A versus 39/96 with LatentUM (rising to 73/96 after position correction). Across ten consecutive updates, direct S+A updates hold 96.5% spatial accuracy against 82.8% for pixel round trips. Finally, trained on mazes up to $6\\times6$, a 0.6B planner writes and follows its own arrows in the visual grid to solve 92.5% of 800 larger detour mazes, and follows externally altered arrows in 99 of 100 causal interventions.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.44315v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.44315v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.44315v1的18页正文与附录，以及已核验关键页面。数字结果为作者报告，本项目未复现；代码状态按本轮来源核查记录。",
+    "ideaZh": "S+A将位置中心化的semantic code与local appearance保存在persistent visual grid，只覆写选中的slots，并让同一LLM直接回读更新状态。作者报告自然照片token交换的空间准确率95.5%，十次更新后仍96.5%，而pixel round-trip降至82.8%；最值得借鉴的是读写一致的视觉中间状态，复杂照片自主编辑仍明显受限。",
+    "motivationZh": "让视觉agent局部改写视觉中间状态后，reader理解与decoder显示保持一致，并避免多轮pixel回环漂移。",
+    "methodZh": "S+A以site-mean centering分离地址偏置，语义与局部appearance双分支组成persistent grid；同一LLM选择并覆写少量slots，直接回读新状态，像素仅按需render。",
+    "methodFlow": [
+      "用冻结SigLIP2提取deep/shallow特征，semantic branch减site mean并共享投影；appearance branch以语义为条件补局部信息。",
+      "将32×32的双分支code组合为16×16个可读写slots，保存一份persistent grid。",
+      "LLM结合当前slot坐标和prompt读取grid，生成语言action。",
+      "并行write queries预测需要覆写的位置，两步flow writer生成这些slots的新内容。",
+      "只提交被选slots，其他内容逐位不变；下一轮从新grid重建上下文，不依赖pixel回环。",
+      "需要显示时用冻结diffusion或轻量decoder按需render；用照片变换与maze intervention检查读、写、显示是否一致。"
+    ],
+    "experimentsZh": "共享tokenizer用70,117图像的75,161 crops训练；每种representation匹配Qwen3-0.6B reader，在115,405张未修改COCO照片上训练，测试1,098张明确空间关系照片及203组三变换。96张用于joint rendering，942张用于对象覆盖；planner在3-6边长maze训练、800个8/10/12/16边长detour maze测试，另有161个五轮自然图像编辑dialogue。 作者报告单次交换S+A的pixel/direct/corrected空间准确率96.1%/95.5%/95.6%，LatentUM为95.3%/52.2%/87.0%，UniCom为90.9%/46.7%/83.9%。（Table3, p.7） 作者报告相同修改grid的96张render全部正确放置对象，但三reader两问序joint success为S+A88/96、LatentUM39/96、校正LatentUM73/96。（Table6, p.10） 作者报告十次局部更新后的空间准确率96.5%，pixel round-trip82.8%；作者给出的paired interval为直接更新领先11.9至15.6个百分点。（Table10, p.11） 作者报告800个unseen detour maze平均成功92.5%，两次训练为88.1%与96.9%；最大16×16为53.5%与89.5%，seed差异明显。（Table12, p.13; AppendixB/Table18, p.18） 作者报告161个五轮自然照片编辑dialogue的strict成功率仅0.6B29.8%、1.7B32.9%；放松编辑覆盖/附带改动标准后50.3%/50.9%。（Sec.4.4, p.12） 对照边界：核心representation比较匹配相同0.6B reader，包含UniCom、LatentUM、PCA+A、Lite与post-hoc位置校正，还检查LatentUM自身4B reader。maze与LatentUM存在图像分辨率、格子大小、history、轨迹、位置选择不同，仅能展示persistent planning而非严格排名；没有同budget证明通用符号搜索更优。 消融：centering、consistency losses、semantic/appearance输入缩放和whitening单项控制，另有branch单独移动、删对象、pixel loops、arrow causal intervention。Lite仅S在部分读出指标更好，完整S+A的优势包含可render appearance与持久状态，而非所有设计都独立必需。",
+    "insightZh": "贡献不只是semantic/appearance分支拆分，而是明确区分随对象移动的内容与目标位置地址、让visual state可持续局部修改，并用同一个修改后grid同时测试reader与decoder。post-hoc site-mean correction为基线提供了很强的低成本解释性对照；Lite无consistency-loss版本接近甚至优于完整S+A的若干语义分数，因此不能把全部收益归给复杂一致性目标。",
+    "evidenceZh": "局部writer只覆写选中slots，模型下一轮直接读取新视觉状态，render置于推理回路之外。（Sec.3.1-3.4, Eq.1-7, Fig.2, pp.3-7）；同一token交换能让图像显示正确而reader仍报旧关系，site correction能恢复大部分基线损失。（Tables3-4, Eq.8, pp.7-8; Fig.3/Table6, p.10）；重复局部更新比反复decode/edit/re-encode更能保持空间读出。（Table10, Sec.4.4, p.11）；写入视觉标记能指导后续行为，但与其他planner的比较条件并非严格matched。（Table12-16, Sec.4.5, pp.12-14; AppendixB/Table18, pp.17-18）；自主自然照片编辑与对象删除是当前弱项，限制主线迁移成熟度。（Sec.4.4, Table11, p.12; Sec.5, p.14）",
+    "caveatZh": "自然对象可跨多个slots且残留邻域context，局部覆盖后reader仍可能认为对象存在；自主选择应修改哪些位置是主要瓶颈。；S+A主动牺牲压缩率：保存grid为128KiB，而LatentUM packed code为2.75KiB；静态重建质量并非全面胜过VAE。；maze比较与LatentUM在训练、history、格子像素大小、位置选择等条件不同，representation主结论以matched照片实验为准。；bootstrap区间覆盖照片与reader-seed变异，不含tokenizer重新训练变异。；不能把grid slot视作一般semantic object或可编辑vector primitive；自然照片自主五轮成功率仍低。；maze的长期成功主要避免转写错误，oracle符号控制更强，而且箭头方案需约50k token/board，非低成本通用规划结论。；完整S+A相对Lite的额外一致性loss收益不稳定，迁移时应先检查centering、分支normalization与简单baseline。；PDF未给作者自身public code链接，本轮未验证公开实现；所有实验数字均为作者报告，未在本项目复现。",
+    "whyRelevantZh": "为Visual Design Agents提供可直接复用的视觉中间状态设计：表示应同时支持局部编辑和正确回读，而不只优化漂亮render。site-mean correction可作为低成本诊断；主线迁移应测试设计agent修改对象后是否仍读到旧属性/位置，并保留邻域context更新风险。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

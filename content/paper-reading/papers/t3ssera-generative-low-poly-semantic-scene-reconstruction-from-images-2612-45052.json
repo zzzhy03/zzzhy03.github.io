@@ -1,0 +1,95 @@
+{
+  "id": "arxiv:2612.45052",
+  "slug": "t3ssera-generative-low-poly-semantic-scene-reconstruction-from-images-2612-45052",
+  "title": "T3ssera: Generative Low-Poly Semantic Scene Reconstruction from Images",
+  "authors": [
+    "Atsuhiro Noguchi",
+    "Yiming Liang",
+    "Tianhan Xu",
+    "Yuta Kikuchi",
+    "Masahiro Ishiyama",
+    "Shintaro Takagi",
+    "Hitoshi Murai",
+    "Eiichi Matsumoto"
+  ],
+  "publishedAt": "2026-12-28",
+  "updatedAt": "2026-12-28",
+  "collectedAt": "2026-12-30",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.45052"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-segmentation"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "low-poly reconstruction",
+    "vertex-edge VAE",
+    "stitch vertices",
+    "MultiDiffusion",
+    "per-face semantics",
+    "open-vocabulary segmentation"
+  ],
+  "abstract": "We aim to reconstruct scene-scale low-poly meshes with semantics from posed multi-view images. Existing low-poly mesh generators take a point cloud or a single image of an object, and extending them to multi-view scenes requires multi-stage pipelines or slow mesh extraction. Labeling the generated meshes with existing 2D or 3D segmentation methods can accumulate errors, since the labels may not follow the low-poly faces. We propose T3ssera, which directly generates the vertices and edges of a low-poly mesh and the semantics of its faces from images. A variational autoencoder compresses a low-poly mesh into a latent on sparse voxels, and a flow matching model generates this latent from the images. For scenes, the flow runs on overlapping cells with MultiDiffusion, and the decoder joins adjacent cells by sharing boundary vertices. For segmentation, a second flow trained on low-poly meshes generates a semantic latent on the same voxels. Its decoded features follow the low-poly faces and are text-aligned, so the faces can be segmented with any text query. On Toys4K objects, T3ssera reconstructs low-poly meshes with accuracy competitive with pipelines that simplify dense reconstructions and extracts the mesh an order of magnitude faster than field-based methods. On indoor scenes from ScanNet++ and on city blocks, it reconstructs scene-scale low-poly meshes on par with or better than these pipelines, and outperforms existing methods in semantic segmentation. Project page: https://pfnet-research.github.io/t3ssera/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.45052v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.45052v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.45052v1的29页正文与附录，以及已核验关键页面。数字结果为作者报告，本项目未复现；代码状态按本轮来源核查记录。",
+    "ideaZh": "T3ssera从posed images直接生成low-poly mesh，并在同一稀疏结构上生成与面一致的text-aligned semantics：层级vertex–edge解码避免全顶点对评分，stitch vertices把cell拼成场景。最值得看的是几何边界与语义接口的一体化；作者报告分割和提取速度优势，但模型按数据集监督训练、依赖T3lescope及规则修洞，不能称通用zero-shot或完全绕过dense pipeline。",
+    "motivationZh": "Dense mesh简化难以保持大平面和细结构，后贴语义又可能与low-poly面边界错位；scene规模需要连接可控的表示。",
+    "methodZh": "用vertex-edge VAE和hierarchical decoder在sparse structure上生成low-poly几何，以MultiDiffusion/stitch vertices连接cell；独立semantic flow生成文本对齐特征，point/normal查询后按face汇聚分割。",
+    "methodFlow": [
+      "posed images经T3lescope得到sparse structure与多视图特征。",
+      "以shape/BDF/edge field训练vertex–edge VAE，flow生成统一low-poly latent。",
+      "在重叠cells用MultiDiffusion采样，层级decoder预测顶点与候选边。",
+      "合并cell间stitch vertices后二次解码，按规则修洞与非流形边。",
+      "第二个image-conditioned flow生成text-aligned semantic latent。",
+      "在mesh points/normal上查询并按face汇聚特征，以text similarity输出面语义。"
+    ],
+    "experimentsZh": "500个Toys4K对象、每对象16视图；ScanNet++选50个validation场景中体积最大的10个，每场景32视图；3个City blocks各256街景视图。几何flows按benchmark分别训练，语义VAE/flow分别使用ScanNet++训练scene和City BIM labels。比较几何精度、faces、提取时间、GT/生成几何上的mIoU，H100上计时。 作者报告Toys4K CD-l1×10^3为5.60、mesh解码/提取中位0.36s，TriFlow为5.77/13.3s；TriFlow使用dense mesh和GT face count。（Table1, p.6） 作者报告生成几何mIoU：ScanNet++ 29.7、City blocks 17.4；SAM3+voting为26.6/6.7，Panoptic Lifting为22.0/7.2。（Table3, p.8） 作者报告移除stitch vertices后ScanNet++ CD从2.40 cm恶化至12.20 cm、F@2从0.711降至0.376；full模型仍有边界孔洞。（Table4, p.8; Appendix D.3, p.19） 作者报告City blocks完整流程平均68.8 min/block，包括T3lescope 51.1、flow 12.6、decode 2.3、extraction/repair 2.8分钟。（Appendix E.3, Table8, p.21） 对照边界：几何覆盖QEM、MeshAnything V2/BPT/TreeMeshGPT/FastMesh/Mesh Silksong、TriFlow、MeshBDF、LATO.2等；多为dense→low-poly或cell-by-cell改用对象模型，部分给GT face/vertex count。分割覆盖SAM3 voting、Panoptic Lifting、Dr.Splat、PanSt3R、PE3R、IGGT；监督/pose输入/尺度不同，不能把所有差距归因统一表示。场景样本数量有限。 消融：主文比较stitch和edge hierarchy；附录比较MultiDiffusion、edge field、post-processing、shape-latent conditioning与point/face queries。移除stitch明显开缝；hierarchy速度实验只计同decoder时耗，未训练全对替代模型作精度对照；segmentation附录用较短训练及稍不同split，不能与主表绝对值混合。",
+    "insightZh": "相对dense reconstruction再简化或单对象mesh生成，统一vertex/edge latent与层级候选连接使scene-scale direct low-poly输出可行；stitch vertices比只平均latent更直接处理跨cell面连接。语义decoder按点和法线查询，减少对特定triangulation的依赖，生成的per-face features与网格边界一致。创新在表示、解码和语义接口，不是完全取消post-processing，也不是不依赖有监督数据的通用开放词汇模型。",
+    "evidenceZh": "Low-poly VAE同时编码shape、BDF及edge field，coarse-to-fine decoder只评价层级候选边。（Sec.3.2, Fig.2, pp.3–4; Appendix A.1, pp.13–14）；场景依赖MultiDiffusion和合并stitch vertices，语义latent与几何共享sparse structure但由独立flow训练。（Sec.3.5–3.6, p.5; Appendix B, pp.16–17）；作者报告生成几何上ScanNet++/City blocks mIoU为29.7/17.4，SAM3+voting为26.6/6.7。（Table3, p.8）；作者报告Toys4K从latent解码/提取mesh中位0.36秒，但完整city-block流程仍为68.8分钟。（Table1, p.6; Appendix E.3, Table8, p.21）；规则修复仍使用dense surface补大洞，且结果仍可能存在cell边界小孔。（Appendix A.4, p.15; Sec.5, p.9）",
+    "caveatZh": "Sec.5, p.9：无法控制顶点在scene中的分配密度；cell边界的地板/墙仍可残留小孔。；Sec.5, p.9：semantic features只学object/class names，不能区分materials等属性。；按benchmark分别训练并使用3D标签；开放词汇指可换text queries，不代表任意场景域或属性zero-shot泛化。；ScanNet++仅10场景、City blocks仅3block；部分baseline缺少相同3D监督、姿态或规模适配，需按协议理解分割优势。；实际流程依赖T3lescope sparse/dense latents及规则修洞，标准watertight/manufacturing-ready资产没有被证明；本轮未运行代码复现。；PDF p.1打印官方项目页https://pfnet-research.github.io/t3ssera/；本轮页面标明Code (coming soon)，尚无公开implementation链接。",
+    "whyRelevantZh": "直接对应3D Segmentation与可编辑scene mesh表示：以per-face语义而非后贴点标签保持边界一致，point-query语义decoder可处理不同triangulation；对part-aware生成或后续设计编辑有具体接口启发，但论文未验证LEGO、制造可行性或part assembly。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "reconstruction",
+      "segmentation"
+    ],
+    "content-scope": [
+      "object",
+      "scene"
+    ],
+    "representation": [
+      "mesh",
+      "voxel-triplane"
+    ],
+    "conditioning": [
+      "multi-view"
+    ],
+    "method": [
+      "flow-matching"
+    ],
+    "output-property": [
+      "efficient"
+    ]
+  }
+}

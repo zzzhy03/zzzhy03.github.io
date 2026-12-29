@@ -1,0 +1,66 @@
+{
+  "id": "arxiv:2612.44588",
+  "slug": "easy-to-call-hard-to-use-effectively-learning-how-and-when-to-use-visual-tools-in-small-mllm-agents-2612-44588",
+  "title": "Easy to Call, Hard to Use Effectively: Learning How and When to Use Visual Tools in Small MLLM Agents",
+  "authors": [
+    "Jiwan Kim",
+    "Kibum Kim",
+    "Byung-Kwan Lee",
+    "Chanyoung Park"
+  ],
+  "publishedAt": "2026-12-28",
+  "updatedAt": "2026-12-28",
+  "collectedAt": "2026-12-30",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.44588"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "vlm-mllm"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "keywords": [
+    "ANPO",
+    "tool necessity",
+    "stage-wise credit assignment",
+    "Tool-RLVR",
+    "visual tools"
+  ],
+  "abstract": "Multimodal large language models (MLLMs) trained with reinforcement learning with verifiable rewards on tool-using trajectories (Tool-RLVR) have become agents that call visual tools such as zooming and Python code. Small MLLM agents are in growing demand for on-device applications, but turning small MLLMs into such agents remains difficult, as they struggle to use tools effectively. They fail to turn tool results into correct answers and keep calling tools even when the question does not need them, revealing limitations in how and when to use tools. We show that these two limitations hinder Tool-RLVR from training small MLLMs into effective agents, for two reasons. First, Tool-RLVR penalizes a proper tool-call decision whenever a later stage of the trajectory fails, so small MLLM agents decide not to use tools. Second, it ignores whether the tool was necessary for the question, so the call rate moves as a whole rather than following necessity. To address them, we propose Agentic Necessity-Aware Policy Optimization (ANPO), which rewards the decision, execution, and answer stages separately and judges the tool-call decision by the necessity of the tool for each question rather than by the outcome of each trajectory. Extensive experiments on fifteen benchmarks show that ANPO achieves the highest accuracy among Tool-RLVR methods while calling tools mainly where they are necessary.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.44588v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.44588v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.44588v1的42页正文与附录，以及已核验关键页面。数字结果为作者报告，本项目未复现；代码状态按本轮来源核查记录。",
+    "ideaZh": "ANPO把小型MLLM的工具调用训练拆成decision、execution、answer三段，用同题tool-on/off rollouts估计当前工具必要性，再只强化真正受益问题的调用奖励。作者报告2B/4B模型在15个benchmark的平均Pass@1为65.4/72.0，优于同设置AXPO的64.0/71.2；价值是工具归因机制，尚未验证设计生成或长流程agent。",
+    "motivationZh": "让小型视觉agent既保留必要工具调用，又避免终局奖励误罚有用决策和强化多余调用。",
+    "methodZh": "同题tool-on/off rollouts比较当前必要性，SRA分开decision/execution/answer优势，NDR只在有工具更准确时增强决策奖励。",
+    "methodFlow": [
+      "从同一SFT checkpoint出发，每题采样4条tool-on和4条tool-off轨迹。",
+      "只用实际调用工具的tool-on轨迹估计工具侧正确率，并与tool-off平均正确率比较。",
+      "按tool-call标签把轨迹分为decision、execution和answer；decision共享同题广播奖励，execution与answer保留各自信号。",
+      "当工具侧优于无工具侧时，按1减无工具正确率增强decision奖励。",
+      "将各段优势赋给相应token，用原有PPO/GRPO形式更新policy。",
+      "推理时由policy自行选择四类工具，依据新观察继续回答；评估正确率、调用率和冗余调用。"
+    ],
+    "experimentsZh": "Qwen3.5-2B/4B，共同19,613条SFT轨迹与17,431条Tool-RLVR问题，15个benchmark；同起点、数据、提示、工具和评估协议。每题八次rollout，ANPO按4:4分arm；四次评估rollout的平均准确率定义为Pass@1。训练使用8张H200，vision encoder冻结。 作者报告2B平均Pass@1为65.4%，AXPO为64.0%，GRPO为63.2%；4B为72.0%，AXPO为71.2%，GRPO为71.0%。（Table3, p.7） 作者报告2B的reasoning/perception工具调用率为7.7%/57.5%，AXPO为36.1%/78.8%；平均调用率38.9%与SFT39.7%接近，但任务分配不同。（Table4, p.7） 作者报告ANPO每步训练820秒、每题平均0.54次调用、冗余调用率5.1%；AXPO为920秒、0.96次与16.8%。未计SAM3/DA3服务成本。（Table7, p.9; AppendixF, p.42） 作者报告三训练seed的reasoning均值63.3±0.20、perception58.0±0.11，均高于AXPO的61.7±0.28与56.4±0.18。（Tables22-23, p.36） 对照边界：对比GRPO、ARPO、AKBE、AXPO，附录同预算重实现Look-Less/AdaTooler-V，并给较大base model作能力参考。后者不是同训练量fair scaling比较；没有其他训练model family或视觉设计工具上的验证。 消融：逐项加入dual-arm、SRA、NDR并替换broadcast、normalization、固定TN/TU标签及strength；含prompt-matched control、三training/inference seeds和rollout allocation。广播仍受最终答案正确率影响，实验没有完全消除后续失败对decision的误归因。",
+    "insightZh": "相对trajectory-level GRPO及ARPO/AXPO的分支或重采样，关键改动是按问题广播decision credit、以当前tool-off能力作counterfactual baseline，并联用分阶段优势与动态必要性强度。它不是新foundation model，也不直接学习设计工具或创作目标；已有necessity-aware方法的同框架重实现及附录D.5比较加强了归因，但结论仍限于论文工具集和model family。",
+    "evidenceZh": "同题dual-arm比较与SRA/NDR决定各段token的训练信号。（Sec.4.1-4.3, Eq.1-3, Fig.10, pp.5-6）；作者报告ANPO在两个模型尺寸的15-benchmark平均Pass@1均高于本组Tool-RLVR baselines。（Table3, Sec.5.2, p.7）；消融支持必须同时分阶段归因与按当前必要性增强，而非对所有问题提高调用奖励。（Tables5-6, pp.7-8; Tables13-14, p.32）；多seed和相同rollout预算的实验补充稳定性证据，但必要性估计仍有抽样噪声。（AppendixD.6-D.8, Tables22-27, pp.36-37）；可迁移的是视觉工具训练的credit assignment，而非已证明设计agent效果。（Sec.5.1, p.6; AppendixF, p.42）",
+    "caveatZh": "AppendixF明确无理论分析；按tool-call标签切段会把阅读前次结果的token算入下一次decision，边界并不纯净。；SRA只减轻而不消除错误credit，工具轨迹普遍读错结果时正确调用仍可受罚。；仅在一个model family的2B/4B和四种本地工具上训练；未考察丰富工具集、长horizon和其他模型。；效率表不包含SAM3/DA3工具服务成本。；设计agent迁移是方法级建议，未证明能改善CAD/Blender或视觉作品质量；开放创作目标也未必有同样可靠的binary reward。；PDF p.10声称code available，但本次GitHub API返回404，官方项目页显示Code Coming Soon；目前不能声称公开实现已验证。；necessity估计依赖tool-on/off不同prompt与有限样本；附录控制缓解提示混淆，仍非完整因果识别。",
+    "whyRelevantZh": "Visual Design Agents调用render、zoom、geometry或segmentation工具时，也需要区分正确调用、执行错误与结果解释错误。SRA/NDR提供具体训练接口；应先在可验证设计子任务迁移，不能把本文QA结果写成已证明创作效果。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  }
+}

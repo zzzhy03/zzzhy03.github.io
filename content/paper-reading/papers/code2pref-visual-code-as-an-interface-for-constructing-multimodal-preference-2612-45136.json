@@ -1,0 +1,94 @@
+{
+  "id": "arxiv:2612.45136",
+  "slug": "code2pref-visual-code-as-an-interface-for-constructing-multimodal-preference-2612-45136",
+  "title": "Code2Pref: Visual Code as an Interface for Constructing Multimodal Preference",
+  "authors": [
+    "Tianyi Xiong",
+    "Chenxi Liu",
+    "Chunyuan Deng",
+    "Jinfa Huang",
+    "Kaiyu Zhang",
+    "Xiaofang Wang",
+    "Ramani Duraiswami",
+    "Xiaoyu Sun",
+    "Shuyan Dong"
+  ],
+  "publishedAt": "2026-12-28",
+  "updatedAt": "2026-12-28",
+  "collectedAt": "2026-12-30",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.45136"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "vlm-mllm",
+    "2d-design",
+    "image-generation"
+  ],
+  "primaryTopicId": "vlm-mllm",
+  "keywords": [
+    "SVG preference construction",
+    "executable constraints",
+    "Plan-Generate-Verify",
+    "generative reward model",
+    "GRPO",
+    "symmetric naturalization"
+  ],
+  "abstract": "Reward models are essential for evaluating and aligning visual generative models, and their reliability is largely determined by the preference data used to train them. Human preference datasets are costly to collect and typically rely on post-hoc comparisons of sampled images, which provide limited supervision on specific failure modes. Meanwhile, recent methods that extract rubrics or synthesize negatives through natural language offer no direct check in the visual space. To address these limitations, we introduce Code2Pref, which uses visual code as an interface for constructing multimodal preference data. Building on SVG programs that render directly into images while exposing visual attributes as editable structure, Code2Pref derives executable constraints from a prompt, generates preference pairs through controlled edits of a program or constraint-based ranking of independent samples, and screens the pairs through code and visual checks. The code-level differences further supervise the reward model's reasoning during training. Experiments show that code-constructed preferences transfer to general visual domains: (1) as an evaluator, Code2Pref improves the overall accuracy of two VLM backbones across five preference benchmarks, outperforming counterparts trained on human preference data and matching or surpassing leading open-source generative reward models; and (2) as an RL reward, it consistently improves a diffusion model in text-to-image generation.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.45136v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.45136v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.45136v1的30页正文与附录，以及已核验关键页面。数字结果为作者报告，本项目未复现；代码状态按本轮来源核查记录。",
+    "ideaZh": "Code2Pref把偏好差异写进SVG程序，再通过执行和像素检查验证，最后用差异记录训练VLM reward的判决与解释。其价值是可构造、可追踪的结构监督：作者报告能迁移到自然图像偏好和diffusion RL，但SVG无法显式监督材质、真实感和审美；把它作为设计constraint/reward接口精读，比视为通用人类偏好替代品更准确。",
+    "motivationZh": "自然图像偏好对通常只给整体标签，rubric或VLM判分难以确认指定差异是否真正出现在图像中。",
+    "methodZh": "从prompt编译SVG约束，定向edit或独立resample构造pair，执行和视觉检查筛验差异；保留ΔC以辅助VLM reward reasoning训练，reward model本身只看prompt和图像。",
+    "methodFlow": [
+      "将prompt编译为对象、颜色、计数、空间关系等可执行SVG约束。",
+      "局部编辑程序构造明确违例，或独立采样多个程序供约束排序。",
+      "执行code predicates并检查render差异/整体偏好，丢弃或修复无效pair。",
+      "Edit两侧同seed自然化并再次筛验，保留差异metadata ΔC。",
+      "训练VLM reward：偏好判决reward加基于ΔC的辅助解释reward。",
+      "在偏好评测中直接比较图像；在diffusion RL中以两两比较胜率供reward。"
+    ],
+    "experimentsZh": "从10k HPDv3训练prompt构造pair，丢弃人类偏好标签但Edit初始SVG随机选其中一张图作reference。筛后Edit 7087对、Resample 6851对。两个backbone为Qwen3-VL-8B-Instruct和Qwen3.5-9B，GRPO训练200步；MMRB2/HPDv3/GenAI-Bench/GenAI-Pairs*/PosterReward两序呈现评估。下游以8图的56个有序pair胜率训练SD3.5-Medium rank32 LoRA，评四个T2I benchmark。 作者报告MMRB2 Overall：8B Edit/Resample 63.7/64.6，untuned 60.5；9B为69.2/68.2，untuned 66.2。（Table1, p.6） 作者报告9B Edit在PosterReward basic/advanced为87.4/83.9，untuned为78.2/77.1；8B Edit的advanced 74.1低于untuned 75.2。（Table1, p.6） 作者报告9B Edit reward下SD3.5-Medium GenEval 78.6、T2I-CompBench均值54.8，untuned为67.7/50.2；UniGenBench短/长并非都优于untuned 9B reward。（Table2, p.7） 作者报告移除code导致五benchmark宏平均下降2.7分(Edit)/3.0分(Resample)，移除辅助解释reward两者均下降0.6分。（Table3, p.9） 对照边界：同backbone的untuned、HPDv3-GRPO、AutoRubric-T2I、ARR与UnifiedReward-2.0，另列proprietary/scalar RMs；两个规模和自然图像/海报域较完整。HPDv3仍提供prompt与Edit参考图，不能声称完全独立于人类数据源；没有直接训练SVG设计generator或embroidery任务。 消融：Edit消融plan/verify/naturalization/auxiliary reward/code，Resample消融code predicates/auxiliary reward/code；支持程序约束与筛验的增益。No-code路径的生成域及数据构造也改变，非纯单变量的representation证明。Self-evolving只有两backbone，8B收益弱、9B较强，显示受code generator能力限制。",
+    "insightZh": "相对由自然语言rubric猜测差异或直接让VLM投票，视觉程序将差异的指定、构造和检查连在同一可执行表示中，并把生成时已知的差异用于reward reasoning监督。它的核心是偏好数据接口，不是SVG绘制质量本身；code验证仍需语义绑定和整体VLM补充，不能称为全自动形式化人类偏好真值。",
+    "evidenceZh": "Edit用定向程序修改构造差异，Resample按执行约束违例数选pair，并用VLM过滤整体偏好矛盾。（Sec.3.1–3.2, Fig.2, pp.3–5; Appendix C.1, p.20）；Reward model训练/推理均不观察SVG，ΔC仅通过辅助解释reward提供额外监督。（Sec.3.3, p.5; Appendix D, Tables14–15, pp.29–30）；作者报告9B Edit在MMRB2 Overall为69.2%，untuned为66.2%；PosterReward advanced为83.9%与77.1%。（Table1, p.6）；作者报告Code2Pref-9B Edit reward指导SD3.5-Medium后，GenEval为78.6，untuned为67.7、HPDv3 reward为74.5。（Table2, p.7; Sec.4.3, p.8）；SVG监督明确不覆盖审美、材质/光照、真实感、named entity外观等维度。（Sec.5.3, Fig.6, p.10）",
+    "caveatZh": "Sec.5.3, p.10：SVG不能显式监督摄影/绘画风格、材质/光照、真实感、审美及named entity外观；审美更适合从human preference学。；Sec.5.3, p.10：监督丰富度受代码生成模型能力限制，更丰富3D视觉语言仅为后续方向。；可执行几何/颜色谓词并非语义偏好的完备证明；role-to-ID绑定、自然化保持和VLM过滤都可能引入偏差。；训练数据规模小且仍借用HPDv3 prompt/reference；对更复杂SVG结构、真实工业设计或Embroidery的收益尚未实证。；Pairwise RL需要组内二次比较，推理/训练成本未因可执行数据构造而自动消失；本轮没有复现。；PDF p.1打印https://tyxiong23.github.io/code2pref；官方页面本轮可访问，但未找到可确认的公开implementation链接或代码发布承诺，故不添加Code link。",
+    "whyRelevantZh": "具有具体2D Design迁移：将SVG可编辑结构变成约束、定向错误和可验证preference pairs，可用于设计agent的结构一致性反馈。论文已验证reward在poster与一般图像上的迁移，但SVG设计优化、Embroidery路径或制造约束仍是待验证用途。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "representation-learning",
+      "reasoning"
+    ],
+    "representation": [
+      "svg-vector",
+      "raster-image"
+    ],
+    "conditioning": [
+      "text"
+    ],
+    "method": [
+      "reinforcement-learning",
+      "llm-vlm-guided"
+    ],
+    "output-property": [
+      "controllable"
+    ]
+  }
+}

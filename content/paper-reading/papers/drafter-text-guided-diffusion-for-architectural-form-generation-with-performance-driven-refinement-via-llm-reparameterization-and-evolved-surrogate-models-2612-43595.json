@@ -1,0 +1,72 @@
+{
+  "id": "arxiv:2612.43595",
+  "slug": "drafter-text-guided-diffusion-for-architectural-form-generation-with-performance-driven-refinement-via-llm-reparameterization-and-evolved-surrogate-models-2612-43595",
+  "title": "DRAFTER: Text-Guided Diffusion for Architectural Form Generation with Performance-Driven Refinement via LLM Reparameterization and Evolved Surrogate Models",
+  "authors": [
+    "Evgenii Maslov",
+    "Alexandra Vabnits",
+    "Denis Karpov",
+    "Alexey Morozov",
+    "Inga Nellina",
+    "Artur Ishmaev",
+    "Art Prosvetov",
+    "Anastasia Antsiferova",
+    "Valentin Khrulkov"
+  ],
+  "publishedAt": "2026-12-27",
+  "updatedAt": "2026-12-27",
+  "collectedAt": "2026-12-30",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.43595"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI"
+  ],
+  "topicIds": [
+    "3d-generation",
+    "visual-design-agents"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "mesh-to-program",
+    "search-space synthesis",
+    "surrogate optimization",
+    "architectural massing",
+    "geometry-grounded captions"
+  ],
+  "abstract": "Architectural massing must reconcile a spatial concept with site constraints and performance. Text-to-3D models generate expressive shapes, while performance search needs editable geometry and fast evaluation. We introduce DRAFTER, connecting these regimes through text-guided diffusion, LLM reparameterization and evolved surrogates. A diffusion model adapted with geometry-grounded captions proposes a massing, and an LLM repairs contour noise, gaps and disconnected parts. A second LLM turns the repaired sketch into executable parameterizations; short optimization probes then guide one building-specific search space. Differential evolution searches this space with surrogates for twelve energy, peak-load, comfort and daylight metrics, conditioned on weather, surrounding geometry, program and construction. Surrogate features are evolved offline and paired with tuned regressors. On 100 architect-authored tasks across 28 countries and territories, 16 programs and eight climate zones, DRAFTER reports the lowest Inception and DINOv2 distances, competitive text alignment, and strong simulation-verified peak-load and daylight performance.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.43595v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.43595v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.43595v1的30页正文与附录，以及已核验关键页面。数字结果为作者报告，本项目未复现；代码状态按本轮来源核查记录。",
+    "ideaZh": "DRAFTER的可借鉴点是把diffusion massing变成有建筑语义的可执行搜索空间：LLM提出parameterization portfolio，以短surrogate probes反馈合成为一个程序，再优化并用EnergyPlus/Radiance复核。作者报告形状分布距离更低，但CLIP落后；高surrogate R²也没有保证更好的最终设计，附录甚至显示courtyard在优化后丢失。",
+    "motivationZh": "论文用geometry-grounded captions适配TRELLIS，经过mesh-to-extrusion cleanup与多模态LLM修复后，把固定massings编为显式extrusion programs。",
+    "methodZh": "论文用geometry-grounded captions适配TRELLIS，经过mesh-to-extrusion cleanup与多模态LLM修复后，把固定massings编为显式extrusion programs。候选程序有不同的meaningful controls与domains，短优化探测后将全部反馈、最佳参数和previews交回LLM，合成最终search space。四组LLM-evolved features与树模型surrogates预测十二项能耗、峰值、comfort/daylight指标；differential evolution在site、area和可选intent约束下搜索。DRAFT-Bench有100个architect briefs，最终性能由物理solver而非surrogate分数报告。",
+    "methodFlow": [
+      "由text brief生成TRELLIS massing，转成polygonal extrusions并用多视图LLM修复几何",
+      "提供source solid、对齐JSON、corner plan和boundary table，让LLM提出不同parameterization programs",
+      "对每个program运行短surrogate search，记录有效域、per-metric gains、错误及previews",
+      "将完整probe反馈交回LLM，合成一个保留source composition的可执行search space",
+      "用四组evolved feature programs和regressors预测十二项性能，DE在area/site/intent约束下优化",
+      "以EnergyPlus和Radiance独立评估最终massings并返回可编辑参数"
+    ],
+    "experimentsZh": "作者报告730,266个qualified massings用于TRELLIS适配；surrogate feature evolution和regressor training分别25,143与66,588 buildings，排除benchmark地区。DRAFT-Bench含100个architect tasks、28个国家/地区、16programs与8climate zones。十二项solver指标取valid outputs的均值，shape/text用共享八视图。 作者报告相对adapted Text2BIM，FD-Inception61.87→36.58、FD-DINOv2 468.66→263.71；对应正文约40.9%/43.7%下降，但CLIP15.01→14.40。（Table1, p.7） 作者报告相对EvoMass，heating peak1196.07→1047.99、sDA0.514→0.650；cooling则133.77→138.83，说明性能取舍。（Table2, p.7） 作者报告Full比Evo有更高总体CV预测质量，但Evo最终EUI335.73低于Full336.67；更大portfolio和搜索算法差异没有清楚统计优势。（Tables3–4 and Figs.8–9, pp.7–8） 对照边界：比较多种text-to-3D生成器及adapted Text2BIM、非text的EvoMass。后两者使用相同surrogates但设900秒预算；EvoMass在单台低配laptop上评估中位284候选，而DRAFTER最终搜索1500次有效评估另加probes，故不是严格同compute comparison。Text2BIM适配还以原site CDBM massing作起点。 消融：提供feature evolution/Optuna、groupwise/island/model/SHAP、portfolio数量、parameterizing model、search algorithm/budget及caption/ratio probes。主要验证完整recipe与表示选择；缺少严格等预算且逐个移除repair、probe-feedback与最终program synthesis的全pipeline对照。",
+    "insightZh": "新意是用短优化反馈选择/重组表示本身，使mesh-to-program不只是固定形状复述；离线feature evolution将weather、context、program和construction联到高效性能搜索。TRELLIS、LLM repair、DE与树回归分别非新算法，贡献是生成表示与物理目标相连及相应benchmark，不能把所有改善都归因portfolio。",
+    "evidenceZh": "多个program必须提供不同architectural controls，而不只是替换初始参数；每个先做120次feasible surrogate evaluation的probe。（Sec.3.2, Eq.1, pp.3–4; Supplement B/Figs.15–16, pp.17–19）；最终DE使用1500次feasible surrogate evaluations，并过滤area、site及可选source-intent距离违规候选。（Sec.3.3, Eq.2, p.5; Supplement C, pp.25–26, Eqs.8–9）；作者报告DRAFTER的FD-Inception为36.58、FD-DINOv2为263.71，低于adapted Text2BIM的61.87/468.66；CLIP14.40低于Text2BIM15.01及TRELLIS16.93。（Table1, p.7）；作者报告EUI336.67、heating peak1047.99、sDA0.650；cooling138.83却差于EvoMass133.77与Text2BIM136.19。（Table2, p.7）；作者报告Full surrogate平均CV R²最高，但Evo在最终优化的多项指标胜过Full；增大portfolio的收益统计上不清楚。（Tables3–4 and Figs.8–9, pp.7–8）；优化可损害brief的组织结构；附录school案例中repair后的大courtyard变成最终浅notch。（Supplement D.1, Fig.20, p.30）",
+    "caveatZh": "Semantic fidelity与surrogate accuracy向optimized design的转化仍是明确限制（Conclusion, p.9）。；作者说明较大portfolio收益不显著，Full预测器也不在每个最终目标上最好。；FD/KD参考是经Good classifier筛选的OSM massings；最低分布距离不等于个体设计满足原brief。；附录显示所有100个原始brief均被77-token SLat截断；数值ratio adapter在direct briefs关闭，训练条件收益不完全等于实际brief收益。；EvoMass硬件、候选预算和适配域与本方法不对称，速度或全算法优越性结论需谨慎。；仅在抽象extrusion/固定Honeybee、ideal-load HVAC与标准化Radiance条件下验证，不代表完整BIM、结构安全或真实建成建筑性能。；有显式intent距离约束仍可能丢失courtyard等语义，不能将几何相似阈值当设计意图保证。；未在exact PDF中找到该方法的公开implementation URL或明确code release承诺；文中codex服务endpoint、引用项目和LLM代码示例不作为本论文Code link。",
+    "whyRelevantZh": "直接推进3D design generation，并展示visual-design agent如何将生成结果转成可搜索、可定量评估的程序。最有价值的是优化变量和结构关系本身也由反馈改进；这支持研究constraint-aware design表示，而非只采样更漂亮的mesh。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

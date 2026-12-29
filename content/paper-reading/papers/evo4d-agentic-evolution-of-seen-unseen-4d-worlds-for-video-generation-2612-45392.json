@@ -1,0 +1,97 @@
+{
+  "id": "arxiv:2612.45392",
+  "slug": "evo4d-agentic-evolution-of-seen-unseen-4d-worlds-for-video-generation-2612-45392",
+  "title": "Evo4D: Agentic Evolution of Seen & Unseen 4D Worlds for Video Generation",
+  "authors": [
+    "Shangzhe Di",
+    "Zeren Jiang",
+    "Junyu Xie",
+    "Dima Damen",
+    "Andrew Zisserman",
+    "Chuhan Zhang",
+    "Tengda Han"
+  ],
+  "publishedAt": "2026-12-28",
+  "updatedAt": "2026-12-28",
+  "collectedAt": "2026-12-30",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.45392"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation",
+    "video-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "executable 4D scene",
+    "Blender agent",
+    "independent critic",
+    "off-screen dynamics",
+    "box proxy",
+    "multi-view consistency"
+  ],
+  "abstract": "Camera-controlled video generators simulate only what a camera sees. Once objects or ongoing actions leave the view, off-screen dynamics stall, breaking consistency across time and cameras. We trace this failure to state representation: these models passively cache past observations rather than modeling an underlying world, so unseen dynamics cannot progress coherently. We present Evo4D, an agentic framework that represents the world explicitly as an executable 4D scene program in Blender. Given a first frame and a prompt, a coding agent reconstructs the visible 3D scene, extends it into unseen regions, and evolves its dynamics over time through scripted motion and physics simulation. An independent critic agent audits the constructed scene and motion programs against rubrics derived from the inputs, routing failures back for closed-loop revision. Virtual cameras then render the verified 4D scene along target trajectories into proxy videos, which an off-the-shelf video model translates into photorealistic footage with faithful camera control. Because every camera observes one shared 4D world, off-screen events progress continuously in time and synchronized views agree across space. We also introduce GloMo-Bench, a benchmark for out-of-view world evolution under global object motion in single- and multi-view settings. Beyond static object permanence, it evaluates whether off-screen dynamics evolve coherently, requiring subjects that leave the frame to reach expected destinations while vacated regions remain empty. Using only off-the-shelf models, Evo4D achieves state-of-the-art performance, substantially improving task success on STEVO-Bench and the overall score on GloMo-Bench in both settings.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.45392v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.45392v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.45392v1的28页正文与附录，以及已核验关键页面。数字结果为作者报告，本项目未复现；代码状态按本轮来源核查记录。",
+    "ideaZh": "把“离开镜头后世界是否继续变化”转成可执行4D场景程序问题：Evo4D让Blender coding agent构建、补全并演化同一世界，由独立critic按预先生成的rubric纠错，再用box proxy与联合多视图编辑补真实感。值得精读其显式状态与审校接口；它是每场景约20分钟的离线合成流程，不能据此声称实时world model或下游机器人训练已受益。",
+    "motivationZh": "观察缓存只能复用曾见状态，难以让离屏事件持续演化；同时需要跨相机一致的可编辑世界状态。",
+    "methodZh": "以Blender程序维护B/S/T/R四阶段共享4D状态，独立critic以输入派生rubric及render/几何测量审计并回送代码修订，再将box proxy多视图联合翻译为真实感视频。",
+    "methodFlow": [
+      "首帧、动态prompt和预知camera paths输入Blender coding agent。",
+      "Build恢复可见几何，Spatial extension补全镜外区域和遮挡对象。",
+      "Temporal extension用keyframes及刚体模拟演化独立于可见性的4D状态。",
+      "独立critic预写rubric，检查renders/几何测量并返回局部代码修订。",
+      "将运动实体转为box proxies，多视图从同一状态渲染后拼成网格。",
+      "Seedance 2.5联合编辑proxy网格，再拆成同步真实感视频。"
+    ],
+    "experimentsZh": "STEVO-Bench选85/225 camera-controlled任务；GloMo-Bench含62个单视图场景和40个同步四相机场景。单视图比较五类记忆/视频baseline；Gemini 3.8 Flash按4fps视频对二元问题三次majority vote，另用VGGT-Ω评相机与多视图注册，CLIP-IQA衡量真实感。所有foundation模型冻结，主评测首个视频样本无最终audit/retry。 作者报告STEVO Success 45.9%，LingBot-World 8.2%；Seedance 2.5单独为15.3%，但Control仅34.1%。（Table3, p.6） 作者报告GloMo单视图Overall 86.5%，LingBot-World 45.8%；Seedance单独Overall 77.1%但Cam pass为0。（Table4, p.6） 作者报告GloMo多视图Overall/Multiview为92%/87%，LiveWorld为41%/49%；MV-Reg为96%与62%。（Table5, p.7） 作者报告端到端平均18.1 min/STEVO视频、21.8 min/GloMo视频，包含agent、proxy render和video edit。（Appendix B, p.16） 对照边界：覆盖GEN3C、LingBot-World、LiveWorld、ReMind、SolarWM-H3及Seedance单组件，输入按原生接口转换。多视图主比较仅LiveWorld与oracle；Evo4D提前获得完整轨迹并离线构建状态，不能解读为与在线交互系统在相同计算预算下的全面比较。 消融：25+25任务子集移除Spatial/Temporal、critic和framework；移除T几乎失去离屏状态演化，critic改善成功率但增加时耗。另做joint-grid vs per-view、box粒度和agent reasoning effort分析；grid实验主要为一个plaza场景，粒度分析仅四场景、单次生成和VLM realism judge，外推有限。",
+    "insightZh": "相对缓存旧帧/点云的方法，关键是把未见动态放在可重放、可测量的程序状态中推进，并以输入派生rubric约束独立critic。与静态Blender scene agents不同，它同时做空间补全与时间演化；box proxy刻意减少模型要遵循的细节，联合网格翻译则耦合跨视图外观。创新是系统表示与验证接口，不是训练新的video backbone。",
+    "evidenceZh": "可执行Blender场景以命名对象层级和支撑关系维持身份，B/S/T/R四算子把状态演化与观察解耦。（Sec.3.1–3.2, Fig.2, pp.3–4）；独立critic先从输入写rubric，再审空间和时间阶段；定量评测关闭最终视频audit及seed retries。（Sec.3.4, Table1, pp.4–5; Sec.5.1, p.7; Appendix C, pp.16–17）；作者报告STEVO-Bench的Success为45.9%，GloMo单视图Overall为86.5%。（Tables3–4, p.6）；作者报告40个四相机场景Overall 92%、Multiview 87%，LiveWorld为41%和49%。（Table5, p.7; Sec.5.3, p.8）；连续物理、视频翻译保真和离线延迟是明确限制，机器人用例尚未验证策略训练收益。（Appendix F–G, pp.26–28; Appendix E.4, p.25）",
+    "caveatZh": "Appendix G, p.28：完整camera trajectories与prompt需预知，不能响应实时streaming操作；依赖proprietary模型，每场景合成延迟和费用较高。；Appendix G, p.28：程序几何/材质只是近似；毛细、熔化、软体及流体以脚本或shader近似，非first-principles continuum simulation。；Appendix G, p.28：proxy翻译存在时序/细节漂移；critic不能直接修复最终视频，只能请求重采样。；Appendix F, p.28：五个机器人episode未评估对policy/VLA训练的收益。；自建GloMo的场景/问题与程序状态高度配套，独立真实视频及更复杂非刚体场景泛化仍需检验。；主要判断依赖VLM和重建代理指标；单次生成及有限消融场景不足以说明方差或人类可感知真实感。；PDF p.1打印官方项目页https://jzr99.github.io/Evo4D；本轮访问成功但未找到公开implementation链接，未将参考文献代码误认作本论文代码。",
+    "whyRelevantZh": "直接命中Visual Design Agents与可编辑3D/4D生成：把设计产物变成可执行持久状态，用独立rubric和测量证据驱动局部修改。对LEGO或fabrication系统可借鉴验证接口，但论文未实验这些任务，不能声称已验证迁移收益。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation",
+      "tool-use"
+    ],
+    "content-scope": [
+      "scene",
+      "environment-world"
+    ],
+    "representation": [
+      "discrete-program"
+    ],
+    "conditioning": [
+      "single-image",
+      "text"
+    ],
+    "method": [
+      "program-synthesis",
+      "llm-vlm-guided"
+    ],
+    "output-property": [
+      "controllable",
+      "editable"
+    ]
+  }
+}

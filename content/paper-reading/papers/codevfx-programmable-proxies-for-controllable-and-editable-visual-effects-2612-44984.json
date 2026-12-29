@@ -1,0 +1,67 @@
+{
+  "id": "arxiv:2612.44984",
+  "slug": "codevfx-programmable-proxies-for-controllable-and-editable-visual-effects-2612-44984",
+  "title": "CodeVFX: Programmable Proxies for Controllable and Editable Visual Effects",
+  "authors": [
+    "Yuxuan Zhang",
+    "Dongxia Liu",
+    "Jiaming Liu",
+    "Liwei Wang"
+  ],
+  "publishedAt": "2026-12-28",
+  "updatedAt": "2026-12-28",
+  "collectedAt": "2026-12-30",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.44984"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "video-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "programmable proxies",
+    "persistent design state",
+    "harness adaptation",
+    "multi-round editing",
+    "proxy-aware diffusion"
+  ],
+  "abstract": "Visual effects (VFX) integrate synthetic events into filmed or generated scenes. However, existing video generation methods lack fine-grained controllability and editability, often requiring repeated sampling without guaranteeing satisfactory results. We introduce CodeVFX, a novel framework that unifies fine-grained control and multi-round editing of visual effects through programmable proxies. Our key insight is to encode an effect's timing, placement, and appearance in an executable program that both guides diffusion rendering and preserves creative decisions across revisions. To teach the renderer to translate simplified animations into detailed effects, we reconstruct executable Three.js scenes from finished VFX shots and pair their rendered RGB proxies with the original videos. We use the resulting VFXProxy40K dataset of approximately 40K temporally aligned pairs to adapt MiniMax-H3 to follow proxy dynamics while synthesizing fine visual detail. For new shots, a coding agent programs the effect from a first frame and a text instruction. To help the agent encode cues that the renderer can reliably reproduce, we introduce Inference Harness Evolution. It uses feedback from a small set of rendered development shots to refine the agent's reusable programming guidelines once before inference. The rendered proxy serves as both a preview for the artist and a visual condition for diffusion rendering. Artists can iteratively refine the generated shot through natural language feedback. At each round, the agent modifies the parts of the existing program that govern the requested change and updates the prompt to preserve earlier requirements that still apply. The revised proxy and prompt then guide the next rendering of the shot.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.44984v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.44984v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.44984v1的27页正文与附录，以及已核验关键页面。数字结果为作者报告，本项目未复现；代码状态按本轮来源核查记录。",
+    "ideaZh": "CodeVFX把shot的geometry/timing/material写进persistent Three.js程序，再让LoRA视频renderer补细节；改图时同时patch程序与累积prompt。作者报告相同proxy下CSR54.7%→78.7%，但三轮后完整约束满足率仅50%/10%（两位自动judge）。最值得deep读的是可执行状态如何保留旧设计决定；76%时间节省只含authoring/preview，未含diffusion。",
+    "motivationZh": "为控制VFX何时、何地、怎样变化，作者从已有成片重建简化Three.js scenes，得到39,526对时间对齐proxy–target tuples，并在冻结MiniMax-H3上训练rank128 LoRA。",
+    "methodZh": "为控制VFX何时、何地、怎样变化，作者从已有成片重建简化Three.js scenes，得到39,526对时间对齐proxy–target tuples，并在冻结MiniMax-H3上训练rank128 LoRA。推理coding agent由first frame与instruction编写proxy并看render检查。IHA在独立feedback/selection development requests上一次性修订并选择共享authoring harness，后续不对每个请求更新模型。多轮编辑保留原程序和累积prompt，局部修改关联geometry、tracks、materials并用相同first frame/noise重新render视频。主实证有75-request control benchmark与20条三轮editing sequences。",
+    "methodFlow": [
+      "从finished VFX shots重建可执行Three.js代理，按同一timeline采样proxy与target组成39,526对数据",
+      "以first frame、prompt和RGB proxy为条件，在冻结MiniMax-H3上训练LoRA renderer",
+      "在disjoint feedback/selection development cases上一次性适配并选定coding-agent harness",
+      "由新shot的first frame与指令生成program，执行并视觉检查关键转场",
+      "render proxy作为明确timing/placement/appearance条件引导视频细节合成",
+      "跨round保留program与累计prompt，局部patch两者并固定first frame/noise更新视频"
+    ],
+    "experimentsZh": "冻结MiniMax-H3 Ref2VA，rank128 attention/FFN LoRA；作者报告32 H200上训练3000steps，39-frame clips、832×480/16fps；推理生成56frames，评估前49。Standard与Controllable Open-VFX各使用同一75个首帧，控制分组15temporal/15spatial/15appearance/30mixed，一prompt一video。另20条三轮editing、60transitions/strategy，双自动judge。 作者报告overall CSR78.7%，对最强H3 Base54.7%；mixed80.0%对50.0%，EOR84.0%对60.0%（shared proxies）。（Table1, p.5） 作者报告prompt-only57.3%、proxy-only24.0%、joint78.7%CSR；移除IHA为65.3%，但IHA baseline是极简handwritten harness。（Table2, p.8） 作者报告joint program+text editing的ESR71.7%/53.3%和第三轮CCS50%/10%；单改prompt或proxy的第三轮CCS为0–5%。（Appendix E, Table5, p.23） 作者报告program reuse使median authoring/preview264.2→63.5秒、changed lines715→9；该计时明确不包括diffusion rendering。（Appendix F, Table6, p.26） 对照边界：含Wan2.2、VFX Creator、text-conditioned Omni-Effects；Code Video Model和H3 Base使用与本方法相同proxy。Effect-specific baselines对无对应LoRA的定性案例缺项；75-request、一sample与自动judge不足以推出通用filmmaking优越性。未见human preference study。 消融：有prompt/proxy条件开关、不同coding models、同模型IHA开关，以及fixed proxy vs prompt、reprogram vs incremental edit的matched比较。IHA示例由Sol既author又judge，双presentation次序减轻但未消除bias；C.3报告顺序反转可改变66/336 criterion judgments。",
+    "insightZh": "关键是把可控proxy同时用作diffusion condition和跨轮可编辑设计状态，并用对齐VFX重建数据缩小proxy-to-detail gap。一次性harness adaptation改的是可复用authoring工具/规则，不能等同于训练coding model或每请求recursive self-improvement；proxy程序与prompt双更新的受控对比比单纯code-to-video demo更有研究价值。",
+    "evidenceZh": "训练tuple由原shot和同timeline的reconstructed RGB proxy组成；39,526对包含24,322 unofficial RefVFX reimplementation和15,204 VAP-Data。（Sec.3.1–3.2, p.4; Fig.2, p.3）；IHA固定coding与diffusion models，在12feedback、8selection requests上生成/比较harness，随后固定复用；多轮编辑只更新shot program与prompt。（Sec.3.4–3.5, pp.4–5; Appendix C, pp.18–21）；作者报告相同proxy下CodeVFX相对H3 Base的EOR60.0%→84.0%、overall CSR54.7%→78.7%、mixed CSR50.0%→80.0%。（Table1, p.5; Sec.4.2, p.7）；作者报告20条三轮编辑中joint edit的ESR71.7%/53.3%、CRR97.4%/82.9%，但第三轮CCS仅50%/10%（Sol/Qwen judges）。（Appendix E, Table5, p.23）；作者报告60次matched revisions的median code changes715→9、authoring/preview时间264.2→63.5秒，计时排除最终diffusion rendering。（Appendix F, Table6, p.26）；作者指出程序可执行并不保证正确协调多个事件，planning错误可沿proxy传到final render。（Appendix G, p.27）",
+    "caveatZh": "细粒度控制依赖语言模型规划和编程能力；多事件时序与空间关系错误可经proxy传播，即使程序成功执行（Appendix G）。；主控制分数由单一自动judge、75个请求一sample获得，没有人类验证或跨seed误差条；多轮实验Sol兼script author/programmer与judge，虽分session仍有bias风险。；两位judge对第三轮complete success给50%与10%，不能仅用高CRR或中位成本宣传稳定多轮设计。；IHA选择集只有八例，selected proxy score不等于最终视频每项最佳；比极简P0的收益也包含工具库和几何表达丰富度变化。；约三秒49-frame评估、single-view proxy与静态first frame限制了长shot、复杂camera和真实物理交互的适用范围。；训练需要32 H200且未确认公开adapter/数据/实现，76%成本节省排除diffusion阶段。；PDF的TOG卷期和DOI为template placeholders，不能据此认定已经正式TOG接收或出版。；全文未打印自有code/project URL或明确release promise；Three.js、MiniMax-H3等引用资源不等于CodeVFX实现，因此不提供Code link。",
+    "whyRelevantZh": "直接命中Visual Design Agents：真实操作可执行视觉artifact，使用rendered feedback并保存跨轮设计状态；secondary为视频生成，因为同时提出proxy-aware renderer adaptation。可借鉴structured executable state与text的联合维护，而不是只改自然语言prompt。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

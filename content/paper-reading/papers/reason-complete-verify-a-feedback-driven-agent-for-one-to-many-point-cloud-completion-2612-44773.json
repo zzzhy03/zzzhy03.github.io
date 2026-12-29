@@ -1,0 +1,68 @@
+{
+  "id": "arxiv:2612.44773",
+  "slug": "reason-complete-verify-a-feedback-driven-agent-for-one-to-many-point-cloud-completion-2612-44773",
+  "title": "Reason, Complete, Verify: A Feedback-Driven Agent for One-to-Many Point Cloud Completion",
+  "authors": [
+    "Guangshun Wei",
+    "Hong Yan",
+    "Long Ma",
+    "Yuanfeng Zhou"
+  ],
+  "publishedAt": "2026-12-28",
+  "updatedAt": "2026-12-28",
+  "collectedAt": "2026-12-30",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.44773"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation",
+    "visual-design-agents"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "RCV",
+    "one-to-many completion",
+    "attachment constraints",
+    "hierarchical feedback",
+    "TRELLIS.2",
+    "visual design agent"
+  ],
+  "abstract": "A partial point cloud may admit several completions that differ in the shape of a missing part or even in object category. We present Reason, Complete, Verify (RCV), an agent that infers these alternatives from a single scan. For each hypothesis, RCV describes how the missing parts attach to the observed surface and synthesizes an image of the complete object. We fine-tune the sparse structure generator of TRELLIS.2 on point clouds, descriptions, and images. At each attachment site, the generator gives greater weight to the words describing the connection. The agent checks the same connection in the image and the mesh to decide whether to revise the hypothesis, edit the image, or adjust the 3D constraints. It retains verified candidates that differ in the missing region. On Redwood, RCV reduces mean Chamfer distance (CD) and approximate Earth Mover's distance (EMD) by 13.6% and 22.0% relative to SymmCompletion. On 120 ScanNet objects, it ranks first in mean unidirectional CD and second in mean unidirectional Hausdorff distance. On Omni-Comp, RCV achieves the lowest mean CD and EMD under all three missing patterns. Geometric revisions reduce mean CD for 28 of the 30 objects.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.44773v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.44773v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.44773v1的10页正文与附录，以及已核验关键页面。数字结果为作者报告，本项目未复现；代码状态按本轮来源核查记录。",
+    "ideaZh": "RCV为同一partial scan提出多个缺失部件假设，把attachment描述、合成RGB和点云一起送入TRELLIS.2，再沿hypothesis-image-mesh链定位并修正连接错误。作者报告Omni-Comp平均CD2.10、EMD3.69，但单参考误差不能证明多解合理性；文本/RGB条件的独立收益很小，多样性主要为定性证据。",
+    "motivationZh": "同一扫描可支持多种合理缺失部件与类别，需在生成时约束attachment并追溯连接错误来自哪一步。",
+    "methodZh": "Agent提出part hypotheses，生成/校验RGB，用point-text-image条件微调TRELLIS.2 sparse structure，在attachment邻域加强文字attention，再以coverage和连接检查回溯修订并保留不同缺失区域。",
+    "methodFlow": [
+      "将partial cloud渲染为四个视图并保存pixel-to-point对应。",
+      "MLLM提出至多三个类别/缺失部件假设，描述尺寸、方向和attachment sites。",
+      "GPT Image为每个假设合成完整RGB，agent检查其与输入及连接描述的一致性并请求编辑。",
+      "用point/text/image三条件适配TRELLIS.2 sparse structure；邻近attachment site的voxels加强对应文字attention，再解码mesh。",
+      "经ICP、observed coverage与连接处多视图检查，把错误归到hypothesis、image或mesh约束并局部修订。",
+      "按原扫描重新验证，每个假设最多两轮修订；比较未观测区域几何并合并近重复，保留多种completion。"
+    ],
+    "experimentsZh": "Redwood十对象单masked depth；ScanNet120对象/12类仅有观测面；Omni-Comp30对象、每对象三种missing patterns各两输入，共180。completion在16,384points算CD/近似EMD，ScanNet用2,048points算UCD/UHD。TRELLIS.2-4B分辨率512、seed42、RTX4090；至多三hypotheses、两revisions，定性双解比较固定K=2。 作者报告Redwood平均CD/EMD(表中×100)为1.535/2.343，SymmCompletion为1.777/3.004，相对下降13.6%/22.0%；不是所有对象都最好。（Table1, p.5） 作者报告Omni-Comp平均CD/EMD为2.10/3.69，LaS-Comp为2.71/4.21；阈值0.02的F1为68.23%/67.63%，input coverage为88.89%/100%。（Table3, p.7; Sec.4.2, p.6） 作者报告ScanNet平均UCD2.39最佳，但UHD2.78不及LaS-Comp2.67；无完整reference时这两项都不评价未观测结构的真实性。（Table2, p.6） 作者报告geometry revision将CD由2.629降至2.103，28/30对象与153/180输入下降；总差bootstrap interval[0.306,0.794]。（Table5, Sec.4.5, p.8） 作者报告P-only到三条件missing-voxel Dice平均增益0.205pp，95%bootstrap interval[-0.67,1.02]；不支持宣称文本与图像条件普遍带来显著收益。（Table4, Sec.4.4, p.7） 对照边界：包括PCN、PoinTr、SymmCompletion、GenPC、LaS-Comp；定性多解另对Wu等、PVD、ShapeFormer。Redwood/ScanNet的两种生成baseline archived predictions exact输入/设置未核对，削弱fairness；Omni-Comp有重新运行。多解比较固定category hypotheses、参考数不同，不是大规模diversity排名。 消融：八种P/text/RGB组合在fine-tuned generator中将缺失modality置零，feedback关闭，只量未观察voxels的Dice；未独立移除local attachment attention。geometry revision固定P/hypothesis/RGB并逐阶段比较，但第二轮只对18输入中的14个接纳，不能当作所有样本两轮迭代。",
+    "insightZh": "相对GenPC/LaS-Comp的图像辅助补全与既有反馈agent，贡献在以每个假设的部件连接作为共同条件和verifier，使不同completion可独立回溯到hypothesis、image或geometry层。local attachment text conditioning给出机制，但实验Table4中P+RGB到P+text+RGB的平均missing-voxel Dice仅12.58到12.61，未单独证明joint定位attention是性能来源。",
+    "evidenceZh": "一个扫描对应多个假设，各自以相同P但不同part descriptions/RGB/attachment约束生成并独立验证。（Sec.3.1-3.4, Figs2-3, pp.2-4）；训练与生成只适配sparse structure部分，并用observed occupancy约束保留扫描附近几何。（Sec.3.3, Eq.2, pp.3-4）；作者报告主要completion指标改善，但对比输入/设置及观察面指标的边界需要保留。（Tables1-3, Sec.4.1-4.2, pp.4-7）；conditioning消融显示observed geometry贡献最大，text/RGB总体增益较小且平均CI跨零。（Sec.4.4, Table4, p.7）；几何revision改善大多数对象，但局部对称/scan fit改善会伤害完整目标与coverage。（Sec.4.5, Table5, Fig.1(b), pp.2,8）；多解可行性缺少大规模多个GT或独立连接正确性评价。（Sec.4.3, Fig.7, pp.6-8; Sec.5, p.8）",
+    "caveatZh": "局部对称或scan fitting改善可能提高完整shape误差，必须在每次修订后重新检查原始观察。；单reference会惩罚同样满足扫描的其他合理类别，多解评价需要多个reference及连接正确性指标。；Redwood/ScanNet部分生成baseline的exact输入与推理设置无法验证；本文诚实标出archived prediction边界。；Omni-Comp中text/RGB的增益在某些missing pattern为负，总体Dice增益置信区间跨零。；fine-tuning数据规模、LoRA/hyperparameters、agent/model版本、prompt与geometry program细节报告不足，未发现作者self-code URL，复现成本高。；缺少独立大规模attachment correctness、人类多解可行性或自主hypothesis diversity评估；Fig.7定性例子不足以证明通用one-to-many能力。；Omni-Comp EMD相对LaS-Comp的对象级paired区间[-1.30,0.16]跨零；不能把表均值优势统称为统计显著。；GPT Image与多个agent checks的调用成本和完整runtime未量化，scan coverage未达到所有候选理论阈值的失败例也需区分演示与最终保留输出。",
+    "whyRelevantZh": "直接命中3D Generation的plausible completion和Visual Design Agents的分层反馈修订：同一可见结构可有不同设计，连接约束同时指导生成与验证。可借鉴hypothesis-image-mesh的错误定位接口，但目前证据不支持把语言attachment grounding视为已确证收益来源，更不证明可装配/可制造。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

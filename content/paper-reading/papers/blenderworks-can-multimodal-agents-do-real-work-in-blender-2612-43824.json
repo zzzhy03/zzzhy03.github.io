@@ -1,0 +1,88 @@
+{
+  "id": "arxiv:2612.43824",
+  "slug": "blenderworks-can-multimodal-agents-do-real-work-in-blender-2612-43824",
+  "title": "BlenderWorks: Can Multimodal Agents Do Real Work in Blender?",
+  "authors": [
+    "Tianfei Ren",
+    "Minhao Jing",
+    "Haodong Li",
+    "Yiran Zhu",
+    "Zhen Fang",
+    "Bo Zhao",
+    "Xiuyang Wu",
+    "Chenxi Sun",
+    "Hai Huang",
+    "Yan Feng",
+    "Hengyi Wang",
+    "Xinge Peng",
+    "Yongxuan Lv",
+    "Ruibing Wang",
+    "Yuzhu Wang",
+    "Yao Zhang",
+    "Lin Chen",
+    "Zehui Chen",
+    "Jie Huang",
+    "Feng Zhao"
+  ],
+  "publishedAt": "2026-12-27",
+  "updatedAt": "2026-12-27",
+  "collectedAt": "2026-12-30",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.43824"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.GR"
+  ],
+  "topicIds": [
+    "visual-design-agents"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "design agent verification",
+    "Bind-then-Probe",
+    "Blender",
+    "baseline preservation",
+    "executable geometry probes"
+  ],
+  "abstract": "Multimodal coding agents can already generate plausible 3D assets and scenes in Blender, but whether they can handle real production work remains unclear. A working 3D project is far more than a convincing render: favorable camera angles can hide geometric errors, non-rigid motion, or unintended edits to intact components. We introduce BlenderWorks, a benchmark grounded in real engineering practice for end-to-end 3D work in Blender. Comprising 67 tasks curated from measured drawings, technical manuals, and patents, it spans three core workflows: from-scratch construction (Build), procedural and driven animation (Animate), and scene diagnosis and repair (Revise). To verify open-ended scenes with exact 3D precision, we propose a two-stage Bind-then-Probe protocol: a Bind stage maps custom-named objects and hierarchies to semantic parts; a Probe stage then runs 505 executable checks on 3D geometry, kinematics, baseline preservation, and orthographic form. Benchmarking 8 frontier models shows that GPT-6.2 Sol leads at 81.4%, followed by GPT-6.1 Sol (79.6%) and Kimi K3.1 Pro (71.5%). However, even the strongest models solve fewer than half of the tasks completely (49.3%), struggling with cross-view 3D coherence, rigid-body motion, and non-destructive editing. By separating plausible visuals from working deliverables, BlenderWorks offers a diagnostic testbed for reliable 3D engineering.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.43824v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.43824v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/nopnor/BlenderWorks"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.43824v1的23页正文与附录，以及已核验关键页面。数字结果为作者报告，本项目未复现；代码状态按本轮来源核查记录。",
+    "ideaZh": "BlenderWorks最值得借鉴的是把“认出哪个part”与“判定它是否正确”分开：Bind只产semantic slot map，Probe再以native scene geometry、kinematics和baseline diffs验证设计。作者报告最佳系统平均81.36%却仅49.3%任务全过，说明漂亮render和高部分分数不足以保证可用项目；这是设计验证协议，非新生成模型。",
+    "motivationZh": "从漂亮render走向可测量、可重新打开和修订的真实3D工程交付，必须区分目标修复与untouched baseline preservation。",
+    "methodZh": "论文以工程图纸、manuals和patents构造Build/Animate/Revise任务，agent在headless Blender交付final.blend。验证先按canonical patterns匹配object inventory，失败时用看不到check thresholds的VLM做semantic binding；之后487个deterministic bpy probes检查世界坐标几何、driven motion、目标修复和untouched-part preservation，另18个固定双正交视图VLM Form Audits补足局部几何检查遗漏的外壳错误。任务评分显式耦合target success与Keep，附录提供30类可复用probe、representation invariance与scoring sensitivity。价值是针对设计agent的可执行验收和诊断，不是benchmark leaderboard本身。",
+    "methodFlow": [
+      "把多页技术reference、brief与可选starter.blend封装为明确工作任务",
+      "让coding agent检查reference并生成Build/Animate/Revise的final.blend",
+      "抽取evaluated scene inventory，以canonical匹配或阈值盲semantic binding映射part slots",
+      "运行world-space geometry、motion sweeps及starter-vs-submission preservation probes",
+      "对Build补充两张固定orthographic views的Form Audits",
+      "按target/Keep耦合评分并通过human calibration、representation perturbation与gate sensitivity核查验证器"
+    ],
+    "experimentsZh": "67任务=17 Build/22 Animate/28 Revise；61套技术references共342页、45个starter projects。8个model-harness组合共536次单次pass@1，headless CPU Blender5.1、4threads、0GPU、4h timeout；GPT系列用Codex CLI，其余用Claude Code，含blind calibration与9任务paired archival-fact ablation。 作者报告GPT-6.2 Sol的Overall为81.36%，而严格Full Pass仅33/67=49.3%；GPT-6.1 Sol为79.57%，同样33/67全过。前两者差值的置信区间跨0，不能断言显著排序。（Table4, p.10; Fig.5, p.11） 作者报告223个delivered Revise项目中67个（30.0%）至少破坏一项baseline preservation，clean full pass为33.6%；说明Keep checks能够揭示目标修复之外的回归。（Sec.4.2, Fig.6c, p.12） 作者报告40个Form Audits中human–VLM一致90.0%，34个delivered binding audits的33/34正确、0/34 binding-caused false rejects；opaque uniform-prefix stress test仅17/32 checks通过，不能声称任意命名都稳健。（Table3, p.10; AppendixA, pp.19-20） 作者报告9任务paired ablation加transcribed facts后均分58.04%→52.23%，仅1任务改善；这是小样本diagnostic，不能一般性断言读取技术图纸已不是瓶颈。（Table5, p.14; AppendixA, p.20） 对照边界：比较8个frontier model-harness systems，文中与BlenderGym、3DCodeEdit、BlenderWorld、Code4Scene等比较任务/验证范围；没有新agent训练，也没有可直接用来证明模型本体排名的统一cross-family harness。保留benchmark的native project与回归检查贡献。 消融：Table5的verifier-blind transcription intervention拆reading与execution但仅9任务、single samples；Table7的10种gate/aggregation formulations检查score sensitivity；Table3的modifier/pivot/renaming扰动测试representation invariance。它们支撑验证协议可用性，不证明训练后能提升设计agent。",
+    "insightZh": "核心新意是把representation-tolerant semantic binding与quantitative design probing解耦，并将target repair、rigidity和baseline preservation组成可执行设计验收。它借鉴软件回归测试和已有scene-state benchmarks，贡献在engineering-reference-grounded 3D probes、验证协议与诊断，而非新的agent architecture或生成训练方法。",
+    "evidenceZh": "Bind与Probe分离避免自定义命名直接导致误拒，binding本身不能打分（Sec.3.1, Fig.3, pp.6-8）；显式target/Keep分离防止修好目标却破坏原项目（Sec.2.3, pp.6-8; Eq.1, p.7; Fig.8, p.14）；验证器有有限但具体的human与representation calibration（Table3, p.10; AppendixA, pp.19-20）；平均部分正确与全任务交付明显不同（Table4, p.10; Fig.5, p.11）；代码地址在PDF打印，公共仓库含实质实现（PDF p.1; https://github.com/nopnor/BlenderWorks; verifier/run.py inspected via GitHub connector）",
+    "caveatZh": "p.16：只关注可核验geometry、kinematics和structural specs，未覆盖subjective shading/lighting aesthetics或organic sculpting。；single-attempt固定harness，cross-family comparison混合model与harness效果。；fallback binding和Form Audit依赖单一GPT-6.1 Sol，在dense scenes的adversarial uniform-prefix anonymization下退化。；验证器仍依赖人工编写task contracts、part slots、tolerances与probes，不是任意3D任务的通用自动验收器。；Human calibration规模有限且按discordant group分层，不能把90%一致率扩张到所有505 checks或真实生产任务。；Benchmark工程场景较窄，未证明方法能泛化到LEGO/embroidery或制造可行性；只能迁移verification结构再重新设计constraints。；排行榜是model+harness integrated systems，前两名差值统计不显著，score也非full-delivery rate。；未执行公共实现或重新跑536 evaluations；public code presence不等于完成复现。；PDF p.1直接打印Code URL；已只读核验public repo含tasks、verifier/contracts、verifier/engine与实质verifier/run.py。发布范围为benchmark tasks/verification/evaluation tooling，不是新训练的agent model；未执行代码。",
+    "whyRelevantZh": "直接命中Visual Design Agents如何验证设计：将render feedback补充为native world-space测量、motion/clearance检查与baseline regression probes。可借鉴其binding/probing分离及target/Keep结构来设计3D/CAD/assembly编辑验收；不声称论文已在LEGO等核心项目实测。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "arxiv:2612.43471",
+  "slug": "lumiomini-spatially-grounded-interactive-lighting-editing-for-indoor-images-2612-43471",
+  "title": "LumiOmini: Spatially-Grounded Interactive Lighting Editing for Indoor Images",
+  "authors": [
+    "Jiahao Niu",
+    "Xuankai Zhang"
+  ],
+  "publishedAt": "2026-12-27",
+  "updatedAt": "2026-12-27",
+  "collectedAt": "2026-12-30",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.43471"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "image-generation"
+  ],
+  "primaryTopicId": "image-generation",
+  "keywords": [
+    "MPLI",
+    "lighting control",
+    "fixed-source editing",
+    "FLUX.2 LoRA",
+    "compositional controls"
+  ],
+  "abstract": "Interactive lighting design requires direct and precise control over the spatial placement and photometric properties of light sources. However, existing image editing methods struggle to translate user-specified lighting adjustments into spatially coherent and consistent changes in scene appearance. We present LumiOmini, a unified framework for spatially grounded, interactive lighting editing from a single indoor image. At its core, LumiOmini employs Multi-Plane Light Irradiance (MPLI), a physically motivated representation that translates light position, color, and intensity into spatially structured illumination fields, providing a unified interface for continuous and compositional lighting control. To establish the correspondence between MPLI and illuminated scene appearance, we jointly train light-conditioned image generation and editing within a shared generative model. We further introduce MPLI-Aware Continuous Control Training, which incorporates consecutive lighting states, MPLI-guided noise initialization, and fixture-region supervision to improve control responsiveness and preserve fixture appearance across successive edits. To support learning and evaluation, we construct Lumi-47K, an indoor relighting dataset comprising paired lighting edits and continuous lighting trajectories, and introduce the Indoor Lighting Control Benchmark (ILCBench), covering both single-image editing and continuous control. Extensive experiments on ILCBench demonstrate the effectiveness of LumiOmini in spatially grounded lighting manipulation, achieving accurate control over light position, color, and intensity while maintaining visual fidelity and consistency across successive lighting adjustments.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.43471v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.43471v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.43471v1的11页正文与附录，以及已核验关键页面。数字结果为作者报告，本项目未复现；代码状态按本轮来源核查记录。",
+    "ideaZh": "LumiOmini把light position/color/intensity编码为四个camera-aligned irradiance planes，用共享FLUX.2编辑器支持连续与多光源控制。作者报告control error0.4400→0.2766；但continuous是在固定source上逐状态重生成，只有七个held-out scenes，noise/ROI实验还混合训练差异。适合作为可数值调用的lighting编辑工具参考，不能据BCRE认定真实动态跟随或real-time闭环。",
+    "motivationZh": "论文从单张室内图估计depth/intrinsics，将用户指定的光源位移、EV与RGB映射到四层inverse-square RGB fields，多灯先相加，inactive light置零。",
+    "methodZh": "论文从单张室内图估计depth/intrinsics，将用户指定的光源位移、EV与RGB映射到四层inverse-square RGB fields，多灯先相加，inactive light置零。共享MPLI encoder与FLUX.2 LoRA交替学习generation和editing；source field与encoded target-source delta分担场景与变化条件。后续三状态训练加入相关Gaussian base noise、field-dependent mean shift和fixture ROI loss，推理每个状态仍固定原source与base seed。Lumi-47K由paired edits和九状态轨迹构成；实验覆盖单步与continuous的synthetic benchmark，多灯和真实照片主要定性。",
+    "methodFlow": [
+      "由source image估计depth/intrinsics，反投影光源与用户目标位置到同一camera frame",
+      "在source depth分位数处采样四层inverse-square RGB irradiance，多光源求和后固定normalize",
+      "将source field与target-source encoded delta拼成条件，交替训练FLUX.2 generation/editing LoRA",
+      "以相邻三状态、相关base noise和MPLI-dependent shift训练continuous-control recipe",
+      "加入fixture ROI reconstruction约束，推理固定source与base seed逐状态生成",
+      "通过更新光源position、EV、color和activation进行连续/组合lighting编辑"
+    ],
+    "experimentsZh": "作者报告24,240 paired edits和2,495条九状态trajectories，即46,695 manifest path pairs而非unique images。ILCBench只有七个held-out scenes、330trajectories；Edit为1320edits，Continuous为2970states，BCRE/coverage在252eligible trajectories上。FLUX.2-klein-base-4B、rank64 LoRA与冻结DA3。 作者报告全五类Edit control error0.4400→0.2766、PSNR32.435→35.180（LightMover-style到LumiOmini）；photometric Ctrl0.4164→0.1963。（Table1, p.7） 作者报告continuous PSNR36.557、Ctrl0.2248、BCRE0.5099、Obs234/252；Wan对应27.311/0.5420/0.7219/135。（Table2, p.8） 作者报告noise-only阶段BCRE由0.5268变0.5307，完整ROI recipe后0.5099；总体配方改善不意味着每个组件均独立改善连续跟随。（Table3 and Sec.4.4, p.8） 对照边界：含Qwen-Image-Edit、Scene58-trained LightMover/ObjectMover/LuxRemix-style adaptations，后两者仅测支持subset；continuous另含Wan及native Cosmos。MPLI额外编码source geometry，接口信息量不同。通用商业editor与多灯比较仅定性。 消融：比较edit-only、joint generation/editing、Free-3D、noise-init及ROI阶段和Cosmos配置，但作者明示训练exposure、data mixture及sampling不同；结果支持完整recipe而非严格单变量因果消融。",
+    "insightZh": "基于既有multi-plane lighting conditioning，贡献是统一可组合的source/target-light编码、generation/editing联合训练，以及面向连续控制的训练recipe；并非新的完整light transport solver或视频模型。其具体迁移点是明确的数值编辑动作接口，agent规划与反馈收益本身未实验验证。",
+    "evidenceZh": "MPLI在四个source-depth quantiles的camera-aligned planes采样inverse-square RGB fields，multi-light contributions相加且inactive light为zero field。（Sec.3.1.1, pp.4–5, Eqs.1–4; Fig.3, p.3）；generation与editing共享encoder/DiT；editing使用source RGB、source field和encoded field delta，continuous推理逐状态固定原source。（Sec.3.1.2–3.1.3, pp.5–6, Eqs.5–14）；作者报告ILCBench-Edit总control error为0.2766，相对LightMover-style0.4400较低；PSNR35.180对32.435。（Table1, p.7）；作者报告continuous BCRE0.5099对Wan0.7219，observed trajectories234/252对135/252；noise阶段BCRE反而0.5268→0.5307。（Tables2–3, p.8）；作者明确指出static response可得到更低BCRE，因此该指标不能独立证明dynamic following；真实图结果经不同requests与seeds选择。（Sec.4.5, p.10）",
+    "caveatZh": "geometry errors、unoccluded point-light approximation和iterative sampling latency仍是限制。；inactive light的zero field无法编码关灯状态下的fixture relocation，需要额外spatial condition。；held-out集合小；response metrics受observer noise和attribute eligibility影响，static response可胜过该模型的BCRE。；真实照片经不同edit requests与seeds选择，fixture geometry与附近表面也可能变化。；quantitative generalization仅七个synthetic held-out scenes；real-photo和compositional multi-light结果没有广泛统计验证。；continuous不是在前次生成图上迭代，而是从固定source重生成；不能宣称验证了agent closed-loop editing或完全flicker-free视频。；PDF多次引用Supplementary protocol，但取得的exact版本只有11页、未含这些补充细节，无法从该PDF确认更细的observer校准与baseline训练预算。；显式控制接口可供design agent调用，但未报告agent任务或end-to-end design benefit，迁移仍是方法层推断。；已从arXiv comments指向的官方项目确认公开repo含infer.py、MPLI/model、training脚本；但该11页exact PDF未打印自有project/code URL。依本次PDF-printed source boundary，不填Code link；这不表示互联网不存在其实现。外部来源记录了repo内容与读取hash。",
+    "whyRelevantZh": "具体迁移到Visual Design Agents的是可组合且数值化的lighting edit动作：显式指定position、color和EV，保留source参考，便于设计系统重复请求和比较。该论文输出raster室内图，不归为structured 2D表示或新3D geometry生成；agent闭环效果未验证。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  }
+}
