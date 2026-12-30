@@ -1,0 +1,86 @@
+{
+  "id": "arxiv:2612.46813",
+  "slug": "proxyboros-2612-46813",
+  "title": "Proxyboros: Motion-Faithful Dynamic Self-Intersection Repair for Rigged Mesh Animations",
+  "authors": [
+    "Bangzhen Liu",
+    "Yuxin Yao",
+    "Dapeng Oliver Wu",
+    "Junhui Hou"
+  ],
+  "publishedAt": "2026-12-28",
+  "updatedAt": "2026-12-28",
+  "collectedAt": "2026-12-31",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.46813"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.GR"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "rig animation",
+    "self-intersection repair",
+    "mesh proxies",
+    "B-spline pose"
+  ],
+  "abstract": "Physically plausible animation of rigged shapes is essential for realistic and high-quality 3D content creation. However, motion sequences produced by existing generation models often exhibit surface collisions and self-intersections, resulting in physically implausible geometry and noticeable visual artifacts. Resolving these invalid surface geometries while faithfully preserving the spatiotemporal characteristics of the original motion remains a challenging yet under-explored problem. To address this, we propose Proxyboros, an optimization framework for dynamic self-intersection repair that alternates mesh-space repair with rig-space pose adaptation to progressively guide the evolving rig toward temporally coherent skeletal motion. Within each step, Mesh-Space Proxy Exploration first extracts intermediate geometric proxies that capture local repair tendencies before independent repairs crystallize into temporally inconsistent static solutions. Proxy-Guided Pose Adaptation then incorporates this guidance into a temporally coupled skeletal trajectory using surface-aware proxy guidance, absorbing stable surface-separation cues while relaxing ambiguous local displacements. Experiments on SMPL-H sequences and diverse non-SMPL rigged models demonstrate favorable overall performance over state-of-the-art methods in repair quality, pose preservation, and motion fidelity, with demonstrated applicability across heterogeneous mesh and skeleton topologies.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.46813v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.46813v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/Bang2hen1iu/Proxyboros"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据 exact arXiv 2612.46813v1 的24页PDF及已记录关键页视觉核验；数值均为作者报告，本项目未独立复现。已确认第一方项目指向的公开仓库包含implementation。",
+    "ideaZh": "Proxyboros在短步mesh-space修复与rig-space pose adaptation之间交替，用B-spline和surface-aware proxy guidance减少修复引入的运动失真。作者报告PoseShield PVR94.64%、VAD0.607e-3；这是rig动画后处理的修复/保真折中，不保证所有穿插消失，也不是实时算法。",
+    "motivationZh": "逐帧mesh修复可能时序抖动，直接rig修复又会经运动学链放大局部改动，损害原动作。",
+    "methodZh": "对当前rig动画做短步mesh空间signed-TPE repair；保留intermediate proxy，避免逐帧收敛到冲突方案；共享cubic B-spline表示joint pose corrections并固定root；surface-aware alignment与root-relative pose regularization优化rig；交替100rounds并输出原skinning/rig空间内的修正动画。",
+    "methodFlow": [
+      "对当前rig动画做短步mesh空间signed-TPE repair",
+      "保留intermediate proxy，避免逐帧收敛到冲突方案",
+      "共享cubic B-spline表示joint pose corrections并固定root",
+      "surface-aware alignment与root-relative pose regularization优化rig",
+      "交替100rounds并输出原skinning/rig空间内的修正动画"
+    ],
+    "experimentsZh": "PoseShield100条90/120frames SMPL-H；30条Objaverse/Truebone Zoo动画17-177frames；单RTX5880Ada、100rounds每轮5mesh+5rigupdates；30case/55有效responses人工对比。 作者报告PoseShield PVR94.64% vs PoseShield92.03%，VAD0.607e-3 vs3.071e-3；非SMPL IFR84.56%，低于Mesh-Utg87.38但motion误差更低。（Tables1-2, PDF pp.6,8） 对照边界：ISIR、Mesh-Utg及其skeleton-fit变体、PoseShield；非SMPL有预处理与rest-contact过滤；Mesh-Utg为CPU串行实现，runtime比较不能单纯归因算法。 消融：equal-budget one-shot vs progressive、B-spline interval、normal方向与adaptive magnitude、pose term及体素PVR敏感性；联合PVR/VD阈值避免以未修复的小位移占优。",
+    "insightZh": "不是新motion generator，重点是把局部修复方向逐渐投回时序rig空间，并用normal-aware guidance保留可靠分离趋势、放松不确定切向位移。对异构rig动画后处理有具体价值。",
+    "evidenceZh": "mesh proxies只探索5步，再以B-spline耦合pose adaptation；root motion固定。（Sec.3/Fig.2, PDF pp.3-6; App.A.1, p.14）。修复必须由原rig joints与skinning表达。；作者报告PoseShield PVR94.64%、IFR89.73%、SRS93.46%，VAD0.607e-3。（Table1, PDF p.6）。部分baseline IFR更高，优势是联合修复/保真折中。；非SMPL定量先watertight重建并简化，原始disconnected资产仅作定性；rest-pose已有跨组件交叉被排除。（App.A.1-A.2, PDF pp.14-15）。不把quantitative成绩外推任意原始断开mesh。；作者报告90-frame序列摊销2.09s/frame；存在原rig不可表达的严重penetration和motion语义歧义。（Table10/App.A.10/A.13, PDF pp.22-23）。不是实时或严格collision-free保证。",
+    "caveatZh": "受原rig表达能力限制，严重局部变形可能无法完全修复。；纯几何没有高层motion semantics，无法总选对绕行动作与长程周期。；仅处理单rig self-intersection，不保证与外界或多对象的无碰撞。；非SMPL定量预处理改变原topology，实际pipeline需保留差异。；对生成资产的用途是后处理机制；未直接验证制造或LEGO连接。 已确认第一方项目指向的公开仓库包含implementation。",
+    "whyRelevantZh": "面向一般skinned 3D动画的编辑/修复后处理，无需为每种rig训练collision模型；可借鉴局部几何提示与全局可实现表示之间的交替投影。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "editing"
+    ],
+    "content-scope": [
+      "object",
+      "human-avatar"
+    ],
+    "representation": [
+      "mesh"
+    ],
+    "method": [
+      "optimization-sds"
+    ],
+    "output-property": [
+      "editable"
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "id": "arxiv:2612.46125",
+  "slug": "lumifield-2612-46125",
+  "title": "LumiField: Light Videos Like CG - Video Relighting with Surface-Aligned Irradiance Fields",
+  "authors": [
+    "Zhuocheng Li",
+    "Chunyue Ma",
+    "Fei Zhu",
+    "Meng Gai",
+    "Guoping Wang",
+    "Sheng Li"
+  ],
+  "publishedAt": "2026-12-29",
+  "updatedAt": "2026-12-29",
+  "collectedAt": "2026-12-31",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.46125"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.GR"
+  ],
+  "topicIds": [
+    "video-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "surface irradiance",
+    "light layer",
+    "geometry memory",
+    "video relighting"
+  ],
+  "abstract": "CG lighting offers explicit control over light position, color, intensity, and composition. Bringing this freedom to captured videos requires a condition that conveys how edited lights interact with scene geometry while preserving appearance and motion. We present LumiField, a video relighting framework built on surface-response conditioning and decoupled optimization. Its unified Light layer represents target illumination as the outgoing diffuse radiance $E/π$ of unit-albedo Lambertian surfaces, making spatial attenuation, color, and visibility explicit independently of surface reflectance. An independently supervised construction tower predicts this response from scene geometry and target light parameters, querying cross-frame scene memory for geometry-dependent illumination. A light condition adapter then encodes the field into spatially aligned feature residuals for a frozen video diffusion transformer, while a source-video path supplies appearance and motion context. The shared Light-layer interface enables CG-like edits of light position, color, intensity, multiple lights, and varied emitter setups through the same video generator. For evaluation, we introduce Relative Photometric Displacement Error (RPDE), which measures lighting adherence and resists photometric shortcuts that can inflate conventional reconstruction metrics. Experiments show that LumiField improves PSNR by 5.41 dB and reduces RPDE by over 50% relative to the best baseline for each metric.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.46125v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.46125v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据 exact arXiv 2612.46125v1 的10页PDF及已记录关键页视觉核验；数值均为作者报告，本项目未独立复现。本轮未确认公开implementation，未提供Code link。",
+    "ideaZh": "LumiField把显式灯光先转换为unit-albedo E/π surface response，再交给冻结video DiT合成外观，分开监督几何光照与视觉prior。作者在64条合成序列报告PSNR17.60dB、RPDE0.471；真实视频仅定性，sun/sky示例部分使用rendered field，不能当成全预测泛化。",
+    "motivationZh": "灯光位置、强度和材质外观混杂时，video generator难以忠实执行显式光照编辑。",
+    "methodZh": "以geometry和target light计算analytic diffuse prior；跨帧pooled/octree scene memory预测visibility与illumination correction；以rendered E/π监督mean/peak Light-layer encoding；light adapter对齐空间features，source-video adapter保留appearance/motion；冻结video DiT合成目标光照下的视频并测RPDE。",
+    "methodFlow": [
+      "以geometry和target light计算analytic diffuse prior",
+      "跨帧pooled/octree scene memory预测visibility与illumination correction",
+      "以rendered E/π监督mean/peak Light-layer encoding",
+      "light adapter对齐空间features，source-video adapter保留appearance/motion",
+      "冻结video DiT合成目标光照下的视频并测RPDE"
+    ],
+    "experimentsZh": "64条unseen synthetic sequences；冻结Wan2.2-TI2V-5B/VAE，训练light+source adapters共18.44M；40UniPC steps；真实DAVIS示例用MoGe2及DiffusionRenderer估计geometry。 作者报告对LiveLight的PSNR差为+5.41dB，对最佳baseline IC-Light-B的RPDE为0.471 vs1.046。（Table1/Sec.4.2, PDF pp.5-6） 对照边界：比较LiveLight、DiffusionRenderer、IC-Light多输入、LightCtrl、Light-A-Video，采用各自支持的转换；RelightMaster因无公开实现排除。所读v1未附正文引用的Appendix，转换细节与统计协议未能核查。 消融：direct geometry/MPLI/rendered/predicted field、light/reference分支、octree/memory/visibility及illumination correction；memory和visibility联删，不能各自归因。",
+    "insightZh": "核心是可检查的surface-response条件以及与video loss解耦的独立监督；相较直接geometry/MPLI明确先解光照，再让prior补外观。RPDE为有边界的光照变化诊断，不是完整渲染质量指标。",
+    "evidenceZh": "E/π在unit diffuse albedo下表达绝对目标illumination，mean/peak六通道编码保留强度。（Sec.3.1-3.3/Fig.2, PDF pp.3-4）。不含材质依赖specular完整transport。；作者报告64 synthetic test sequences上PSNR17.60dB、RPDE0.471；rendered field为19.67dB/0.430。（Tables1-2, PDF p.6）。预测field仍有2.07dB像素差距。；sun+sky及ambient sky使用rendered fields，real-video transfer用估计geometry且仅示例展示。（Figs.5-6/Sec.4.4-4.5, PDF pp.7-8）。不能将所有emitter示例描述为construction tower零样本泛化。",
+    "caveatZh": "depth scale误差影响light falloff；specular由generator/source补足。；极端高对比光照被soften；RPDE需aligned frames与albedo，绝对曝光、色彩和motion需另测。；真实视频仅定性，synthetic GT条件与估计geometry存在domain gap。；10页v1未包含所引用Appendix，缺少可核查的额外训练/统计细节。；将接口用于3D资产外观编辑属于机制迁移，未直接验证3D一致性。 本轮未确认公开implementation，未提供Code link。",
+    "whyRelevantZh": "显式geometry-dependent illumination适合作为3D生成/编辑的可控外观接口；目前证据只支持video relighting条件机制。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "early"
+  },
+  "facets": {
+    "task": [
+      "editing"
+    ],
+    "content-scope": [
+      "scene"
+    ],
+    "representation": [
+      "raster-image"
+    ],
+    "conditioning": [
+      "video"
+    ],
+    "method": [
+      "diffusion"
+    ],
+    "output-property": [
+      "controllable"
+    ]
+  }
+}

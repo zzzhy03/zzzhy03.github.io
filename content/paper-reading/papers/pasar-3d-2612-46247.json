@@ -1,0 +1,91 @@
+{
+  "id": "arxiv:2612.46247",
+  "slug": "pasar-3d-2612-46247",
+  "title": "PASAR-3D: Skeleton-Guided Part-Level Reconstruction of Road Furniture from a Single Image",
+  "authors": [
+    "Xinhao Li",
+    "Li Yan",
+    "Hong Xie",
+    "Qiyang Zhang",
+    "Wenfei Shen",
+    "Hengtong Shen",
+    "Jiang Song",
+    "Yaxuan Wei"
+  ],
+  "publishedAt": "2026-12-29",
+  "updatedAt": "2026-12-29",
+  "collectedAt": "2026-12-31",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.46247"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction",
+    "visual-design-agents"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "part assembly",
+    "support skeleton",
+    "contact clearance",
+    "geometric solver"
+  ],
+  "abstract": "Digital asset management and traffic simulation require accurate models of the geometry and connections of traffic signals, cameras, signs, and other components of road furniture. Limited space on city streets and occlusions make it difficult to capture small components from multiple viewpoints. Reconstruction from a single image is sensitive to depth ambiguity and variability in the generated shapes, and checking each part manually is costly. We present PASAR-3D for part-level 3D reconstruction from a single street-view image, manual masks of visible parts, and initial camera parameters. The rigid support structure constrains where each attachment can be mounted on a pole-and-arm skeleton. A geometric solver estimates the initial poses by jointly considering projection consistency, contact with the support surface, and clearance between neighboring attachments. A large language model agent compares the image with rendered views of the reconstruction and examines how neighboring attachments are mounted on the same support. It uses these observations to identify local defects and guide pose correction. To evaluate part geometry and relative mounting positions, we established a benchmark that links each part across a single street-view image, a 2D mask, and measured LiDAR data. We set the distance tolerance to 2% of the largest axis-aligned span of each installation's reference point cloud. PASAR-3D achieved a mean part F-score of 55.67%, a gain of 21.14 percentage points over direct placement of the same initial parts.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.46247v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.46247v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据 exact arXiv 2612.46247v1 的28页PDF及已记录关键页视觉核验；数值均为作者报告，本项目未独立复现。本轮未确认公开implementation，未提供Code link。",
+    "ideaZh": "PASAR-3D将单目生成的部件限制在pole-and-arm支撑骨架上，用接触、间隙和遮挡联合选pose，再做局部agent校正。作者报告15个设施Part-F@2%为55.67%；主要可迁移价值在约束装配solver，agent比较使用既定动作replay，不能视作完全自主闭环的证明。",
+    "motivationZh": "独立生成的单目部件可能投影正确却在3D中脱离支撑、相互穿透或挤占同一安装位置。",
+    "methodZh": "手工part masks与camera输入SAM3D生成各part；联合校准support skeleton与camera extrinsics；按视线和支撑surface生成contact/clearance可行pose；遮挡感知joint search选择attachment组合；tight-crop重建及agent选动作，由solver执行校正并导出STEP proxy。",
+    "methodFlow": [
+      "手工part masks与camera输入SAM3D生成各part",
+      "联合校准support skeleton与camera extrinsics",
+      "按视线和支撑surface生成contact/clearance可行pose",
+      "遮挡感知joint search选择attachment组合",
+      "tight-crop重建及agent选动作，由solver执行校正并导出STEP proxy"
+    ],
+    "experimentsZh": "WHU-Infra3D扩展15 installations/74预测附件，其中71有测量点；manual masks、initial intrinsics；whole-object/part-based baselines、同parts装配、4个LLM与模块消融。 作者报告P1 34.62%、P2 55.67%；无AGPC时P2 52.22%、contact99.05%，加入AGPC为55.67%/93.60%。（Tables1a/2, PDF pp.15,19） 对照边界：TRELLIS/Hunyuan/SAM3D、PartPacker/PartCrafter/OmniPart及REPARO-style、REST3D适配；REST3D没有fasteners，悬挂附件对比并非任意装配通用结论。 消融：JC、proposal+OJP、TCR、AGPC；TCR净均值收益受单个场景主导，AGPC重配准与固定registration均报告。",
+    "insightZh": "把特定支撑拓扑、连续几何solver与高层诊断分工，针对悬挂附件比重力稳定优化更合适；新意是结构先验与可检查装配流程，尚非通用assembly foundation方法。",
+    "evidenceZh": "输入要求手工可见part masks和初始camera，LiDAR仅用于offline evaluation。（Sec.3.1/4.1, PDF pp.6,12）。不能描述为单图全自动metric CAD重建。；作者报告同一SAM3D parts的P2从34.53提升至55.67%。（Table1b, PDF p.17）。15 installations、71有LiDAR附件，以整设施span的2%为阈值。；AGPC的定量使用6个附件/5个设施的预选动作确定性replay；校正后contact99.05→93.60%。（Sec.5.4-5.5/Table2, PDF pp.19-21）。不是独立重新运行的在线闭环成功率。；固定校正前registration时，两个模型P2略降；独立重配准会改变收益估计。（Sec.5.5(3), PDF p.24）。geometric correction效果对registration protocol敏感。",
+    "caveatZh": "严重遮挡下自动提取功能部件与缺失连接恢复留待未来。；绝对scale仍需外部长度reference；尺寸实验提供总高度。；仅15个窄域设施，手工mask和支撑拓扑限制泛化。；动作replay与free-form迭代预算不同，不能归因于agent reasoning本身。；P2不单独惩罚多余预测，较宽相对阈值对小部件精度不足。 本轮未确认公开implementation，未提供Code link。",
+    "whyRelevantZh": "接触/间隙与遮挡感知proposal可迁移到part-based资产装配；STEP为proxy而非重建完整B-rep，LEGO连接与力学仍需专门约束。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "reconstruction"
+    ],
+    "content-scope": [
+      "part-assembly"
+    ],
+    "representation": [
+      "point-cloud",
+      "cad-brep-parametric"
+    ],
+    "conditioning": [
+      "single-image"
+    ],
+    "method": [
+      "optimization-sds",
+      "llm-vlm-guided"
+    ],
+    "output-property": [
+      "editable"
+    ]
+  }
+}

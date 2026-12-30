@@ -1,0 +1,89 @@
+{
+  "id": "arxiv:2612.45812",
+  "slug": "profit-code-to-video-2612-45812",
+  "title": "Compile, Don't Render: Direct Code-to-Video Generation Without 3D Proxy",
+  "authors": [
+    "Yanwei Huang",
+    "Mingxuan Zhu",
+    "Minghui Guo",
+    "Xinyu Liu",
+    "Shujie Li",
+    "Shiyuan Liu",
+    "Arpit Narechania",
+    "Yuanxing Zhang"
+  ],
+  "publishedAt": "2026-12-29",
+  "updatedAt": "2026-12-29",
+  "collectedAt": "2026-12-31",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.45812"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "scene compiler",
+    "reference latent",
+    "proxy-free conditioning",
+    "code-to-video"
+  ],
+  "abstract": "Executable 3D scene programs (e.g., Blender, Three.js) provide an exact, editable way to control object trajectories, 3D occlusions, camera motion, and multi-shot cuts in video generation. Existing code-to-video pipelines rely on a slow proxy-rendering step: a 3D engine renders a proxy video, which a video VAE encodes into reference tokens. This adds heavy rendering overhead and creates a gap between synthetic proxies and real video. We introduce PROFIT, a new proxy-free code-to-video generation paradigm that removes external 3D rendering and reference VAE encoding at inference while keeping the video DiT frozen. Instead of rendering pixels, PROFIT compiles 3D scene code into per-frame geometry, scene attributes, and a 3D floor grid, and maps them with a 3D encoder directly into the backbone's reference latent space. End-to-end fine-tuning on real videos further adapts the predicted latents to the frozen DiT, improving trajectory accuracy, scene structure, and visual aesthetics. At inference, PROFIT speeds up conditioning by 42--240$\\times$ over textureless 3D proxies and end-to-end generation by 1.11--1.57$\\times$ (up to 1.96--2.12$\\times$ when paired with early-step injection). Across two video backbones, PROFIT consistently outperforms native generation across compositional, 3D physics, trajectory, and multi-shot video benchmarks, including up to 3.2$\\times$ higher object bounding-box overlap on Physion and +0.174 DINO similarity to 3D proxies, while matching or surpassing rendered 3D proxies in motion alignment and visual quality.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.45812v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.45812v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据 exact arXiv 2612.45812v1 的16页PDF及已记录关键页视觉核验；数值均为作者报告，本项目未独立复现。本轮未确认公开implementation，未提供Code link。",
+    "ideaZh": "PROFIT把3D scene code编译成geometry、attributes和floor-grid，用3D encoder预测冻结video DiT的reference latents，省去推理时proxy render/VAE。作者报告conditioning快42-240倍，但端到端通常仅1.11-1.57倍；价值是3D程序到生成视觉的接口。",
+    "motivationZh": "每次3D程序编辑都要render proxy并运行video VAE，增加延迟且引入合成proxy外观偏差。",
+    "methodZh": "规则编译scene code为geometry/attributes/floor grid；object-category embeddings由camera pose FiLM调制；3D U-Net预测reference latent；先蒸馏proxy VAE latent，再真实video微调并regularize；冻结Ref2V DiT消费latent并生成video。",
+    "methodFlow": [
+      "规则编译scene code为geometry/attributes/floor grid",
+      "object-category embeddings由camera pose FiLM调制",
+      "3D U-Net预测reference latent",
+      "先蒸馏proxy VAE latent，再真实video微调并regularize",
+      "冻结Ref2V DiT消费latent并生成video"
+    ],
+    "experimentsZh": "438 public Easy cases；Hard108 test clips含54个5s与27个scene的10s/15s；Hard训练5742pairs加612windows，stage2为480pairs；两个共享VAE的Ref2V backbone。 作者报告conditioning42-240倍，完整注入E2E约1.11-1.36倍；结合early-step injection最高约2.12倍相对full proxy。（Tables2-3/Fig.2, PDF pp.6,8） 对照边界：native、PE+code、full proxy、CodeVideoModel及其+PROFIT前端替换；Hard fidelity部分用proxy输出的DINO/CLIP，不是人工感知质量充分证据。 消融：geometry/attributes/floor-grid、latent regularization、去compiler、stage2-only及shaded proxy。floor-grid改善camera motion，stage2依赖distilled prior。",
+    "insightZh": "以有语义和camera parallax的编译特征到latent映射替代proxy前端；冻结DiT不等于零训练，也未证明任意backbone零样本迁移。",
+    "evidenceZh": "compiler输出geometry、attributes和floor-grid，经3D U-Net映射latent。（Sec.3.2/Fig.1, PDF pp.1,4）。推理省去RGB proxy和reference VAE编码，仍需规则projection及trained encoder。；作者报告Easy conditioning12.43至0.05s，MiniMax全步骤E2E64.4至52.1s；Hard为17.95至0.42s和182.4至164.9s。（Tables2-3, PDF pp.6,8）。前端speedup与整体生成时间分开。；Physion及MoveBench脚本给定benchmark轨迹，测量控制遵循。（App.A.4, PDF pp.14-15）。不是单帧物理预测；DINO对比对象也是proxy-conditioned输出。；E2E微调并非所有指标优于distillation，两个backbone分别训练encoder。（Tables2-3/Sec.4.1, PDF pp.6-8）。不把stage2或cross-backbone结果扩大为普遍结论。",
+    "caveatZh": "Hard数据为内部授权素材，可复现性取决于数据及实现公开。；compiler支持的语法与asset覆盖有限，未证明任意Blender程序理解。；给定轨迹的成绩不等于物理推理，未独立复现latency。 本轮未确认公开implementation，未提供Code link。",
+    "whyRelevantZh": "连接可编辑3D程序与视觉生成，可降低3D设计agent重复编辑的conditioning开销；生成RGB仍需几何一致性检查。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation"
+    ],
+    "content-scope": [
+      "scene"
+    ],
+    "representation": [
+      "discrete-program"
+    ],
+    "conditioning": [
+      "text"
+    ],
+    "method": [
+      "feed-forward",
+      "diffusion"
+    ],
+    "output-property": [
+      "controllable"
+    ]
+  }
+}

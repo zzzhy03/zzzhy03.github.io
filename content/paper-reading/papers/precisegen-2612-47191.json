@@ -1,0 +1,96 @@
+{
+  "id": "arxiv:2612.47191",
+  "slug": "precisegen-2612-47191",
+  "title": "PreciseGen: Enabling Precise Image Generation and Editing in Unified Multimodal Models",
+  "authors": [
+    "Yawen Luo",
+    "Nanxuan Zhao",
+    "Ziwen Chen",
+    "Difan Liu",
+    "Haitian Zheng",
+    "Krishna Kumar Singh",
+    "Yiran Xu",
+    "Tianfan Xue"
+  ],
+  "publishedAt": "2026-12-29",
+  "updatedAt": "2026-12-29",
+  "collectedAt": "2026-12-31",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.47191"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "image-generation",
+    "vlm-mllm",
+    "2d-design"
+  ],
+  "primaryTopicId": "image-generation",
+  "keywords": [
+    "object-level plan",
+    "region-aware routing",
+    "boundary-aligned RoPE",
+    "layout control"
+  ],
+  "abstract": "Existing unified multimodal models (UMMs) struggle with fine-grained image generation and editing, such as multi-object composition and precise spatial manipulation. This limitation mainly stems from an internal capability disconnect: although the understanding tower exhibits strong visual grounding and planning, UMMs lack an effective mechanism to transfer these priors to the generation tower for precise synthesis. To bridge this gap, we propose PreciseGen, a Plan-and-Execute framework where the understanding tower constructs an explicit object-level plan of bounding box coordinates and captions to guide visual token generation. Since the generation tower struggles to directly interpret and follow textual coordinates, we introduce two coarse-to-fine designs to faithfully execute this plan. First, Region-Aware Routing Attention routes each object caption solely to visual tokens within its planned box during joint attention, enabling token-level localization. Second, since visual tokens are downsampled patches, boundary tokens mix inside and outside pixels, leaving exact box edges ambiguous under token-level routing. Boundary-Aligned RoPE therefore shifts the RoPE position indices of these boundary tokens to the box edges when attending to their corresponding object caption, injecting precise boundary information for sub-token alignment. Notably, both designs require no additional trainable parameters or modules. Furthermore, we construct PreciseGen360K, a high-quality dataset providing bounding boxes and descriptions for individual objects in generation and target objects in editing. Extensive experiments demonstrate that PreciseGen significantly boosts fine-grained visual synthesis in UMMs, paving the way for highly controllable and interactive generation systems. Code and dataset are available on our project page: https://luo0207.github.io/PreciseGen/",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.47191v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.47191v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/luo0207/PreciseGen"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据 exact arXiv 2612.47191v1 的18页PDF及已记录关键页视觉核验；数值均为作者报告，本项目未独立复现。已确认第一方项目指向的公开仓库包含implementation。",
+    "ideaZh": "PreciseGen把UMM的对象框/caption计划显式执行到生成attention，并用边界RoPE消除patch量化导致的位置含混。作者报告空间编辑IoU从0.176升至0.826；最值得借鉴的是结构化layout与栅格执行之间的接口，而非把它当成无需训练的通用编辑器。",
+    "motivationZh": "理解tower能够规划对象位置，生成tower却不能准确执行文本坐标，导致局部编辑与多对象属性错配。",
+    "methodZh": "输入文本或source image与editing instruction；理解tower生成每个对象的source/target bbox及caption；Region-Aware Routing Attention绑定对象caption与区域visual tokens；Boundary-Aligned RoPE将边界query坐标对齐连续box edge；微调后的generation tower执行计划并保留非编辑区域。",
+    "methodFlow": [
+      "输入文本或source image与editing instruction",
+      "理解tower生成每个对象的source/target bbox及caption",
+      "Region-Aware Routing Attention绑定对象caption与区域visual tokens",
+      "Boundary-Aligned RoPE将边界query坐标对齐连续box edge",
+      "微调后的generation tower执行计划并保留非编辑区域"
+    ],
+    "experimentsZh": "PreciseGen360K含108K grounded generation、203K semantic edit、11K spatial edit与38K general T2I；SenseNova-U1训练3000 steps/32 A100，另验证BAGEL；COCO-MIG、LayoutSAM-Eval、T2I-CoReBench、SpatialEdit、RefEdit、ImgEdit。 作者报告COCO-MIG success 53.12%、mIoU 82.48%，SpatialEdit IoU 0.826，T2I-CoReBench均分85.2。（Tables1-3, PDF pp.6-7） 对照边界：涵盖GLIGEN、EliGen、ConsistCompose、多种UMM与SpatialEdit；MetaPoint为同backbone/data重实现，GPT-Image主要定性比较，不能据此宣称全面超过商业模型。 消融：比较native thinking、plan-as-prompt、外部规划器及六种注入策略；边界RoPE显著降低框误差；混合general T2I及GPT合成空间数据亦有消融。",
+    "insightZh": "相对仅在prompt写坐标或区域attention，关键增量是对同一token mask下的连续边界做RoPE级区分；不新增控制模块/参数，但需要数据微调，且BAGEL适配需附加2D spatial rotation。",
+    "evidenceZh": "计划以对象source/target框和caption表达，区域路由与边界RoPE分别控制token归属与连续框边缘。（Sec.3.2-3.3, Figs.3-4, PDF pp.4-5）。方法图与Eq.2-5明确两层执行机制。；作者报告空间编辑IoU 0.826，相比SenseNova-U1-8B的0.176；通用ImgEdit平均4.16，低于Qwen-Image-Edit的4.42。（Tables3-4, PDF pp.7-8）。主要收益不是所有编辑维度全面领先。；作者报告同一计划下区域attention的BBox MAE为28.71px，加入边界RoPE后6.69px。（Table6, PDF p.8; Sec.9, PDF p.12）。BBox MAE由GPT检测与匹配，仅对matched pairs统计，不能代替完整object recall。；dense rearrangement仍有残影、细纹与数字失真，并依赖上游计划质量。（Limitations, PDF p.9; Sec.13/Fig.15, PDF pp.17-18）。失败示例与作者限制支持保守边界。",
+    "caveatZh": "极复杂场景受backbone重建能力限制，仍有残影和细节丢失。；错误对象计划会影响最终合成；计划验证留待未来。；BBox MAE排除未匹配对象/额外检测，需连同success/recall解读。；部分质量指标使用模型裁判；未独立复现。；可迁移的是layout execution机制，未验证SVG编辑或可制造输出。 已确认第一方项目指向的公开仓库包含implementation。",
+    "whyRelevantZh": "对象级layout和局部修改接口可供结构化2D创作使用，特别是把显式位置/属性约束传给raster generator；其本身不生成可编辑SVG。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation",
+      "editing"
+    ],
+    "content-scope": [
+      "2d-artifact"
+    ],
+    "representation": [
+      "raster-image"
+    ],
+    "conditioning": [
+      "text",
+      "single-image"
+    ],
+    "method": [
+      "flow-matching"
+    ],
+    "output-property": [
+      "controllable"
+    ]
+  }
+}

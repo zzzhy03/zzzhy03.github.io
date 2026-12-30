@@ -1,0 +1,94 @@
+{
+  "id": "arxiv:2612.45908",
+  "slug": "rekey-2612-45908",
+  "title": "ReKey: Benchmarking and Learning Agentic Keyframe Reflection for Video Generation",
+  "authors": [
+    "Xinghua Lou",
+    "Junjie Wang",
+    "Yitong Hong",
+    "Gezhong Pan",
+    "Yifan Yang",
+    "Yunxin Li",
+    "Xin Tao",
+    "Baotian Hu",
+    "Zhuotao Tian"
+  ],
+  "publishedAt": "2026-12-29",
+  "updatedAt": "2026-12-29",
+  "collectedAt": "2026-12-31",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.45908"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.LG"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "video-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "keyframe reflection",
+    "privileged QAE",
+    "on-policy distillation",
+    "visual correction"
+  ],
+  "abstract": "Recent video generation models have advanced substantially in visual fidelity and motion modeling, yet generated videos still suffer from semantic and temporal inconsistencies. This limitation has motivated Reflective Video Generation (RVG), a paradigm that introduces explicit reflection and correction into the generation process. We introduce ReKey-Bench to evaluate RVG. It comprises 400 video cases and 784 keyframe evaluation samples, covering keyframe verification, rectification, and downstream video improvement. Evaluation of existing vision-language models (VLMs) on ReKey-Bench reveals that they may overlook visual errors or produce rectifications that violate the keyframe plan. To address these limitations, we propose ReKey, an agent framework for evidence-grounded keyframe reflection. We train its reflection agent through on-policy self-distillation, providing a frozen teacher with question-answer-evidence (QAE) as privileged context. ReKey achieves gains of 13.3 points in keyframe verification F1 and 15.9 points in keyframe rectification score over Qwen3.5 on ReKey-Bench, while also improving downstream video generation and achieving consistent gains on T2V-CompBench and VBench-2.0.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.45908v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.45908v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据 exact arXiv 2612.45908v1 的38页PDF及已记录关键页视觉核验；数值均为作者报告，本项目未独立复现。代码仍待发布，未提供Code link。",
+    "ideaZh": "ReKey把keyframe反思训练成“验证—解释—修订”策略：冻结teacher额外看到原子QAE证据，沿student自己的prefix做token-level蒸馏。作者报告9B verification F1 0.600→0.733、normalized rectification0.281→0.440；更好的keyframe仍不能保证视频中间过程无错。",
+    "motivationZh": "视觉反思agent可能漏掉错误keyframe，也可能提出破坏原计划的修改；需要学习有证据的验证与修订。",
+    "methodZh": "视频prompt与三阶段plan产生candidate keyframes；student基于target及前一selected frame预测KEEP/RECT与具体edit；训练时冻结teacher额外接收原子question-answer-evidence；同student prefix下最小化全response的next-token JSD；image editor执行至多一次修订，selected frames条件生成video。",
+    "methodFlow": [
+      "视频prompt与三阶段plan产生candidate keyframes",
+      "student基于target及前一selected frame预测KEEP/RECT与具体edit",
+      "训练时冻结teacher额外接收原子question-answer-evidence",
+      "同student prefix下最小化全response的next-token JSD",
+      "image editor执行至多一次修订，selected frames条件生成video"
+    ],
+    "experimentsZh": "11752 unique training tasks/16008平衡后；400cases/784keyframe samples，522KEEP/262RECT；Qwen3.5-9B/27B与InternVL3.5-8B，固定image/video backends，外部T2V/VBench及LTX/Wan迁移；8RTX5090 LoRA。 作者报告base→ReKey的F1 +13.3pp、normalized Srect +0.159；same-pipeline250/300case外测均值69.93/70.33，但部分VBench paired CI含0。（Tables1/12, PDF pp.7,26） 对照边界：SFT、GRPO、label/QA/QA+ OPSD、closed VLM、AESR/VideoRepair及prompt optimization；主外测最初Ref2VA与FL2VA不同，附录补共享Ref2VA；人工50cases/24annotators，视频排名一致性弱于keyframes。 消融：固定OPSD逐步丰富label→QA→QAE、长度控制、valid/invalid图替换、同pipeline预算、替代backbone和generator；keyframe/video改善相关rho0.239。",
+    "insightZh": "OPSD本身沿用已有方法，贡献是面向计划条件keyframe reflection的QAE privileged context和分阶段评测，将是否纠错与如何纠错共同学习。",
+    "evidenceZh": "teacher与student共享backbone，但QAE仅teacher训练时可见；JSD覆盖verdict、explanation和instruction。（Sec.3/Fig.4, PDF pp.5-6）。测试无需gold QAE。；作者报告9B F1 0.733、Srect0.440、Simp0.438，相比base0.600/0.281/0.368。（Table1, PDF p.7）。Srect与Simp是恢复初始alignment deficit的normalized metrics。；QAE优于length-matched QA+，但对GRPO的F1和rectification差值CI包含0。（Tables4/6, PDF pp.10,24）。不宣称所有单项显著优于GRPO。；同Ref2VA流程的收益仍在，但部分VBench比较CI跨0；已修正keyframe仍可出现物体消失。（Tables12-13, PDF p.26; Fig.15, p.34）。分开pipeline收益、反思收益与temporal renderer限制。",
+    "caveatZh": "image editor可能不执行正确instruction或引入artifact；视频renderer仍可能产生中间时序不一致。；任务对齐评分不保证perceptual quality和自然motion改善。；只有前一keyframe的Markov依赖与至多一次修订，长程记忆未验证。；benchmark过滤先前状态不正确和裁判不一致样本，真实噪声链路可能更难。；repo当前仅LICENSE/README/docs，代码仍待发布，不提供Code link。 代码仍待发布，未提供Code link。",
+    "whyRelevantZh": "学习视觉设计agent如何依据可定位证据纠错，同时保留正确内容；可借鉴原子检查、privileged distillation和中间/下游分离评测。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "editing",
+      "tool-use"
+    ],
+    "content-scope": [
+      "2d-artifact"
+    ],
+    "representation": [
+      "raster-image"
+    ],
+    "conditioning": [
+      "text",
+      "single-image"
+    ],
+    "method": [
+      "llm-vlm-guided"
+    ],
+    "output-property": [
+      "controllable"
+    ]
+  }
+}
