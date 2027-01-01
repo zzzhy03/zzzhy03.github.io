@@ -1,0 +1,85 @@
+{
+  "id": "arxiv:2612.50692",
+  "slug": "agent-tuned-grasp-programs-superqprog-geometric-decomposition",
+  "title": "Old Ideas, New Authors: Agent-Tuned Grasp Programs Rival Learned Models",
+  "authors": [
+    "Srinivas Kantha Reddy",
+    "Avinash Siravuru",
+    "Karthik Desingh"
+  ],
+  "publishedAt": "2026-12-31",
+  "updatedAt": "2026-12-31",
+  "collectedAt": "2027-01-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.50692"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.RO"
+  ],
+  "topicIds": [
+    "3d-segmentation"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "keywords": [
+    "superquadric decomposition",
+    "shape abstraction",
+    "geometric programs",
+    "coding-agent optimization"
+  ],
+  "abstract": "Grasp candidate generation by geometry-based methods, which decompose an object into primitive shapes and sample grasps on them, has been replaced by learning-based methods that take a raw point cloud and output grasp candidates. We ask whether this replacement reflects a lack of merit in geometry-based methods or a lack of engineering effort, an effort whose cost coding agents now change. We treat heuristic code as the search space and a coding agent as the optimizer. The agent wrote a grasp program, GraspProg, that fits superquadric parts to an object point cloud and ranks antipodal grasps on them. GraspProg has no neural network, has about 140 tuned parameters, and can be read and edited by a person. GraspProg matches or exceeds GraspGen, the learned state of the art. On GraspGen's own validation objects, it is ahead on complete object point clouds and level on single-view point clouds. On ACRONYM, which neither method was trained or tuned on, GraspProg is ahead on both. In simulated fetching from clutter (FetchBench), it succeeds in 58.0% of tasks against 53.4%. On a real robot (25 placements), GraspProg and GraspGen-X are level. Probing GraspGen shows two behaviours that its average score hides: its feasible grasps stop about 0.35 m from the object's centre, and its best grasps on symmetric objects lean to a side set by the input's orientation. We test the same question on a second task, superquadric decomposition of objects, against SuperFlex, the learned state of the art: the agent-written program, SuperQProg, decomposes more accurately (IoU 0.843 against 0.718). Our results show that agent-written programs are now a strong baseline that learned methods must beat.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.50692v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.50692v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://rpm-lab-umn.github.io/graspprog/"
+    }
+  ],
+  "analysis": {
+    "ideaZh": "值得略读的是独立SuperQProg部件分解：agent检查几何并修改可读程序，作者报告ShapeNet体积IoU 0.843、部分家具0.609，优于SuperFlex。它是强几何抽象baseline，但无语义part评价；ShapeNet总结果含开发期监看的875个test对象。",
+    "motivationZh": "被学习式模型替代的经典几何方法可能受限于实现与调参成本，需要用coding agent重建强baseline，并单独验证object decomposition。",
+    "methodZh": "SuperQProg估计inside/outside，用覆盖、空域和重叠代价搜索box初值，联合拟合带taper/bend的superquadrics，补充未解释表面并增删parts；agent离线查看rendering后修改规则。",
+    "insightZh": "新意主要是用agent的代码搜索与视觉检查重建并强化经典几何baseline，不是新foundation model或语义segmentor。SuperQProg用覆盖/空域/重叠联合优化及针对薄杆、开口、重复层的规则，在完整与partial输入上优于released SuperFlex，说明优化式object abstraction仍需认真比较。没有matched engineering-budget实验，不能推出程序普遍优于学习方法。",
+    "experimentsZh": "作者报告ShapeNet8751对象IoU0.843对SuperFlex0.718、partial家具740对象0.609对fine-tuned0.560，且overlap更低。真实抓取18/25对19/25仅为小session内level；本次主线价值来自独立SuperQProg，不是robotics控制。",
+    "evidenceZh": "Sec. IV-E pp.6-7、Table I p.7与Appendix I/Table XI p.14提供独立分解方法和四类指标；Appendix A p.10披露test subset监看。全部数值为作者报告，未独立复现。",
+    "caveatZh": "IoU是solid occupancy，未评价semantic part或人类一致性。ShapeNet总结果含开发期被team监看的875个test对象。两种输入程序分别开发；CPU分解6.40/4.94s与SuperFlex GPU forward8ms计时范围不同。coding model训练/服务成本未知，不能换算开发成本优势。",
+    "whyRelevantZh": "独立SuperQProg为object-level自动几何部件分解提供可读优化baseline，inside/outside、overlap和thin-structure规则可用于审视part representation的几何完整性。归3D Segmentation的几何decomposition，不把coding agent或grasp应用自动归为Visual Design Agents或3D Generation。",
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.50692v1的14页PDF全文与关键图表视觉核验。所有数值均为作者报告，本项目未独立复现。已核验PDF打印的第一方入口及公开implementation。",
+    "methodFlow": [
+      "离线开发：coding agents读取训练点云、运行评分并检查分解renderings，迭代修改固定几何程序。",
+      "SuperQProg输入单个object点云：完整云用grid与局部tangent planes估计内外，partial云用射线推断隐藏interior。",
+      "逐个搜索box覆盖新增interior samples，惩罚exterior和已覆盖区域；空洞被桥接时加强空域惩罚。",
+      "以box初始化可taper/bend的superquadrics，联合优化soft IoU、surface贴合和part overlap，补充未解释表面并删减冗余。",
+      "输出最多16个显式几何parts；独立GraspProg分支用普通superquadrics采样并排序antipodal grasps，两者并非同一程序。"
+    ],
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "decomposition"
+    ],
+    "content-scope": [
+      "object",
+      "part-assembly"
+    ],
+    "representation": [
+      "hybrid-representation"
+    ],
+    "method": [
+      "hybrid-method"
+    ],
+    "conditioning": [
+      "partial-3d"
+    ]
+  }
+}

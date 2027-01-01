@@ -1,0 +1,94 @@
+{
+  "id": "arxiv:2612.51199",
+  "slug": "first-faithful-interactive-realistic-simulation-ready-twins-2612-51199",
+  "title": "FIRST: Faithful, Interactive, Realistic, Simulation-ready Twins",
+  "authors": [
+    "Gyeongrak Choe",
+    "Yeonsoo Park",
+    "Jeonghwa Heo",
+    "Jonguk Cheon",
+    "H. Jin Kim",
+    "Youngseok Jang"
+  ],
+  "publishedAt": "2026-12-31",
+  "updatedAt": "2026-12-31",
+  "collectedAt": "2027-01-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.51199"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "real-to-sim",
+    "observed-surface preservation",
+    "Structure Graph",
+    "contact-aware mesh completion",
+    "mesh-anchored Gaussians",
+    "editable digital twins"
+  ],
+  "abstract": "Interactive digital twins must remain faithful to the captured world, even under physics and object rearrangement. Yet existing methods alter the observed geometry and appearance, leave objects incomplete, or produce physically unstable scenes. We present FIRST, a framework that reconstructs faithful, photorealistic, and simulation-ready indoor digital twins from a single RGB video. Our key idea is to preserve observed surfaces while completing unseen regions consistently with their surroundings. We reconstruct instance-level meshes and Gaussian splats, and build a Structure Graph encoding physical relations between objects. Generative priors complete the unseen geometry, which we refine under observation, contact, and support constraints to obtain complete, physically stable objects. We then jointly fit mesh-anchored Gaussians to real images and geometry-grounded synthesized views, extending the observed appearance consistently to unseen surfaces. On ScanNet++ and Seasoned Place, FIRST outperforms state-of-the-art baselines in instance matching recall and rendering quality while preserving reconstruction fidelity after physics simulation. Object rearrangement tests on Seasoned Place further validate the geometry and appearance of newly revealed surfaces.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.51199v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.51199v1"
+    }
+  ],
+  "analysis": {
+    "ideaZh": "用观测约束锚定已见表面，让生成模型只补足未知，再把接触和支撑关系落到几何上。FIRST联合mesh completion与mesh-anchored Gaussians，得到可独立移动的完整实例；值得深读约束设计，不能把10秒仿真稳定解释成通用物理保证。",
+    "motivationZh": "照片路径上的高保真重建，在拿起或移动物体时会暴露缺失背面；完整生成物体又常与原观测不符。只调整pose以消除穿透，还可能把看到的表面移离原位。",
+    "methodZh": "CoMe重建mesh/3DGS，SAM 3跨视角投票与VLM合并形成semantic mesh和Structure Graph。去掉邻物遮挡的shell views驱动MV-SAM3D补全；以观测点、silhouette及contact/support约束优化pose、scale和局部几何，并用仿真筛选候选。完成mesh的pointmaps约束MoAI未见视角生成，再由真实、shell和合成图像拟合受mesh限制的Gaussians。",
+    "insightZh": "可迁移的部分是把“哪里已有观测证据”和“哪里允许生成”显式分开，再对未见几何施加上下文关系。软锚点、局部ARAP和支撑面修正比只搬动物体更能兼顾保真与接触；它仍依赖已有分割、生成和NVS模型。",
+    "experimentsZh": "作者报告8个ScanNet++场景和2个Seasoned Place房间中，ScanNet++ R@3为0.859、10秒仿真后为0.853，Stable@5为88.1%。Seasoned Place unseen R@3为0.792，重排F@5为0.782；其Stable@5和完整物体LPIPS并非最优。Refinement消融将609对穿透降为0。均未独立复现。",
+    "evidenceZh": "方法见Fig. 2/3及Sec. 3（pp. 4–7），局部修正见Appendix A.2.4（pp. 22–24）；结果见Tables 2–4（pp. 7、9–10）。完整物体按seen部分ICP对齐，重排使用GT tracked poses；matched对象的fixed/movable由GT统一设置，instance label匹配包含LLM判断（Appendix D，pp. 28–30）。",
+    "caveatZh": "仅10个室内场景，完整unseen/重排只在2个房间验证。Stable@5是10秒位移<5 cm且转角<5°的刚体静置指标，不代表关节、材料或机器人策略可靠性；观测保持是软约束。作者报告单L40S平均21小时34分钟/场景且不含SfM，API约15.25美元。项目页Code coming soon，尚无可用公开仓库。",
+    "whyRelevantZh": "为editable 3D资产提供具体的观测保持式补全与关系约束机制，适合研究如何在completion中联合实例、接触和外观。论文没有LEGO互锁连接、制造约束或embroidery路径验证，不应扩大推荐范围。",
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.51199v1的50页PDF全文与关键图表视觉核验。所有数值均为作者报告，本项目未独立复现。论文或第一方页面承诺公开，当前未确认可用implementation，不提供Code链接。",
+    "methodFlow": [
+      "RGB与相机位姿 → CoMe重建mesh/3DGS，SAM 3跨视角投票与VLM合并实例",
+      "实例与背景 → Structure Graph预测support/contact关系，补全平面背景",
+      "去除邻物遮挡的shell views → MV-SAM3D生成完整mesh，以观测点和silhouette拟合",
+      "Structure Graph → pose/scale与局部ARAP/支撑几何修正，物理仿真筛选稳定候选",
+      "完成mesh的pointmaps与shell images → MoAI合成未见视角，拟合mesh-anchored Gaussians",
+      "按重建world pose组装独立刚体资产与随动Gaussians → Isaac Sim评价"
+    ],
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "reconstruction",
+      "completion"
+    ],
+    "content-scope": [
+      "scene",
+      "object"
+    ],
+    "representation": [
+      "mesh",
+      "3d-gaussian"
+    ],
+    "conditioning": [
+      "video"
+    ],
+    "method": [
+      "hybrid-method"
+    ],
+    "output-property": [
+      "editable",
+      "physically-plausible"
+    ]
+  }
+}

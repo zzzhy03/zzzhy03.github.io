@@ -1,0 +1,86 @@
+{
+  "id": "arxiv:2612.51197",
+  "slug": "worldrw-2612-51197",
+  "title": "WorldRW: Consistent Long-Range World Generation by Learning to Read and Write an Online 3D Gaussian Scene",
+  "authors": [
+    "Jiahua Dong",
+    "Shuai Tang",
+    "Yu-Xiong Wang"
+  ],
+  "publishedAt": "2026-12-31",
+  "updatedAt": "2026-12-31",
+  "collectedAt": "2027-01-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.51197"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation",
+    "video-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "revisable 3D memory",
+    "Gaussian scene updater",
+    "closed-loop generation",
+    "long-range consistency"
+  ],
+  "abstract": "Video world models can turn a single image into a long, camera-controlled exploration, but keeping the generated world consistent as it is extended remains difficult. This requires a memory of what has been generated, yet existing memories either hold no explicit scene or are accumulated from per-frame predictions of limited fidelity, and the errors that enter them early are rarely corrected. A 3D Gaussian scene, in contrast, provides an explicit, dense 3D prior and is differentiably renderable, so revising it can be learned directly from images. Building on this, we present WorldRW, a video world model that uses one consolidated 3D Gaussian scene as its memory and learns to read and write it throughout generation. A feed-forward scene updater writes each generated segment into the scene and revises the earlier content it overlaps. A generator trained in a closed loop reads the scene, taking the layout of the world from it and repairing its local errors instead of reproducing them. The same scene serves as a 3D output that can be explored during generation. Experiments on DL3DV and RealEstate10K show that WorldRW outperforms recent world models in both consistency and realism. The advantage holds on out-of-domain scenes from Mip-NeRF 360 and Tanks and Temples. A distilled four-step student keeps this consistency at 7 fps, and on real video, the updater alone outperforms existing online feed-forward 3D Gaussian reconstruction methods. Together, these results make a revisable 3D Gaussian scene a practical memory for consistent long-range world generation. The project page is available at https://worldrw.github.io/.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.51197v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.51197v1"
+    }
+  ],
+  "analysis": {
+    "ideaZh": "WorldRW把一份在线3D Gaussian scene同时用作长程视频生成的可修订memory与原生3D输出：每段生成先读几何/可见性，再联合重预测重叠keyframes并修正旧Gaussians，配合闭环rollout训练抵抗漂移。作者报告DL3DV revisit LPIPS从最强基线0.379降至0.190；它主要保证静态世界的自洽，生成3D输出对真实帧仍只有13.78dB，且4-step的7fps不等于逐帧低延迟交互。",
+    "motivationZh": "长程相机探索中，逐段point-cloud memory会积累错层、重复surface与局部深度错误，video generator又复制这些错误；只缓存context无法稳定保持revisit中的世界状态。本文以持久且可修订的显式3DGS作为共同scene，把layout依据与带漂移的近期context分开。",
+    "methodZh": "单图monocular depth初始化3DGS；Gaussian渲染depth/visibility，并由方向接近且depth一致的keyframe重投影color，形成color/depth/mask条件。Cosmos3 Nano生成新段；point transformer读取current Gaussian、scene rendering与conflict cue，联合重预测新view/强共视旧view，残差修订其余重叠view的opacity、scale与color。训练用held-out rendering监督updater，并混合condition退化与自身rollout context，使generator追随可靠scene且修复局部错误。",
+    "insightZh": "重点是learned write/read分工：scene可以随着新证据修订，generator也要训练成不照抄局部memory错误。Table6移除scene condition或rollout训练都会显著损伤revisit一致性。已有Spatia/L3G-World/Robust Dreamer涉及memory更新或容错，不能将本文写成首个3D memory；其贡献是显式状态修订与闭环generator训练的组合及native3D输出验证。",
+    "experimentsZh": "训练于DL3DV/RealEstate10K并排除benchmark scenes；评测141条DL3DV路线、150条RealEstate10K路线、31条orbit与10个OOD场景。作者报告DL3DV revisit LPIPS0.190对最佳基线0.379，FID16.5对Lyra2.0的19.6；RealEstate10K的IQ未领先（Table1,p.6）。原生3DGS对生成帧22.14dB，对真实帧13.78dB（TableS5,p.13）。单H100的32帧segment耗10.8秒，4-step student耗4.4秒、约7fps（AppendixB,p.14）。九个baseline使用released weights但模型/分辨率/计算预算不一致；结果均为作者报告，未独立复现。",
+    "evidenceZh": "Fig.2/Eqs.(1)-(2),p.3明确同一scene的read→generate→write循环；Fig.3/Eq.(4),p.4区分旧view重预测与仅appearance/opacity/scale残差修订。Table5,p.8的updater替换与Table6,p.9的scene/rollout消融支持两模块分工。TableS5,p.13单独评价随时可用的native3D输出，支持归3D Generation；其较高自洽分数不能作为真实几何精度证据。",
+    "caveatZh": "作者明确仅保存静态scene；moving objects没有跨revisit独立状态，整体错误的初始depth也不能修复（AppendixC,p.14）。已探索区域可快速render，新的区域仍需等待segment生成，7fps是吞吐而非严格低延迟交互。3D输出是可渲染Gaussian场景，未验证semantic parts、editable mesh、物理稳定性或可制造性。Fig.1/2/4展示时过滤不良Gaussians，metrics使用完整scene；481帧后场景约2.5M Gaussians。官方repo仅placeholder README，implementation尚未公开，记promised且不提供Code链接。",
+    "whyRelevantZh": "对3D Generation的直接价值是把生成中间状态变为持续可修订的显式3D资产，并用冲突定位、旧state修订和可靠scene/漂移context分工抑制长程错误。可为后续可编辑scene生成借鉴；本文没有实现part-level编辑或物理/制造约束。",
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.51197v1的16页PDF全文与关键图表视觉核验。所有数值均为作者报告，本项目未独立复现。论文或第一方页面承诺公开，当前未确认可用implementation，不提供Code链接。",
+    "methodFlow": [
+      "单图与monocular depth初始化在线3D Gaussian scene，按相机route分段",
+      "从scene渲染depth/visibility，重投影相容keyframes的color，构成color/depth/mask条件",
+      "Cosmos3 Nano结合近期与重叠context生成下一段视频",
+      "Point transformer联合处理新view及共视/重叠旧view，重预测或残差修订Gaussians",
+      "局部退化与闭环rollout训练使generator遵循全局scene并修复局部错误，随时输出已探索3DGS"
+    ],
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation"
+    ],
+    "content-scope": [
+      "environment-world",
+      "scene"
+    ],
+    "representation": [
+      "3d-gaussian"
+    ],
+    "conditioning": [
+      "single-image"
+    ],
+    "method": [
+      "diffusion",
+      "feed-forward"
+    ],
+    "output-property": [
+      "controllable"
+    ]
+  }
+}

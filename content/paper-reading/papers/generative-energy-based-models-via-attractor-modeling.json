@@ -1,0 +1,78 @@
+{
+  "id": "arxiv:2612.50291",
+  "slug": "generative-energy-based-models-via-attractor-modeling",
+  "title": "Generative Energy-Based Models via Attractor Modeling",
+  "authors": [
+    "William Gao",
+    "Yilun Du"
+  ],
+  "publishedAt": "2026-12-31",
+  "updatedAt": "2026-12-31",
+  "collectedAt": "2027-01-02",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.50291"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.LG"
+  ],
+  "topicIds": [
+    "image-generation"
+  ],
+  "primaryTopicId": "image-generation",
+  "keywords": [
+    "Attractor Modeling",
+    "Energy-Based Model",
+    "multi-horizon distribution matching",
+    "Langevin dynamics",
+    "direct path update",
+    "compositional generation"
+  ],
+  "abstract": "Modern image generators using diffusion or flow matching learn a transport map from noise to data. Energy-based models (EBMs) directly learn a scalar energy function that defines a probability density. However, standard contrastive training of EBMs requires expensive equilibrium sampling and can be unstable. We propose Attractor Modeling (AM), a new formulation to train EBMs through distribution matching. At each iteration, AM samples from the model and uses a distributional objective to reshape the energy along its sampling trajectories. By matching distributions across multiple sampling horizons, AM develops fast sampling at short horizons while forming attractor basins at longer horizons. This yields a simple objective for learning a single energy landscape for image generation from noise. Our approach achieves state-of-the-art generation for EBMs with 1.59 FID on ImageNet 256x256 and supports compositional generation and sample scoring. We further demonstrate strong parameter and data efficiency, with our 8M- and 33M-parameter EBMs achieving 3.54 and 2.81 FID respectively, outperforming generative models an order of magnitude larger.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.50291v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.50291v1"
+    }
+  ],
+  "analysis": {
+    "ideaZh": "用自身Langevin链的分布反馈训练单一、无时间条件的energy landscape：短horizon学习快速到达数据，长horizon学习继续采样仍稳定。作者报告ImageNet256 FID1.59，但这对应64次energy-gradient评估，参数少不等于训练计算少。",
+    "motivationZh": "Contrastive EBM依赖难以取得的equilibrium负样本；只监督固定短链的模型又可能在继续采样时退化。目标是在不规定noise-to-data interpolation path的情况下，同时学习快速transport与稳定basin。",
+    "methodZh": "随机抽取8至96步horizon，用同一个class/guidance-conditioned scalar energy生成样本，在冻结encoder空间做distribution matching。Direct path update把终点校正直接送到轨迹上8个分块抽取状态的energy gradient，省去中间state Jacobian乘积；额外label loss校准跨类energy。",
+    "insightZh": "真正新增的是被学习对象及其监督位置：Drifting反馈不再训练one-step generator，而是更新自身采样轨迹上的energy。多horizon约束与direct path更新分别处理长程稳定和梯度失衡；固定点保持尚不等于一般neural energy的下降或精确密度保证。",
+    "experimentsZh": "作者报告AM-L/2（459.8M）在64次energy-gradient评估下获ImageNet256 FID1.59；AM-Ti/S为3.54/2.81。匹配backbone与epoch时优于Drifting，但匹配约1.75 FID时AM训练3.0×10^21 FLOPs，高于Drifting的1.6×10^21。另有长链/扰动恢复、OOD和CLEVR位置energy组合实验。",
+    "evidenceZh": "训练机制见Sec.3、Fig.4-5（pp.4-5）及App.C.3（pp.19-20）；主结果Table1（p.7），长程与adaptive采样Table3（p.9），计算公平性App.B.4（p.17）与Table13（p.23）。全部数值为作者报告，未独立复现。",
+    "caveatZh": "数据效率实验的feature encoder已在完整ImageNet上预训练，只衡量固定表征下的generator sample efficiency。AM每个NFE含forward/backward，不能直接当普通forward调用；CLEVR不惩罚额外对象，理论依赖理想假设，尚无text/SVG/3D任务验证。PDF的Code链接指向公开空仓库，未确认可用实现。",
+    "whyRelevantZh": "适合作为image-generation重要训练范式深读：单一energy同时支持生成、打分和条件组合，为共享参数的开放horizon推理提供研究材料。对核心LEGO、Embroidery与structured2D/3D任务的收益仍须另行验证。",
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.50291v1的34页PDF全文与关键图表视觉核验。所有数值均为作者报告，本项目未独立复现。论文或第一方页面承诺公开，当前未确认可用implementation，不提供Code链接。",
+    "methodFlow": [
+      "噪声latent、class/guidance与同类真实样本作为训练输入；使用冻结VAE和feature encoder。",
+      "从{8,12,16,24,32,48,64,96}按1/N抽取horizon，用同一time-independent scalar energy运行Langevin链。",
+      "在冻结feature空间计算真实/生成样本的attraction–repulsion drifting field，或其他distribution-matching目标。",
+      "detach整条轨迹，将终点校正直接传给8个分块抽样状态的energy gradient；配合label loss校准跨类energy并更新参数。",
+      "推理从噪声沿energy采样，可继续运行、按gradient norm停止，或叠加condition energies；输出VAE解码图像与可用于打分的energy。"
+    ],
+    "relevance": "medium",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation"
+    ],
+    "representation": [
+      "raster-image"
+    ],
+    "method": [
+      "hybrid-method"
+    ],
+    "output-property": [
+      "controllable"
+    ]
+  }
+}
