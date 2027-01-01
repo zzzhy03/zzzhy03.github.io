@@ -1,0 +1,97 @@
+{
+  "id": "arxiv:2612.48731",
+  "slug": "visioncoder-2612-48731",
+  "title": "VisionCoder: Reinforcing Physical Understanding by Reconstructing the World as Executable Code",
+  "authors": [
+    "Hongcheng Gao",
+    "Zelin Zheng",
+    "Alex Zhou",
+    "Jay Zhu",
+    "Shijia Ge",
+    "Yazhe Wang",
+    "Xiping Li",
+    "Jianshu Zeng",
+    "Di Wu",
+    "Lingyu He",
+    "Sihang Wu",
+    "Xiao He"
+  ],
+  "publishedAt": "2026-12-30",
+  "updatedAt": "2026-12-30",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.48731"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.RO"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation",
+    "2d-design"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "code as generator",
+    "physical feedback",
+    "simulation program",
+    "agentic RL"
+  ],
+  "abstract": "Current approaches to reinforcing physical understanding in multimodal large language models (MLLMs) follow two tracks: physical question answering (QA) training and agentic robot training. The former scales easily but lacks physical interaction; the latter enables physical interaction, yet couples supervision to specific embodiments, scenes, and tasks, limiting generalization and scalability. We bridge this gap with Code as Generator, a paradigm in which an MLLM reconstructs an interactive 3D object from video as an executable simulation program. Executing it in a physics engine verifies feasibility, appearance, and dynamics, strengthening the model's understanding of physical space and how real-world objects behave under interaction. This scales with 3D assets alone, without human labels, reference code, or robot trajectories. We build VisionCoder-Sim (6,311 interactive objects across 1,309 categories) and train VisionCoder from Qwen4-35B-A3B via self-bootstrapped supervised fine-tuning (SFT) and agentic reinforcement learning (RL), keeping the vision encoder and projector frozen. Trained solely on single-object reconstruction, VisionCoder transfers zero-shot across three unseen domains: cutting 3DHarnessBench Chamfer distance by 37% and raising SigLIP2 to 0.922; lifting spatial QA on VSI-Bench and MMSI-Bench by 3.4 and 2.5 percentage points; and improving robotic manipulation on RoboTwin 2.0, RoboDojo, and RoboCasa365 by up to 5.2 points, with up to 43% fewer reasoning tokens. Ablations over training stages and rewards confirm that physics-grounded interaction drives scalable physical understanding.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.48731v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.48731v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.48731v1的25页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。论文承诺的代码尚未核验到可用公开实现，不提供Code链接。",
+    "ideaZh": "VisionCoder把交互对象视频还原为可执行MJCF，用重力、碰撞、joint和force-response验证训练coding agent，而非只奖励render相似。作者报告3DHarnessBench Chamfer从0.019降至0.012，并向editable SVG和tool-free spatial VQA迁移。最有价值的是把物理可行性纳入程序生成反馈；证据仍是单对象primitive与模拟环境，细拓扑和长程多对象任务没有同步解决。",
+    "motivationZh": "VisionCoder-Sim从6311个articulated assets生成orbit/push/hold/release视频及keyframe sheet，给category、total mass和floor grid scale等metadata。Agent多轮write-simulate-inspect-revise，最终程序先通过6项hard feasibility gate，再按scale、silhouette、joint和behavior加权打分；以587条self-generated SFT warm start和8-rollout within-object RLOO训练，冻结vision encoder与projector。",
+    "methodZh": "交互3D asset生成校准orbit及push-release视频、keyframe和少量metadata；agent从输入编写MJCF并在sandbox中模拟、渲染、查看及修订；独立evaluator规范化程序并检查6项physical feasibility；对通过者评分scale、shape、articulation与force response；自采高分轨迹SFT，再进行within-object RLOO与MoE routing replay RL；同checkpoint迁移到Blender/SVG coding和tool-free spatial reasoning。",
+    "methodFlow": [
+      "交互3D asset生成校准orbit及push-release视频、keyframe和少量metadata",
+      "agent从输入编写MJCF并在sandbox中模拟、渲染、查看及修订",
+      "独立evaluator规范化程序并检查6项physical feasibility",
+      "对通过者评分scale、shape、articulation与force response",
+      "自采高分轨迹SFT，再进行within-object RLOO与MoE routing replay RL",
+      "同checkpoint迁移到Blender/SVG coding和tool-free spatial reasoning"
+    ],
+    "experimentsZh": "6311 assets/1309categories，6161train+150val；587轨迹SFT，60 RL updates每次16objects×8rollouts。Blender100tasks60min、HTML128tasks和SVG80tasks100calls、visual coding两次run mean；VSI5130questions与MMSI1000；robotic suites全部在simulation中并使用统一HexaShell。 作者报告3DHarnessBench Chamfer降低37%至0.012，SVG SSIM0.726/EdgeF10.603；VSI+3.4pp至33.7%，MMSI+2.5pp至53.5%。（Table1, PDF p.7; Table13, PDF p.25）；作者报告physical gate pass85.3%→95.7%，val reward0.555→0.665；RoboTwin2.0成功率54.9%→60.1%，reasoning tokens84.1k→48.0k。（Table2, PDF p.10; Table10, PDF p.22; Fig.9, PDF p.23） 对照边界：控制组为相同Qwen4-35B-A3B、self-SFT和physics-RL，同harness/budget；外部模型仅context，不作为严格横向结论。没有真实机器人验证，不能把三套sim套件称真实物理泛化。 消融：matched60step appearance-only reward与full physics、fixed weights下Codex CLI/VisionCoder Agent、SFT/RL阶段和checkpoint scaling；reward ablation改变一组物理约束，不能拆分每个term的独立因果贡献。",
+    "insightZh": "核心是让可模拟asset提供无reference-code的行为验证任务，并用hard gate阻止静态外观shortcut；目标从控制机器人转为生成可交互对象自身。并非声称所有物理知识无标签：输入包含质量与标尺metadata，reward依赖既有仿真asset和工程定义规则。",
+    "evidenceZh": "6项hard gate与动力学加权reward约束code生成；joint和behavior合占11/18=61.1%。（Sec.3.1-3.4, Fig.2, PDF pp.4-6; Tables6-7, PDF p.20）。soft fidelity仅在物理gate通过后生效，reward不是learned VLM judge。；作者报告Blender Chamfer0.019→0.012、SigLIP2 0.901→0.922，editable SVG SSIM0.677→0.726/EdgeF10.571→0.603。（Table1, PDF p.7; Table13, PDF p.25）。controlled comparison是同Qwen4 base/SFT/RL；与其他frontier模型的published harness/budget不同。；matched appearance-only RL改善2D visual coding，但恶化robotics；full physics RL恢复并超过base。（Sec.4.7, Table3, PDF p.12）。该消融同时移除hard gate、open-pose、articulation和behavior，不能单独归因于某个physical term。；几何和perceptual指标改善时，median Betti error仍从0.770升至0.824；spatial counting/appearance order等没有一致增益。（Sec.4.4, PDF p.9; Tables12-13, PDF pp.24-25）。支持粗形/尺度迁移而非细topology或通用spatial能力全面提升。",
+    "caveatZh": "primitive assembly训练主要改善global proportion/scale/surface alignment，对fine holes/cavities信号较弱，Betti error略恶化。；单对象训练对多对象长程RoboCasa365收益较小，仍明显落后proprietary frontier模型。；训练数据和feasibility来自经过筛选的模拟articulated objects，不证明任意real video能恢复真实动力学。；单对象physical gate使用工程阈值，pass不代表制造可行、真实稳定或任意碰撞行为正确。；部分spatial子任务退步；reasoning token减少不等于所有端到端wall-clock同比减少。；evaluator、curation脚本、harness与weights仅承诺发布，当前未核验公开实现；本项目未独立复现。 论文承诺的代码尚未核验到可用公开实现，不提供Code链接。",
+    "whyRelevantZh": "直接展示program generation agent如何以可执行physics feedback学习尺寸、joint与结构一致性，并有Blender和editable SVG迁移证据；可参考验证器设计，不能等同于已验证LEGO/embroidery制造。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "reconstruction",
+      "reasoning"
+    ],
+    "content-scope": [
+      "object"
+    ],
+    "representation": [
+      "discrete-program"
+    ],
+    "conditioning": [
+      "video"
+    ],
+    "method": [
+      "reinforcement-learning",
+      "program-synthesis"
+    ],
+    "output-property": [
+      "editable"
+    ]
+  }
+}

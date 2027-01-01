@@ -1,0 +1,88 @@
+{
+  "id": "arxiv:2612.47616",
+  "slug": "sketchinbetween-2612-47616",
+  "title": "Learning Motion Correspondence for Generative Line-Art Inbetweening",
+  "authors": [
+    "Yinhan Zhang",
+    "Xuyi Yang",
+    "Haoran Mo",
+    "Yue Ma",
+    "Zeyu Wang",
+    "Anyi Rao"
+  ],
+  "publishedAt": "2026-12-30",
+  "updatedAt": "2026-12-30",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.47616"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "2d-design"
+  ],
+  "primaryTopicId": "2d-design",
+  "keywords": [
+    "line-art inbetweening",
+    "point trajectory",
+    "motion sparse attention",
+    "stroke continuity"
+  ],
+  "abstract": "Generating intermediate frames from keyframes can reduce the manual workload of hand-drawn animation, but it requires preserving clean lines during the transition to support downstream applications. Sparse line structures make reliable endpoint correspondence challenging, and even correctly matched endpoints leave the motion trajectories. We present SketchInbetween, a generative line-art inbetweening framework that uses the video synthesis objective to train its sparse point trajectory predictor, helping preserve fine strokes and contour continuity across intermediate frames. An endpoint-constrained trajectory predictor separates point matching from trajectory shape, using aligned shape supervision and a shared latent variable to produce multiple plausible motions. To reduce the cost of dense spatiotemporal attention while retaining interactions between corresponding regions across frames, we introduce motion sparse attention, which uses the same trajectories to prioritize motion-linked block pairs within a fixed attention budget. On our synthetic benchmark, SketchInbetween reduces Chamfer Distance by 61% relative to the next-best method and achieves the highest camera consistency. It also reduces attention calculation by 50% without lowering the quality on the ML240 benchmark.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.47616v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.47616v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/YinHan-Zhang/SketchIn-between"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.47616v1的13页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。已核验第一方来源关联的公开implementation，仅此状态提供Code链接。",
+    "ideaZh": "SketchInbetween把line-art的endpoint correspondence与中间轨迹形状分开，用STE让生成损失回传到稀疏轨迹，再复用轨迹选择attention。作者报告synthetic CD降低约61%，但ML240的精确stroke位置仍不及几何方法；最值得读的是结构锚点如何接受生成反馈，输出仍是栅格线稿视频。",
+    "motivationZh": "由首尾线稿和text生成中间帧。DINOv2/SuperGlue筛可靠对应，预测region endpoint，再以端点为零的sine-basis residual和共享motion latent表达多样路径。双向endpoint latent沿轨迹transport，hard forward/soft backward STE联合训练Wan2.1-LoRA和轨迹网络；同一轨迹投票保留motion-linked attention blocks，余预算由QK similarity补足。",
+    "methodZh": "输入首尾line drawings与text，提取可靠region-level endpoint correspondences；以endpoint chord加sine-basis residual和共享motion latent预测路径；沿路径双向transport首尾latent features，过滤不可靠匹配；用hard-write forward与soft proxy STE将synthesis loss回传到路径形状；轨迹投票与QK ranking共同分配固定block-sparse attention预算，生成raster inbetweens。",
+    "methodFlow": [
+      "输入首尾line drawings与text，提取可靠region-level endpoint correspondences",
+      "以endpoint chord加sine-basis residual和共享motion latent预测路径",
+      "沿路径双向transport首尾latent features，过滤不可靠匹配",
+      "用hard-write forward与soft proxy STE将synthesis loss回传到路径形状",
+      "轨迹投票与QK ranking共同分配固定block-sparse attention预算，生成raster inbetweens"
+    ],
+    "experimentsZh": "Wan2.1-14B加LoRA；训练使用RGB-extracted line art及少量手绘，teacher tracks为CoTracker。ML240按midpoint协议评100条720x720测试序列，另建Anita与RGB-extracted synthetic benchmark；以CD、SSIM、DISTS和VBench-I2V评估。 作者报告synthetic CD=21.73、SSIM=0.85、DISTS=0.12；相对次优CD 55.70降低60.99%。ML240 CD=46.13，几何方法仍更准。（Table1, PDF p.8）；作者报告去STE使SSIM从0.85降到0.71、去双向transport使CD从21.73升到50.34。SMA保留50%block pairs，其CD=28.22，full model为21.73。（Table2, PDF p.9）；作者报告dense/sparse overall rating为3.86/3.68，ToonCrafter为2.73；校正后无显著pairwise差异。（Table3与statistical analysis, PDF p.10） 对照边界：涵盖AnimeInbet、TPS、LayerInbetween、FILM、SKI、FCVG、ToonCrafter、Framer及Wan2.1-FLF2V。ML240传统几何stroke placement更好，synthetic与VBench一致性收益不能混为同一能力。 消融：固定generator比较无guidance、teacher tracks、predicted tracks、无双向transport、无STE及SMA。稀疏attention减少一半token-pair计算，路由本身有开销；dense/sparse指标和用户均值存在差异，未证明严格等质量或完整latency减半。",
+    "insightZh": "相对直接warping、line graph匹配和冻结point guidance，核心是endpoint-constrained stochastic path、双向feature transport及可接受生成反馈的STE；轨迹还用于attention路由。没有恢复完整vector strokes，也不输出SVG或可制造path。",
+    "evidenceZh": "轨迹以endpoint chord加在两端为零的sine residual表示，global latent协调多个点。（Sec.3.1, Eq.2, Figs.3-4, PDF pp.4-5）。对应与路径形状分别监督，训练teacher tracks来自完整参考video，推理只观测两端。；双向feature transport使用hard forward/soft backward STE，synthesis loss可修正路径，但endpoint gradients被detach。（Sec.3.3, Eqs.5-7, PDF p.6）。不是让任意endpoint随生成loss漂移，也不是在推理时反复人工修轨迹。；作者报告synthetic CD为21.73，对比FILM 55.70；ML240则为46.13，落后AnimeInbet 23.87。（Table1, PDF p.8）。CD按1e5缩放；61%收益属于synthetic benchmark，不能外推所有真实/手绘线稿。；user study均值有正向差异，但135项比较经Holm校正后均不显著。（Sec.5, Table3, PDF pp.9-10）。66组ratings对应11个sessions，不是66个独立参与者；最小adjusted p=0.132。",
+    "caveatZh": "新角色/物体出现时中间可见性、姿态与时机不确定，多物体分离时会出现重叠轮廓与spacing偏差。；可增加intermediate keyframes或显式visibility/object correspondence约束，当前端点信息不足。；输出为raster line-art视频，sparse trajectory anchors不是完整可编辑vector strokes；未验证SVG或stitch/path生成。；61%是synthetic结果，ML240 stroke精度未领先；teacher tracks使用完整参考video仅限训练。；user study样本独立单位小，校正后所有pairwise比较不显著，不能写显著真人优势。；50%指attention token-pair预算，不等于端到端速度翻倍；作者报告未独立复现。 已核验第一方来源关联的公开implementation，仅此状态提供Code链接。",
+    "whyRelevantZh": "直接研究line/stroke结构锚点、端点对应和生成反馈，适合作为structured 2D representation如何与raster generator联训的参考；其线条与轨迹机制有方法价值，不能自动视为可编辑矢量输出。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation",
+      "completion"
+    ],
+    "content-scope": [
+      "2d-artifact"
+    ],
+    "representation": [
+      "stroke-sketch"
+    ],
+    "conditioning": [
+      "sketch-layout"
+    ],
+    "method": [
+      "diffusion"
+    ]
+  }
+}

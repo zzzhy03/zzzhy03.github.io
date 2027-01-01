@@ -1,0 +1,88 @@
+{
+  "id": "arxiv:2612.50274",
+  "slug": "twinrecon-2612-50274",
+  "title": "TwinRecon: Unposed Generative Reconstruction via Coupled Shape-Pointmap Diffusion",
+  "authors": [
+    "Jinjian Zhao",
+    "Jiahao Chang",
+    "Yushuang Wu",
+    "Xianzu Wu",
+    "Yan-Pei Cao",
+    "Zi-Xin Zou",
+    "Xiaoguang Han"
+  ],
+  "publishedAt": "2026-12-31",
+  "updatedAt": "2026-12-31",
+  "collectedAt": "2027-01-01",
+  "venue": "SIGGRAPH Asia 2026 · arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.50274",
+    "doi": "10.1145/3829340.3842183"
+  },
+  "venueIds": [
+    "siggraph-asia"
+  ],
+  "publicationType": "peer-reviewed",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction",
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "canonical pointmap",
+    "joint shape diffusion",
+    "PnP",
+    "texture baking"
+  ],
+  "abstract": "Reconstructing 3D objects from sparse, unposed multi-view images requires accurate camera pose recovery grounded in visible pixels and global generative priors to complete unobserved regions. Recent hybrid pipelines condition 3D diffusion models on features extracted from unposed, feed-forward reconstructors. However, treating dense 2D-3D correspondences as decoupled, static conditions leads to inherent coordinate inconsistencies. This separation necessitates brittle, multi-stage alignment processes and precludes deep spatial synchronization between the estimated poses and the generated geometry. We introduce TwinRecon, a generative framework that reformulates sparse, unposed 3D reconstruction as the joint diffusion of 3D canonical geometry and dense pixel-aligned pointmaps. By explicitly modeling view-dependent observations and 3D generation within a shared canonical space, TwinRecon enables a mutually reinforcing generation process. We achieve this via a dual-branch Diffusion Transformer (DiT) equipped with shared self-attention and modality-specific conditioning. Throughout the denoising trajectory, pointmaps anchor the geometry to localized pixel-level evidence, while the global 3D geometry prior provides structural coherence and enforces cross-view consistency. This coupled evolution ensures the recovered geometry is precisely synchronized with the input pixels, yielding robust camera pose recovery via standard PnP optimization. Extensive experiments on OmniObject3D and Dora-bench demonstrate that TwinRecon establishes a new state-of-the-art in both geometric fidelity and pose accuracy. Furthermore, our generated pointmaps serve as a robust primitive for downstream graphics tasks, enabling seamless texture baking and instance-level scene composition from in-the-wild inputs.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.50274v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.50274v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.50274v1的11页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "ideaZh": "TwinRecon把canonical shape与pixel-aligned pointmap放在同一扩散轨迹中互相校正，再用PnP求位姿；作者报告Dora-bench CD由0.0519降至0.0371。值得深读的是像素对应、生成补全与资产贴图/装配之间的接口；Fig.4的复杂输入为GPT生成，不能当作真实拍摄鲁棒性证据。",
+    "motivationZh": "稀疏unposed多视图的静态重建特征与canonical生成空间易错位。TwinRecon用TripoSG VecSet geometry与FLUX-VAE canonical pointmap双分支，经共享self-attention、全局geometry cross-attention和pointmap pixel-aligned fusion联合flow matching，再用RANSAC/PnP与LM refinement恢复相机。点图进一步用于可见纹理baking、未见区域inpainting和scene instance对齐。",
+    "methodZh": "输入1–6张unposed multi-view images，提取VGGT与DINOv2特征；将global geometry与逐视图canonical XYZ pointmap编码为两类latent；双分支DiT共享self-attention，并分别注入全局与像素对齐条件；25步联合去噪后解码shape与pointmaps；用dense 2D–3D对应求PnP，以visibility baking或Sim(3)对齐支持资产贴图与场景组合。",
+    "methodFlow": [
+      "输入1–6张unposed multi-view images，提取VGGT与DINOv2特征",
+      "将global geometry与逐视图canonical XYZ pointmap编码为两类latent",
+      "双分支DiT共享self-attention，并分别注入全局与像素对齐条件",
+      "25步联合去噪后解码shape与pointmaps",
+      "用dense 2D–3D对应求PnP，以visibility baking或Sim(3)对齐支持资产贴图与场景组合"
+    ],
+    "experimentsZh": "200K Objaverse-XL对象，每对象48 RGB/canonical pointmap renders；训练随机1–6 views，condition resolution518、pointmap296；25步采样。OmniObject3D与Dora-bench测试geometry和pose，另展示texture/scene应用。 作者报告OmniObject3D CD0.0438、IoU@64 0.394，Dora CD0.0371、IoU@64 0.462；Dora relative RRE6.18度与absolute RRE4.59度。（Table1, PDF p.7） 对照边界：比较TRELLIS-MV、HY3D2.0-MV、LucidFusion、ReconViaGen与作者实现的CUPID-MV；部分baseline为training-free扩展，HY3D任意视角输入不按固定front/back重排。仅ReconViaGen、CUPID-MV和本文在此设置评pose，absolute评估含GT mesh alignment。 消融：Dora固定其余条件，分别移除shared self-attention、pixel-aligned condition、冻结geometry；Table2支持联合优化，未提供多训练seed或sampling方差。",
+    "insightZh": "相对先提重建特征再条件生成，新增的是在同一canonical坐标域同步生成geometry与dense correspondences；pointmap既是输出也是反向约束shape的联合变量。方法组合既有VAE、VGGT和PnP，不是从零学习通用几何。",
+    "evidenceZh": "双分支通过shared self-attention交互，geometry接global cross-attention而pointmap接pixel-aligned fusion。（Sec.3.2–3.3, Fig.2, PDF pp.4–5）。图示和Eq.5–13明确canonical pointmap定义、两条条件支路与联合flow loss。；作者报告Dora-bench CD 0.0371，相比ReconViaGen 0.0519；OmniObject3D CD 0.0438，相比0.0526。（Table1, PDF p.7）。absolute指标先与GT mesh做方位、尺度、平移加ICP对齐，不等于未经对齐的真实世界绝对pose。；作者报告去掉shared attention使Dora absolute RRE从4.59变52.76度，替换pixel-aligned condition使relative RRE达126.08度。（Sec.4.3, Table2, PDF p.7）。支持坐标耦合与像素条件的重要性，没有独立多seed置信区间。；纹理baking与instance composition确实使用点图；复杂Fig.4输入由GPT-Image-2生成，且定性几何另经TRELLIS2-MV细化。（Sec.4.2.2 and5, PDF pp.6–7; Figs.4,6–7, PDF pp.9–10）。这部分主要定性，不能视为纯模型对真实拍摄输入的定量验证。",
+    "caveatZh": "本文没有独立limitations section，不能据此推断无失效情况。；absolute结果依赖GT mesh的72方位搜索与ICP对齐，需与部署时的canonical恢复区分。；Fig.4复杂输入实际由GPT-Image-2生成，且定性geometry经TRELLIS2-MV细化。；scene composition依赖SAM mask与VGGT scene pointmaps，texture缺失由外部inpainting补足；主要为定性展示。；PDF没有可核验的project/code release URL；所有数值为作者报告，未独立复现。 未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "whyRelevantZh": "canonical点图连接稀疏重建、生成补全、纹理投影与instance placement，可供3D资产生成工作流借鉴；尚未验证LEGO connectivity或manufacturability。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "reconstruction"
+    ],
+    "content-scope": [
+      "object"
+    ],
+    "representation": [
+      "hybrid-representation"
+    ],
+    "conditioning": [
+      "multi-view"
+    ],
+    "method": [
+      "flow-matching"
+    ]
+  }
+}

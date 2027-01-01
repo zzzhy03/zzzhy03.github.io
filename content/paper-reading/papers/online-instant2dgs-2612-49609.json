@@ -1,0 +1,79 @@
+{
+  "id": "arxiv:2612.49609",
+  "slug": "online-instant2dgs-2612-49609",
+  "title": "Online-Instant2DGS: Persistent, Oriented, and Transactional 2D Gaussian Splatting for High-Speed Online Surface Mapping",
+  "authors": [
+    "Junlin Dai"
+  ],
+  "publishedAt": "2026-12-31",
+  "updatedAt": "2026-12-31",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.49609"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-reconstruction"
+  ],
+  "primaryTopicId": "3d-reconstruction",
+  "keywords": [
+    "transactional scene edits",
+    "history invalidation",
+    "one-sided surfels",
+    "online mapping"
+  ],
+  "abstract": "A surface mapper can learn a new room and damage the one it just left in the same update. We present Online-Instant2DGS, a GPU engine for online surface reconstruction from posed RGB-D streams. On eight Replica scenes, Standard matches the 15 incremental steps of the 2DGS-SLAM mapper and runs 23.59$\\times$ faster (18.14 ms/frame). Fast adapts the budget to 3-9 steps and reaches 41.83$\\times$ (10.23 ms/frame). Both improve final depth accuracy, although immediate depth error rises by about 2 mm. We orient each disk toward its first observer and enforce one-sided visibility throughout mapping. Across six ScanNet and two Replica scenes, this reduces mean early-view drift by 55% under Standard and 74% under Fast. At readout, a second depth moment flags rays with widely separated contributions, improving mesh F1 by 0.63-2.18 percentage points on three ScanNet scenes. For lasting scene changes, applications can preview edits before committing them and invalidate stale observations so replay does not undo the edit.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.49609v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.49609v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.49609v1的8页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "ideaZh": "Online-Instant2DGS把高速RGB-D surfel mapping、birth-oriented one-sided visibility与transactional edits组合起来；对持久场景编辑最有价值的是commit时同步失效旧观测，防止replay把删除对象恢复。作者报告Replica Standard映射18.14ms/frame，但首次视角depth略变差；事件与mask由外部应用给定，尚未实现自动语义编辑。",
+    "motivationZh": "方法基于InstantGS的CUDA graph/radix infrastructure独立实现online 2DGS算子，融合RGB-D adjoints和tile gating、有限48-view replay；以disk facing统一约束insertion/training/readout，并用沿ray的depth variance过滤不可靠融合。Edit通过stable/staged/deleted layers预览，commit后对保留历史图像投影编辑区域并屏蔽旧像素。固定pose mapping和应用驱动box placement/removal实验验证速度及编辑持久性。",
+    "methodZh": "输入已知pose的RGB-D stream，保持persistent CUDA workspace和replay bank；birth时朝向观察相机，统一front-facing测试决定insertion、梯度与readout；融合RGB-D优化并以depth-dispersion提供下游不确定ray过滤；外部应用提交stable/staged/delete集合，预览后commit或discard；commit后投影编辑区域并invalidate历史像素及缓存，避免旧观测undo edits。",
+    "methodFlow": [
+      "输入已知pose的RGB-D stream，保持persistent CUDA workspace和replay bank",
+      "birth时朝向观察相机，统一front-facing测试决定insertion、梯度与readout",
+      "融合RGB-D优化并以depth-dispersion提供下游不确定ray过滤",
+      "外部应用提交stable/staged/delete集合，预览后commit或discard",
+      "commit后投影编辑区域并invalidate历史像素及缓存，避免旧观测undo edits"
+    ],
+    "experimentsZh": "RTX3090、8 Replica scenes和3 TUM sequences固定GT pose映射；6 ScanNet+2 Replica做one-sided消融；TUM/Bonn离线mask与application-supplied event/box polygons；另23场景ActiveGS 300s mission budget。 作者报告Replica Standard映射18.14ms/frame、final L1 2.24mm；baseline为428.06ms/frame、7.99mm。（Table1, PDF p.5）；作者报告one-sided mapping将8场景Standard mean early drift从14.04降至6.32mm；Fast从11.72降至3.09mm。（Table2, PDF p.6）；作者报告Bonn removal完整transaction+history的final L1为14.98mm，只修改disk为29.35mm。（Table4 panel B, PDF p.7） 对照边界：2DGS-SLAM固定输入和GT poses下比较mapping；对本引擎比较two-sided/one-sided、raw/variance readout及masked/edit/history组件。ActiveGS adapter含不同optimizer/replay，闭环成绩混合trajectory和mapper变化。 消融：one-sided消融保持replay相同，但同时改变initialization/insertion/training，不能只归因query-time culling；同map variance readout提升ScanNet F1 0.63-2.18pp；matched-state编辑揭示history平均收益与seed回退。",
+    "insightZh": "贡献是online planar算子、orientation一致性、depth readout与事务/历史失效协议的组合；六slot graph cache和radix primitives来自InstantGS。不是新的SLAM tracker，也不自动检测语义scene events。",
+    "evidenceZh": "Stable/staged/delete表示支持非破坏预览；commit后对retained views累积exclusion masks并失效GPU slots。（Secs.3.5-3.6, Eqs.8-9, PDF p.4）。这是向持久3D编辑迁移的具体机制，discard rollback仅在commit前可用。；作者报告Replica Standard 18.14ms/frame、23.59倍映射加速，final depth L1 2.24mm，但immediate L1为24.10mm高于baseline22.07mm。（Table1, Sec.4.2, PDF p.5）。固定GT poses，时间不含decoding/evaluation/meshing，不能表述为end-to-end SLAM speed。；作者报告Bonn removal只改disk的final L1为29.35mm，加history invalidation后14.98mm。（Table4 panel B, PDF p.7; matched-state discussion PDF p.6）。完整run起始map可能不同；matched-state中history额外收益平均5.68mm，单seed存在回退。；自动photometric-parallax commit在低纹理有效对象上失败，因此语义事件检测保留在外部应用。（Sec.4.7, PDF p.7）。这限制了自动编辑或真实动态场景的强能力结论。",
+    "caveatZh": "Replica首次视角depth可能恶化，最终分数不能替代immediate query质量。；假设opaque oriented surfaces；1.5M disk capacity、48-view bank，live tracking及unbounded maps未测试。；history projection可中断real-time服务；语义commit/event policy外置。；离线multi-view masks与人工事件/polygons不包含在backend timing中，自动场景编辑能力未验证。；编辑总事件成本约136/244ms，不能只引用0.72/2.32ms GPU commit。；Fig.1为作者明确标注的AI-generated schematic，只作方法示意，不是实验图证据。 未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "whyRelevantZh": "为可编辑3D场景提供transaction preview和stale observation失效协议，防止增量优化覆盖用户修改；这是具体接口迁移而非将mapping等同于生成。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "reconstruction",
+      "editing"
+    ],
+    "content-scope": [
+      "scene"
+    ],
+    "representation": [
+      "2d-gaussian"
+    ],
+    "conditioning": [
+      "video"
+    ],
+    "method": [
+      "hybrid-method"
+    ]
+  }
+}

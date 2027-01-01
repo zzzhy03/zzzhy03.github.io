@@ -1,0 +1,84 @@
+{
+  "id": "arxiv:2612.50153",
+  "slug": "next3dgen-2612-50153",
+  "title": "The Next Step in 3D Generation Post-Training",
+  "authors": [
+    "Cao Duy",
+    "Hong-Phuc Lai",
+    "Anh Tran",
+    "Phong Nguyen"
+  ],
+  "publishedAt": "2026-12-31",
+  "updatedAt": "2026-12-31",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.50153"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR",
+    "cs.RO"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "3D post-training",
+    "stage credit assignment",
+    "antipodal reward",
+    "tree rollout"
+  ],
+  "abstract": "Post-training has become an effective approach for aligning generative models with human preferences and task-specific objectives, yet its application to 3D generation remains limited. Existing methods primarily target text-to-3D generation, support only specific model architectures, and rely on insufficiently justified reward and rendering designs, often yielding marginal improvements at substantial training cost. To address these limitations, we introduce Next3DGen, a unified framework that takes the next step in 3D generation post-training by supporting both text-conditioned and image-conditioned generation post-training across single-stage and multi-stage models. We systematically investigate recent efficient RL algorithms and develop a principled reward pipeline based on explicit criteria for 3D generation quality. For image-to-3D generation, Next3DGen applies complementary rewards to the reference-aligned view and its antipodal view, improving unobserved regions while preserving input alignment. For multi-stage generators, we propose tree-structured rollouts that jointly optimize geometry and texture through stage-specific credit assignment. Experiments on text-to-3D and image-to-3D benchmarks show that Next3DGen consistently improves visual quality, condition alignment, and 3D plausibility over pretrained models, substantially outperforms existing post-training methods, while maintaining training efficiency.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.50153v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.50153v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.50153v1的25页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "ideaZh": "Next3DGen把reward、视角与多阶段credit assignment一起设计：text-to-3D用best-view外观/对齐加point-cloud plausibility，image-to-3D分开参考视角对齐和背面质量，geometry-texture rollout tree只比较siblings。作者在三类generator报告改善；值得借鉴的是reward边界与阶段归因，尚不保证细几何和PBR质量。",
+    "motivationZh": "方法复用FDFO，以LoRA后训练TIGON、TRELLIS和TripoSplat。Text条件评估12个icosahedron视角并max聚合；image条件通过18视角搜索、双向pose correction及跨rollout pooling选择reference view，再奖励antipodal view。Tree将terminal reward传播至geometry，并仅比较同parent的texture siblings。",
+    "methodZh": "输入text或image并生成paired geometry candidates；render多视角；image条件校正reference及antipodal相机；计算外观、条件对齐及3D/背面plausibility reward；每个geometry产生texture children，仅比较siblings；概率加权子节点reward传至geometry，以FDFO和LoRA联合更新。",
+    "methodFlow": [
+      "输入text或image并生成paired geometry candidates",
+      "render多视角；image条件校正reference及antipodal相机",
+      "计算外观、条件对齐及3D/背面plausibility reward",
+      "每个geometry产生texture children，仅比较siblings",
+      "概率加权子节点reward传至geometry，以FDFO和LoRA联合更新"
+    ],
+    "experimentsZh": "6273 Objaverse-XL captions及合成对应图像；image train5646/test627；text held-out100 prompts，另1000个T3Bench-style prompts；100 epochs、8 A100 80GB约2-4天；281名human raters。 作者报告TIGON带CFG的held-out text CLIP Max 0.332→0.342、HPSv3++ Max 0.581→2.476。（Table2, PDF p.9）；作者报告TripoSplat带CFG的DreamSim 0.923→0.938，antipodal HPSv3++ 0.843→1.667。（Table3, PDF p.9） 对照边界：同TIGON及sampling budget比较四种RL算法；同FDFO比较Nabla-R2D3和AR3D-R1 reward；另比较各base与Hunyuan3D/TRELLIS.2。FDFO group2与其他group32的prompt coverage不同，效率结论限于该预算配置。 消融：消融reward组件、joint stages、reward model、camera coverage/correction及mean/max聚合，支持互补性与减少Janus；多指标与reward model相关，仍需独立几何评价。",
+    "insightZh": "主要贡献是条件专属reward/rendering及sibling-compatible多stage rollout tree；不是新的3D表示或RL优化器。",
+    "evidenceZh": "Image路径分离reference alignment与antipodal aesthetic/plausibility。（Sec.4.2-4.3, Fig.2, PDF pp.4-5）。相机校正避免输入对齐和背面偏好冲突。；只比较同geometry的texture siblings，按概率聚合reward更新geometry。（Sec.5, Fig.3, Eqs.12-17, PDF p.6）。避免跨geometry latent shape不兼容。；作者报告TripoSplat带CFG的DreamSim从0.923升至0.938，背面HPSv3++从0.843升至1.667。（Table3, PDF p.9）。属于alignment和代理aesthetic评价，不是完整几何误差。；作者报告TRELLIS无CFG的joint-stage CLIP/HPSv3++为0.322/1.753，stage1-only为0.310/0.690。（Table7, Fig.7, PDF p.10）。支持协调优化；未提供有效stage2-only结果。；当前reward不显式评价fine geometry和PBR材质，tree成本随stage指数增长。（Supplement Sec.F, PDF p.20）。作者明确限定质量和扩展边界。",
+    "caveatZh": "数据规模较小，未验证20K/100K prompts。；L-stage分支数n的tree产生n^L终端资产，显存/时间增加。；未显式奖励复杂fine geometry或PBR reflectance、roughness。；2D preference和point-cloud模型都是代理，分数不保证拓扑或物理正确。；reward与evaluation模型相关，作者明确指出PickScore self-evaluation偏好。；多数输入为合成image-caption，真实复杂输入泛化证据有限。 未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "whyRelevantZh": "直接服务3D资产后训练，提供未见区域reward和几何/纹理阶段归因的具体方案。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation"
+    ],
+    "content-scope": [
+      "object"
+    ],
+    "representation": [
+      "hybrid-representation"
+    ],
+    "conditioning": [
+      "text",
+      "single-image"
+    ],
+    "method": [
+      "reinforcement-learning"
+    ]
+  }
+}

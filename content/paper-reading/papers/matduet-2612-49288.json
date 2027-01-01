@@ -1,0 +1,96 @@
+{
+  "id": "arxiv:2612.49288",
+  "slug": "matduet-2612-49288",
+  "title": "MatDuet: Agentic Procedural Material Extraction from Generative Video Models",
+  "authors": [
+    "Chong Zeng",
+    "Xuanda Yang",
+    "Lvmin Zhang",
+    "Miloš Hašan",
+    "Maneesh Agrawala"
+  ],
+  "publishedAt": "2026-12-30",
+  "updatedAt": "2026-12-30",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.49288"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.AI",
+    "cs.CV",
+    "cs.GR"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "procedural material",
+    "agent-gradient loop",
+    "shader program",
+    "virtual relighting"
+  ],
+  "abstract": "Procedural materials are editable programs that generate surface appearance at arbitrary resolution, but authoring them requires substantial expertise. Generating them automatically is a challenging problem that involves both discrete program design and continuous parameter fitting. We introduce MatDuet, which generates executable procedural shader programs from an image of a material and/or a text prompt. In our full pipeline, a finetuned video generator acts as a \"virtual gonioreflectometer\", converting the image or text prompt into an 81-frame sequence under prescribed illuminations and viewpoints. From this sequence, we select six frontal relightings and six oblique views that instantiate a plausible target material. MatDuet then alternates discrete and continuous optimization. A coding agent writes an executable Blender program and declares its continuous parameters, which a differentiable renderer fits to the virtual gonioreflectometer relightings while holding the program fixed. The resulting program, its rendered images, matching scores, and visual critique are fed back to the coding agent, allowing fitting residuals to guide subsequent program revisions. The output is resolution-independent Blender source code whose structure and parameters remain available for rendering and editing. Across synthetic materials, authored Blender and Substance materials, and real photographs, MatDuet reduces LPIPS by 9.3-26.1% relative to the strongest baseline on each dataset. Ablations analyze input augmentation, agentic search, differentiable refinement, and test-time scaling. Our code, data, and additional results are available at https://matduet-agent.github.io/.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.49288v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.49288v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/iamNCJ/MatDuet"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.49288v1的38页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。已核验第一方来源关联的公开implementation，仅此状态提供Code链接。",
+    "ideaZh": "MatDuet让coding agent改shader结构、differentiable renderer拟合显式参数，并把拟合残差送回下一轮结构搜索，最终导出可编辑Blender程序。作者报告四类来源上LPIPS相对最强基线降低9.3–26.1%；最有价值的是agent与连续优化的接口，但生成relighting不等于真实物理测量，复杂图案和图结构膨胀仍明显。",
+    "motivationZh": "从文本或材质图生成81帧受控light/view视频，选6张frontal relightings用于拟合与排名、6张oblique views用于视觉反馈。writer声明可调scalar/color/vector控制，固定graph后以PyTorch Blender-compatible proxy最小化VGG Gram和低频tone误差；每轮用Cycles LPIPS选择更好有效候选，并返回代码、渲染、分数和critic。",
+    "methodZh": "图像/文本经冻结VideoNeuMat生成81-frame受控观测；提取6 relightings与6 oblique views；coding agent生成restricted Blender graph并声明可编辑参数；固定graph，用differentiable proxy拟合参数并写回source；Cycles验证与6-light LPIPS选择，visual critique回传下一轮；跨轮保留最佳程序，导出分辨率独立的Blender shader。",
+    "methodFlow": [
+      "图像/文本经冻结VideoNeuMat生成81-frame受控观测",
+      "提取6 relightings与6 oblique views",
+      "coding agent生成restricted Blender graph并声明可编辑参数",
+      "固定graph，用differentiable proxy拟合参数并写回source",
+      "Cycles验证与6-light LPIPS选择，visual critique回传下一轮",
+      "跨轮保留最佳程序，导出分辨率独立的Blender shader"
+    ],
+    "experimentsZh": "MatSynth89、Blender44、Substance64、真实照片64；source材料在6 lights/6 views下评分，真实照片只对单输入。112 VideoNeuMat序列仅作对生成拟合条件的一致性诊断。标准6轮，Opus5 xhigh writer、Gemini3.1Pro critic、单RTX PRO5000，另有GLM/Kimi配置。 作者报告相对各数据集最强基线LPIPS降低9.3–26.1%；MatSynth full0.3195优于Post-opt0.3570和No diff-opt0.3696。（Tables1-2, PDF p.8）；作者报告source-rendered Oracle输入LPIPS0.2568，generated输入0.3195；MatSynth平均writer+critic API成本22.47美元。（Table4, PDF p.22; Table7, PDF p.27; Appendix E.2, PDF p.33） 对照边界：比较Material Apprentice、VLMaterial、BlenderAlchemy、VIGA，agent基线统一Opus5；Full使用生成多观测而基线主要是公开single-image接口，另用Single input及multi-input Pure-Agent消融检验输入增益。Astra对比仅选例定性，不能声称系统性胜出。 消融：包含单图/多观测、No diff-opt、每轮post-opt、Oracle source观测、1–6及6–12轮、writer/critic/harness替换。Post-opt匹配round和优化次数；extended scaling只在9/11例小subset并扩大timeout。",
+    "insightZh": "相对生成后仅post-opt，关键是把连续拟合后的程序及残差反馈给后续离散结构搜索；generated video提供可解释的多光照/视角条件，但视频生成器本身来自VideoNeuMat且被冻结，proxy拟合沿用MATch式思路。",
+    "evidenceZh": "agent与参数优化交替，优化后的代码和图像误差指导后续program revision。（Sec.3.1-3.5, Fig.2, PDF pp.4-6）。外层改graph与declared controls，内层只改显式连续值，符合可编辑程序闭环。；作者报告MatSynth LPIPS0.3195、Blender0.3399、Substance0.3234、真实图0.4110，均优于对应最强基线。（Table1, PDF p.8）。真实图仅对输入照片评分；source-rendered数据用多light/view真值，不能混为物理材质恢复。；Full优于同round/optimization budget的Post-opt；但Pure-Agent在部分DreamSim/CLIP指标更好。（Table2, Sec.4 ablations, PDF pp.8-9; Table7, PDF p.27）。支持interleaving贡献，不能写成所有指标全面最佳。；作者展示embroidered motif失败、relief mismatch和1940-node graph，生成观测不保证物理一致。（Appendix E.1-E.3, Fig.26, PDF pp.32-34）。拟合误差、程序compactness和真实surface relief是不同约束。",
+    "caveatZh": "复杂刺绣motif、irregular relief和透射/SSS仍失败，程序可能膨胀到1940 nodes/2580 links。；generated relightings/views只定义一个plausible instance，不保证彼此一致或唯一真实物理材质。；proxy将displacement近似为normal变化，不完整模拟visibility/light transport；LPIPS改善不总改善DreamSim或CLIP。；生成观测上的拟合分数不是独立ground-truth恢复精度；真实照片没有多视角真实材质真值。；需要高成本多轮API与Cycles/optimization，尚非交互实时系统。；可借鉴agent-gradient接口到别的显式设计表示，但未验证machine-ready embroidery/stitch；本项目未独立复现。 已核验第一方来源关联的公开implementation，仅此状态提供Code链接。",
+    "whyRelevantZh": "直接对应可执行、可检查、可编辑的视觉设计agent，并展示如何让连续优化残差驱动程序结构修改；对显式参数化创作系统有直接方法参考，未把材质图案示例当作embroidery生成证据。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "texture-material",
+      "generation"
+    ],
+    "content-scope": [
+      "2d-artifact"
+    ],
+    "representation": [
+      "discrete-program"
+    ],
+    "conditioning": [
+      "single-image",
+      "text"
+    ],
+    "method": [
+      "llm-vlm-guided",
+      "hybrid-method"
+    ],
+    "output-property": [
+      "editable"
+    ]
+  }
+}

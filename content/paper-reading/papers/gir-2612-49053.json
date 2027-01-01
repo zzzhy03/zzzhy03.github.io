@@ -1,0 +1,78 @@
+{
+  "id": "arxiv:2612.49053",
+  "slug": "gir-2612-49053",
+  "title": "Image Generation Is Not Pixel Reconstruction",
+  "authors": [
+    "Kam Woh Ng",
+    "Zhong Ken Hew",
+    "Chee Seng Chan"
+  ],
+  "publishedAt": "2026-12-30",
+  "updatedAt": "2026-12-30",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.49053"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "image-generation"
+  ],
+  "primaryTopicId": "image-generation",
+  "keywords": [
+    "scene-state prior",
+    "stochastic renderer",
+    "feature energy score",
+    "coarse latents"
+  ],
+  "abstract": "Most latent image generators model representations learned for pixel reconstruction, preserving image-specific fine details. Yet image generation is not pixel reconstruction, as many realizations of these details remain plausible once global scene structure is established. Leaving fine details unspecified allows a generative prior to operate on a coarser representation, reducing the number of tokens processed at each sampling step. How much spatial structure should a prior supply for a stochastic decoder to render diverse, scene-consistent images in one forward pass? Guided by the principle generate the scene, then render the details, we introduce GiR (Generative image Rendering), which leverages a single frozen visual encoder in two complementary roles. Its global token and average-pooled final features define a compact scene state modeled by an independently trained State Prior via Flow Matching. Its unpooled intermediate features supervise a one-pass stochastic Generative Renderer through a feature-space Energy Score, encouraging diverse realizations from a single reference photograph per state. On ImageNet-256, finer spatial grids improve rendering FID on encoded states, yet a coarse 4 * 4 grid achieves the best end-to-end generation FID among the grids tested. This finding suggests that a generative prior can benefit from leaving fine details to the renderer. With this compact representation, GiR-B achieves 2.31 FID using approximately one-fifth the FLOPs of an SD-VAE decoding pass alone. With the State Prior frozen, four epochs of renderer fine-tuning yield 2.02 FID on ImageNet-512. Project page: https://kamwoh.github.io/gir",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.49053v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.49053v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.49053v1的10页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "ideaZh": "GiR把生成拆成17-token coarse scene-state prior与随机one-pass RGB renderer：作者报告ImageNet-256 gFID 2.31，且局部重采样较少改变主体。值得记住的是让prior保留布局、让renderer采样不唯一纹理的职责分离；证据仍限class-conditional ImageNet，不能据此推断精确文字、计数或通用编辑能力。",
+    "motivationZh": "冻结视觉encoder的global token和4×4 pooled features定义scene state，独立训练flow-matching prior；renderer用同encoder的unpooled中间特征、RGB与gradient的Energy Score，在单参考照片监督下通过pull/repulsion学习条件多样性。推理丢弃encoder，先迭代生成state再一次渲染RGB。",
+    "methodZh": "冻结视觉encoder提取global token与4×4 pooled grid，归一化为17-token state；以多噪声draw及feature-space Energy Score独立训练one-pass renderer；缓存state，独立训练class-conditioned flow prior；推理采样coarse state并用patch noise一次输出RGB；固定state后局部重采样noise以改变细节。",
+    "methodFlow": [
+      "冻结视觉encoder提取global token与4×4 pooled grid，归一化为17-token state",
+      "以多噪声draw及feature-space Energy Score独立训练one-pass renderer",
+      "缓存state，独立训练class-conditioned flow prior",
+      "推理采样coarse state并用patch noise一次输出RGB",
+      "固定state后局部重采样noise以改变细节"
+    ],
+    "experimentsZh": "ImageNet-256 ADM 50K gFID/IS/precision-recall；冻结DINOv2-S/14，80-epoch multi-grid DiT-B/16 renderer和DiT-S/B/L prior；另做512分辨率renderer-only fine-tuning。 作者报告GiR-B gFID 2.31/IS301.6/127.8GFLOPs，GiR-L gFID2.23；冻结prior后4 epochs renderer微调在ImageNet-512达2.02。（Table2, Sec.4.1, PDF pp.5-6）；作者报告独立训练相对matched coupled training将VRAM从50.1G降至28.4G、rFID从7.15至3.34、gFID从4.93至3.02。（Table7, PDF p.8） 对照边界：比较DiT、SiT、REPA、RAE、多种one-step方法，分开列不同模型规模、训练epochs和CFG；没有证明优于所有one-step模型，Priming-B等仍有更低gFID。 消融：包含Energy Score各项、encoder、renderer容量/patch、state grid、独立/联合训练、prior family与guidance；20-epoch ablation与80-epoch最终系统数值需区分。",
+    "insightZh": "相对确定性feature AE或多步generative decoder，关键是明确空间coarse state与一次随机detail renderer的组合；同一冻结encoder同时提供低分辨率条件和高分辨率分布监督。不是整个模型单步，默认prior仍需16 Euler steps与interval CFG。",
+    "evidenceZh": "scene state由global token加4×4平均池化patch grid组成，renderer与prior独立训练。（Sec.3.1-3.3, Fig.2, PDF pp.3-5）。Fig.2区分两阶段训练以及推理丢弃encoder；Eq.2给出17-token state。；作者报告GiR-B在ImageNet-256达到gFID 2.31、127.8 GFLOPs，默认含iterative prior和one-pass renderer。（Table2, Sec.4.1, PDF pp.5-6）。GFLOPs包括整条推理链；与SD-VAE decoding pass的620G比较不是所有baseline的同条件实测延迟。；更细grid改善encoded-state rFID，却在4×4后恶化end-to-end gFID；去掉repulsion几乎无条件多样性。（Tables3/6, Fig.5, PDF p.7）。支持生成表示不应机械最大化像素重建保真度的有限实验结论。；作者承认pooling与encoder invariance会损失small faces、fine text及exact object counts。（Sec.5 Limitations and future work, PDF p.8）。不能把scene semantics稳定等同于严格对象级布局或可编辑结构保持。",
+    "caveatZh": "平均池化及encoder invariance可能损失小脸、细文字和精确对象数。；实验主要是ImageNet class-conditioned自然图像，未验证text-to-image、结构化SVG或stitch生成。；gFID/rFID、GFLOPs和实测throughput回答不同问题；不同baseline epochs/CFG/模型规模不能视为严格同预算比较。；局部noise resampling保留的是coarse semantics，未提供严格mask外像素不变保证；本项目未复现。 未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "whyRelevantZh": "对低token生成表示与分层视觉合成有参考价值，尤其是决定哪些结构应由prior控制、哪些纹理可由renderer采样；未形成直接可制造或显式2D设计输出。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation"
+    ],
+    "content-scope": [
+      "2d-artifact"
+    ],
+    "representation": [
+      "raster-image"
+    ],
+    "method": [
+      "flow-matching",
+      "feed-forward"
+    ]
+  }
+}

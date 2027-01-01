@@ -1,0 +1,81 @@
+{
+  "id": "arxiv:2612.47963",
+  "slug": "idem-2612-47963",
+  "title": "Seeing Is Not Believing: Object Permanence for Online Zero-Shot 3D Segmentation in a Changing World",
+  "authors": [
+    "Yuanyang Zhang",
+    "Li Yao",
+    "Xinchao Wang"
+  ],
+  "publishedAt": "2026-12-30",
+  "updatedAt": "2026-12-30",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.47963"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-segmentation"
+  ],
+  "primaryTopicId": "3d-segmentation",
+  "keywords": [
+    "object permanence",
+    "motion hypothesis",
+    "fixed-lag revision",
+    "online 3D instances"
+  ],
+  "abstract": "Online zero-shot 3D instance segmentation lifts 2D foundation-model masks into a growing map and usually assumes that the scene does not change. However, people may move objects during the scan. The map then keeps a ghost at the old place and may erase the object at the new place or treat it as new. A natural remedy is to learn which object each mask shows and relocate the object when its mask appears elsewhere. Yet even with correct identities, this wrongly relocates objects hundreds of times per scene on a static indoor benchmark, because the mask may show another part of the same object. We therefore present Identity DEcoupled from Motion (IDEM), which treats a move as a hypothesis to test, not a consequence of recognizing the object. A learned network scores whether a mask shows another object, the same object in place or the same object moved, and IDEM relocates the object only if a move explains the mask better than no move. As the old place is often seen empty only after the object appears elsewhere, or never, IDEM keeps identities open for a fixed lag and restores them by matching new objects to earlier ones no longer seen. With CropFormer masks on 60 test recordings from the public Aria Digital Twin dataset, existing online zero-shot segmenters recover at most 9% of the moved objects. Our own hybrid of rules and learned association recovers 48% and keeps the identity of 8%, and IDEM raises these shares to 53% and 19%, at a higher AP50. Its gains in identity and AP50 also hold with SLAM poses, on synthetic scenes and in unseen rooms from 3RScan. On static ScanNet++, where every relocation is an error, IDEM makes about one per scene instead of hundreds and raises AP50 from the hybrid's 0.194 to 0.302.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.47963v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.47963v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.47963v1的36页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。论文承诺的代码尚未核验到可用公开实现，不提供Code链接。",
+    "ideaZh": "IDEM把“认出同一对象”和“对象确已移动”拆成三假设判断，再用presence belief与固定lag身份修订维护动态3D实例地图。作者报告ADT/CropFormer下移动对象恢复52.7%、保留身份19.2%，但后者仍低且依赖同公寓训练；值得深读的是可修订状态，而非把zero-shot理解为无场景训练。",
+    "motivationZh": "从posed RGB-D和冻结2D masks构建object-frame voxel map；三路likelihood区分another/same-in-place/same-moved，presence prior控制association，ownership仅在观测冲突时衰减，departure/arrival证据在固定lag中回填身份。验证覆盖ADT、synthetic、HOI4D、静态ScanNet++/200及3RScan，收益需区分预测mask、GT几何和评价domain。",
+    "methodZh": "输入posed RGB-D、冻结2D class-agnostic masks和DINO/CLIP外观特征；建立object-frame sparse voxel submaps与可修订ownership/presence beliefs；likelihood network联合比较候选并区分another、same-in-place和same-moved；先关联身份，再以条件motion概率决定是否relocate并重建submap；在departure/arrival固定lag窗口重评分与一对一匹配，修订先前的新身份。",
+    "methodFlow": [
+      "输入posed RGB-D、冻结2D class-agnostic masks和DINO/CLIP外观特征",
+      "建立object-frame sparse voxel submaps与可修订ownership/presence beliefs",
+      "likelihood network联合比较候选并区分another、same-in-place和same-moved",
+      "先关联身份，再以条件motion概率决定是否relocate并重建submap",
+      "在departure/arrival固定lag窗口重评分与一对一匹配，修订先前的新身份"
+    ],
+    "experimentsZh": "ADT 60 test recordings/478 moved objects，主实验GT depth/poses、另20条Aria MPS SLAM；预测CropFormer和GT mask分别测。还测试30 synthetic、52 HOI4D、19 ScanNet++、312 ScanNet200和173 held-out 3RScan pairs；以4cm voxels做causal map评价，bootstrap以sequence/room为单位。 作者报告ADT/CropFormer Rmv=52.7%、Rid=19.2%，静态ScanNet++ AP50=0.302、false relocations约1.1/scene。（Tables2-3, PDF p.7）；作者报告共同GT-surface下ADT/CropFormer AP50=0.051、Rmv=0.315，hybrid为0.037与0.294，后一个差异不显著。（Table4, PDF p.8）；作者报告parallel CPU backend约1.9–3.1fps，前端约1.6–1.9fps，均低于10fps输入。（Supp.Runtime/Table39, PDF pp.32-33） 对照边界：比较OnlineAnySeg、ESAM-E、Stream3D、SAM2/IGGT4D tracking、DualMap及作者rules/learned/hybrid；OOM子集和DualMap较小检测domain分别注明，不能直接把所有AP50跨domain排序。 消融：分开测试likelihood、presence prior、motion decision及三类belief；去identity revision显著减Rid，替换为3D support rule导致大量static relocations；部分收益随mask来源和GT/预测几何改变，ownership在GT mask ADT上可损AP50。",
+    "insightZh": "相对几何/外观association后直接搬移实例，核心是显式将identity与motion分开，并让不同belief只由对应证据修订；fixed-lag smoothing允许迟到的空场证据恢复身份。不是新的2D mask foundation model，也不是实时动态SLAM。",
+    "evidenceZh": "单一三路likelihood先回答identity，再判断motion；ownership、presence与identity分别更新。（Sec.4.1-4.5, Fig.2, PDF pp.4-6）。Fig.2与Eq.1-3给出各belief证据和motion decision，不把appearance match直接当作移动。；作者报告ADT/CropFormer的AP50=0.270、Rmv=0.527、Rid=0.192；hybrid为0.243、0.483、0.079。（Tables2-3, PDF p.7; Table4, PDF p.8）。own-map protocol；Table4共同GT-surface的AP50降为0.051，Rmv相对hybrid差异不显著。；身份revision将CropFormer Rid从0.090提升到0.192，但static场景仍会发生错误revision。（Sec.5.4-5.5, Table3, PDF pp.7-8）。static revision每scene25.4个错误，不能把少量relocation等同无身份错误。；类别zero-shot不等于场景独立泛化；去ADT训练后预测mask下身份优势不显著，系统不实时。（Limitations, PDF p.9; Supp.Table32, PDF p.30; Table39, PDF p.33）。同公寓训练、GT depth和CPU backend/frontend时间边界均明确披露。",
+    "caveatZh": "约三分之一ADT misses被并入更大实例，预测masks下绝对性能仍低。；ADT训练/测试共享公寓；去ADT训练后CropFormer AP50落后hybrid且身份优势不显著。；pose drift和低质量depth会侵蚀移动对象收益；非实时。；zero-shot仅指对象类别；ADT为渲染GT depth，synthetic test还共享layout/object，不能外推为无场景训练的真实动态扫描能力。；主AP50在各方法own map评价，需同时看统一GT-surface与完整domain；95% bootstrap未做多比较校正。；fixed-lag修订带来sequence-time身份延迟且仍有错误revision；并未验证LEGO部件或装配场景。；未独立复现，代码仓库目前仅项目页。 论文承诺的代码尚未核验到可用公开实现，不提供Code链接。",
+    "whyRelevantZh": "直接推进在线class-agnostic 3D instance segmentation的动态对象身份与证据管理；对需要长期保持part identity的分割系统，belief修订和motion解耦有具体方法参考，但尚无LEGO/part级验证。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "segmentation"
+    ],
+    "content-scope": [
+      "scene",
+      "object"
+    ],
+    "representation": [
+      "point-cloud"
+    ],
+    "conditioning": [
+      "video"
+    ],
+    "method": [
+      "hybrid-method"
+    ]
+  }
+}

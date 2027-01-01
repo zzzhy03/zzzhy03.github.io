@@ -1,0 +1,88 @@
+{
+  "id": "arxiv:2612.47711",
+  "slug": "hdr-decoupled-video-2612-47711",
+  "title": "Empowering Video Generators with High Dynamic Range via Decoupled Diffusion",
+  "authors": [
+    "Panjun Liu",
+    "Yuanshen Guan",
+    "Jiyuan Xia",
+    "Shida Sun",
+    "Yong Li",
+    "Zhiqiang Lang",
+    "Ruikang Xu",
+    "Chang Chen",
+    "Dehua Song",
+    "Fenglong Song",
+    "Zhiwei Xiong"
+  ],
+  "publishedAt": "2026-12-30",
+  "updatedAt": "2026-12-30",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.47711"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "video-generation"
+  ],
+  "primaryTopicId": "video-generation",
+  "keywords": [
+    "HDR video",
+    "gain-map diffusion",
+    "shared-latent coupling",
+    "token cache"
+  ],
+  "abstract": "While standard-dynamic-range (SDR) video generation has achieved remarkable success, high-dynamic-range (HDR) video generation remains largely unexplored. Adapting pretrained SDR generators to the HDR domain poses a fundamental dilemma: direct fine-tuning on scarce HDR data corrupts generative priors by entangling content synthesis with dynamic range expansion, while cascaded SDR-to-HDR pipelines suffer from irreversible highlight clipping and temporal flickering. In this paper, we propose a decoupled diffusion framework that empowers pretrained SDR video generators with HDR capabilities by decomposing generation into SDR content and gain-map synthesis. This dual-branch design preserves original generative priors while enabling flexible dynamic range expansion. To ensure cross-branch structural fidelity and computational efficiency, we devise two tailored mechanisms: Shared-Latent Coupling, which enforces spatiotemporal synchronization across branches by sharing early-stage latent trajectories; and Token Cache, which exploits the spatiotemporal sparsity of gain maps via selective token updates, achieving a $2.5\\times$ real-world speedup in gain-map synthesis while preserving visual fidelity. Finally, to facilitate research in this direction, we curate HDRVid-18K, a high-quality dataset comprising over 18K text-annotated SDR-HDR video pairs. Extensive experiments demonstrate that our framework significantly outperforms baselines in both quality and efficiency, while transferring seamlessly across diverse video generation and editing workflows within a shared latent space without task-specific optimization.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.47711v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.47711v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.47711v1的10页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "ideaZh": "该方法冻结SDR video generator，另训练gain-map分支，以early latent coupling和re-noising保持布局与亮度扩展的平衡。作者报告配对HDR重建PU-PSNR 38.71、gain-map分支2.5倍加速；值得看的是跨分支协调，速度与真实亮度准确性须分别解读。",
+    "motivationZh": "把HDR生成分解为SDR内容与三通道log-gain video。Wan2.2的冻结SDR分支提供clean latent条件；gain分支共享前段轨迹，分裂时re-noise，后段独立生成亮度/色域扩展。Token Cache按特征变化跳过block或只更新显著query，最后在linear-light域由SDR与gain合成HDR。",
+    "methodZh": "输入text prompt，由冻结SDR branch合成内容；trainable gain branch以clean SDR latent和text作为条件；共享early denoising轨迹后以variance-preserving re-noise分裂；gain branch按token变化进行partial attention或缓存复用；解码SDR与log-gain，在linear-light域重建HDR video。",
+    "methodFlow": [
+      "输入text prompt，由冻结SDR branch合成内容",
+      "trainable gain branch以clean SDR latent和text作为条件",
+      "共享early denoising轨迹后以variance-preserving re-noise分裂",
+      "gain branch按token变化进行partial attention或缓存复用",
+      "解码SDR与log-gain，在linear-light域重建HDR video"
+    ],
+    "experimentsZh": "训练数据HDRVid-18K含18,937对SDR-HDR clips及captions，经scene切分、Qwen3-VL和人工过滤。基于Wan2.2-T2V-A14B生成832x480、81-frame视频；unpaired生成用VBench prompts，paired diagnostic为32视频/1,056帧。 作者报告unpaired T2V highlight flicker=3.353%，tone-mapped VBench aesthetic/scene/imaging/text为65.58/42.51/70.66/25.61；普通temporal flicker并非最好。（Table1, PDF p.6）；作者报告paired reconstruction PU-PSNR=38.71、HDR-VDP3-Q=8.853、CVVDP=8.925；PU-SSIM低于FMNet的0.9757。（Table2, PDF p.6）；作者报告gain-map branch实测speedup为2.5倍，对比TeaCache为1.7倍。（Table3, PDF p.8） 对照边界：比较regression/generative inverse tone mapping作为Wan2.2后处理及直接HDR fine-tune；Table2另固定真实SDR输入。没有在本文中提供任意backbone的完整定量迁移或端到端成本比较。 消融：Fig.7定性比较无SLC、early/late coupling，Table3比较DirectSkip、TeaCache与Token Cache。定量SLC选择、cache阈值、训练细节和HDR-display study被指向supplement，但本exact PDF仅10页正文/参考文献，不能补写未见结果。",
+    "insightZh": "gain-map表示和双分支在HDR image已有先例，本文增量是对video分支间的时空同步、共享轨迹与re-noising及gain专用缓存；不是从头训练的新视频foundation model。",
+    "evidenceZh": "内容与radiometric gain因子化，SDR分支冻结，gain输入拼接当前clean SDR latent。（Sec.3.1-3.2, Eqs.1-4, Fig.3, PDF pp.3-4）。共享前段轨迹避免结构漂移，分裂后re-noising给高亮扩展额外自由度。；作者报告32个held-out配对视频的PU-PSNR为38.71、PU-SSIM为0.9695。（Table2与Sec.5.2, PDF pp.6-7）。这是固定真实SDR条件下的重建diagnostic，绕过T2V与SLC；不能当生成端到端准确性。；作者报告Token Cache相对uncached gain synthesis取得2.5倍实测branch加速。（Table3, Sec.5.3, PDF p.8）。不是完整双分支T2V latency；表中PU分数是缓存保真度实验，不能与Table2直接比较。；多工作流迁移展示依赖同一VAE latent space，正文以qualitative samples为主。（Fig.1, PDF p.1; Sec.5.4, PDF p.8）。I2V、control和editing不等于已量化验证任意视频generator兼容性。",
+    "caveatZh": "正文指出coupling过晚限制radiometric detail，无coupling导致spatial drift。；radiometric统计不是单调quality排名，过亮或极暗数值不能直接证明真实HDR。；DR使用P1/P99及1e-8 luminance floor，29.85EV不能单独解释为更忠实的动态范围；多数生成质量指标先tone-map。；训练使用GT clean SDR condition，生成推理用predicted condition，paired diagnostic绕过SLC，需区分三种证据。；2.5倍仅gain-map分支；未给完整双分支latency、显存与训练预算，不能称整个pipeline快2.5倍。；无显式limitations section；未见supplement、公开implementation与完整数据来源细节，跨任务主要定性，作者报告未独立复现。 未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "whyRelevantZh": "扩展video generation到可控HDR输出并研究辅助分支如何继承内容布局、再保留独立radiometric自由度；跨分支条件与缓存机制值得参考，未验证主线结构化2D或3D设计迁移。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation"
+    ],
+    "content-scope": [
+      "2d-artifact"
+    ],
+    "representation": [
+      "raster-image"
+    ],
+    "conditioning": [
+      "text"
+    ],
+    "method": [
+      "diffusion"
+    ]
+  }
+}

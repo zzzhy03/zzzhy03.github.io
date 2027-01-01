@@ -1,0 +1,88 @@
+{
+  "id": "arxiv:2612.48566",
+  "slug": "gair-agent-2612-48566",
+  "title": "GaIR-Agent: Gaussian Inverse Rendering via Closed-Loop Reasoning and Physical Refinement",
+  "authors": [
+    "Siming Li",
+    "Renkai Luo",
+    "Cheng Dai",
+    "Guanfeng Tang"
+  ],
+  "publishedAt": "2026-12-30",
+  "updatedAt": "2026-12-30",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.48566"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "Gaussian inverse rendering",
+    "material-light decomposition",
+    "supervision selection",
+    "physical refinement"
+  ],
+  "abstract": "Recovering editable materials and illumination from 3D Gaussian scenes is challenging because photometric fitting can entangle these factors, while dense material supervision incurs substantial generation costs. We propose GaIR-Agent, the first agentic framework for Gaussian inverse rendering, which couples visual reasoning with physically based optimization to adapt supervision and fitting to scene evidence. A Scene Analysis Agent initializes illumination and groups related views for joint material-target generation. An Evaluator Agent diagnoses attribute-specific defects through explicit scoring rules, while a Planner Agent integrates visual evidence, optimization feedback, and fitting priors to select group-attribute supervision and configure the optimization strategy for each round. Emitter-Aware Physical Optimization (EAPO) further improves material-lighting separation through source calibration and scene-specific light transport under accumulated material constraints. On FIPT-Synthetic and NeuSky Synthetic, GaIR-Agent achieves state-of-the-art relighting, outperforming the external baselines in PSNR, LPIPS, and MAE on both benchmarks. Compared with the corresponding non-agentic pipeline, GaIR-Agent further improves relighting quality and simultaneously reduces measured material-target generation time by 85.6% indoors and 90.2% outdoors, substantially lowering the overall runtime. Time- and step-matched ablations show that EAPO improves material recovery and relighting beyond the gains from additional fitting alone.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.48566v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.48566v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.48566v1的24页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "ideaZh": "GaIR-Agent让VLM按材质缺陷选择跨视角pseudo-target、缓存监督并配置Gaussian inverse-rendering solver，最后用EAPO校准光源与transport。作者报告总时长降低约44–50%，但节约主要来自target acquisition，室外数值拟合反而更慢；值得借鉴的是带证据与成本约束的优化控制接口。",
+    "motivationZh": "从posed RGB与固定Gaussian geometry恢复可编辑albedo、roughness、metallicity和lighting。Scene Analysis初始化光源与view groups，Evaluator按显式规则诊断属性，Planner选择group–attribute监督和拟合参数；每轮从共同B0重拟合，缓存与历史跨轮保留，EAPO再改善物理分解与relighting。",
+    "methodZh": "输入posed multiview RGB及固定Gaussian geometry；Scene Analysis定位光源并建立ordered view groups；Evaluator读取属性/RGB配对及训练诊断并按规则评分；Planner选择group×attribute targets，设置loss weights、LR和steps并复用target cache；从共同B0重新拟合，重复diagnose–select–refit至预算或停止条件；EAPO先固定材质校准光照，再约束联合refinement，输出可编辑材质和relighting场景。",
+    "methodFlow": [
+      "输入posed multiview RGB及固定Gaussian geometry",
+      "Scene Analysis定位光源并建立ordered view groups",
+      "Evaluator读取属性/RGB配对及训练诊断并按规则评分",
+      "Planner选择group×attribute targets，设置loss weights、LR和steps并复用target cache",
+      "从共同B0重新拟合，重复diagnose–select–refit至预算或停止条件",
+      "EAPO先固定材质校准光照，再约束联合refinement，输出可编辑材质和relighting场景"
+    ],
+    "experimentsZh": "4个FIPT-Synthetic室内场景及5个NeuSky Synthetic室外场景；共享冻结Gaussian geometry，室内初始化来自reference mesh，室外来自发布point cloud。Qwen3.8-27B、Cosmos inverse model、单A800；held-out不进入决定或停止。 作者报告relighting PSNR相对内部reference提高0.73dB室内、0.59dB室外；室内kd PSNR从28.35降至23.99。（Tables1–2, PDF p.6; Sec.4.2, PDF pp.7–8）；作者报告overall runtime降低49.8%室内、44.3%室外，主要来自grouped/selective target generation。（Table3 and Sec.4.3, PDF p.8）；固定target数的grouping对照中，Kitchen 60 maps耗时1.354到0.400h；Glass Building为1.165到0.407h。（Table5, Supplement Sec.B.1, PDF p.13） 对照边界：室内GS-IR、GI-GS、IRGS、SGS-Intrinsic；室外GS-IR、LumiGauss、R3GW、RGB-only InvRGB+L。不同baseline使用不同外部监督，统一source geometry与scoring；内部reference同solver/Cosmos但全视图targets及固定schedule。整pipeline收益不能全部归于agent。 消融：EAPO有time-/step-matched continuation；grouping有固定map数对照。Kitchen日志展示budget-feasibility stop而非稳定性stop；没有完整role、scoring rule、prior及source初始化逐项消融。",
+    "insightZh": "相对全视图pseudo-supervision与固定schedule，增量是把语义view grouping、target选择/缓存及solver配置放进有history和budget的agent闭环，并分开visible emission与incident illumination。EAPO有time/step-matched对照；agent各角色和priors的独立贡献未完整分解。",
+    "evidenceZh": "Planner控制监督与连续优化；跨轮保留targets/history，但每次refit重置参数及optimizer到B0。（Sec.3.2–3.4, Fig.2–3, PDF pp.3–4）。框架图及Eq.4限定state与actions分工。；EAPO区分可见发光与入射照明，室内加入一次surface reflection，室外分别建模diffuse/specular sky visibility。（Sec.3.5, Fig.4, Eq.5–8, PDF pp.5–6）。物理模型固定，agent提供数值计划。；作者报告室内/室外relighting PSNR为22.38/18.40，优于non-agentic的21.65/17.81；室内kd/roughness PSNR则低于全监督reference。（Tables1–2, PDF p.6）。视觉核验表格，不能将relighting收益扩大到全部材质指标。；作者报告target-generation time降低85.6%/90.2%，overall由13.86至6.96h、20.86至11.61h；室外Train由4.98增至8.04h。（Sec.4.3, Table3, PDF p.8）。overall为Cosmos、Train及Agent stage时长之和。；固定checkpoint、geometry与targets后，EAPO优于time-matched和step-matched普通continuation。（Sec.4.4, Table4, PDF p.8）。支持物理refinement超出单纯多拟合的收益。",
+    "caveatZh": "材质与光照分解存在固有歧义，低RGB误差不确保材质正确。；主要定量证据来自9个synthetic scenes与共享固定几何，不能外推到任意几何误差场景。；室内material PSNR与SSIM未全面胜过全监督内部reference，应与relighting及acquisition trade-off合看。；显式规则、阈值、fitting priors及单VLM可能限制迁移，缺少大规模real-scene与多seed统计。；全部数值为作者报告，本项目未复现；总时长是stage求和，并非纯solver加速。 未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "whyRelevantZh": "可借鉴到3D视觉设计agent的证据驱动动作选择：定位哪类材质、哪组视图需监督，再调整continuous solver并持久保留targets。输出支持材质编辑与relighting；未验证LEGO或embroidery。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "reconstruction",
+      "texture-material"
+    ],
+    "content-scope": [
+      "scene"
+    ],
+    "representation": [
+      "3d-gaussian"
+    ],
+    "conditioning": [
+      "multi-view"
+    ],
+    "method": [
+      "llm-vlm-guided",
+      "hybrid-method"
+    ],
+    "output-property": [
+      "editable"
+    ]
+  }
+}

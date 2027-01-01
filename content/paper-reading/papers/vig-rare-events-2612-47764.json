@@ -1,0 +1,87 @@
+{
+  "id": "arxiv:2612.47764",
+  "slug": "vig-rare-events-2612-47764",
+  "title": "Fine-grained Safety-Critical Event Generation via a Vision-as-Inverse Graphics pipeline with Verifiable Feedback",
+  "authors": [
+    "Raahim Arbaz",
+    "Walid Khalid",
+    "Muhammad Ibrahim Khalid",
+    "Daneyal Rafique",
+    "Irtaza Khalid"
+  ],
+  "publishedAt": "2026-12-30",
+  "updatedAt": "2026-12-30",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.47764"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "visual-design-agents",
+    "3d-generation"
+  ],
+  "primaryTopicId": "visual-design-agents",
+  "keywords": [
+    "verifiable event synthesis",
+    "check-first program",
+    "inverse graphics",
+    "event timing"
+  ],
+  "abstract": "Deployment of physical AI in settings like autonomous driving, warehouse automation and surgical robotics, face safety-critical scenarios that manifest in the long-tail and are rarely encountered, yet incredibly costly when they occur. Synthesizing such rare, out-of-distribution data is one way to mitigate failure modes that arise when models meet them. Towards that end, we present a novel rare-event synthesis technique that preserves fine-grained features via a novel 2D-to-3D video generation pipeline, reconstructing scene geometry and key features in a domain-agnostic manner. Further, building on recent advances in fine-grained segmentation and Vision-as-Inverse-Graphics (VIG) via coding agents with verifiable feedback as code and physics engine simulations, we construct realistic, controllable rare events that match or outperform state-of-the-art baselines including zero-shot/fine-tuned text-to video diffusion and vanilla VIG approaches at qualitative macro (e.g. FVD) and micro-level (e.g. DINOv3 patch-MMD) visual metrics whilst retaining realism in terms of physics constraint violations and outperforming downstream classifiers trained on these synthetic data.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.47764v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.47764v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.47764v1的12页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "ideaZh": "这项VIG工作让coding agent先写事件测量程序，再在同一3D场景中修订event/look-alike运动，最后经Blender与video model生成视频。作者报告synthetic clips能改善真实事件检测，但主要收益来自可计时的标签；值得借鉴的是check-first反馈，证据仍受自写自审和小规模验证限制。",
+    "motivationZh": "输入单帧和正负事件句子，以segmentation、metric pointmap和body fitting建立近似metric scene；agent先定义代码check，再调用motion/physics工具，修订布局、姿态和时间。Blender render由SCAIL-2转为视频，标签实际来自此前的3D scene/motion，未直接验证最终视频。",
+    "methodZh": "输入固定相机start frame与event/look-alike句子；调用视觉工具建立近似metric 3D scene并声明scale假设；coding agent在motion之前定义事件predicate与onset/offset check；调用motion、PhysX或程序轨迹并据check结果修订scene/motion；输出正负clip与3D计时标签，经Blender和SCAIL-2渲染为视频。",
+    "methodFlow": [
+      "输入固定相机start frame与event/look-alike句子",
+      "调用视觉工具建立近似metric 3D scene并声明scale假设",
+      "coding agent在motion之前定义事件predicate与onset/offset check",
+      "调用motion、PhysX或程序轨迹并据check结果修订scene/motion",
+      "输出正负clip与3D计时标签，经Blender和SCAIL-2渲染为视频"
+    ],
+    "experimentsZh": "120 falls、65 MM-OR、25 PKU-MMD starts，返回check-labelled pairs分别119/64/25；保留label与句子一致的clips。每source分别234/94/50 clips训练frozen V-JEPA2或DINOv3的小head，10 seeds，评估held-out真实事件AUROC/BA。 作者报告falls wild/indoor AUROC=0.796/0.894；OR near-miss=0.666，push/pat=0.955，但后二者对最强external baseline的优势在噪声内。（Table1与Sec.4.2, PDF pp.6-7）；作者报告OR FVD=955、dynamic degree=0.017，macro quality落后external baselines，不能宣称所有appearance指标最优。（Table2, PDF p.7; Sec.4.2, PDF p.8） 对照边界：对比direct Wan2.2、作者改写VIGA、GenHSI-style重实现、falls专用OF-Syn及fixed-rule旧配置。输入、时序标签与静态/视频产物不同，fixed rules同时改变多个条件。 消融：正文给出同clips不同timing标签的对照及统一timing后差距收缩；没有完整可复现factorial tool ablation。本文指向supplement，但本exact PDF末尾仅references，不虚构未附表格。",
+    "insightZh": "相对VIGA的code-render-inspect与GenHSI keyframe pipeline，增量是先定义可执行label/test，再成对生成event/look-alike，并附3D计时标签；视觉、motion、physics与video组件为既有工具。",
+    "evidenceZh": "agent先写3D事件check，再修订运动与布局满足正负判定；普通修订不得弱化check。（Sec.3, Fig.2, PDF pp.2,4-5）。发现check错误时允许解释后改check并重跑旧attempts，因此不是完全外部独立verifier。；作者报告agent-source falls detector的wild/indoor AUROC为0.796/0.894，real-only为0.863/0.879。（Table1, PDF p.7）。wild synthetic仍落后real数据，不能外推为全面超过real training。；给各来源统一计时后，其它生成器训练效果接近，falls优势主要来自标签时间。（Sec.4.2, PDF p.7）。贡献应归event label与verification接口，不能据此宣称无条件像素质量提升。；最终video不作为标签来源，check验证不完整且未独立审核。（Sec.3, PDF p.5; Limitations, PDF p.8）。stored fall checks为93/98可重现，OR checks未全重跑，部分首版check与shipped clip不一致。",
+    "caveatZh": "依赖closed LLM、单帧固定camera，reproducibility与多视角覆盖有限。；agent自写自改check需独立audit；OR geometry经rescale后median误差仍0.13m。；label validation规模小且作者标注；不是所有check都可重跑，部分首版check与shipped clip不一致。；photoreal video可能偏离已验证3D scene，几何predicate成立不能保证最终视频的接触或标签成立。；OR与push相对最强external baseline的收益不显著，baseline输入与label granularity不同。；单帧估尺度、程序predicate和closed-model judge可能共享偏差；未验证一般设计、制造或真实安全部署。；作者报告未独立复现，未找到本工作公开implementation链接。 未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "whyRelevantZh": "为Design Agents提供predicate先行、正负look-alike成对生成和反馈修订的具体模式，可启发设计产物的可执行约束测试；原证据限于人物事件合成。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation"
+    ],
+    "content-scope": [
+      "scene"
+    ],
+    "representation": [
+      "discrete-program"
+    ],
+    "conditioning": [
+      "single-image"
+    ],
+    "method": [
+      "llm-vlm-guided",
+      "program-synthesis"
+    ],
+    "output-property": [
+      "controllable"
+    ]
+  }
+}

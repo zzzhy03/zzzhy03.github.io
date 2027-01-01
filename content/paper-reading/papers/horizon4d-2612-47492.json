@@ -1,0 +1,88 @@
+{
+  "id": "arxiv:2612.47492",
+  "slug": "horizon4d-2612-47492",
+  "title": "Horizon4D: Scaling Text-Driven 4D Mesh Generation with Compact Trajectory Voxel Latents",
+  "authors": [
+    "Zhangyu Jin",
+    "Chao Li",
+    "Xin Tong",
+    "Yuanming Hu",
+    "Andrew Feng"
+  ],
+  "publishedAt": "2026-12-29",
+  "updatedAt": "2026-12-29",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.47492"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV",
+    "cs.GR"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "trajectory voxels",
+    "4D mesh",
+    "connectivity-aware motion",
+    "long sequence generation"
+  ],
+  "abstract": "Generating realistic 4D mesh animations from text is a significant challenge in 3D content creation. While recent methods achieve promising results, they struggle to generate spatially and temporally complex motions over long sequences. In this paper, we propose Horizon4D, a text-driven framework that achieves highly naturalistic and coherent 4D mesh animation. We also curate Horizon-1600h, a new 4D mesh dataset created by designers and artists, offering greater duration and diversity than existing datasets. First, we introduce Trajectory Voxels (T-Voxels), a 4D mesh representation that binds motion to both position and mesh connectivity, which supports spatially complex motions and allows touching surfaces to move independently while keeping the topology consistent. Second, to handle dense meshes and long sequences, we compress T-Voxels in both space and time into a compact latent space, enabling scalable 4D generation. Finally, the proposed architecture produces coherent long-sequence generation that follows sequential text prompts. Evaluations show superior performance compared to baselines in geometry fidelity, motion quality, and text alignment, for both short and long sequences.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.47492v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.47492v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.47492v1的23页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。论文承诺的代码尚未核验到可用公开实现，不提供Code链接。",
+    "ideaZh": "Horizon4D对给定静态mesh生成文本驱动动画：每个voxel为不同connected component保留独立trajectory token，并以时空压缩latent和跨窗口flow维持长时运动。作者报告T=64时FVD 124.3；真正值得看的是部件接触处的表示与readout，前提是已给mesh及其拓扑，且大数据集与代码尚未公开。",
+    "motivationZh": "静态mesh按voxel位置和mesh连通分量构造T-Voxels，每token绑到原face的barycentric位置并保存位移。3D sparse VAE把每16帧折入channels、每轴下采样16倍；component-aware多尺度readout与inter-latent mixer恢复连续轨迹。文本flow逐64帧窗口生成，下一窗口保留上一段最后latent；通过固定线性系统将token轨迹还原到原始vertices，保持faces不变。",
+    "methodZh": "输入静态mesh与text，计算mesh connected components；每voxel为最多8个分量分别创建绑定face的trajectory tokens；将16帧轨迹变为frequency channels，经sparse VAE压缩空间与时间；text-conditioned flow生成4个latents，逐窗口保留上一窗口最后latent；component-aware multi-scale readout及inter-latent mixer解码运动；least-squares映射回vertices，保留输入mesh的faces与拓扑。",
+    "methodFlow": [
+      "输入静态mesh与text，计算mesh connected components",
+      "每voxel为最多8个分量分别创建绑定face的trajectory tokens",
+      "将16帧轨迹变为frequency channels，经sparse VAE压缩空间与时间",
+      "text-conditioned flow生成4个latents，逐窗口保留上一窗口最后latent",
+      "component-aware multi-scale readout及inter-latent mixer解码运动",
+      "least-squares映射回vertices，保留输入mesh的faces与拓扑"
+    ],
+    "experimentsZh": "Horizon-1600h为internal artist/designer assets，1,628小时、115K objects、30fps，按object切train/test；给定rest mesh、tracked per-vertex motion与components。R=512、K=8、16frames/latent、4latents/window、50 Euler steps。测试VAE重建、T64/T256生成、ActionBench、3D-generated assets及T1024/T3600长序列。 作者报告T64 VAE L1=0.70、rendered-normal PSNR=35.85；T256 L1=0.77、PSNR=35.04。L1单位是归一化cube边长的1e-3。（Table2, PDF p.6; App.C.1, PDF p.17）；作者报告ActionBench FVD=129.2、CLIP-T=0.236，但CD-3D=0.0909落后BiMotion 0.0864；VLM MQ/TA选择份额为53.4%/48.2%。（Table4, PDF p.8）；作者报告46名参与者在六方法中选择Horizon4D的四项份额为81.9%、81.9%、80.0%、83.6%；这是multiway preference，非pairwise胜率。（Table5, PDF p.8; App.B.7, PDF pp.16-17） 对照边界：比较AnimateAnyMesh、BiMotion、rig-conditioned UniMate以及由Wan2.2 video驱动的Motion3-to-4/ActionMesh。原checkpoint训练数据不同，长序列需chaining；另仅用BIMO重训本文架构，在作者test set仍改善，部分区分表示与大数据收益。 消融：去T-Voxels增加surface stretching；去multi-scale readout损失大运动，去mixer增加segment-boundary velocity error。K从1至8迅速改善后饱和，旋转和生成资产实验补充迁移。主ablation显示geometry/DS/FVD存在trade-off，不能宣称所有指标共同提升。",
+    "insightZh": "相对按位置查询motion的点表示，T-Voxels显式区分同voxel中的不同mesh connected components，并在readout继续隔离，避免重新合并运动；同时压缩空间与时间并携带latent上下文。不是从文本凭空生成静态几何，也不预测新的mesh拓扑或semantic parts。",
+    "evidenceZh": "每voxel按connected component分token，decoder以component feature和masked interpolation读出独立运动。（Secs.3.1-3.2, Figs.4-5, Eqs.3-4, PDF pp.4-5）。component由已有mesh faces共享vertices计算，不需要人工语义part标签。；作者报告T=64生成FVD=124.3、CD-3D=0.0844；T=256为63.4和0.0826。（Table3, PDF p.6）。在作者internal dataset object-held-out test set；不同序列长度的FVD不可直接当作随时间质量变好。；T-Voxels降低stretched surface，但不是所有感知生成指标同时改善。（Table6, PDF p.8）。generation Str.从无T-Voxels 1.227%降至0.362%，而DS/FVD分别从0.1714/121.3变为0.1750/124.3。；作者报告ActionBench及generated assets转移，长3600帧评估主要依赖text alignment与VLM preference。（Table4, PDF p.8; Tables10-11与App.B.2-B.3, PDF p.15）。长序列缺少同样长度GT，不能把VLM选择当完整几何或物理正确性验证。",
+    "caveatZh": "当前motion condition只有text，缺少video条件限制更细动作控制，作者列为future work。；必须给定静态mesh和固定faces；不能生成新拓扑，connected component不是semantic part，单一连通体内部接触不自动获得分离保证。；Horizon-1600h是internal industry data，公开project标Code Coming Soon，独立复现和数据分布检查受限。；长3600帧评估缺相应GT，VLM judge为多方法选择；46人study的multiway份额不能写成accuracy或pairwise胜率。；没有完整端到端runtime、memory或physics validation；压缩比不等于实时性，作者报告未独立复现。 论文承诺的代码尚未核验到可用公开实现，不提供Code链接。",
+    "whyRelevantZh": "直接服务3D asset animation，具体展示如何在共享空间格上保留独立component identity并恢复高分辨率运动；对part-aware 3D表示和资产编辑接口有启发，但未验证LEGO、assembly或制造约束。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation"
+    ],
+    "content-scope": [
+      "object"
+    ],
+    "representation": [
+      "mesh",
+      "voxel-triplane"
+    ],
+    "conditioning": [
+      "text"
+    ],
+    "method": [
+      "flow-matching"
+    ],
+    "output-property": [
+      "animation-ready"
+    ]
+  }
+}

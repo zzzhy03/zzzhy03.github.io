@@ -1,0 +1,87 @@
+{
+  "id": "arxiv:2612.48479",
+  "slug": "r-dit-2612-48479",
+  "title": "R-DiT: Recursive Diffusion Transformers",
+  "authors": [
+    "Hojung Jung",
+    "Youngrok Park",
+    "Sihyun Yu",
+    "Jaehyeong Jo",
+    "Sangwon Jang",
+    "Juhyeong Kim",
+    "Sangmin Bae",
+    "Se-Young Yun"
+  ],
+  "publishedAt": "2026-12-30",
+  "updatedAt": "2026-12-30",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.48479"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "image-generation"
+  ],
+  "primaryTopicId": "image-generation",
+  "keywords": [
+    "recursive diffusion transformer",
+    "shared blocks",
+    "recursion modulation",
+    "adaptive compute"
+  ],
+  "abstract": "Diffusion models have primarily scaled along two axes: increasing the number of model estimations and increasing the capacity of the denoiser. The former exhibits diminishing returns as sampling depth grows, while the latter improves generation at the cost of increasingly large parameter and memory footprints. We introduce Recursive Diffusion Transformer (R-DiT), which introduces recursion depth as an additional compute-scaling axis. R-DiT repeatedly refines its hidden representation through shared Transformer blocks, increasing within-step computational depth without a proportional increase in the number of unique parameters. To make shared computation effective, we introduce recursion modulation, which conditions the denoiser jointly on diffusion time and recursion time. We further propose time-adaptive recursion, allocating different amounts of recursive computation across the denoising trajectory under a fixed compute budget. Remarkably, R-DiT achieves FIDs of 2.25 and 1.65 with only one and three Transformer blocks, respectively, on ImageNet $256\\times256$. For text-to-image generation, scaling recursion within a single multimodal Transformer block improves GenEval from 13.46 to 81.12. Across image, language, and molecular diffusion, R-DiT consistently improves the quality-compute-parameter trade-off.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.48479v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.48479v1"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/cosmosjhj/R-DiT"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.48479v1的32页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。已核验第一方来源关联的公开implementation，仅此状态提供Code链接。",
+    "ideaZh": "R-DiT在同一denoising step内递归复用Transformer blocks，以diffusion time和recursion index共同调制hidden refinement，并把更多passes分给后期去噪。作者报告接近深模型的质量且显著省参数/显存；它是内存换顺序计算的架构选择，GenEval大幅提高的T2I对照并未匹配训练或采样算量。",
+    "motivationZh": "将sampling depth、unique model depth和within-step recursion分开，保持中间hidden state、只监督最终pass，并用gated residual controller区分每次共享计算。实验覆盖ImageNet latent diffusion、单block pixel-space T2I及较小language/molecular diffusion。主要价值是质量、参数与内存的trade-off及按diffusion time分配递归预算。",
+    "methodZh": "将noisy image/latent patch-embed为hidden tokens；以diffusion timestep、recursion index及class/text形成联合conditioning；在同一noise level递归执行共享Transformer blocks并进行gated residual refinement；按预设linear schedule向后期去噪增加passes，保持目标采样总预算；仅从最终hidden state预测denoising velocity并监督；更新sample后重置hidden state，进入下一diffusion step。",
+    "methodFlow": [
+      "将noisy image/latent patch-embed为hidden tokens",
+      "以diffusion timestep、recursion index及class/text形成联合conditioning",
+      "在同一noise level递归执行共享Transformer blocks并进行gated residual refinement",
+      "按预设linear schedule向后期去噪增加passes，保持目标采样总预算",
+      "仅从最终hidden state预测denoising velocity并监督",
+      "更新sample后重置hidden state，进入下一diffusion step"
+    ],
+    "experimentsZh": "ImageNet-256采用SD-VAE控制设置与VA-VAE主设置，50K生成样本评价FID等；主scaling默认80K updates，tiny models延长至1M。T2I为51.57M denoiser、512²、CC12M加Std-120K、580K updates，另有341.23M冻结text encoder。Systems用RTX3090及allocator caps，测试非零初始化权重和synthetic latents。 作者报告7-block/mean R4在24.5TFLOPs为FID2.55，28-block在23.3TFLOPs为FID2.47；参数186M对674M。（Table1, PDF p.6）；作者报告相同递归预算的late-heavy schedule将FID由15.8降至14.0，early-heavy反而17.9。（Table2, PDF p.9）；作者报告R4 batch-1 latency18.21ms对L28的17.69ms；2.6GiB cap下throughput高32.8%，3–4GiB时约低1%。（Table3, PDF p.10; Table13, PDF p.31）；作者报告GenEval13.46到81.12，但T2I比较同时增加训练及推理计算，不是equal-compute结果。（App.D.4 and Table7, PDF pp.25–26） 对照边界：主scaling在共同latent/setup下比较T、L、R；外部DiT/SiT/REPA与LightningDiT使用的VAE强度不同。ELT对照同block applications但R-DiT参数多7.7%；Looped-DiT为同期相关工作。Language实验为ELBO likelihood，不是生成文本质量；跨模态训练主要匹配updates而非FLOPs。 消融：比较token与hidden recursion、t/r conditioning、strength modulation、gated residual、early/uniform/late allocation及不同R/width。FID总体支持完整设计，但recall/sFID不逐项单调。Molecular adaptive对照还改变random streams/embedding capacity，未单独隔离schedule。",
+    "insightZh": "递归/looped transformer和同期Looped-DiT已有相近方向；本文组合hidden-state recursion、二维time conditioning、gated update与time-adaptive allocation，并分离quality和systems测量。主要增量是系统化compute–parameter–memory实证，不宜称首次发明递归生成。",
+    "evidenceZh": "递归发生在固定diffusion time的hidden space；shared blocks受t/r共同调制，最终pass才decode/supervise，hidden/KV不跨diffusion steps保存。（Sec.3, Fig.3, PDF pp.4–6; App.C.1, PDF pp.19–20）。区别于额外采样步或跨步KV复用。；作者报告约4倍inference compute时，7-block递归模型为186M参数/FID2.55，28-block untied为674M/FID2.47。（Table1, PDF p.6）。接近质量但没有全面优于加深模型；比较包含各自CFG调优协议。；作者报告R4相对L28减少71.1%推理显存、53.6%训练显存，但batch-1 denoiser latency高2.9%；更多内存时throughput优势消失。（Table3, PDF p.10; App.E, Tables12–14, PDF pp.30–32）。RTX3090、FP32参数/BF16 autocast；排除VAE和外部allocator开销。；作者报告1/3个unique blocks经1M updates与optimized inference达到ImageNet FID2.25/1.65；一层配置另用recursion self-guidance。（Table4, PDF p.10; App.C.3.3/D.3, PDF pp.21,24–25）。少unique blocks不代表低有效深度或低训练算量。；作者报告T2I GenEval从13.46到81.12；两模型匹配updates与100 Euler steps，但adaptive模型训练平均约21.35 passes、inference24 passes，算量更高。（Sec.4.7, PDF p.11; App.D.4/Table7, PDF pp.25–26）。单training seed，不能把该增益称作equal-compute或单独adaptive schedule收益。；优化后的inference implementation与quality版本最大relative output L2差0.52%，作者未建立generation-quality equivalence。（App.E.1, PDF p.30）。systems speed与FID不能无条件视为同一实现的联合工作点。",
+    "caveatZh": "尚需更大模型和训练规模验证。；递归以额外sequential compute换参数复用，wall-clock取决于实现与硬件。；自适应主要随diffusion time，input/state-dependent compute尚未探索。；T2I大幅增益未匹配训练与推理算量；单seed结果不能推断训练稳定性。；系统效率使用优化实现与synthetic inputs，未建立与质量实现的generation equivalence。；allocator cap仍保留RTX3090算力/带宽，不能等同edge-device部署；GPU-hours为steady-state外推而非完整训练实测。；未验证3D、SVG、fabrication或design agent任务；本项目未独立复现任何结果。 已核验第一方来源关联的公开implementation，仅此状态提供Code链接。",
+    "whyRelevantZh": "作为Image Generation重大架构方向的雷达内容，理解共享参数如何在有限显存下交换有效深度与吞吐；对主线设计仅是尚未验证的架构参考，不声称具体3D或结构化2D迁移已成立。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation"
+    ],
+    "content-scope": [
+      "2d-artifact"
+    ],
+    "representation": [
+      "raster-image"
+    ],
+    "method": [
+      "diffusion"
+    ]
+  }
+}

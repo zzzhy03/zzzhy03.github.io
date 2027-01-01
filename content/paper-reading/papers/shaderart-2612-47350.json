@@ -1,0 +1,86 @@
+{
+  "id": "arxiv:2612.47350",
+  "slug": "shaderart-2612-47350",
+  "title": "ShaderArt: Image-Conditioned Shader Code Generation with Vision-Language Models",
+  "authors": [
+    "Leeyam Gabay",
+    "Michael Werman"
+  ],
+  "publishedAt": "2026-12-29",
+  "updatedAt": "2026-12-29",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.47350"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CL",
+    "cs.CV",
+    "cs.GR"
+  ],
+  "topicIds": [
+    "2d-design"
+  ],
+  "primaryTopicId": "2d-design",
+  "keywords": [
+    "GLSL generation",
+    "edge-selection GRPO",
+    "static shader prior",
+    "render feedback"
+  ],
+  "abstract": "Vision-language models can now translate an image directly into working code, from UI mockups to vector graphics, but one visual domain resists this progress: shaders, the small GPU programs that compute per-pixel color. We show that state-of-the-art models, including GPT and Gemini, generate compiling shader code that bears little visual resemblance to the target image, even for simple gradient-filled compositions. This failure persists because nothing in these models' training ever exposes them to how their code actually renders; standard supervision optimizes code as text, never as a function of its visual output. We introduce ShaderArt, a vision-language model trained to close this gap. Starting from Qwen2.5-VL-7B, we apply LoRA fine-tuning followed by reinforcement learning via Group Relative Policy Optimization (GRPO), using a render-and-compare CLIP reward that gives the model direct visual feedback unavailable through text-only supervision. Within each GRPO group, we find that restricting the policy gradient to only the highest- and lowest-scoring completions, neutralizing the less informative middle, improves training more than reinforcement learning alone. To support this work, we release ShadeSet, the first dataset built for image-conditioned shader generation, pairing 180,000 procedurally generated OpenGL Shading Language (GLSL) shaders with their rendered output across static and animated compositions. On ShadeSet's test shaders, ShaderArt reduces CLIP distance by 61.1% and pixel-wise L1 distance by 30.7% relative to GPT-5.5, our strongest zero-shot commercial baseline, with even larger gains on animated shaders. These results indicate that visual grounding, not code fluency, is the primary bottleneck separating current VLMs from genuinely image-conditioned shader authoring.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.47350v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.47350v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.47350v1的19页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "ideaZh": "ShaderArt以LoRA与render-and-compare GRPO把图像转为可编辑GLSL，并只让组内最高、最低reward样本贡献policy gradient。作者报告静态CLIP distance 0.0158、编译率93.1%；适合借鉴程序图形训练反馈，但证据限于1–3个简单形状的合成空间，且部分test样本被用于选超参。",
+    "motivationZh": "通用VLM能写可编译shader，却未必恢复指定视觉效果。ShaderArt在Qwen2.5-VL-7B的语言和视觉分支加LoRA，以ShadeSet做SFT，再用GLSL执行后的CLIP相似度进行edge-selection GRPO。动态模型另用已训练静态模型的首帧shader作为prior，与8帧一起输入；输出保留形状、颜色、混合顺序与时间函数等可编辑程序结构。",
+    "methodZh": "由11类SDF/analytic mask、固定50色和渐变构造静态及动态GLSL训练对；语言与视觉LoRA先学习image-to-shader SFT；采样15个shader，编译并render，与target计算CLIP reward；保留最高和最低各3个样本的policy gradient，中间样本只保留KL约束；动态模型接首帧静态shader prior与8张有序frame，生成含iTime的动画程序。",
+    "methodFlow": [
+      "由11类SDF/analytic mask、固定50色和渐变构造静态及动态GLSL训练对",
+      "语言与视觉LoRA先学习image-to-shader SFT",
+      "采样15个shader，编译并render，与target计算CLIP reward",
+      "保留最高和最低各3个样本的policy gradient，中间样本只保留KL约束",
+      "动态模型接首帧静态shader prior与8张有序frame，生成含iTime的动画程序"
+    ],
+    "experimentsZh": "ShadeSet含90K static与90K dynamic shaders，各81K train/9K test；256平方render放大至512输入，1–3形状、11 primitives、固定50色，动态1秒8帧。SFT1epoch、GRPO500steps；commercial对照各900例，ablation各9000例。 作者报告动态CLIP distance0.0120、L1 0.0521、编译率98.4%；GPT-5.5为0.0355、0.0984、99.3%。（Table2, PDF p.9） 对照边界：比较base Qwen、zero-shot GPT-5.5和Gemini3.1Pro，并有同backbone SFT/no-edge GRPO；未比较同等task-specific训练预算下的commercial模型，也未评真实艺术家shader。 消融：9000例static最优edge setting相对同温度no-edge使CLIP distance0.0147至0.0112，dynamic增益较小；另扫LoRA/输入分辨率、prior cascade。超参选择含test subset且单seed，不能把最优setting稳定性视为已建立。",
+    "insightZh": "作者明确不把render-feedback RL本身当作新贡献；主要增量是shader任务数据、组内edge-selection advantage和static-to-dynamic prior cascade。它生成完整程序而非只拟合固定graph参数，实际泛化仍限于合成primitive分布。",
+    "evidenceZh": "静态和动态模型独立LoRA初始化；动态模型额外接冻结静态模型的首帧shader。（Sec.3.2–3.3, Fig.3, PDF pp.5–6）。prior只作prompt条件，不作为监督target；8帧按顺序输入而无timestamp。；作者报告静态CLIP distance 0.0158、L1 0.0547、编译率93.1%，GPT-5.5对应0.0406、0.0789、99.2%。（Table1, PDF p.8）。视觉指标仅在各模型成功render的子集上算；不能把视觉提升写成执行成功率也超过baseline。；作者报告动态SFT中加入prior将CLIP distance从0.1030降至0.0135，编译率从62.0%升至89.2%。（Supplement AppendixB, Table2, PDF p.14）。这是SFT-only独立消融，不能与主表900例的最终GRPO结果混作同一实验。；Stage2超参在900例test subset选取，单次训练无seed方差，动态只在训练使用的8个时间点评估。（Sec.4.1 and5.1, PDF pp.7,10）。其余8100例未用于选择，但主表900例具有选择偏差；不能排除帧间aliasing。",
+    "caveatZh": "合成数据排除3D geometry、复杂光照和noise-based textures，未验证artist-authored shader。；CLIP作为reward与评价，未验证它对procedural imagery的人类偏好对应。；存在render失败；视觉指标只针对成功subset。；部分test subset用于超参选择，单次训练无seed方差；8帧采样不能排除帧间motion错误。；61.1%的相对CLIP distance下降主要来自领域内训练与zero-shot模型比较，不等于通用shader authoring能力。；GLSL参数可改不代表已验证自然语言编辑、对象级可控性或SVG/stitch输出。；PDF声明释放数据但没有可核验implementation URL；本项目未独立复现。 未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "whyRelevantZh": "对以SDF/mask、混合操作与时间函数表达的显式2D程序图形生成有直接贡献，可参考视觉reward与程序结构学习；尚未验证复杂vector/embroidery设计迁移。",
+    "relevance": "medium",
+    "readingAction": "skim",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation"
+    ],
+    "content-scope": [
+      "2d-artifact"
+    ],
+    "representation": [
+      "discrete-program"
+    ],
+    "conditioning": [
+      "single-image",
+      "video"
+    ],
+    "method": [
+      "reinforcement-learning",
+      "program-synthesis"
+    ],
+    "output-property": [
+      "editable"
+    ]
+  }
+}

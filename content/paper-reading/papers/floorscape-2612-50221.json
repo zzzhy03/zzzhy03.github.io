@@ -1,0 +1,85 @@
+{
+  "id": "arxiv:2612.50221",
+  "slug": "floorscape-2612-50221",
+  "title": "FloorScape: Rich and Faithful 3D Indoor Scene Generation from Floorplans",
+  "authors": [
+    "Liewen Liao",
+    "Luchao Wang",
+    "Yaohua Tang",
+    "Zhi Chen",
+    "Yaoming Wang",
+    "Jin Li",
+    "Wei Lin",
+    "Songan Zhang"
+  ],
+  "publishedAt": "2026-12-31",
+  "updatedAt": "2026-12-31",
+  "collectedAt": "2027-01-01",
+  "venue": "arXiv v1",
+  "identifiers": {
+    "arxiv": "2612.50221"
+  },
+  "venueIds": [],
+  "publicationType": "preprint",
+  "categories": [
+    "cs.CV"
+  ],
+  "topicIds": [
+    "3d-generation"
+  ],
+  "primaryTopicId": "3d-generation",
+  "keywords": [
+    "floorplan conditioning",
+    "scene generation",
+    "spatial alignment",
+    "unified mesh"
+  ],
+  "abstract": "Generating 3D indoor scenes from floorplans has potential applications in interior design and embodied simulation. A faithful scene must follow the specified layout while also filling the space with rich, realistic contextual details. Existing approaches struggle to achieve both. Decomposition-based methods, which predict a layout and then generate or retrieve assets to place in it, yield sparse scenes with limited contextual details, while holistic methods, which generate entire scenes directly, struggle to follow complex layouts. A floorplan is only a partial specification of a scene: it specifies the spatial arrangement of annotated architectural elements and furniture, termed layout anchors, while leaving contextual details---surface textures and additional objects---unspecified. These details are central to scene richness and realism, with additional objects varying in number, category, and arrangement. Such content resists explicit enumeration yet follows strong regularities in real data, and is therefore more naturally modeled as a conditional distribution than determined through explicit decisions. This view motivates FloorScape, which formulates floorplan-to-scene generation as conditional 3D generation: a single model learns the distribution of complete 3D scenes given a floorplan, synthesizing layout anchors and contextual details together, while the known top-down correspondence between floorplan and 3D space is built into the conditioning by spatially aligning floorplan features with the generative representation, grounding generation in the specified layout. Experiments demonstrate improved visual quality and richer contextual details, with stronger layout adherence than prior floorplan-conditioned holistic methods.",
+  "abstractIsOriginal": true,
+  "abstractSourceUrl": "https://arxiv.org/abs/2612.50221v1",
+  "links": [
+    {
+      "label": "Paper",
+      "href": "https://arxiv.org/abs/2612.50221v1"
+    }
+  ],
+  "analysis": {
+    "sourceScope": "full_text",
+    "sourceNote": "依据exact arXiv 2612.50221v1的23页PDF及已记录关键页视觉核验。所有数值均为作者报告，本项目未独立复现。未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "ideaZh": "FloorScape把floorplan特征沿对应XY列注入TRELLIS.2三阶段flow，以区域语义和palette补充全局条件，同时生成布局锚点与未标注细节。作者报告HSSD Overall FID 21.02、living-room布局Recall 93.85%；值得借鉴的是显式2D-to-3D条件对齐，输出仍是统一mesh，不能直接当作可逐对象编辑的CAD场景。",
+    "motivationZh": "为同时保持floorplan布局和室内细节，方法先将房屋划分为功能区域，按水平/垂直不同尺度归一化，再用共享模型生成sparse structure、shape与PBR material；DINO floorplan特征按XY坐标广播到3D列，CLIP文本通过cross-attention控制区域功能与palette。HSSD与3D-FRONT实验支持视觉质量和布局覆盖改善，但baseline训练域、输入条件和layout参考并不完全相同。",
+    "methodZh": "带家具符号、门窗的floorplan及区域语义/palette文本；规则划分功能区域并进行XY/Z anisotropic normalization；冻结DINO特征按XY映射广播到3D latent列；CLIP文本经adapter提供语义条件；微调TRELLIS.2 sparse structure、shape、material三个flow stages；解码统一几何/PBR mesh并逆归一化拼合各区域。",
+    "methodFlow": [
+      "带家具符号、门窗的floorplan及区域语义/palette文本",
+      "规则划分功能区域并进行XY/Z anisotropic normalization",
+      "冻结DINO特征按XY映射广播到3D latent列；CLIP文本经adapter提供语义条件",
+      "微调TRELLIS.2 sparse structure、shape、material三个flow stages",
+      "解码统一几何/PBR mesh并逆归一化拼合各区域"
+    ],
+    "experimentsZh": "HSSD约2900训练区域（1917重组增强），39个隔离test houses；383区域layout、362区域interior rendering；固定24-view协议、三个seed/区域；另做3D-FRONT zero-shot/finetuning、17名参与者89组匿名比较。 作者报告Overall FID 21.02，对比ReSpace 33.98；living-room Recall 93.85%、IoU 55.48%。（Tables1-2, PDF pp.5-6）；作者报告3D-FRONT微调后FID 150.09、Recall 91.15%/IoU 61.32%，zero-shot FID 172.46。（Supplement TableS2, PDF p.13） 对照边界：比较CC3D、HouseCrafter、WorldGrow及多种CAD retrieval pipelines；使用released checkpoints，部分方法无floorplan、仅boundary或text条件，且多在3D-FRONT训练；同基座InSpace只作定性。不能将不等输入比较解释为相同训练/控制条件下全面最优。 消融：固定VAEs比较DINO/CNN、显式alignment/cross-attention，并保持架构比较isotropic/anisotropic。显式alignment提升Recall与rendering；anisotropic主要改善vertical detail和FID，但输出仍非instance结构。",
+    "insightZh": "增量主要是把已知水平对应直接固定到native 3D flow输入，而非仅靠attention学习floorplan关联；联合生成未枚举上下文对象。不是新的TRELLIS.2表示，也没有instance-level asset decomposition。",
+    "evidenceZh": "floorplan每个patch与对应3D XY列显式对齐，文本控制区域语义，三个flow stage共享此条件。（Sec.3.2-3.3, Fig.2, Eqs.2-6, PDF pp.3-4）。方法图和公式给出空间广播、输入投影与文本cross-attention的分工。；作者报告HSSD Overall FID 21.02，living-room input-floorplan Recall 93.85%、IoU 55.48%。（Tables1-2, PDF pp.5-6）。Table2上下两块使用不同参考mask；不能与retrieval方法自己的预测layout直接横比。；作者报告移除alignment后living-room Recall由93.85%降至87.23%，FID由88.29升至95.23。（Table3, Sec.4.5, PDF p.7）。共享VAEs的控制实验支持显式对齐，IoU变化也受未标注内容影响。；区域独立生成可能有跨边界风格差异；统一mesh不直接提供可操作独立对象。（Supplement Sec.E Limitations, PDF p.19 (supp p.9)）。作者明确说明长窄区域的水平分辨率和后续instance segmentation需求。",
+    "caveatZh": "独立区域仅靠shared palette软协调，边界可能有wood grain、wall shade或trim差异。；长窄区域bounding-square normalization降低窄方向有效分辨率。；输出为统一surface mesh，物理操作需额外3D instance segmentation或part decomposition。；baseline的训练域、输入条件和布局reference不同，不能把所有分数直接横比。；独立测试只有39 houses；单类FID和Overall的样本量不同，不可用来排名room difficulty。；layout projection无法独立区分合理新增对象、符号-几何差异和错误placement；数值未独立复现。 未找到可核验的公开implementation或论文内可追溯的release链接，不提供Code链接。",
+    "whyRelevantZh": "对layout-conditioned 3D场景生成和空间约束注入有直接方法价值；后续若需要可编辑独立对象，应额外研究分割/分解接口。",
+    "relevance": "high",
+    "readingAction": "deep",
+    "evidenceMaturity": "mixed"
+  },
+  "facets": {
+    "task": [
+      "generation"
+    ],
+    "content-scope": [
+      "scene"
+    ],
+    "representation": [
+      "mesh"
+    ],
+    "conditioning": [
+      "sketch-layout"
+    ],
+    "method": [
+      "flow-matching"
+    ]
+  }
+}
